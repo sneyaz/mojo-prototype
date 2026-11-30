@@ -157,13 +157,13 @@ document.addEventListener('DOMContentLoaded', () => {
     drill.dataset.returnTo=returnToGoals?'goals':'';
     const requested=params.get('tab')||params.get('view');
     const isDemandbase=record.platform==='Demandbase Ads';
-    const tab=isDemandbase?(['overview','performance','influence','accounts','trends','publishers','creatives'].includes(requested)?requested:'overview'):requested==='performance'?'performance':requested==='accounts'?'accounts':['creative','creatives'].includes(requested)?'creatives':['activity','evidence'].includes(requested)?'evidence':['work','tasks'].includes(requested)?'work':'overview';
+    const tab=isDemandbase?(['publishers','creatives'].includes(requested)?requested:'overview'):requested==='performance'?'performance':requested==='accounts'?'accounts':['creative','creatives'].includes(requested)?'creatives':['activity','evidence'].includes(requested)?'evidence':['work','tasks'].includes(requested)?'work':'overview';
     const priorName=drill.dataset.campaign;
     const priorTab=drill.dataset.tab;
     const paint=()=>{
     portfolio.hidden=true;drill.hidden=false;
     drill.dataset.campaign=name;drill.dataset.tab=tab;
-    const tabs=isDemandbase?[['overview','Overview'],['performance','Performance'],['influence','Influence'],['accounts','Accounts'],['trends','Trends'],['publishers','Publishers'],['creatives','Creatives']]:[['overview','Overview'],['performance','Performance'],['accounts','Accounts'],['creatives','Creatives'],['work','Tasks']];
+    const tabs=isDemandbase?[['overview','Overview'],['creatives','Creatives'],['publishers','Publishers']]:[['overview','Overview'],['performance','Performance'],['accounts','Accounts'],['creatives','Creatives'],['work','Tasks']];
     drill.classList.toggle('dbcd-workspace',isDemandbase);
     drill.innerHTML=`<a class="ia-campaign-back" href="#${returnToGoals?'goals':'campaigns'}">← ${returnToGoals?'Your initiatives':'All campaigns'}</a><header class="ia-pagehead ia-campaign-head"><h1>${esc(name)}</h1><p>${esc(record.platform)} · ${isDemandbase?'Campaign reporting':esc(record.read||'Named campaign in the supplied snapshot')}${!isDemandbase&&sample?' · Sample detail':''}</p></header><nav class="ia-tabs ia-campaign-tabs" aria-label="${esc(name)} views">${tabs.map(([id,label])=>`<a href="${route(name,id)}" class="${id===tab?'on':''}" ${id===tab?'aria-current="page"':''}>${label}</a>`).join('')}</nav><div class="ia-campaign-content"></div>`;
     const body=drill.querySelector('.ia-campaign-content');

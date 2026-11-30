@@ -797,3 +797,10 @@
 .mbj-card p.mbj-story { -webkit-line-clamp: 3 !important; }
 .mbj-card p.mbj-story .mbj-v:last-of-type { white-space: nowrap; }
 .mbj-card p.mbj-story { max-width: none !important; }
+/* Build cards: ad-lib values, same treatment as the canvas sentence */
+.mbj-card p.mbj-story .mbj-adlib { display: inline; padding: 0; border: 0; background: none; color: #5e3d9c; font: inherit; font-weight: 500; letter-spacing: inherit; text-align: left; cursor: pointer;
+  text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: #c9bcd6; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.mbj-card p.mbj-story .mbj-adlib:hover { text-decoration-style: solid; text-decoration-color: #5e3d9c; }
+.mbj-card p.mbj-story .mbj-adlib:focus-visible { outline: 2px solid #7954aa; outline-offset: 2px; border-radius: 3px; }
+.mbj-card p.mbj-story .mbj-v:last-of-type { white-space: normal; }
+.mbj-card p.mbj-story .mbj-adlib[data-open-canvas-field="flight"] { white-space: nowrap; }
