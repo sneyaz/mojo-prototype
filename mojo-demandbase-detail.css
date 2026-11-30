@@ -144,3 +144,12 @@
 .dbo-alert > span a { color: #262626; font: 500 13px/1.3 Inter, Arial, sans-serif; text-decoration: none; }
 .dbo-alert > span a:hover { color: #5b3fa0; text-decoration: underline; text-underline-offset: 3px; }
 .dbo-alert > span small { color: #8a818d; font: 400 12px/1.4 Inter, Arial, sans-serif; }
+/* Demandbase campaign › Creatives */
+.dbcr-tile figcaption { display: grid; gap: 4px; }
+.dbcr-ctr { color: #6a6370; font: 400 12px/1.35 Inter, Arial, sans-serif; }
+.dbcr-ctr b { color: #262626; font-weight: 600; }
+.dbcr-note { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid #f1d8b2; border-radius: 12px; background: #fdf6ec; }
+.dbcr-note p { flex: 1; margin: 0; color: #5c5660; font: 400 13px/1.5 Inter, Arial, sans-serif; }
+.dbcr-note b { color: #262626; font-weight: 600; }
+.dbcd-table-wrap tbody th { text-transform: none !important; letter-spacing: 0 !important; font: 500 14px/1.3 Inter, Arial, sans-serif !important; color: #262626 !important; }
+.dbcd-table-wrap thead th { text-transform: none !important; letter-spacing: 0 !important; }

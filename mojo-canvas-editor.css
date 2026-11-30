@@ -810,3 +810,7 @@
 .mbj-card p.mbj-story .mbj-adlib.is-warn { text-decoration-color: #e0a854; }
 .mbj-card p.mbj-story .mbj-adlib.is-warn:hover { text-decoration-color: #b8792a; }
 .mbj-card p.mbj-story { -webkit-line-clamp: 4 !important; }
+/* Collapsed cards stay calm: plain two-tone sentence; ad-lib styling appears once the card is open. */
+.mbj-card details:not([open]) p.mbj-story .mbj-adlib { color: #3a3340; font-weight: 500; text-decoration: none; pointer-events: none; }
+.mbj-card details:not([open]) p.mbj-story .mbj-adlib.is-missing { padding: 0; border: 0; background: none; color: #9a5d14; }
+.mbj-card details:not([open]) p.mbj-story .mbj-adlib.is-warn { text-decoration: none; }

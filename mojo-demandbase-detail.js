@@ -158,15 +158,16 @@
       return;
     }
     if(tab === 'creatives') {
-      const shortName = name.replace(/^\d{4}-Q\d-/, '').replace(/[^A-Za-z0-9]+/g,'').slice(0,18) || 'Campaign';
-      const creativeRows = impressions ? [['Display',0.22,0.24],['Display',0.17,0.18],['Native',0.12,0.11]].map(([format,share,clickShare],index) => {const views=Math.round(impressions*share),visits=Math.round(clicks*clickShare);return [`${format}_${shortName}_v${index+1}`,money(spend*share),whole(views),whole(visits),views ? `${(visits/views*100).toFixed(3)}%` : '—'];}) : [];
-      const art = [
-        ['assets/acme-creative-handoff.svg','Make the handoff the easy part','Display'],
-        ['assets/acme-creative-buyers.svg','Every buyer. One flow.','Display'],
-        ['assets/acme-creative-momentum.svg','Keep momentum moving','Native']
-      ];
-      const gallery = creativeRows.length ? `<div class="dbcd-creative-gallery" aria-label="Creative previews">${art.map(([src,title,format],index) => `<figure class="dbcd-creative-tile"><img src="${src}" alt="Illustrative Acme Co ad: ${escape(title)}" ${index ? 'loading="lazy"' : ''}><figcaption><strong>${escape(title)}</strong><span>${format} · v${index+1}</span></figcaption></figure>`).join('')}</div>` : '';
-      body.innerHTML = `<section class="dbcd-view">${head('Creatives','Compare the ads carrying this campaign.')}${gallery}<div class="dbcd-panel dbcd-table-panel"><div class="dbcd-panel-head"><h3>Ad groups</h3><span>Preview</span></div>${creativeRows.length ? table(['Ad group','Spend','Impressions','Clicks','CTR'],creativeRows,`${name} creative preview`) : empty('Creative detail is not available yet','Connect ad group reporting to compare this campaign’s creatives.')}</div>${creativeRows.length ? '<p class="dbcd-footnote">Illustrative creative concepts and ad group split; creative files are not linked to this campaign export.</p>' : ''}</section>`;
+      const list = window.MojoCampaignAds ? window.MojoCampaignAds(name, {spend, impressions, clicks}) : [];
+      const pctf = v => `${(v * 100).toFixed(3)}%`;
+      const cards = list.map((a, i) => `<figure class="dbcd-creative-tile dbcr-tile"><img src="${a.img}" alt="Illustrative Acme Co ad: ${escape(a.headline)}" ${i ? 'loading="lazy"' : ''}><figcaption><strong>${escape(a.headline)}</strong><span>${a.format} · v${i + 1}</span><span class="dbcr-ctr"><b>${pctf(a.ctr)}</b> CTR · ${a.vsAvg >= 1 ? '+' : '−'}${Math.abs(Math.round((a.vsAvg - 1) * 100))}% vs campaign</span><em class="dbcr-status ${window.MojoCampaignAds.statusClass(a.status)}">${escape(a.status)}</em></figcaption></figure>`).join('');
+      const swap = list.find(a => a.status === 'Swap test candidate');
+      body.innerHTML = `<section class="dbcd-view">${head('Creatives','The ads in this campaign, each compared with the campaign’s own average.')}
+        ${swap ? `<div class="dbcr-note"><p><b>${escape(swap.headline)}</b> gets ${Math.round((1 - swap.vsAvg) * 100)}% fewer clicks per impression than this campaign’s average. Test a replacement against the same audience before calling it fatigue.</p><button type="button" class="mp-btn mp-btn-secondary" data-dbcr-swap>Test a replacement</button></div>` : ''}
+        ${list.length ? `<div class="dbcd-creative-gallery" aria-label="Ads in this campaign">${cards}</div>` : ''}
+        <div class="dbcd-panel dbcd-table-panel"><div class="dbcd-panel-head"><h3>Ad groups</h3><span>Campaign average CTR ${list.length ? pctf(list.avg) : '—'}</span></div>${list.length ? table(['Ad group','Spend','Impressions','Clicks','CTR','Status'], list.map(a => [a.id, money(a.spend), whole(a.impressions), whole(a.clicks), pctf(a.ctr), a.status]), `${name} ads`) : empty('Creative detail is not available yet','Connect ad group reporting to compare this campaign’s creatives.')}</div>
+        ${list.length ? '<p class="dbcd-footnote">Illustrative creative concepts and ad group split; creative files are not linked to this campaign export.</p>' : ''}</section>`;
+      body.querySelector('[data-dbcr-swap]')?.addEventListener('click', () => window.MojoOpenChat?.(`Draft a replacement for "${swap.headline}" in ${name}, tested against the same audience`, true));
     }
   }
   window.MojoDemandbaseDetail = {render};

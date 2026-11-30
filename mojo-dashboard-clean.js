@@ -461,6 +461,22 @@ document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => 
       overlap.append(legend);accountVisual.append(overlap);
     }
     comparePanel.append(accountVisual);
+    if(window.MojoCampaignAds){
+      const adSets=items.map(item=>{const r=window.MojoCampaignRecords?.get(item.name)||{};return [item,window.MojoCampaignAds(item.name,{spend:r.spent,impressions:r.impressions,clicks:r.clicks})];});
+      if(adSets.some(([,list])=>list.length)){
+        const adsSection=node('section','md-compare-ads');
+        adsSection.append(node('h3','','Ads'),node('p','',samePlatform?'Each ad is compared with its own campaign’s average, so the badges stay fair even when audiences differ.':'These campaigns run on different channels, so compare each ad with its own campaign, not with the other campaign’s ads.'));
+        const cols=node('div','md-compare-ad-cols');cols.style.setProperty('--compare-count',items.length);
+        adSets.forEach(([item,list])=>{
+          const col=node('div','md-compare-ad-col');col.append(node('strong','md-compare-ad-name',item.name.replace(/^2026-Q4-/,'')));
+          if(!list.length){col.append(node('p','md-compare-ad-empty','No ad-level data for this campaign yet.'));cols.append(col);return;}
+          list.forEach(ad=>{const card=node('div','md-compare-ad');const img=node('img');img.src=ad.img;img.alt='';img.loading='lazy';const info=node('div');info.append(node('b','',ad.headline),node('span','',`${(ad.ctr*100).toFixed(3)}% CTR · ${ad.vsAvg>=1?'+':'−'}${Math.abs(Math.round((ad.vsAvg-1)*100))}% vs campaign`),node('em',`md-ad-status ${window.MojoCampaignAds.statusClass(ad.status)}`,ad.status));card.append(img,info);col.append(card);});
+          const link=node('a','md-compare-ad-link','Open its ads →');link.href=`#campaign=${encodeURIComponent(item.name)}&tab=creatives`;col.append(link);
+          cols.append(col);
+        });
+        adsSection.append(cols);comparePanel.append(adsSection);
+      }
+    }
     const accountGap=node('div','md-compare-gap');accountGap.append(node('strong','','Buying-group roles'),node('p','','Person-level role coverage needs a joined contact record before it can be compared across campaigns.'));comparePanel.append(accountGap);
     comparePanel.append(node('p','md-compare-data-health',`Data health · ${samePlatform?'Delivery measures use one platform.':'Cross-platform view uses only portable measures.'} Campaign account joins and opportunity attribution are unavailable. Missing rows are hidden until their sources are connected.`));
     comparePanel.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
