@@ -124,3 +124,11 @@
 @media (max-width: 900px) { .mrc-kpis { grid-template-columns: 1fr 1fr; } .mrc-kpi:nth-child(3) { border-left: 0; } .mrc-kpi { border-top: 1px solid #f0ecf2; } .mrc-side-head { flex-direction: column; } }
 .mrc-overview .mrc-table tbody th, .mrc-overview .mrc-table tbody td { border-bottom: 1px solid #f2eff4 !important; background-clip: padding-box; }
 .mrc-overview .mrc-table thead th { letter-spacing: 0 !important; text-transform: none !important; }
+/* Account line on each channel card (Q4, same numbers as Impact) */
+.mrc-accounts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 16px 0 0; padding: 11px 14px; border: 1px solid #f0ecf2; border-radius: 10px; background: #fcfbfd; font: 400 13px/1.3 Inter, Arial, sans-serif; }
+.mrc-accounts-label { color: #6a6a6a; font-weight: 500; }
+.mrc-accounts-nums { display: inline-flex; flex-wrap: wrap; gap: 6px 16px; color: #5c5660; }
+.mrc-accounts-nums b { color: #262626; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mrc-accounts-nums .has-tip { text-decoration: underline dotted #b9b1bd; text-underline-offset: 3px; cursor: help; }
+.mrc-accounts a { margin-left: auto; color: #5b3fa0; font-weight: 500; text-decoration: none; }
+.mrc-accounts a:hover { text-decoration: underline; text-underline-offset: 3px; }

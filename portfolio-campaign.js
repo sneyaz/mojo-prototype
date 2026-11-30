@@ -76,11 +76,11 @@ document.addEventListener('DOMContentLoaded', () => {
   showAllButton.addEventListener('click',()=>{
     [...tbody.rows].forEach(row=>row.hidden=false);
     showAllButton.hidden=true;
-    portfolio.querySelector('#ia-match-count').textContent=`${tbody.rows.length} named campaigns available.`;
+    const matchCount0=portfolio.querySelector('#ia-match-count');if(matchCount0)matchCount0.textContent=`${tbody.rows.length} named campaigns available.`;
   });
   const renderDirectory=()=>{
-    const platform=portfolio.querySelector('#ia-platform').value;
-    const query=portfolio.querySelector('#ia-search').value.trim().toLowerCase();
+    const platform=portfolio.querySelector('#ia-platform')?.value||'all';
+    const query=(portfolio.querySelector('#ia-search')?.value||'').trim().toLowerCase();
     let count=[...tbody.rows].length;
     for(const [name,r] of records){
       if(curated.has(name))continue;
@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
     [...tbody.rows].forEach((row,index)=>row.hidden=compact&&index>=10);
     showAllButton.hidden=!compact;
     showAllButton.textContent=`Show all ${count} named campaigns ↓`;
-    portfolio.querySelector('#ia-match-count').textContent=`${count} named campaigns available.`;
+    const matchCount=portfolio.querySelector('#ia-match-count');if(matchCount)matchCount.textContent=`${count} named campaigns available.`;
   };
   const linkRows=()=>{
     [...tbody?.rows||[]].forEach(row=>{
@@ -216,7 +216,17 @@ document.addEventListener('DOMContentLoaded', () => {
       ].filter(([,count])=>count);
       const paths=sampleAccountPaths.filter(([,campaign])=>campaign===name);
       const pathTable=paths.length?`<section class="ia-campaign-performance-block"><h3>Example account paths</h3><p>Illustrative scenario records for this campaign. An impression before an opportunity shows timing, not lift or attribution.</p><div class="ia-campaign-table-scroll"><table class="ia-campaign-performance-table ia-campaign-account-table"><caption>Example account paths for ${esc(name)}</caption><thead><tr><th scope="col">Account</th><th scope="col">First impression</th><th scope="col">Opportunity created</th><th scope="col">Spend</th><th scope="col">Impressions</th><th scope="col">Clicks</th></tr></thead><tbody>${paths.map(([account,,impression,opportunity,spend,impressions,clicks])=>`<tr><th scope="row">${esc(account)}</th><td>${esc(impression)}</td><td>${esc(opportunity)}</td><td>${money(spend)}</td><td>${whole(impressions)}</td><td>${whole(clicks)}</td></tr>`).join('')}</tbody></table></div></section>`:'';
-      body.innerHTML=`<div class="ia-campaign-performance-heading"><div><span class="ia-campaign-label">CAMPAIGN ACCOUNTS</span><h2>Accounts</h2></div><span>${esc(record.platform)}</span></div>${accountMetrics.length?`<p class="ia-campaign-intro">Account totals reported for ${esc(name)}.</p><dl class="ia-campaign-metrics">${accountMetrics.map(([label,count])=>value(label,count)).join('')}</dl>`:''}${pathTable}<section class="ia-campaign-empty"><h3>${paths.length?'Connect the source account records':'Account-level detail'}</h3><p>${paths.length?'The example rows above are separate from the reported campaign totals. Link exposure and CRM records by account ID before claiming pipeline impact.':accountMetrics.length?'The supplied campaign data includes account totals, but no list of named accounts linked to this campaign.':'The supplied data does not link named account rows or account totals to this campaign.'}</p></section>`;
+      const acct=window.MojoCampaignAccounts?.[name];
+      if(acct&&!accountMetrics.length&&!paths.length){
+        const stat=(label,v,t)=>`<div class="mca-stat"><dt>${esc(label)}${t?`<span class="mca-i" tabindex="0" data-tip="${esc(t)}" aria-label="${esc(t)}">i</span>`:''}</dt><dd>${esc(v)}</dd></div>`;
+        body.innerHTML=`<div class="ia-campaign-performance-heading"><div><span class="ia-campaign-label">CAMPAIGN ACCOUNTS</span><h2>Accounts</h2></div><span>${esc(record.platform)} · Q4</span></div>
+          <section class="mca"><div class="mca-target"><h3>Who it targets</h3><ul>${acct.targets.map(([k,v,href])=>`<li><span>${esc(k)}</span>${href?`<a href="${esc(href)}">${esc(v)}</a>`:`<b>${esc(v)}</b>`}</li>`).join('')}</ul></div>
+          <dl class="mca-stats">${acct.stats.map(([l,v,t])=>stat(l,v,t)).join('')}</dl>
+          <div class="mca-top"><div class="mca-top-head"><h3>Top engaged accounts</h3><a href="${esc(acct.listHref)}">See all accounts in the audience →</a></div>
+          <div class="ia-campaign-table-scroll"><table class="mca-table" data-pagination-managed="true"><thead><tr><th>Account</th><th>Buyer roles engaged</th><th>Last engaged</th><th>Stage</th><th>Opportunity</th></tr></thead><tbody>${acct.top.map(([a,roles,last,stage,opp])=>`<tr><th scope="row">${esc(a)}</th><td><span class="mca-roles">${[0,1,2,3,4].map(i=>`<i class="${i<roles?'on':''}"></i>`).join('')}</span>${roles} of 5</td><td>${esc(last)}</td><td>${esc(stage)}</td><td>${opp?`<b>${esc(opp)}</b>`:'<span class="mca-muted">None yet</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+          <p class="mca-foot">${esc(acct.note)} An ad seen before an opportunity opened is context, not proof the ad caused it.</p></section>`;
+      }
+      else body.innerHTML=`<div class="ia-campaign-performance-heading"><div><span class="ia-campaign-label">CAMPAIGN ACCOUNTS</span><h2>Accounts</h2></div><span>${esc(record.platform)}</span></div>${accountMetrics.length?`<p class="ia-campaign-intro">Account totals reported for ${esc(name)}.</p><dl class="ia-campaign-metrics">${accountMetrics.map(([label,count])=>value(label,count)).join('')}</dl>`:''}${pathTable}<section class="ia-campaign-empty"><h3>${paths.length?'Connect the source account records':'Account-level detail'}</h3><p>${paths.length?'The example rows above are separate from the reported campaign totals. Link exposure and CRM records by account ID before claiming pipeline impact.':accountMetrics.length?'The supplied campaign data includes account totals, but no list of named accounts linked to this campaign.':'The supplied data does not link named account rows or account totals to this campaign.'}</p></section>`;
     }
     if(tab==='evidence'){
       const performanceSummary=record.flightEnd&&record.pacing

@@ -161,7 +161,7 @@
     tablist.className='mf-dashboard-tabs';
     tablist.setAttribute('role','tablist');
     tablist.setAttribute('aria-label','Dashboard views');
-    tablist.innerHTML='<button type="button" role="tab" id="mf-tab-quarterly" data-dashboard-tab="quarterly" aria-controls="ia-panel-quarterly">Quarterly Review</button><button type="button" role="tab" id="mf-tab-goals" data-dashboard-tab="goals" aria-controls="ia-panel-goals">Initiatives</button><button type="button" role="tab" id="mf-tab-channels" data-dashboard-tab="channels" aria-controls="ia-panel-channels">Channels</button><button type="button" role="tab" id="mf-tab-campaigns" data-dashboard-tab="campaigns" aria-controls="ia-panel-campaigns">Campaigns</button><button type="button" role="tab" id="mf-tab-accounts" data-dashboard-tab="accounts" aria-controls="ia-panel-accounts">Accounts</button><button type="button" role="tab" id="mf-tab-creative" data-dashboard-tab="creative" aria-controls="ia-panel-creative">Creatives</button><button type="button" class="mf-report-add" aria-label="Create your own custom report" data-tooltip="Create your own custom report"><span class="mf-report-add-icon" aria-hidden="true"></span></button>';
+    tablist.innerHTML='<button type="button" role="tab" id="mf-tab-quarterly" data-dashboard-tab="quarterly" aria-controls="ia-panel-quarterly">Quarterly Review</button><button type="button" role="tab" id="mf-tab-goals" data-dashboard-tab="goals" aria-controls="ia-panel-goals">Initiatives</button><button type="button" role="tab" id="mf-tab-impact" data-dashboard-tab="impact" aria-controls="ia-panel-impact">Impact</button><button type="button" role="tab" id="mf-tab-channels" data-dashboard-tab="channels" aria-controls="ia-panel-channels">Channels</button><button type="button" role="tab" id="mf-tab-campaigns" data-dashboard-tab="campaigns" aria-controls="ia-panel-campaigns">Campaigns</button><button type="button" role="tab" id="mf-tab-creative" data-dashboard-tab="creative" aria-controls="ia-panel-creative">Creatives</button><button type="button" class="mf-report-add" aria-label="Create your own custom report" data-tooltip="Create your own custom report"><span class="mf-report-add-icon" aria-hidden="true"></span></button>';
     const addReport=tablist.querySelector('.mf-report-add');
     addReport.addEventListener('click',()=>window.MojoOpenChat?.('Help me create a custom report about ',true));
     const toolbar=document.createElement('div');
@@ -213,8 +213,8 @@
       root.classList.toggle('mf-accounts-lens',lens?.value==='accounts'&&!campaignDetail);
       root.classList.toggle('mf-goals-lens',lens?.value==='goals'&&!campaignDetail);
       root.classList.toggle('mf-channels-lens',lens?.value==='channels'&&!campaignDetail);
-      root.classList.toggle('mf-quarterly-lens',lens?.value==='quarterly'&&!campaignDetail);
-      for(const name of ['campaigns','accounts','creative','goals','channels','quarterly']){
+      root.classList.toggle('mf-quarterly-lens',lens?.value==='quarterly'&&!campaignDetail);root.classList.toggle('mf-impact-lens',lens?.value==='impact'&&!campaignDetail);
+      for(const name of ['campaigns','accounts','impact','creative','goals','channels','quarterly']){
         const panel=root.querySelector('#ia-panel-'+name);
         if(panel)panel.hidden=lens?.value!==name;
       }
@@ -242,8 +242,8 @@
     lens?.addEventListener('change',sync);
     const syncFromHash=()=>{
       const hash=location.hash.slice(1);
-      const value=hash==='creatives'?'creative':hash==='quarterly-review'?'quarterly':hash;
-      if(['campaigns','accounts','creative','goals','channels','quarterly'].includes(value)&&lens?.value!==value){
+      const value=hash==='creatives'?'creative':hash==='quarterly-review'?'quarterly':hash==='accounts'?'impact':hash;
+      if(['campaigns','impact','creative','goals','channels','quarterly'].includes(value)&&lens?.value!==value){
         lens.value=value;
         lens.dispatchEvent(new Event('input',{bubbles:true}));
         lens.dispatchEvent(new Event('change',{bubbles:true}));
