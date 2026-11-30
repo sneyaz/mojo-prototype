@@ -58,7 +58,7 @@
         const pages = Math.max(1, Math.ceil(shown.length / PER)); state.page = Math.min(state.page, pages);
         const start = (state.page - 1) * PER, list = shown.slice(start, start + PER);
         host.querySelector('[data-dba-segs]').innerHTML = SEGS.map(([id, label, fn]) => `<button type="button" class="${state.seg === id ? 'is-on' : ''}" data-dba-seg="${id}" aria-pressed="${state.seg === id}"><strong>${whole(rows.filter(fn).length)}</strong><span>${escape(label)}</span></button>`).join('');
-        host.querySelector('[data-dba-rows]').innerHTML = list.length ? list.map(r => `<tr><th scope="row">${escape(r.name)}</th><td>${escape(r.stage)}</td><td class="num">${whole(r.impressions)}</td><td class="num">${r.clicks ? whole(r.clicks) : '<span class="dba-zero">0</span>'}</td><td class="num">${r.visits ? whole(r.visits) : '<span class="dba-zero">0</span>'}</td><td>${r.lifted ? '<span class="dba-lift">Lifted</span>' : '<span class="dba-zero">—</span>'}</td></tr>`).join('') : `<tr><td colspan="6" class="dba-empty">No accounts match.</td></tr>`;
+        host.querySelector('[data-dba-rows]').innerHTML = list.length ? list.map(r => `<tr><th scope="row"><span class="acct-name">${(window.MojoAcctLogo?window.MojoAcctLogo(r.name):'')}${escape(r.name)}</span></th><td>${escape(r.stage)}</td><td class="num">${whole(r.impressions)}</td><td class="num">${r.clicks ? whole(r.clicks) : '<span class="dba-zero">0</span>'}</td><td class="num">${r.visits ? whole(r.visits) : '<span class="dba-zero">0</span>'}</td><td>${r.lifted ? '<span class="dba-lift">Lifted</span>' : '<span class="dba-zero">—</span>'}</td></tr>`).join('') : `<tr><td colspan="6" class="dba-empty">No accounts match.</td></tr>`;
         const nums = [...new Set([1, pages, state.page - 1, state.page, state.page + 1].filter(n => n >= 1 && n <= pages))].sort((x, y) => x - y);
         let prev = 0; const btns = [];
         nums.forEach(n => { if (n - prev > 1) btns.push('<span class="dba-gap">…</span>'); btns.push(`<button type="button" data-dba-page="${n}" class="${n === state.page ? 'is-on' : ''}">${n}</button>`); prev = n; });
@@ -110,9 +110,6 @@
               <dl class="dbo-delivery"><div><dt>Impressions</dt><dd>${impressions ? whole(impressions) : '—'}</dd></div><div><dt>Ad clicks</dt><dd>${clicks ? whole(clicks) : '—'}</dd></div><div><dt>CTR</dt><dd>${escape(ctr)}</dd></div></dl>
               <div data-dbo-chart>${impressions ? chart(impressions, 'Impressions') : empty('No delivery yet', 'Impressions show here once the campaign serves.')}</div>
               <p class="dbcd-footnote">Illustrative weekly shape based on the campaign total.</p></div>
-            <div class="dbo-card"><h3>Make a change</h3><p class="dbo-help">Pausing is yours to do any time. Anything that changes the budget, dates, audience or ads needs your approval first, and Mojo says exactly what will change.</p>
-              <div class="dbo-actions">${[['Pause','Pause'],['Add budget','Add $5,000 to'],['Extend two weeks','Extend by two weeks'],['Swap in new ads','Swap in new ads for']].map(([label, verb]) => `<button type="button" class="mp-btn mp-btn-secondary" data-dbo-ask="${escape(verb)} ${escape(name)}">${escape(label)}</button>`).join('')}</div>
-              <form class="dbo-ask" data-dbo-form><input type="text" placeholder="Ask Mojo: why is reach flat? which accounts are warming up?" aria-label="Ask Mojo about this campaign"><button type="submit" class="mp-btn">Ask</button></form></div>
           </div>
           <div class="dbo-col">
             <div class="dbo-card"><h3>What Mojo changed</h3><ol class="dbo-log">${log.map(([d, t]) => `<li><span>${escape(d)}</span><p>${escape(t)}</p></li>`).join('')}</ol>

@@ -133,7 +133,7 @@
         <th>Next step</th></tr></thead>
         <tbody>${rows.map(a => `<tr data-aac-row="${a.id}" class="${view.open === a.id ? 'is-open' : ''} ${isExcluded(a) ? 'is-excluded' : ''}">
           <td class="aac-check"><input type="checkbox" data-aac-pick="${a.id}" ${view.selected.has(a.id) ? 'checked' : ''} aria-label="Select ${esc(a.name)}"></td>
-          <th scope="row"><button type="button" class="aac-name" data-aac-toggle="${a.id}" aria-expanded="${view.open === a.id}">${esc(a.name)}<span class="aac-chev" aria-hidden="true">›</span></button><small>${esc(a.industry)} · ${esc(a.size)} employees</small></th>
+          <th scope="row"><button type="button" class="aac-name" data-aac-toggle="${a.id}" aria-expanded="${view.open === a.id}">${(window.MojoAcctLogo?window.MojoAcctLogo(a.name):'')}${esc(a.name)}<span class="aac-chev" aria-hidden="true">›</span></button><small>${esc(a.industry)} · ${esc(a.size)} employees</small></th>
           <td class="aac-nowrap">${intentHtml(a)}</td>
           <td class="aac-nowrap">${rolesHtml(a)}</td>
           <td class="aac-nowrap">${engagementHtml(a)}</td>

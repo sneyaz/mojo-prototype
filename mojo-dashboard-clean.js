@@ -413,75 +413,44 @@ document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => 
     const items=names.map(compareRecord),samePlatform=items.every(item=>item.platform===items[0].platform);
     overview.classList.add('md-comparing');compareBar.hidden=true;comparePanel.hidden=false;comparePanel.replaceChildren();
     if(writeUrl)history.pushState(null,'',`#compare=${names.map(encodeURIComponent).join(',')}`);
-    const back=node('button','md-compare-back','← All campaigns');back.type='button';back.addEventListener('click',exitFocusedComparison);comparePanel.append(back);
-    const head=node('div','md-compare-head'),title=node('div');title.append(node('span','md-platform-kicker','CAMPAIGN COMPARISON'),node('h2','',`Compare ${items.length} campaigns`));head.append(title);
-    const utilities=node('div','md-compare-utilities');
-    const addCanvas=node('button','md-compare-close','Add to canvas');addCanvas.type='button';addCanvas.addEventListener('click',()=>{const saved={names,createdAt:new Date().toISOString()};localStorage.setItem('mojo-canvas-campaign-comparison-v1',JSON.stringify(saved));showSavedComparison(names);addCanvas.textContent='Added to canvas';});
-    const share=node('button','md-compare-close','Share');share.type='button';share.addEventListener('click',()=>document.dispatchEvent(new CustomEvent('mojo:open-share',{detail:{url:location.href}})));
-    utilities.append(addCanvas,share);head.append(utilities);comparePanel.append(head);
-    const chips=node('div','md-compare-chips');items.forEach(item=>{const chip=node('button','md-compare-chip',`${item.name} ×`);chip.type='button';chip.setAttribute('aria-label',`Remove ${item.name} from comparison`);chip.addEventListener('click',()=>renderFocusedComparison(names.filter(name=>name!==item.name)));chips.append(chip);});
-    if(names.length<4){const add=node('select','md-compare-add');add.setAttribute('aria-label','Add campaign to comparison');add.append(node('option','','+ Add campaign'));for(const row of channelRows.filter(row=>!names.includes(row.name))){const option=node('option','',row.name);option.value=row.name;add.append(option);}add.addEventListener('change',()=>{if(add.value)renderFocusedComparison([...names,add.value]);});chips.append(add);}comparePanel.append(chips);
-    const read=node('div','md-compare-read');read.append(node('strong','','Next step'));
-    const withRemaining=items.every(item=>item.remaining&&item.budget);
-    const withAccountClicks=items.every(item=>item.engaged&&item.spend);
-    let finding='Compare the available delivery measures, then connect account and CRM outcomes before reallocating spend.';
-    if(withRemaining){const remaining=items.reduce((sum,item)=>sum+item.remaining,0);finding=`These ended flights had ${money(remaining)} remaining at the snapshot. Confirm final spend before reallocating; compare conversion events in the same window.`;}
-    else if(withAccountClicks){const ranked=[...items].sort((a,b)=>a.spend/a.engaged-b.spend/b.engaged);finding=`${ranked[0].name} had the lowest cost per clicked account (${money(ranked[0].spend/ranked[0].engaged)}). Test whether that advantage holds for the same audience and window before scaling.`;}
-    read.append(node('p','',finding));const draft=node('button','md-compare-action','Draft review task');draft.type='button';draft.addEventListener('click',()=>{localStorage.setItem('mojo-campaign-comparison-task-v1',JSON.stringify({names,finding,createdAt:new Date().toISOString()}));draft.textContent='Review task saved';draft.disabled=true;});read.append(draft,node('small','','Confidence: medium · campaign-level CRM attribution unavailable'));comparePanel.append(read);
-    if(samePlatform){const common=[];if(items.every(item=>item.budget&&item.budget===items[0].budget))common.push(`${money(items[0].budget)} budget`);common.push(items[0].platform);if(common.length)comparePanel.append(node('p','md-compare-common',`Same for all: ${common.join(' · ')}`));}
-    const metric=(label,selector,format='number')=>{const values=items.map(selector);if(values.some(value=>!value||value==='—'))return null;return {label,values,format};};
-    const sections=[['Delivery',[metric('Spend',item=>item.spend,'money'),metric('Budget used',item=>number(item.pacing),'percent'),samePlatform?metric('Ad clicks',item=>item.clicks):null,samePlatform?metric('CTR',item=>number(item.ctr),'ctr'):null,samePlatform?metric('Cost per click',item=>item.clicks?item.spend/item.clicks:0,'money'):null]],['Accounts',[metric('Accounts reached',item=>item.reached),metric('Accounts clicked',item=>item.engaged),metric('Cost per clicked account',item=>item.engaged?item.spend/item.engaged:0,'money')]]];
-    const formatValue=(value,format)=>format==='money'?money(value):format==='percent'?`${value}%`:format==='ctr'?`${value.toFixed(3)}%`:Math.round(value).toLocaleString('en-US');
-    sections.forEach(([label,rows])=>{const available=rows.filter(Boolean);if(!available.length)return;const section=node('section','md-compare-section');section.append(node('h3','',label));const grid=node('div','md-compare-diff-grid');grid.style.setProperty('--compare-count',items.length);grid.append(node('strong','','Measure'));items.forEach(item=>grid.append(node('strong','',item.name)));grid.append(node('strong','','Difference'));available.forEach(row=>{grid.append(node('span','',row.label));const max=Math.max(...row.values),min=Math.min(...row.values);row.values.forEach(value=>{const cell=node('span','md-compare-visual');cell.append(node('b','',formatValue(value,row.format)));const track=node('i','');track.style.setProperty('--bar-width',`${Math.max(5,value/max*100)}%`);cell.append(track);grid.append(cell);});const direction=row.label.startsWith('Cost')?'lower':'higher',index=row.label.startsWith('Cost')?row.values.indexOf(min):row.values.indexOf(max),shortName=items[index].name.replace(/^2026-Q4-/,'');grid.append(node('span','md-compare-delta',max===min?'≈ same':`${formatValue(max-min,row.format)} ${direction} · ${shortName}`));});section.append(grid);comparePanel.append(section);});
-    const accountVisual=node('section','md-account-visual');
-    accountVisual.append(node('h3','','Account reach → response'),node('p','','Clicked accounts within reached accounts, shown on one common scale.'));
-    const bars=node('div','md-account-journeys');
-    const maxReached=Math.max(...items.map(item=>item.reached),1);
-    items.forEach(item=>{
-      const line=node('div','md-account-journey');
-      line.append(node('strong','',item.name.replace(/^2026-Q4-/,'')));
-      if(item.reached&&item.engaged){
-        const track=node('div','md-account-journey-track');track.style.width=`${Math.max(8,item.reached/maxReached*100)}%`;
-        const clicked=node('span','md-account-journey-clicked');clicked.style.width=`${Math.min(100,item.engaged/item.reached*100)}%`;track.append(clicked);
-        line.append(track,node('small','',`${item.engaged.toLocaleString('en-US')} clicked / ${item.reached.toLocaleString('en-US')} reached · ${Math.round(item.engaged/item.reached*100)}%`));
-      }else line.append(node('span','md-account-journey-empty','Account join needed'));
-      bars.append(line);
-    });
-    accountVisual.append(bars,node('p','md-account-legend','■ Accounts clicked   ▫ Reached, no click recorded'));
-    if(items.length===2&&items.every(item=>item.reached)){
-      const shared=Math.round(Math.min(...items.map(item=>item.reached))*.38);
-      const leftOnly=items[0].reached-shared,rightOnly=items[1].reached-shared,total=leftOnly+shared+rightOnly;
-      const overlap=node('div','md-account-overlap');
-      overlap.append(node('strong','','Shared and unique reach · illustrative sample'),node('p','','A modeled account join for this prototype; replace these values with matched account IDs before making a budget decision.'));
-      const stack=node('div','md-account-overlap-stack');
-      [[leftOnly,'first'],[shared,'shared'],[rightOnly,'second']].forEach(([value,kind])=>{const segment=node('span',`md-account-overlap-${kind}`,value.toLocaleString('en-US'));segment.style.width=`${value/total*100}%`;stack.append(segment);});
-      overlap.append(stack);
-      const legend=node('div','md-account-overlap-legend');
-      [[leftOnly,`${items[0].name.replace(/^2026-Q4-/,'')} only`],[shared,'Both campaigns'],[rightOnly,`${items[1].name.replace(/^2026-Q4-/,'')} only`]].forEach(([value,label])=>legend.append(node('span','',`${value.toLocaleString('en-US')} ${label}`)));
-      overlap.append(legend);accountVisual.append(overlap);
-    }
-    comparePanel.append(accountVisual);
-    if(window.MojoCampaignAds){
-      const adSets=items.map(item=>{const r=window.MojoCampaignRecords?.get(item.name)||{};return [item,window.MojoCampaignAds(item.name,{spend:r.spent,impressions:r.impressions,clicks:r.clicks})];});
-      if(adSets.some(([,list])=>list.length)){
-        const adsSection=node('section','md-compare-ads');
-        adsSection.append(node('h3','','Ads'),node('p','',samePlatform?'Each ad is compared with its own campaign’s average, so the badges stay fair even when audiences differ.':'These campaigns run on different channels, so compare each ad with its own campaign, not with the other campaign’s ads.'));
-        const cols=node('div','md-compare-ad-cols');cols.style.setProperty('--compare-count',items.length);
-        adSets.forEach(([item,list])=>{
-          const col=node('div','md-compare-ad-col');col.append(node('strong','md-compare-ad-name',item.name.replace(/^2026-Q4-/,'')));
-          if(!list.length){col.append(node('p','md-compare-ad-empty','No ad-level data for this campaign yet.'));cols.append(col);return;}
-          list.forEach(ad=>{const card=node('div','md-compare-ad');const img=node('img');img.src=ad.img;img.alt='';img.loading='lazy';const info=node('div');info.append(node('b','',ad.headline),node('span','',`${(ad.ctr*100).toFixed(3)}% CTR · ${ad.vsAvg>=1?'+':'−'}${Math.abs(Math.round((ad.vsAvg-1)*100))}% vs campaign`),node('em',`md-ad-status ${window.MojoCampaignAds.statusClass(ad.status)}`,ad.status));card.append(img,info);col.append(card);});
-          const link=node('a','md-compare-ad-link','Open its ads →');link.href=`#campaign=${encodeURIComponent(item.name)}&tab=creatives`;col.append(link);
-          cols.append(col);
-        });
-        adsSection.append(cols);comparePanel.append(adsSection);
-      }
-    }
-    const accountGap=node('div','md-compare-gap');accountGap.append(node('strong','','Buying-group roles'),node('p','','Person-level role coverage needs a joined contact record before it can be compared across campaigns.'));comparePanel.append(accountGap);
-    comparePanel.append(node('p','md-compare-data-health',`Data health · ${samePlatform?'Delivery measures use one platform.':'Cross-platform view uses only portable measures.'} Campaign account joins and opportunity attribution are unavailable. Missing rows are hidden until their sources are connected.`));
+    const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const LOGO={'Demandbase Ads':'assets/demandbase.png','LinkedIn Ads':'assets/linkedin.png','Google Ads':'assets/google-ads.svg'};
+    const short=n=>n.replace(/^2026-Q4-/,'');
+    const cols=items.map(item=>{const r=records.get(item.name)||{};const ads=window.MojoCampaignAds?window.MojoCampaignAds(item.name,{spend:r.spent,impressions:r.impressions,clicks:r.clicks}):[];return {...item,clickRate:item.reached&&item.engaged?item.engaged/item.reached:0,ctrNum:number(item.ctr)/100||0,used:number(item.pacing),ads};});
+    /* One-line takeaway */
+    const bySpend=[...cols].sort((x,y)=>y.spend-x.spend);
+    let takeaway=bySpend[0].spend&&bySpend[1].spend?`${short(bySpend[0].name)} spent ${money(bySpend[0].spend-bySpend[1].spend)} more than ${short(bySpend[1].name)}.`:'';
+    const withAccounts=cols.filter(c=>c.clickRate),without=cols.filter(c=>!c.clickRate);
+    if(withAccounts.length>=2){const best=withAccounts.reduce((x,y)=>y.clickRate>x.clickRate?y:x);takeaway+=` ${short(best.name)} turned the most reached accounts into clicks (${Math.round(best.clickRate*100)}%).`;}
+    if(without.length)takeaway+=` ${without.map(c=>short(c.name)).join(' and ')} ${without.length>1?'don’t':'doesn’t'} report accounts, so compare budget and spend there.`;
+    if(!samePlatform)takeaway+=' These run on different channels, so CTR isn’t compared.';
+    /* Rows: [label, getter, format, higherIsBetter|null, needsSamePlatform] */
+    const fmt=(v,f)=>!v?'—':f==='money'?money(v):f==='pct0'?`${Math.round(v*100)}%`:f==='ctr'?`${(v*100).toFixed(3)}%`:f==='used'?`${v}%`:Math.round(v).toLocaleString('en-US');
+    const groups=[
+      ['Delivery',[['Spend',c=>c.spend,'money',null],['Budget used',c=>c.used,'used',null],['Impressions',c=>c.impressions,'num',true,true],['Ad clicks',c=>c.clicks,'num',true,true],['CTR',c=>c.ctrNum,'ctr',true,true]]],
+      ['Accounts',[['Accounts reached',c=>c.reached,'num',true],['Accounts that clicked',c=>c.engaged,'num',true],['Click rate',c=>c.clickRate,'pct0',true]]]
+    ];
+    const cell=(c,row)=>{const [label,get,f,better,platformOnly]=row;const v=get(c);const vals=cols.map(get).filter(Boolean);const comparable=better&&vals.length>=2&&(!platformOnly||samePlatform);const best=comparable&&v&&v===Math.max(...vals);const missing=!v?` title="${esc(c.platform)} doesn’t report this here"`:'';const bar=f==='pct0'&&v?`<i class="mcx-bar"><b style="width:${Math.round(v*100)}%"></b></i>`:'';return `<div class="mcx-cell${best?' is-best':''}${!v?' is-empty':''}"${missing}><span>${fmt(v,f)}</span>${best?'<em>Best</em>':''}${bar}</div>`;};
+    const head=`<div class="mcx-label"></div>${cols.map(c=>`<div class="mcx-col-head"><div class="mcx-col-name"><img src="${LOGO[c.platform]||LOGO['Demandbase Ads']}" alt=""><a href="#campaign=${encodeURIComponent(c.name)}">${esc(short(c.name))}</a></div><small>${esc(c.platform)}</small>${cols.length>2?`<button type="button" class="mcx-remove" data-mcx-remove="${esc(c.name)}" aria-label="Remove ${esc(c.name)} from comparison">Remove</button>`:''}</div>`).join('')}`;
+    const body=groups.map(([g,rows])=>{const shown=rows.filter(row=>cols.some(c=>row[1](c)));if(!shown.length)return '';return `<div class="mcx-group">${esc(g)}</div>`+shown.map(row=>`<div class="mcx-label">${esc(row[0])}</div>${cols.map(c=>cell(c,row)).join('')}`).join('');}).join('');
+    const adsRow=cols.some(c=>c.ads.length)?`<div class="mcx-group">Ads <span>each ad vs its own campaign</span></div><div class="mcx-label">Ads</div>${cols.map(c=>`<div class="mcx-cell mcx-ads">${c.ads.length?c.ads.map(ad=>`<a class="mcx-ad" href="#campaign=${encodeURIComponent(c.name)}&tab=creatives" title="${esc(ad.headline)}"><img src="${ad.img}" alt=""><span><b>${esc(ad.headline)}</b><em class="md-ad-status ${window.MojoCampaignAds.statusClass(ad.status)}">${esc(ad.status)}</em></span></a>`).join(''):'<span class="mcx-none">No ad-level data yet</span>'}</div>`).join('')}`:'';
+    const options=channelRows.filter(row=>!names.includes(row.name)).map(row=>`<option value="${esc(row.name)}">${esc(row.name)}</option>`).join('');
+    comparePanel.innerHTML=`<div class="mcx">
+      <div class="mcx-top"><button type="button" class="mcx-back">← All campaigns</button><div class="mcx-actions">${names.length<4?`<select class="mcx-add" aria-label="Add a campaign to this comparison"><option value="">+ Add campaign</option>${options}</select>`:''}<button type="button" class="mp-btn mp-btn-secondary" data-mcx-canvas>Add to canvas</button><button type="button" class="mp-btn mp-btn-secondary" data-mcx-share>Share</button></div></div>
+      <h2 class="mcx-title">Comparing ${cols.length} campaigns</h2>
+      <p class="mcx-takeaway">${esc(takeaway.trim())} <a href="#" data-mcx-ask>Ask Mojo about this →</a></p>
+      <div class="mcx-grid" style="--mcx-n:${cols.length}">${head}${body}${adsRow}</div>
+      <p class="mcx-foot">${samePlatform?'All on one platform, so delivery measures line up.':'Different platforms: only measures that mean the same thing on each are compared.'} “Best” marks the strongest value in a row only when the numbers are comparable. Opportunity attribution isn’t connected for these campaigns.</p>
+    </div>`;
+    comparePanel.querySelector('.mcx-back').addEventListener('click',exitFocusedComparison);
+    comparePanel.querySelectorAll('[data-mcx-remove]').forEach(btn=>btn.addEventListener('click',()=>renderFocusedComparison(names.filter(n=>n!==btn.dataset.mcxRemove))));
+    comparePanel.querySelector('.mcx-add')?.addEventListener('change',e=>{if(e.target.value)renderFocusedComparison([...names,e.target.value]);});
+    comparePanel.querySelector('[data-mcx-canvas]').addEventListener('click',e=>{localStorage.setItem('mojo-canvas-campaign-comparison-v1',JSON.stringify({names,createdAt:new Date().toISOString()}));showSavedComparison(names);e.target.textContent='Added to canvas';});
+    comparePanel.querySelector('[data-mcx-share]').addEventListener('click',()=>document.dispatchEvent(new CustomEvent('mojo:open-share',{detail:{url:location.href}})));
+    comparePanel.querySelector('[data-mcx-ask]').addEventListener('click',e=>{e.preventDefault();window.MojoOpenChat?.(`Compare ${names.join(', ')} and tell me what to change`,true);});
     comparePanel.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
   };
-  const updateCompareBar=()=>{const count=compareSelection.size;compareBar.hidden=count===0;compareCount.textContent=count===1?'1 campaign selected · choose 1–3 more':`${count} campaigns selected`;compareAction.disabled=count<2||count>4;};
+  const updateCompareBar=()=>{const count=compareSelection.size;compareBar.hidden=count===0;compareCount.textContent=count===1?'1 selected · pick at least one more to compare':count>4?`${count} selected · compare up to 4`:`${count} campaigns selected`;compareAction.textContent=count>=2&&count<=4?`Compare ${count}`:'Compare';compareAction.disabled=count<2||count>4;};
   for(const view of [omniView,demandbaseView,googleView,linkedinView]){
     view.querySelectorAll('.md-table tbody tr').forEach(row=>{
       const name=row.dataset.campaignName||row.querySelector('.md-row-link')?.textContent;

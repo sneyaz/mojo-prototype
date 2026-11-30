@@ -101,3 +101,6 @@ tr.is-open .aac-chev { transform: rotate(90deg); }
   .aac-search { width: auto; }
   .aac-open { grid-template-columns: 1fr; }
 }
+.acct-logo { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; margin-right: 9px; font: 700 9px/1 Inter, Arial, sans-serif; letter-spacing: .02em; vertical-align: middle; }
+.acct-name { display: inline-flex; align-items: center; }
+.aac-name .acct-logo { margin-right: 8px; }
