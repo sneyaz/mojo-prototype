@@ -19,6 +19,12 @@
     'Q4 Enterprise Pipeline': [['See every buyer on one page', 'How enterprise teams line up marketing and sales around the same accounts.'], ['Your pipeline, without the guesswork', 'A short guide to finding the accounts that are ready to talk.']]
   };
   const SPLIT = [[0.6, 0.68], [0.4, 0.32]]; // [impression share, click share] per ad
+  /* Which joins are connected in this prototype. Flip to false to see the gaps. */
+  const CONNECTED = {site: true, crm: true};
+  /* LinkedIn reports job function and seniority for the whole campaign, not per company. */
+  const LI_ROLES = {'Q4 Enterprise Pipeline': [['Marketing', 46], ['Operations', 21], ['Sales', 14], ['IT', 9]]};
+  const LI_SENIORITY = {'Q4 Enterprise Pipeline': ['Director+', 61]};
+  const src = t => `<span class="pd-src">${t}</span>`;
 
   function render({body, tab, name, record, sample}) {
     const x = {...(EXTRA[name] || {}), ...(sample || {})};
@@ -60,7 +66,11 @@
     const sentence = search
       ? `Search ads${target && !/Not set/.test(target[1]) ? ` for ${v(target[1].split(' · ')[0])}` : ''} on ${v('Google')}. It spent ${v(money(spend))} of ${v(money(budget))}${endLabel ? ` before the flight ended ${v(endLabel)}` : ''}.`
       : `Sponsored posts reaching ${v((acct?.targets?.find(t => t[0] === 'Roles')?.[1] || 'your buyers').split(',')[0])} at ${v(target ? target[1].split(' · ')[0] : 'target')} accounts on ${v('LinkedIn')}. It has spent ${v(money(spend))} of ${v(money(budget))}.`;
-    const steps = [['Engaged accounts', stat('Engaged accounts'), 'Clicked or visited after an ad'], ['Opportunities', stat('Opportunities'), 'Opened after engagement'], ['Pipeline', stat('Pipeline'), 'From those opportunities']];
+    const engagedSub = search ? 'Visited your site after a click' : 'Engaged on LinkedIn or visited after';
+    const steps = [
+      ['Engaged accounts', CONNECTED.site ? stat('Engaged accounts') : null, engagedSub, 'Connect Demandbase site tracking to see this', search ? 'Demandbase site visits' : 'LinkedIn + Demandbase'],
+      ['Opportunities', CONNECTED.crm ? stat('Opportunities') : null, 'Opened after engagement', 'Connect Salesforce to see this', 'Salesforce'],
+      ['Pipeline', CONNECTED.crm ? stat('Pipeline') : null, 'From those opportunities', 'Connect Salesforce to see this', 'Salesforce']];
     const maxN = num(steps[0][1]) || 1;
     const days = x.daily || [];
     const dayLabels = ['Oct 24', 'Oct 25', 'Oct 26', 'Oct 27', 'Oct 28', 'Oct 29', 'Oct 30'];
@@ -78,16 +88,20 @@
       <p class="dbo-sentence">${sentence}</p>
       <p class="dbo-status"><span class="dbo-live is-snapshot">Snapshot</span>Numbers from the Oct 30 ${esc(platform)} snapshot${sample || EXTRA[name] ? ' · sample detail' : ''}.</p>
       <section class="dbo-results" aria-label="Results">
-        <div class="dbo-spend"><span>Spent</span><strong>${money(spend)}</strong><small>${budget ? `${used}% of ${money(budget)} · ${money(remaining)} left` : 'No budget in the data'}</small>${budget ? `<i class="dbo-bar pd-pace"><b style="width:${Math.min(100, used)}%"></b></i>` : ''}
-          <dl class="dbo-mini"><div><dt>Impressions</dt><dd>${impressions ? compact(impressions) : '—'}</dd></div><div><dt>Clicks</dt><dd>${clicks ? whole(clicks) : '—'}</dd></div><div><dt>CTR</dt><dd>${ctr}</dd></div><div><dt>${search ? 'Conversions' : 'Leads'}</dt><dd>${conv ? whole(conv) : '—'}</dd></div></dl></div>
-        <div class="dbo-funnel pd-funnel">${steps.map(([label, val, sub], i) => `<div class="dbo-step is-static"><span>${esc(label)}</span><strong>${esc(val || '—')}</strong><small>${esc(sub)}</small>${i < 2 && val ? `<i class="dbo-bar"><b style="width:${Math.max(3, Math.round(num(val) / maxN * 100))}%"></b></i>` : '<i class="dbo-bar pd-bar-none"></i>'}</div>`).join('')}</div>
+        <div class="dbo-spend"><span>Spent ${src(`· ${esc(search ? 'Google Ads' : 'LinkedIn')}`)}</span><strong>${money(spend)}</strong><small>${budget ? `${used}% of ${money(budget)} · ${money(remaining)} left` : 'No budget in the data'}</small>${budget ? `<i class="dbo-bar pd-pace"><b style="width:${Math.min(100, used)}%"></b></i>` : ''}
+          <dl class="dbo-mini"><div><dt>Impressions</dt><dd>${impressions ? compact(impressions) : '—'}</dd></div><div><dt>Clicks</dt><dd>${clicks ? whole(clicks) : '—'}</dd></div><div><dt>CTR</dt><dd>${ctr}</dd></div><div><dt><span class="pd-tip" title="${search ? 'Conversion actions as set up in Google Ads, such as form fills. Not sales outcomes.' : 'Lead Gen Form submissions on LinkedIn. Not sales outcomes.'}">${search ? 'Conversions' : 'Lead form submits'}</span></dt><dd>${conv ? whole(conv) : '—'}</dd></div></dl></div>
+        <div class="dbo-funnel pd-funnel">${steps.map(([label, val, sub, gap, from], i) => `<div class="dbo-step is-static${val ? '' : ' is-gap'}"><span>${esc(label)}</span><strong>${esc(val || '—')}</strong><small>${esc(val ? sub : gap)}</small>${val ? `<em class="pd-from">via ${esc(from)}</em>` : ''}${i < 2 && val ? `<i class="dbo-bar"><b style="width:${Math.max(3, Math.round(num(val) / maxN * 100))}%"></b></i>` : '<i class="dbo-bar pd-bar-none"></i>'}</div>`).join('')}</div>
       </section>
       <div class="dbo-layout">
         <div class="dbo-main">
-          <div class="dbo-card dbo-accounts">${acct ? `<div class="dba-head"><div class="dbo-card-headline"><h3>Top engaged accounts</h3><p>${esc(acct.targets.map(t => `${t[0]}: ${t[1]}`).join(' · '))}</p></div>${acct.listHref ? `<a class="pd-link" href="${esc(acct.listHref)}">See the audience →</a>` : ''}</div>
-            <div class="dbcd-table-wrap"><table class="dba-table" data-pagination-managed="true"><thead><tr><th>Account</th><th>Buyer roles engaged</th><th>Last engaged</th><th>Stage</th><th class="num">Opportunity</th></tr></thead><tbody>${acct.top.map(([a, roles, last, stage, opp]) => `<tr><th scope="row"><span class="acct-name">${window.MojoAcctLogo ? window.MojoAcctLogo(a) : ''}${esc(a)}</span></th><td><span class="mca-roles">${[0, 1, 2, 3, 4].map(i => `<i class="${i < roles ? 'on' : ''}"></i>`).join('')}</span></td><td>${esc(last)}</td><td>${esc(stage)}</td><td class="num">${opp ? esc(opp) : '<span class="dba-zero">—</span>'}</td></tr>`).join('')}</tbody></table></div>
-            <p class="dbcd-footnote">${esc(acct.note)} An ad seen before an opportunity opened is context, not proof the ad caused it.</p>` : '<div class="dbcd-empty"><strong>No account data yet</strong><p>Connect account reporting to see which accounts engaged.</p></div>'}</div>
-          <div class="dbo-card"><div class="dbo-card-head"><h3>Spend by day</h3><span class="pd-muted">Last 7 days of the snapshot · CPC ${cpc}</span></div>${chart}</div>
+          <div class="dbo-card dbo-accounts">${acct ? (search ? `<div class="dba-head"><div class="dbo-card-headline"><h3>Accounts that visited after a click</h3><p>Google Ads doesn’t report companies. Demandbase matched these from site visits after an ad click; stage and opportunity come from Salesforce.</p></div>${acct.listHref ? `<a class="pd-link" href="${esc(acct.listHref)}">See the audience →</a>` : ''}</div>
+            <div class="dbcd-table-wrap"><table class="dba-table" data-pagination-managed="true"><thead><tr><th>Account</th><th>Last visit</th><th>Stage</th><th class="num">Opportunity</th></tr></thead><tbody>${acct.top.map(([a, , last, stage, opp]) => `<tr><th scope="row"><span class="acct-name">${window.MojoAcctLogo ? window.MojoAcctLogo(a) : ''}${esc(a)}</span></th><td>${esc(last)}</td><td>${esc(stage)}</td><td class="num">${opp ? esc(opp) : '<span class="dba-zero">—</span>'}</td></tr>`).join('')}</tbody></table></div>
+            <p class="dbcd-footnote">${src('Sources: Demandbase site visits · Salesforce')} ${esc(acct.note)} A visit before an opportunity opened is context, not proof the ad caused it.</p>`
+          : `<div class="dba-head"><div class="dbo-card-headline"><h3>Companies engaged on LinkedIn <span class="pd-badge">LinkedIn estimate</span></h3><p>From LinkedIn’s company report, based on members’ profiles. Counts are approximate and can include companies outside your target list.</p></div>${acct.listHref ? `<a class="pd-link" href="${esc(acct.listHref)}">See the audience →</a>` : ''}</div>
+            ${LI_ROLES[name] ? `<div class="pd-roles"><span>Who clicked, campaign-wide</span>${LI_ROLES[name].map(([r, pct]) => `<b>${esc(r)} <em>${pct}%</em></b>`).join('')}${LI_SENIORITY[name] ? `<i class="pd-div"></i><b>${esc(LI_SENIORITY[name][0])} <em>${LI_SENIORITY[name][1]}%</em></b>` : ''}</div>` : ''}
+            <div class="dbcd-table-wrap"><table class="dba-table" data-pagination-managed="true"><thead><tr><th>Company</th><th>On your target list</th><th>Last engaged</th><th>Stage</th><th class="num">Opportunity</th></tr></thead><tbody>${acct.top.map(([a, , last, stage, opp], i) => `<tr><th scope="row"><span class="acct-name">${window.MojoAcctLogo ? window.MojoAcctLogo(a) : ''}${esc(a)}</span></th><td>${[3, 7].includes(i) ? '<span class="pd-off">Not on list</span>' : '<span class="pd-on">Yes</span>'}</td><td>${esc(last)}</td><td>${esc(stage)}</td><td class="num">${opp ? esc(opp) : '<span class="dba-zero">—</span>'}</td></tr>`).join('')}</tbody></table></div>
+            <p class="dbcd-footnote">${src('Sources: LinkedIn company report · Salesforce')} LinkedIn reports roles for the whole campaign, not per company. An ad seen before an opportunity opened is context, not proof the ad caused it.</p>`) : '<div class="dbcd-empty"><strong>No account data yet</strong><p>Connect account reporting to see which accounts engaged.</p></div>'}</div>
+          <div class="dbo-card"><div class="dbo-card-head"><h3>Spend by day</h3><span class="pd-muted">Last 7 days · CPC ${cpc} · ${esc(search ? 'Google Ads' : 'LinkedIn')}</span></div>${chart}</div>
         </div>
         <aside class="dbo-rail">
           <div class="dbo-card"><h3>Mojo’s read</h3><p class="pd-read">${esc(record.finding || x.finding || 'No finding recorded for this campaign.')}</p>
