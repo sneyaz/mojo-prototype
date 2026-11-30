@@ -231,3 +231,26 @@
 .dbo-step .dbo-tip { border-bottom: 1px dotted #b9b1bd; }
 .dbo-step > span { display: flex; align-items: center; height: 20px; line-height: 20px; }
 .dbo-step[aria-pressed="true"] > span::after { line-height: 16px; padding: 0 7px; }
+/* Rail cleanup */
+.dbo-rail .dbo-card h3 { margin-bottom: 14px; }
+.dbo-timeline { position: relative; display: grid; gap: 14px; margin: 0; padding: 0 0 0 18px; list-style: none; }
+.dbo-timeline::before { content: ""; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 1px; background: #ece7ef; }
+.dbo-timeline li { position: relative; display: grid; gap: 2px; }
+.dbo-timeline li::before { content: ""; position: absolute; left: -18px; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px #c9bbe0; }
+.dbo-timeline li:first-child::before { box-shadow: inset 0 0 0 2px #5b3fa0; }
+.dbo-timeline time { color: #8a818d; font: 500 11px/1.4 Inter, Arial, sans-serif; }
+.dbo-timeline p { margin: 0; color: #3a3340; font: 400 13px/1.45 Inter, Arial, sans-serif; }
+.dbo-rail .dbo-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid #f2eff4; }
+.dbo-routines .dbo-card-head { margin-bottom: 4px; }
+.dbo-routines .dbo-card-head h3 { margin: 0; }
+.dbo-alerts-compact .dbo-alert { padding: 9px 0; }
+.dbo-alerts-compact .dbo-alert:first-child { padding-top: 6px; border-top: 0; }
+.dbo-alerts-compact .dbo-alert small { display: none; }
+.dbo-alerts-compact .dbo-alert a { color: #262626; font: 500 13px/1.4 Inter, Arial, sans-serif; text-decoration: none; }
+.dbo-alerts-compact .dbo-alert a:hover { color: #5b3fa0; text-decoration: underline; text-underline-offset: 3px; }
+.dbo-alerts-compact .dbo-alert i { width: 30px; height: 18px; }
+.dbo-alerts-compact .dbo-alert i::after { width: 14px; height: 14px; }
+.dbo-alerts-compact .dbo-alert input:checked + i::after { transform: translateX(12px); }
+.dbo-step[aria-pressed="true"] > span::after { content: none !important; display: none !important; }
+.dbo-step:hover { background: #faf8fc !important; }
+.dbo-step[aria-pressed="true"], .dbo-step[aria-pressed="true"]:hover { background: #f3eef9 !important; }

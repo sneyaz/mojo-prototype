@@ -100,7 +100,7 @@
       const tile = (label, value, sub, barPct, note) => `<div class="dbo-tile"><span>${escape(label)}</span><strong>${escape(value)}</strong><small>${sub}</small>${barPct != null ? `<i class="dbo-bar"><b style="width:${Math.max(2, Math.min(100, barPct))}%"></b></i>` : ''}${note ? `<em>${escape(note)}</em>` : ''}</div>`;
       const accounts = [['Harborline Health','Decision',7,'Today'],['Northwind Analytics','Decision',6,'Yesterday'],['Summitgate Systems','Consideration',5,'2 days ago'],['Clearpath Financial','Consideration',4,'4 days ago'],['Ironforge Security','Awareness',2,'1 week ago']];
       const log = [['Nov 1','Paused two publishers with low viewability.'],['Oct 24','Capped frequency at 6 ads per account per week.'],['Oct 16','Moved 12% of budget to the ad group reaching more accounts per dollar.'],['Oct 2','Launched.']];
-      const toggle = (id, routine, slug, what) => `<label class="dbo-alert"><span><a href="Routines.html#${slug}">${escape(routine)}</a><small>${escape(what)}</small></span><input type="checkbox" role="switch" data-dbo-alert="${id}" aria-label="${escape(routine)} on this campaign" ${alerts[id] ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
+      const toggle = (id, routine, slug, what) => `<label class="dbo-alert" title="${escape(what)}"><span><a href="Routines.html#${slug}">${escape(routine)}</a><small>${escape(what)}</small></span><input type="checkbox" role="switch" data-dbo-alert="${id}" aria-label="${escape(routine)} on this campaign" ${alerts[id] ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
       body.innerHTML = `<section class="dbcd-view dbo">
         <p class="dbo-sentence">Reaching ${v(`${seg} ${list}`)}${region ? ` in ${v(region)}` : ''} with display ads. It spent ${v(money(spend))} between ${v('Oct 2')} and ${v('Nov 2')}.</p>
         <p class="dbo-status"><span class="dbo-live is-snapshot">Snapshot</span>Numbers from the Oct 2–Nov 2 Demandbase export.</p>
@@ -119,11 +119,10 @@
               <p class="dbcd-footnote">Illustrative weekly shape based on the campaign total.</p></div>
           </div>
           <aside class="dbo-rail">
-            <div class="dbo-card"><h3>What Mojo changed</h3><ol class="dbo-log">${log.map(([d, t]) => `<li><span>${escape(d)}</span><p>${escape(t)}</p></li>`).join('')}</ol>
-              <p class="dbo-foot">Mojo tunes bids, pacing, frequency, publishers and ad rotation within your budget. It asks before changing the audience, budget or dates.</p></div>
+            <div class="dbo-card"><h3>What Mojo changed</h3><ol class="dbo-timeline">${log.map(([d, t]) => `<li><time>${escape(d)}</time><p>${escape(t)}</p></li>`).join('')}</ol>
+              <p class="dbo-foot">Mojo tunes delivery within your budget. It asks before changing audience, budget or dates.</p></div>
             <div class="dbo-card dbo-routines"><div class="dbo-card-head"><h3>Routines</h3><a href="Routines.html">All routines →</a></div>
-              <p class="dbo-help" data-dbo-routine-sum></p>
-              <details><summary>Manage on this campaign</summary><div class="dbo-alerts">${toggle('pacing', 'Pacing watch', 'pacing-watch', 'Tells you if spend falls 15% behind plan.')}${toggle('rejected', 'Creative fatigue watch', 'creative-fatigue-watch', 'Tells you if an ad is rejected or stops working.')}${toggle('digest', 'Weekly report writer', 'weekly-report-writer', 'Drafts a Monday summary for Slack. Nothing is sent without you.')}</div></details></div>
+              <div class="dbo-alerts dbo-alerts-compact">${toggle('pacing', 'Pacing watch', 'pacing-watch', 'Tells you if spend falls 15% behind plan.')}${toggle('rejected', 'Creative fatigue watch', 'creative-fatigue-watch', 'Tells you if an ad is rejected or stops working.')}${toggle('digest', 'Weekly report writer', 'weekly-report-writer', 'Drafts a Monday summary for Slack. Nothing is sent without you.')}</div></div>
           </aside>
         </div>
       </section>`;
@@ -133,7 +132,7 @@
       acctHost.addEventListener('dba:seg', e => steps.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dboStep === e.detail))));
       steps.forEach(b => b.addEventListener('click', () => { acctHost.dbaSetSeg?.(b.dataset.dboStep); acctHost.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); }));
       const ROUTINE_NAMES = {pacing: 'Pacing watch', rejected: 'Creative fatigue watch', digest: 'Weekly report writer'};
-      const sumRoutines = () => { const on = Object.keys(ROUTINE_NAMES).filter(k => alerts[k]); body.querySelector('[data-dbo-routine-sum]').innerHTML = on.length ? `<b>${on.length} watching:</b> ${on.map(k => escape(ROUTINE_NAMES[k])).join(', ')}.` : 'No routines are watching this campaign.'; };
+      const sumRoutines = () => { const el = body.querySelector('[data-dbo-routine-sum]'); if (!el) return; const on = Object.keys(ROUTINE_NAMES).filter(k => alerts[k]); el.innerHTML = on.length ? `<b>${on.length} watching:</b> ${on.map(k => escape(ROUTINE_NAMES[k])).join(', ')}.` : 'No routines are watching this campaign.'; };
       sumRoutines();
       const trendTotals = {impressions:[impressions,'Impressions'], spend:[spend,'Spend'], clicks:[clicks,'Clicks']};
       body.querySelectorAll('[data-dbo-trend]').forEach(btn => btn.addEventListener('click', () => { const [total,label] = trendTotals[btn.dataset.dboTrend]; body.querySelectorAll('[data-dbo-trend]').forEach(b => b.setAttribute('aria-pressed', String(b === btn))); body.querySelector('[data-dbo-chart]').innerHTML = chart(total, label); }));
