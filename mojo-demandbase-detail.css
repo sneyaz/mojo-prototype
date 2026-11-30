@@ -221,3 +221,13 @@
 .dbo-step > span.dbo-tip { width: auto; }
 .dbo-step .dbo-bar { margin-top: auto !important; margin-bottom: 4px; }
 .dbo-step > small { margin-bottom: 16px; }
+/* Selected funnel step: tinted cell + "Showing" label (no underline, bars stay neutral) */
+.dbo-step::after { display: none !important; }
+.dbo-step .dbo-bar b, .dbo-step[aria-pressed="true"] .dbo-bar b { background: #a993cf !important; }
+.dbo-step[aria-pressed="true"] { background: #f7f4fb !important; }
+.dbo-step[aria-pressed="true"] > span { color: #262626; }
+.dbo-step[aria-pressed="true"] > span::after { content: "Showing"; margin-left: 8px; padding: 1px 7px; border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 1px #e2d8ee; color: #5b3fa0; font: 500 11px/1.5 Inter, Arial, sans-serif; text-decoration: none; display: inline-block; }
+.dbo-step .dbo-tip { text-decoration: none; }
+.dbo-step .dbo-tip { border-bottom: 1px dotted #b9b1bd; }
+.dbo-step > span { display: flex; align-items: center; height: 20px; line-height: 20px; }
+.dbo-step[aria-pressed="true"] > span::after { line-height: 16px; padding: 0 7px; }
