@@ -25,6 +25,108 @@
     const lifted = number(record.liftedAccounts);
     const ctr = record.ctr || (impressions && clicks ? `${(clicks/impressions*100).toFixed(3)}%` : '—');
     const reportNote = record.scenarioExport ? 'Oct 2–Nov 2' : 'Campaign snapshot';
+    if(tab === 'overview') {
+      const parts = String(name).split('-');
+      const SEG = {ENT:'Enterprise', HC:'Healthcare', MM:'Mid-market', SMB:'Small business', Customer:'customer'};
+      const LIST = {TAL:'target accounts', ICP:'ICP accounts', ABX:'target accounts'};
+      const REG = {NA:'North America', AMER:'the Americas', EMEA:'EMEA', APAC:'APAC'};
+      const seg = parts.map(p => SEG[p]).find(Boolean) || 'your';
+      const list = parts.map(p => LIST[p]).find(Boolean) || 'target accounts';
+      const region = parts.map(p => REG[p]).find(Boolean);
+      const v = t => `<b class="dbo-v">${escape(t)}</b>`;
+      const clickedPct = reached ? Math.round(clicked / reached * 100) : 0, liftedPct = reached ? Math.round(lifted / reached * 100) : 0;
+      const key = `mojo-dbo-alerts-${name}`;
+      let alerts = {pacing: true, rejected: true, digest: false};
+      try { alerts = Object.assign(alerts, JSON.parse(localStorage.getItem(key)) || {}); } catch {}
+      const tile = (label, value, sub, barPct, note) => `<div class="dbo-tile"><span>${escape(label)}</span><strong>${escape(value)}</strong><small>${sub}</small>${barPct != null ? `<i class="dbo-bar"><b style="width:${Math.max(2, Math.min(100, barPct))}%"></b></i>` : ''}${note ? `<em>${escape(note)}</em>` : ''}</div>`;
+      const accounts = [['Harborline Health','Decision',7,'Today'],['Northwind Analytics','Decision',6,'Yesterday'],['Summitgate Systems','Consideration',5,'2 days ago'],['Clearpath Financial','Consideration',4,'4 days ago'],['Ironforge Security','Awareness',2,'1 week ago']];
+      const log = [['Nov 1','Paused two publishers with low viewability.'],['Oct 24','Capped frequency at 6 ads per account per week.'],['Oct 16','Moved 12% of budget to the ad group reaching more accounts per dollar.'],['Oct 2','Launched.']];
+      const toggle = (id, label) => `<label class="dbo-alert"><span>${escape(label)}</span><input type="checkbox" role="switch" data-dbo-alert="${id}" ${alerts[id] ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
+      body.innerHTML = `<section class="dbcd-view dbo">
+        <p class="dbo-sentence">Reaching ${v(`${seg} ${list}`)}${region ? ` in ${v(region)}` : ''} with display ads. It spent ${v(money(spend))} between ${v('Oct 2')} and ${v('Nov 2')}.</p>
+        <p class="dbo-status"><span class="dbo-live is-snapshot">Snapshot</span>Numbers from the Oct 2–Nov 2 Demandbase export.</p>
+        <div class="dbo-tiles">
+          ${tile('Spent', money(spend), 'No budget in the data · <a href="#" data-dbo-ask="Set a budget for ${escape(name)} so you can track pacing">Add one to track pacing</a>', null)}
+          ${tile('Accounts reached', reached ? whole(reached) : '—', 'Saw at least one ad', null)}
+          ${tile('Accounts that clicked', clicked ? whole(clicked) : '—', `${clickedPct}% of reached`, clickedPct)}
+          ${tile('Marked lifted', lifted ? whole(lifted) : '—', `${liftedPct}% of reached`, liftedPct, 'Interest, not proof')}
+        </div>
+        <div class="dbo-grid">
+          <div class="dbo-col">
+            <div class="dbo-card"><div class="dbo-card-head"><h3>Impressions by week</h3><a href="${location.hash.includes('tab=') ? location.hash.replace(/tab=[a-z]+/, 'tab=trends') : location.hash + '&tab=trends'}">See trends →</a></div>${impressions ? chart(impressions, 'Impressions') : empty('No delivery yet', 'Impressions show here once the campaign serves.')}</div>
+            <div class="dbo-card"><h3>Make a change</h3><p class="dbo-help">Pausing is yours to do any time. Anything that changes the budget, dates, audience or ads needs your approval first, and Mojo says exactly what will change.</p>
+              <div class="dbo-actions">${[['Pause','Pause'],['Add budget','Add $5,000 to'],['Extend two weeks','Extend by two weeks'],['Swap in new ads','Swap in new ads for']].map(([label, verb]) => `<button type="button" class="mp-btn mp-btn-secondary" data-dbo-ask="${escape(verb)} ${escape(name)}">${escape(label)}</button>`).join('')}</div>
+              <form class="dbo-ask" data-dbo-form><input type="text" placeholder="Ask Mojo: why is reach flat? which accounts are warming up?" aria-label="Ask Mojo about this campaign"><button type="submit" class="mp-btn">Ask</button></form></div>
+            <div class="dbo-card"><div class="dbo-card-head"><h3>Accounts warming up</h3><a href="${location.hash.includes('tab=') ? location.hash.replace(/tab=[a-z]+/, 'tab=accounts') : location.hash + '&tab=accounts'}">See all accounts →</a></div>
+              <table class="dbo-table" data-pagination-managed="true"><thead><tr><th>Account</th><th>Journey stage</th><th class="num">Site visits</th><th>Last visit</th></tr></thead><tbody>${accounts.map(([a, st, n, last]) => `<tr><th scope="row">${escape(a)}</th><td>${escape(st)}</td><td class="num">${n}</td><td>${escape(last)}</td></tr>`).join('')}</tbody></table>
+              <p class="dbo-foot">Sample accounts. Real ones come from your Demandbase account journeys.</p></div>
+          </div>
+          <div class="dbo-col">
+            <div class="dbo-card"><h3>What Mojo changed</h3><ol class="dbo-log">${log.map(([d, t]) => `<li><span>${escape(d)}</span><p>${escape(t)}</p></li>`).join('')}</ol>
+              <p class="dbo-foot">Mojo adjusts bids, pacing, frequency, publishers and ad rotation within your budget. It never changes the audience, budget or dates without asking.</p></div>
+            <div class="dbo-card"><h3>Alerts</h3><div class="dbo-alerts">${toggle('pacing', 'Tell me if pacing falls 15% behind')}${toggle('rejected', 'Tell me if an ad is rejected')}${toggle('digest', 'Post a weekly summary to Slack on Mondays')}</div></div>
+          </div>
+        </div>
+      </section>`;
+      body.querySelectorAll('[data-dbo-ask]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); window.MojoOpenChat?.(el.dataset.dboAsk, true); }));
+      body.querySelector('[data-dbo-form]')?.addEventListener('submit', e => { e.preventDefault(); const q = e.target.querySelector('input').value.trim(); if (q) window.MojoOpenChat?.(`${q} (${name})`, true); });
+      body.querySelectorAll('[data-dbo-alert]').forEach(input => input.addEventListener('change', () => { alerts[input.dataset.dboAlert] = input.checked; try { localStorage.setItem(key, JSON.stringify(alerts)); } catch {} }));
+      return;
+    }
+    if(tab === 'accounts') {
+      if(!reached){ body.innerHTML = `<section class="dbcd-view">${head('Accounts')}${empty('No account list yet','Connect campaign-level account reporting to see which accounts were reached.')}</section>`; return; }
+      /* Deterministic sample accounts whose counts match the campaign totals. */
+      const A = ['North','Bright','Blue','Summit','Clear','Iron','Silver','Harbor','Pine','Granite','Atlas','Beacon','Cedar','Vector','Lumen','Orbit','Keystone','Meridian','Nimbus','Sterling','Tidal','Quarry','Ridge','Willow','Apex'];
+      const B = ['line','path','stone','field','wave','gate','bridge','point','forge','works','leaf','crest'];
+      const C = ['Systems','Health','Analytics','Labs','Software','Financial','Logistics','Cloud','Networks','Bio','Security','Energy'];
+      const STAGES = ['Awareness','Consideration','Decision','Customer'];
+      let seed = [...name].reduce((t, c) => t + c.charCodeAt(0), 0);
+      const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+      const rows = Array.from({length: reached}, (_, i) => ({name: `${A[i % 25]}${B[Math.floor(i / 25) % 12]} ${C[(i * 7) % 12]}`, w: Math.pow(rnd(), 2.2) + 0.02}));
+      const wSum = rows.reduce((t, r) => t + r.w, 0);
+      rows.forEach(r => { r.impressions = Math.round(r.w / wSum * impressions); });
+      rows.sort((x, y) => y.impressions - x.impressions);
+      rows.forEach((r, i) => { r.lifted = i < lifted * 1.6 && rnd() < lifted / (lifted * 1.6); });
+      let liftedCount = rows.filter(r => r.lifted).length;
+      for (const r of rows) { if (liftedCount >= lifted) break; if (!r.lifted) { r.lifted = true; liftedCount++; } }
+      for (const r of [...rows].reverse()) { if (liftedCount <= lifted) break; if (r.lifted) { r.lifted = false; liftedCount--; } }
+      const order = rows.map((r, i) => [r, (r.lifted ? 0.6 : 0) + (1 - i / rows.length) * 0.5 + rnd() * 0.5]).sort((x, y) => y[1] - x[1]).map(x => x[0]);
+      order.forEach((r, i) => { r.clicked = i < clicked; });
+      const clickers = rows.filter(r => r.clicked), cw = clickers.reduce((t, r) => t + r.impressions, 0);
+      let clickLeft = clicks;
+      clickers.forEach((r, i) => { r.clicks = i === clickers.length - 1 ? Math.max(1, clickLeft) : Math.max(1, Math.round(r.impressions / cw * clicks)); clickLeft -= r.clicks; });
+      rows.forEach(r => { if (!r.clicked) r.clicks = 0; r.visits = r.clicked ? Math.max(1, Math.round(r.clicks * (0.4 + rnd()))) : (rnd() < 0.15 ? 1 : 0); r.stage = r.lifted ? STAGES[1 + Math.floor(rnd() * 2)] : STAGES[Math.floor(rnd() * 2)]; });
+      const PER = 25;
+      const state = {seg: 'all', q: '', page: 1};
+      const SEGS = [['all','All reached',() => true],['clicked','Clicked',r => r.clicked],['lifted','Marked lifted',r => r.lifted],['quiet','Reached, no response',r => !r.clicked && !r.visits]];
+      const draw = () => {
+        const test = SEGS.find(x => x[0] === state.seg)[2];
+        const q = state.q.toLowerCase();
+        const shown = rows.filter(r => test(r) && (!q || r.name.toLowerCase().includes(q)));
+        const pages = Math.max(1, Math.ceil(shown.length / PER)); state.page = Math.min(state.page, pages);
+        const start = (state.page - 1) * PER, list = shown.slice(start, start + PER);
+        body.querySelector('[data-dba-segs]').innerHTML = SEGS.map(([id, label, fn]) => `<button type="button" class="${state.seg === id ? 'is-on' : ''}" data-dba-seg="${id}" aria-pressed="${state.seg === id}"><strong>${whole(rows.filter(fn).length)}</strong><span>${escape(label)}</span></button>`).join('');
+        body.querySelector('[data-dba-rows]').innerHTML = list.length ? list.map(r => `<tr><th scope="row">${escape(r.name)}</th><td>${escape(r.stage)}</td><td class="num">${whole(r.impressions)}</td><td class="num">${r.clicks ? whole(r.clicks) : '<span class="dba-zero">0</span>'}</td><td class="num">${r.visits ? whole(r.visits) : '<span class="dba-zero">0</span>'}</td><td>${r.lifted ? '<span class="dba-lift">Lifted</span>' : '<span class="dba-zero">—</span>'}</td></tr>`).join('') : `<tr><td colspan="6" class="dba-empty">No accounts match.</td></tr>`;
+        const nums = [...new Set([1, pages, state.page - 1, state.page, state.page + 1].filter(n => n >= 1 && n <= pages))].sort((x, y) => x - y);
+        let prev = 0; const btns = [];
+        nums.forEach(n => { if (n - prev > 1) btns.push('<span class="dba-gap">…</span>'); btns.push(`<button type="button" data-dba-page="${n}" class="${n === state.page ? 'is-on' : ''}">${n}</button>`); prev = n; });
+        body.querySelector('[data-dba-pager]').innerHTML = `<span>${shown.length ? `${start + 1}–${start + list.length} of ${whole(shown.length)} accts` : '0 accts'}</span><div><button type="button" data-dba-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>${btns.join('')}<button type="button" data-dba-page="${state.page + 1}" ${state.page >= pages ? 'disabled' : ''} aria-label="Next page">›</button></div>`;
+      };
+      body.innerHTML = `<section class="dbcd-view dba">
+        <div class="dba-head"><div>${head('Accounts', `Every account this campaign reached, ${reportNote}.`)}</div><label class="dba-search"><input type="search" placeholder="Find an account" aria-label="Find an account" data-dba-search></label></div>
+        <div class="dba-segs" data-dba-segs></div>
+        <div class="dbcd-table-wrap"><table class="dba-table" data-pagination-managed="true"><thead><tr><th>Account</th><th>Journey stage</th><th class="num">Impressions</th><th class="num">Ad clicks</th><th class="num">Site visits</th><th><span tabindex="0" data-tip="Demandbase marks an account lifted when its engagement rose after seeing ads. It shows interest, not proof the ads caused it.">Lift</span></th></tr></thead><tbody data-dba-rows></tbody></table></div>
+        <nav class="dba-pager" data-dba-pager aria-label="Account pages"></nav>
+        <p class="dbcd-footnote">Sample accounts sized to this campaign’s reported totals. Real accounts come from Demandbase campaign reporting.</p>
+      </section>`;
+      body.addEventListener('click', e => {
+        const seg = e.target.closest('[data-dba-seg]'); if (seg) { state.seg = seg.dataset.dbaSeg; state.page = 1; draw(); return; }
+        const pg = e.target.closest('[data-dba-page]'); if (pg && !pg.disabled) { state.page = Number(pg.dataset.dbaPage); draw(); }
+      });
+      body.querySelector('[data-dba-search]').addEventListener('input', e => { state.q = e.target.value.trim(); state.page = 1; draw(); });
+      draw();
+      return;
+    }
     if(tab === 'performance') {
       body.innerHTML = `<section class="dbcd-view">${head('Performance',reportNote)}<div class="dbcd-metrics">${metric('Spend',money(spend))}${metric('Impressions',impressions ? whole(impressions) : '—')}${metric('Ad clicks',clicks ? whole(clicks) : '—')}${metric('CTR',ctr)}</div>${reached ? `<div class="dbcd-panel"><h3>From reach to response</h3><div class="dbcd-bars">${bar('Reached',reached,reached,'accounts')}${bar('Clicked',clicked,reached,'accounts')}${bar('Marked lifted',lifted,reached,'accounts')}</div></div>` : empty('Account results are not available yet','Connect campaign-level account reporting to see who responded.')}</section>`;
       return;

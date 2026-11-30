@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const ensureSlot=(panel,view)=>{
     if(view==='goals')return panel.querySelector('.mg-head-actions');
     if(view==='channels')return panel.querySelector('.mrc-head-actions');
+    if(view==='impact'){const head=panel.querySelector('.mri-head');if(!head)return null;let slot=head.querySelector('.mri-head-actions');if(!slot){slot=document.createElement('div');slot.className='mri-head-actions';head.append(slot)}return slot;}
     if(view==='campaigns'){
       const heading=panel.querySelector('.md-omni-view>.md-table-head');
       if(!heading)return null;

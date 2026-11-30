@@ -131,3 +131,10 @@ html body .mso-lb-decision-list article button { height: 32px !important; min-he
 html body .mojo-rail-flyout.mojo-more-menu { width: 200px !important; }
 html body .mojo-more-menu .mojo-flyout-list a { display: flex; align-items: center; }
 html body .mojo-more-menu .mojo-flyout-chev { width: 14px !important; height: 14px !important; margin-left: auto; fill: none; stroke: #8a818d; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Header buttons (Best Practices + Create new …): one compact size on every tab and app. */
+html body .modulenav.mojo-ia-nav a.mojo-practices-nav, html body .modulenav a.mojo-practices-nav, html body .mojo-practices-nav, html body .aud-practices-link,
+html body .mojo-create-cta, html body .modulenav .mojo-create-cta {
+  height: 32px !important; min-height: 32px !important; padding: 0 11px !important; gap: 5px !important;
+  font: 500 13px/1 Inter, Arial, sans-serif !important; letter-spacing: 0 !important; }
+html body .mojo-create-cta svg { width: 13px !important; height: 13px !important; }

@@ -39,7 +39,7 @@
     const known = kind => `<span class="mri-known ${KNOWN[kind][0]}" tabindex="0" data-tip="${esc(KNOWN[kind][1])}">${esc(kind)}</span>`;
     const metric = (value, label, sub, bar, kind) => `<div class="mri-m"><strong>${value}</strong><span>${label}</span>${bar != null ? `<i class="mri-mbar"><b style="width:${Math.min(100, bar * 100).toFixed(1)}%"></b></i>` : ''}<small>${sub}</small>${kind ? known(kind) : ''}</div>`;
     return `<div class="mri">
-      <div class="mri-head"><h1>Impact</h1><p>What your advertising accomplished in Q4, beyond impressions and clicks.</p></div>
+      <div class="mri-head"><div><h1>Impact</h1><p>What your advertising accomplished in Q4, beyond impressions and clicks.</p></div></div>
 
       <p class="mri-answer">Your ads reached <b>${pct(Q.reached / Q.target)} of target accounts</b>. Those accounts went on to open <b>${Q.opps} opportunities</b> worth <b>${k(Q.pipeline)}</b> in pipeline.</p>
 
@@ -102,6 +102,7 @@
     if (!panel || panel.dataset.impactReady) return;
     panel.dataset.impactReady = 'true';
     panel.innerHTML = html();
+    document.dispatchEvent(new Event('mojo:report-channels-rendered'));
   }
   const start = () => { render(); new MutationObserver(render).observe(document.body, {childList: true, subtree: true}); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();

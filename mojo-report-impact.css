@@ -142,3 +142,5 @@
 .mri > .mri-foot { margin: 0; padding: 0 2px; border: 0; }
 @media (max-width: 1100px) { .mri-two, .mri-dos { grid-template-columns: 1fr; } }
 .mri-m .mri-known { white-space: nowrap; }
+.mri-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.mri-head-actions { display: flex; align-items: center; gap: 10px; flex: none; }
