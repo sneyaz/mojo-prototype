@@ -647,7 +647,7 @@ document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => 
   const drill=document.querySelector('.ia-campaign-workspace');
   if(drill){
     const cleanDetail=()=>{
-      if(drill.hidden || !['overview','performance'].includes(drill.dataset.tab) || records.get(drill.dataset.campaign)?.platform==='Demandbase Ads')return;
+      if(drill.hidden || !['overview','performance'].includes(drill.dataset.tab) || records.get(drill.dataset.campaign)?.platform==='Demandbase Ads' || window.MojoPlatformDetail?.platforms.includes(records.get(drill.dataset.campaign)?.platform))return;
       const body=drill.querySelector('.ia-campaign-content');
       if(!body || body.dataset.mdClean==='1')return;
       const name=drill.dataset.campaign, r=records.get(name), sample=examples[name];

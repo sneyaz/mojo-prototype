@@ -157,16 +157,18 @@ document.addEventListener('DOMContentLoaded', () => {
     drill.dataset.returnTo=returnToGoals?'goals':'';
     const requested=params.get('tab')||params.get('view');
     const isDemandbase=record.platform==='Demandbase Ads';
-    const tab=isDemandbase?(['publishers','creatives'].includes(requested)?requested:'overview'):requested==='performance'?'performance':requested==='accounts'?'accounts':['creative','creatives'].includes(requested)?'creatives':['activity','evidence'].includes(requested)?'evidence':['work','tasks'].includes(requested)?'work':'overview';
+    const isPlatform=!isDemandbase&&!!window.MojoPlatformDetail&&window.MojoPlatformDetail.platforms.includes(record.platform);
+    const tab=isDemandbase?(['publishers','creatives'].includes(requested)?requested:'overview'):isPlatform?(['creative','creatives'].includes(requested)?'creatives':'overview'):requested==='performance'?'performance':requested==='accounts'?'accounts':['creative','creatives'].includes(requested)?'creatives':['activity','evidence'].includes(requested)?'evidence':['work','tasks'].includes(requested)?'work':'overview';
     const priorName=drill.dataset.campaign;
     const priorTab=drill.dataset.tab;
     const paint=()=>{
     portfolio.hidden=true;drill.hidden=false;
     drill.dataset.campaign=name;drill.dataset.tab=tab;
-    const tabs=isDemandbase?[['overview','Overview'],['creatives','Creatives'],['publishers','Publishers']]:[['overview','Overview'],['performance','Performance'],['accounts','Accounts'],['creatives','Creatives'],['work','Tasks']];
-    drill.classList.toggle('dbcd-workspace',isDemandbase);
-    drill.innerHTML=`<a class="ia-campaign-back" href="#${returnToGoals?'goals':'campaigns'}">← ${returnToGoals?'Your initiatives':'All campaigns'}</a><header class="ia-pagehead ia-campaign-head"><h1>${esc(name)}</h1><p>${esc(record.platform)} · ${isDemandbase?'Campaign reporting':esc(record.read||'Named campaign in the supplied snapshot')}${!isDemandbase&&sample?' · Sample detail':''}</p></header><nav class="ia-tabs ia-campaign-tabs" aria-label="${esc(name)} views">${tabs.map(([id,label])=>`<a href="${route(name,id)}" class="${id===tab?'on':''}" ${id===tab?'aria-current="page"':''}>${label}</a>`).join('')}</nav><div class="ia-campaign-content"></div>`;
+    const tabs=isDemandbase?[['overview','Overview'],['creatives','Creatives'],['publishers','Publishers']]:isPlatform?[['overview','Overview'],['creatives','Creatives']]:[['overview','Overview'],['performance','Performance'],['accounts','Accounts'],['creatives','Creatives'],['work','Tasks']];
+    drill.classList.toggle('dbcd-workspace',isDemandbase||isPlatform);
+    drill.innerHTML=`<a class="ia-campaign-back" href="#${returnToGoals?'goals':'campaigns'}">← ${returnToGoals?'Your initiatives':'All campaigns'}</a><header class="ia-pagehead ia-campaign-head"><h1>${esc(name)}</h1><p>${esc(record.platform)} · ${isDemandbase||isPlatform?'Campaign reporting':esc(record.read||'Named campaign in the supplied snapshot')}${!isDemandbase&&!isPlatform&&sample?' · Sample detail':''}</p></header><nav class="ia-tabs ia-campaign-tabs" aria-label="${esc(name)} views">${tabs.map(([id,label])=>`<a href="${route(name,id)}" class="${id===tab?'on':''}" ${id===tab?'aria-current="page"':''}>${label}</a>`).join('')}</nav><div class="ia-campaign-content"></div>`;
     const body=drill.querySelector('.ia-campaign-content');
+    if(isPlatform){window.MojoPlatformDetail.render({body,tab,name,record,sample});requestAnimationFrame(()=>{const pane=drill.closest('.canvaspane');if(pane)pane.scrollTop=0;window.scrollTo(0,0)});return;}
     if(isDemandbase&&window.MojoDemandbaseDetail){window.MojoDemandbaseDetail.render({body,tab,name,record,sample});requestAnimationFrame(()=>{const pane=drill.closest('.canvaspane');if(pane)pane.scrollTop=0;window.scrollTo(0,0)});return;}
     if(tab==='overview'){
       const atGlance=[value('Spend',record.spent),value('Remaining',record.remaining),value('Pacing',record.pacing),value('Impressions',record.impressions),value('Ad clicks',record.clicks),value('Accounts reached',record.reached)].filter(Boolean).join('');
