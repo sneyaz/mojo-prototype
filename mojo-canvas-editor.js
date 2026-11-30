@@ -956,14 +956,12 @@
       flush();
       const indices = nonLive().map(member => findIndex(member.id)).filter(index => index >= 0);
       const button = t.closest('[data-launch]');
-      button.disabled = true;
-      button.textContent = 'Launching…';
-      const started = build().launch(indices, () => {
+      const started = (build().reviewLaunch || build().launch)(indices, () => {
         history.replaceState(null, '', location.pathname + location.search);
         close();
         document.querySelector('.mbj-launch-confirmation')?.scrollIntoView({block: 'center'});
       });
-      if (!started) { button.disabled = false; button.innerHTML = headActionsHtml(); }
+      if (!started) button.innerHTML = headActionsHtml();
     }
   });
 

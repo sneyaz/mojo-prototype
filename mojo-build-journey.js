@@ -398,17 +398,11 @@
   });
   root.addEventListener('click',event=>{
     if(event.target.closest('[data-review-launch]')){
-      const items=read(),readyGroups=groupsOf(items).filter(group=>group.stage==='ready');
+      const readyGroups=groupsOf(read()).filter(group=>group.stage==='ready');
       if(!readyGroups.length)return;
-      reviewIndices=readyGroups.flatMap(group=>group.readyIndices).filter(i=>!selectedReady.size||selectedReady.has(i));
-      const many=readyGroups.length>1;
-      root.querySelector('[data-review-list]').innerHTML=readyGroups.map(group=>{const lead=group.lead.item,f=facts(lead);return `<li${many?' class="has-pick"':''}>${many?`<label class="mbj-review-pick"><input type="checkbox" ${!selectedReady.size||group.readyIndices.some(i=>selectedReady.has(i))?'checked':''} data-review-pick="${group.readyIndices.join(',')}" aria-label="Launch ${escape(lead.planTitle||lead.name)}"></label>`:''}<div><strong>${escape(lead.planTitle||lead.name)}</strong><p class="mbj-review-story">${storyLine(group, true)}</p><p class="mbj-review-plats">${group.readyIndices.map(i=>`<span class="mbj-review-plat">${channelLogo(items[i])}<span>${escape(channel(items[i]))}${group.readyIndices.length>1?` <b>${escape(facts(items[i]).budget||'')}</b>`:''}</span></span>`).join('<span class="mbj-review-sep" aria-hidden="true">·</span>')}</p></div></li>`}).join('');
-      syncReview();
-      root.querySelector('.mbj-launch-review').showModal();return;
+      openLaunchReview(readyGroups,readyGroups.flatMap(group=>group.readyIndices).filter(i=>!selectedReady.size||selectedReady.has(i)));return;
     }
-    if(event.target.closest('[data-review-details]')){event.preventDefault();root.querySelector('.mbj-launch-review').close();openReviewChat(reviewIndices);return}
-    if(event.target.closest('[data-cancel-launch]')){root.querySelector('.mbj-launch-review').close();return}
-    if(event.target.closest('[data-confirm-launch]')){root.querySelector('.mbj-launch-review').close();launch(reviewIndices);return}
+    if(event.target.closest('.mbj-launch-review:not(.mbj-delete-review)')&&reviewClick(event))return;
     if(event.target.closest('[data-cancel-delete]')){root.querySelector('.mbj-delete-review').close();deleteIndex=null;return}
     if(event.target.closest('[data-confirm-delete]')){
       const items=read(), targets=(deleteIndex||[]).filter(i=>items[i]&&stage(items[i])!=='recent'&&stage(items[i])!=='report').sort((a,b)=>b-a);
@@ -434,14 +428,52 @@
     }
     if(event.target.closest('[data-resolve]'))openChat(index);
     if(event.target.closest('[data-review-in-chat]')){event.preventDefault();openReviewChat(group?group.readyIndices:[index]);return;}
-    if(event.target.closest('[data-launch]'))launch(group?group.readyIndices:[index]);
+    if(event.target.closest('[data-launch]'))reviewLaunch(group?group.readyIndices:[index]);
   });
   /* Launch review: everything ready is picked; unchecking holds a campaign back. */
+  let reviewDone=null, reviewDialog=null;
+  const closeReview=()=>{reviewDialog?.close();};
+  function openLaunchReview(readyGroups,indices,onComplete){
+    const items=read();
+    reviewIndices=indices;reviewDone=onComplete||null;
+    const many=readyGroups.length>1;
+    const dialog=root.querySelector('.mbj-launch-review:not(.mbj-delete-review)');
+    reviewDialog=dialog;
+    if(getComputedStyle(root).display==='none'){
+      /* Opened from the canvas, which hides the Build list: lift the dialog to the page. */
+      document.body.append(dialog);
+      if(!dialog.dataset.lifted){
+        dialog.dataset.lifted='1';
+        dialog.addEventListener('click',reviewClick);
+        dialog.addEventListener('change',e=>{if(e.target.closest('[data-review-pick]'))syncReview();});
+        dialog.addEventListener('close',()=>{if(dialog.parentElement===document.body){if(root.querySelector('.mbj-launch-review:not(.mbj-delete-review)'))dialog.remove();else root.append(dialog);}});
+      }
+    }
+    dialog.querySelector('#mbj-review-title').textContent=many?'Review campaigns to launch':'Launch this campaign?';
+    dialog.querySelector('#mbj-review-title + p').textContent=many?'Mojo QA passed for each one. Uncheck anything you want to hold back.':'Mojo QA passed. Spend starts once each platform approves the ads.';
+      dialog.querySelector('[data-review-list]').innerHTML=readyGroups.map(group=>{const lead=group.lead.item,f=facts(lead);return `<li${many?' class="has-pick"':''}>${many?`<label class="mbj-review-pick"><input type="checkbox" ${!selectedReady.size||group.readyIndices.some(i=>selectedReady.has(i))?'checked':''} data-review-pick="${group.readyIndices.join(',')}" aria-label="Launch ${escape(lead.planTitle||lead.name)}"></label>`:''}<div><strong>${escape(lead.planTitle||lead.name)}</strong><p class="mbj-review-story">${storyLine(group, true)}</p><p class="mbj-review-plats">${group.readyIndices.map(i=>`<span class="mbj-review-plat">${channelLogo(items[i])}<span>${escape(channel(items[i]))}${group.readyIndices.length>1?` <b>${escape(facts(items[i]).budget||'')}</b>`:''}</span></span>`).join('<span class="mbj-review-sep" aria-hidden="true">·</span>')}</p></div></li>`}).join('');
+    syncReview();
+    dialog.showModal();
+  }
+  function reviewLaunch(indices,onComplete){
+    const set=new Set(indices);
+    const groups=groupsOf(read()).filter(group=>group.stage==='ready'&&group.readyIndices.some(i=>set.has(i)));
+    if(!groups.length)return 0;
+    openLaunchReview(groups,groups.flatMap(group=>group.readyIndices).filter(i=>set.has(i)),onComplete);
+    return groups.length;
+  }
+  function reviewClick(event){
+    if(event.target.closest('[data-review-details]')){event.preventDefault();closeReview();openReviewChat(reviewIndices);return true}
+    if(event.target.closest('[data-cancel-launch]')){closeReview();reviewDone=null;return true}
+    if(event.target.closest('[data-confirm-launch]')){closeReview();const done=reviewDone;reviewDone=null;launch(reviewIndices,done||undefined);return true}
+    return false;
+  }
   function syncReview(){
-    const picks=[...root.querySelectorAll('[data-review-pick]')];
+    const scope=reviewDialog||root;
+    const picks=[...scope.querySelectorAll('[data-review-pick]')];
     if(picks.length)reviewIndices=picks.filter(input=>input.checked).flatMap(input=>input.dataset.reviewPick.split(',').map(Number));
     const campaigns=picks.length?picks.filter(input=>input.checked).length:1,spend=usd(reviewIndices.reduce((sum,i)=>sum+moneyOf(facts(read()[i]||{}).budget),0));
-    const button=root.querySelector('[data-confirm-launch]');
+    const button=scope.querySelector('[data-confirm-launch]');
     button.disabled=!reviewIndices.length;
     button.textContent=!reviewIndices.length?'Pick a campaign':campaigns===1?(reviewIndices.length>1?`Launch on ${reviewIndices.length} platforms · ${spend} →`:`Launch · ${spend} →`):`Launch ${campaigns} campaigns · ${spend} →`;
   }
@@ -497,6 +529,6 @@
   });
   window.addEventListener('storage',event=>{if(event.key===key)render()});
   /* Shared with the canvas editor (mojo-canvas-editor.js). */
-  window.MojoBuild = {read, write, facts, qa, stage, channel, initiative, launch, render};
+  window.MojoBuild = {read, write, facts, qa, stage, channel, initiative, launch, reviewLaunch, render};
   normalizeSavedCampaigns();seedExamples();syncLaunchTodayIdeas();render();
 })();
