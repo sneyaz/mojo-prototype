@@ -99,7 +99,17 @@
       try { alerts = Object.assign(alerts, JSON.parse(localStorage.getItem(key)) || {}); } catch {}
       const tile = (label, value, sub, barPct, note) => `<div class="dbo-tile"><span>${escape(label)}</span><strong>${escape(value)}</strong><small>${sub}</small>${barPct != null ? `<i class="dbo-bar"><b style="width:${Math.max(2, Math.min(100, barPct))}%"></b></i>` : ''}${note ? `<em>${escape(note)}</em>` : ''}</div>`;
       const accounts = [['Harborline Health','Decision',7,'Today'],['Northwind Analytics','Decision',6,'Yesterday'],['Summitgate Systems','Consideration',5,'2 days ago'],['Clearpath Financial','Consideration',4,'4 days ago'],['Ironforge Security','Awareness',2,'1 week ago']];
-      const log = [['Nov 1','Paused two publishers with low viewability.'],['Oct 24','Capped frequency at 6 ads per account per week.'],['Oct 16','Moved 12% of budget to the ad group reaching more accounts per dollar.'],['Oct 2','Launched.']];
+      const log = [
+        {id:'c9', date:'Nov 1', week:'Week of Oct 27', type:'Publishers', title:'Paused two publishers with low viewability.', from:'Active', to:'Paused', why:'Viewability stayed under 40% for 7 days.', undo:true},
+        {id:'c8', date:'Oct 29', week:'Week of Oct 27', type:'Bids', title:'Lowered bids on Awareness-stage accounts.', from:'$9.80 CPM', to:'$8.40 CPM', why:'Most had already seen 6+ ads without engaging.', undo:true},
+        {id:'c7', date:'Oct 27', week:'Week of Oct 27', type:'Ads', title:'Shifted rotation toward “Make the handoff the easy part”.', from:'33% of impressions', to:'45% of impressions', why:'Its CTR was 1.4× the campaign average.', undo:true},
+        {id:'c6', date:'Oct 24', week:'Week of Oct 20', type:'Frequency', title:'Capped frequency at 6 ads per account per week.', from:'9 per week', to:'6 per week', why:'Accounts past 6 views stopped clicking.', undo:true},
+        {id:'c5', date:'Oct 21', week:'Week of Oct 20', type:'Publishers', title:'Added three publishers from your industry list.', from:'14 publishers', to:'17 publishers', why:'They reach more Decision-stage accounts per dollar.', undo:true},
+        {id:'c4', date:'Oct 16', week:'Week of Oct 13', type:'Budget moves', title:'Moved 12% of budget to the ad group reaching more accounts per dollar.', from:'Ad group B 40%', to:'Ad group B 52%', why:'It reached new accounts at $0.21 less per impression.', undo:true},
+        {id:'c3', date:'Oct 12', week:'Week of Oct 6', type:'Bids', title:'Raised bids for Decision-stage accounts.', from:'$8.40 CPM', to:'$10.20 CPM', why:'They were losing auctions on key publishers.', undo:true},
+        {id:'c2', date:'Oct 7', week:'Week of Oct 6', type:'Ads', title:'Paused a rejected 300×600 ad size.', why:'A publisher rejected it for text-to-image ratio.', note:'Fix the file to resubmit'},
+        {id:'c1', date:'Oct 2', week:'Week of Sep 29', title:'Launched.', why:'Campaign went live with 3 ads and 14 publishers.'}
+      ];
       const toggle = (id, routine, slug, what) => `<label class="dbo-alert" title="${escape(what)}"><span><a href="Routines.html#${slug}">${escape(routine)}</a><small>${escape(what)}</small></span><input type="checkbox" role="switch" data-dbo-alert="${id}" aria-label="${escape(routine)} on this campaign" ${alerts[id] ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
       body.innerHTML = `<section class="dbcd-view dbo">
         <p class="dbo-sentence">Reaching ${v(`${seg} ${list}`)}${region ? ` in ${v(region)}` : ''} with display ads. It spent ${v(money(spend))} between ${v('Oct 2')} and ${v('Nov 2')}.</p>
@@ -119,7 +129,7 @@
               <p class="dbcd-footnote">Illustrative weekly shape based on the campaign total.</p></div>
           </div>
           <aside class="dbo-rail">
-            <div class="dbo-card"><h3>What Mojo changed</h3><ol class="dbo-timeline">${log.map(([d, t]) => `<li><time>${escape(d)}</time><p>${escape(t)}</p></li>`).join('')}</ol>
+            <div class="dbo-card"><h3>What Mojo changed</h3><div data-mcl-rail>${window.MojoChangeLog ? window.MojoChangeLog.rail(name, log) : ''}</div>
               <p class="dbo-foot">Mojo tunes delivery within your budget. It asks before changing audience, budget or dates.</p></div>
             <div class="dbo-card dbo-routines"><div class="dbo-card-head"><h3>Routines</h3><a href="Routines.html">All routines →</a></div>
               <div class="dbo-alerts dbo-alerts-compact">${toggle('pacing', 'Pacing watch', 'pacing-watch', 'Tells you if spend falls 15% behind plan.')}${toggle('rejected', 'Creative fatigue watch', 'creative-fatigue-watch', 'Tells you if an ad is rejected or stops working.')}${toggle('digest', 'Weekly report writer', 'weekly-report-writer', 'Drafts a Monday summary for Slack. Nothing is sent without you.')}</div></div>
@@ -128,6 +138,10 @@
       </section>`;
       const acctHost = body.querySelector('[data-dbo-accounts]');
       mountAccounts(acctHost);
+      const railHost = body.querySelector('[data-mcl-rail]');
+      railHost?.addEventListener('click', e => { if (e.target.closest('[data-mcl-open]')) window.MojoChangeLog.open(name, log); });
+      const refreshRail = e => { if (e.detail?.name === name && railHost?.isConnected) railHost.innerHTML = window.MojoChangeLog.rail(name, log); };
+      document.addEventListener('mojo:change-log-updated', refreshRail);
       const steps = body.querySelectorAll('[data-dbo-step]');
       acctHost.addEventListener('dba:seg', e => steps.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dboStep === e.detail))));
       steps.forEach(b => b.addEventListener('click', () => { acctHost.dbaSetSeg?.(b.dataset.dboStep); acctHost.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); }));
