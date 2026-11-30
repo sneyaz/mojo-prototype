@@ -69,11 +69,11 @@
         host.querySelector('[data-dba-pager]').innerHTML = showAll ? `<span>Warmest ${list.length} of ${whole(shown.length)} accts</span><button type="button" class="dba-all" data-dba-all>Show all ${whole(shown.length)}</button>` : `<span>${shown.length ? `${start + 1}–${start + list.length} of ${whole(shown.length)} accts` : '0 accts'}</span><div><button type="button" data-dba-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>${btns.join('')}<button type="button" data-dba-page="${state.page + 1}" ${state.page >= pages ? 'disabled' : ''} aria-label="Next page">›</button></div>`;
       };
       host.innerHTML = `<section class="dba">
-        <div class="dba-head"><div class="dbo-card-headline"><h3>Accounts</h3><p>Warmest first: lifted accounts that clicked lead.</p></div><label class="dba-search"><input type="search" placeholder="Find an account" aria-label="Find an account" data-dba-search></label></div>
+        <div class="dba-head"><div class="dbo-card-headline"><h3>Accounts</h3><p>Warmest first.</p></div><label class="dba-search"><input type="search" placeholder="Find an account" aria-label="Find an account" data-dba-search></label></div>
         <div class="dba-filter" role="group" aria-label="Show accounts" data-dba-segs></div>
         <div class="dbcd-table-wrap"><table class="dba-table" data-pagination-managed="true"><thead><tr><th>Account</th><th>Journey stage</th><th class="num">Impressions</th><th class="num">Ad clicks</th><th class="num">Site visits</th><th><span tabindex="0" data-tip="Demandbase marks an account lifted when its engagement rose after seeing ads. It shows interest, not proof the ads caused it.">Lift</span></th></tr></thead><tbody data-dba-rows></tbody></table></div>
         <nav class="dba-pager" data-dba-pager aria-label="Account pages"></nav>
-        <p class="dbcd-footnote">Sample accounts sized to this campaign’s reported totals. Real accounts come from Demandbase campaign reporting.</p>
+        <p class="dbcd-footnote">Sample accounts.</p>
       </section>`;
       host.addEventListener('click', e => {
         const seg = e.target.closest('[data-dba-seg]'); if (seg) { state.seg = seg.dataset.dbaSeg; state.page = 1; draw(); return; }
@@ -113,7 +113,7 @@
       const toggle = (id, routine, slug, what) => `<label class="dbo-alert" title="${escape(what)}"><span><a href="Routines.html#${slug}">${escape(routine)}</a><small>${escape(what)}</small></span><input type="checkbox" role="switch" data-dbo-alert="${id}" aria-label="${escape(routine)} on this campaign" ${alerts[id] ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
       body.innerHTML = `<section class="dbcd-view dbo">
         <p class="dbo-sentence">Reaching ${v(`${seg} ${list}`)}${region ? ` in ${v(region)}` : ''} with display ads. It spent ${v(money(spend))} between ${v('Oct 2')} and ${v('Nov 2')}.</p>
-        <p class="dbo-status"><span class="dbo-live is-snapshot">Snapshot</span>Numbers from the Oct 2–Nov 2 Demandbase export.</p>
+        <p class="dbo-status"><span class="dbo-live is-snapshot">Snapshot</span>Oct 2–Nov 2 Demandbase export.</p>
         <section class="dbo-results" aria-label="Results">
           <div class="dbo-spend"><span>Spent</span><strong>${money(spend)}</strong><small>No budget set · <a href="#" data-dbo-ask="Set a budget for ${escape(name)} so you can track pacing">Add one</a></small>
             <dl class="dbo-mini"><div><dt>Impressions</dt><dd>${impressions ? new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(impressions) : '—'}</dd></div><div><dt>Ad clicks</dt><dd>${clicks ? whole(clicks) : '—'}</dd></div><div><dt>CTR</dt><dd>${escape(ctr)}</dd></div></dl></div>
@@ -126,11 +126,11 @@
             <div class="dbo-card dbo-accounts" data-dbo-accounts></div>
             <div class="dbo-card"><div class="dbo-card-head"><h3>Delivery by week</h3><div class="dbcd-segment dbo-seg" role="group" aria-label="Chart metric">${[['impressions','Impressions',impressions],['spend','Spend',spend],['clicks','Clicks',clicks]].map(([id,label,total],i)=>`<button type="button" data-dbo-trend="${id}" aria-pressed="${i===0}" ${total?'':'disabled'}>${label}</button>`).join('')}</div></div>
               <div data-dbo-chart>${impressions ? chart(impressions, 'Impressions') : empty('No delivery yet', 'Impressions show here once the campaign serves.')}</div>
-              <p class="dbcd-footnote">Illustrative weekly shape based on the campaign total.</p></div>
+              <p class="dbcd-footnote">Illustrative weekly shape.</p></div>
           </div>
           <aside class="dbo-rail">
             <div class="dbo-card"><h3>What Mojo changed</h3><div data-mcl-rail>${window.MojoChangeLog ? window.MojoChangeLog.rail(name, log) : ''}</div>
-              <p class="dbo-foot">Mojo tunes delivery within your budget. It asks before changing audience, budget or dates.</p></div>
+              <p class="dbo-foot">Mojo asks before changing audience, budget or dates.</p></div>
             <div class="dbo-card dbo-routines"><div class="dbo-card-head"><h3>Routines</h3><a href="Routines.html">All routines →</a></div>
               <div class="dbo-alerts dbo-alerts-compact">${toggle('pacing', 'Pacing watch', 'pacing-watch', 'Tells you if spend falls 15% behind plan.')}${toggle('rejected', 'Creative fatigue watch', 'creative-fatigue-watch', 'Tells you if an ad is rejected or stops working.')}${toggle('digest', 'Weekly report writer', 'weekly-report-writer', 'Drafts a Monday summary for Slack. Nothing is sent without you.')}</div></div>
           </aside>
@@ -166,7 +166,7 @@
     }
     if(tab === 'trends') {
       const options = [['impressions','Impressions',impressions],['spend','Spend',spend],['clicks','Clicks',clicks]];
-      body.innerHTML = `<section class="dbcd-view">${head('Trends','See how delivery built over the campaign.')}<div class="dbcd-trend-panel"><div class="dbcd-trend-top"><div class="dbcd-segment" role="group" aria-label="Trend metric">${options.map(([id,label,total],index) => `<button type="button" data-dbcd-trend="${id}" aria-pressed="${index===0}" ${total ? '' : 'disabled'}>${label}</button>`).join('')}</div><strong data-dbcd-total></strong></div><div data-dbcd-chart></div><p class="dbcd-footnote">Illustrative weekly shape based on the campaign total.</p></div></section>`;
+      body.innerHTML = `<section class="dbcd-view">${head('Trends','See how delivery built over the campaign.')}<div class="dbcd-trend-panel"><div class="dbcd-trend-top"><div class="dbcd-segment" role="group" aria-label="Trend metric">${options.map(([id,label,total],index) => `<button type="button" data-dbcd-trend="${id}" aria-pressed="${index===0}" ${total ? '' : 'disabled'}>${label}</button>`).join('')}</div><strong data-dbcd-total></strong></div><div data-dbcd-chart></div><p class="dbcd-footnote">Illustrative weekly shape.</p></div></section>`;
       const update = id => {
         const choice = options.find(([key]) => key === id) || options[0];
         body.querySelectorAll('[data-dbcd-trend]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.dbcdTrend===choice[0])));
@@ -179,7 +179,7 @@
     }
     if(tab === 'publishers') {
       const publisherRows = impressions ? [['dailymail.com',0.065,0.079],['theguardian.com',0.046,0.061],['marca.com',0.029,0.042]].map(([domain,share,clickShare]) => {const views=Math.round(impressions*share), visits=Math.round(clicks*clickShare);return [domain,'Web',whole(views),whole(visits),views ? `${(visits/views*100).toFixed(3)}%` : '—'];}) : [];
-      body.innerHTML = `<section class="dbcd-view">${head('Publishers','Where this campaign could appear.')}<div class="dbcd-panel dbcd-table-panel"><div class="dbcd-panel-head"><h3>Top placements</h3><span>Preview</span></div>${publisherRows.length ? table(['Publisher','Environment','Impressions','Clicks','CTR'],publisherRows,`${name} publisher preview`) : empty('Publisher detail is not available yet','Connect a placement report to compare sites for this campaign.')}</div>${publisherRows.length ? '<p class="dbcd-footnote">Illustrative placement mix; publisher rows are not linked to this campaign export.</p>' : ''}</section>`;
+      body.innerHTML = `<section class="dbcd-view">${head('Publishers','Where ads could appear.')}<div class="dbcd-panel dbcd-table-panel"><div class="dbcd-panel-head"><h3>Top placements</h3><span>Preview</span></div>${publisherRows.length ? table(['Publisher','Environment','Impressions','Clicks','CTR'],publisherRows,`${name} publisher preview`) : empty('Publisher detail is not available yet','Connect a placement report to compare sites for this campaign.')}</div>${publisherRows.length ? '<p class="dbcd-footnote">Sample placements.</p>' : ''}</section>`;
       return;
     }
     if(tab === 'creatives') {
@@ -187,11 +187,11 @@
       const pctf = v => `${(v * 100).toFixed(3)}%`;
       const cards = list.map((a, i) => `<figure class="dbcd-creative-tile dbcr-tile"><img src="${a.img}" alt="Illustrative Acme Co ad: ${escape(a.headline)}" ${i ? 'loading="lazy"' : ''}><figcaption><strong>${escape(a.headline)}</strong><span>${a.format} · v${i + 1}</span><span class="dbcr-ctr"><b>${pctf(a.ctr)}</b> CTR · ${a.vsAvg >= 1 ? '+' : '−'}${Math.abs(Math.round((a.vsAvg - 1) * 100))}% vs campaign</span><em class="dbcr-status ${window.MojoCampaignAds.statusClass(a.status)}">${escape(a.status)}</em></figcaption></figure>`).join('');
       const swap = list.find(a => a.status === 'Swap test candidate');
-      body.innerHTML = `<section class="dbcd-view">${head('Creatives','The ads in this campaign, each compared with the campaign’s own average.')}
-        ${swap ? `<div class="dbcr-note"><p><b>${escape(swap.headline)}</b> gets ${Math.round((1 - swap.vsAvg) * 100)}% fewer clicks per impression than this campaign’s average. Test a replacement against the same audience before calling it fatigue.</p><button type="button" class="mp-btn mp-btn-secondary" data-dbcr-swap>Test a replacement</button></div>` : ''}
+      body.innerHTML = `<section class="dbcd-view">${head('Creatives','Each ad vs. the campaign average.')}
+        ${swap ? `<div class="dbcr-note"><p><b>${escape(swap.headline)}</b> gets ${Math.round((1 - swap.vsAvg) * 100)}% fewer clicks than average. Test a replacement.</p><button type="button" class="mp-btn mp-btn-secondary" data-dbcr-swap>Test a replacement</button></div>` : ''}
         ${list.length ? `<div class="dbcd-creative-gallery" aria-label="Ads in this campaign">${cards}</div>` : ''}
         <div class="dbcd-panel dbcd-table-panel"><div class="dbcd-panel-head"><h3>Ad groups</h3><span>Campaign average CTR ${list.length ? pctf(list.avg) : '—'}</span></div>${list.length ? table(['Ad group','Spend','Impressions','Clicks','CTR','Status'], list.map(a => [a.id, money(a.spend), whole(a.impressions), whole(a.clicks), pctf(a.ctr), a.status]), `${name} ads`) : empty('Creative detail is not available yet','Connect ad group reporting to compare this campaign’s creatives.')}</div>
-        ${list.length ? '<p class="dbcd-footnote">Illustrative creative concepts and ad group split; creative files are not linked to this campaign export.</p>' : ''}</section>`;
+        ${list.length ? '<p class="dbcd-footnote">Sample creative.</p>' : ''}</section>`;
       body.querySelector('[data-dbcr-swap]')?.addEventListener('click', () => window.MojoOpenChat?.(`Draft a replacement for "${swap.headline}" in ${name}, tested against the same audience`, true));
     }
   }

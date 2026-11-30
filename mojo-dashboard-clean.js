@@ -440,7 +440,7 @@ document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => 
       <h2 class="mcx-title">Comparing ${cols.length} campaigns</h2>
       <p class="mcx-takeaway">${esc(takeaway.trim())} <a href="#" data-mcx-ask>Ask Mojo about this →</a></p>
       <div class="mcx-grid" style="--mcx-n:${cols.length}">${head}${body}${adsRow}</div>
-      <p class="mcx-foot">${samePlatform?'All on one platform, so delivery measures line up.':'Different platforms: only measures that mean the same thing on each are compared.'} “Best” marks the strongest value in a row only when the numbers are comparable. Opportunity attribution isn’t connected for these campaigns.</p>
+      <p class="mcx-foot">“Best” marks the top value only where numbers are comparable.</p>
     </div>`;
     comparePanel.querySelector('.mcx-back').addEventListener('click',exitFocusedComparison);
     comparePanel.querySelectorAll('[data-mcx-remove]').forEach(btn=>btn.addEventListener('click',()=>renderFocusedComparison(names.filter(n=>n!==btn.dataset.mcxRemove))));

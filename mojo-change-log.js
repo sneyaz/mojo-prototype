@@ -27,7 +27,7 @@ window.MojoChangeLog = (() => {
         <header class="mcl-head"><div><h2 id="mcl-title">Change history</h2><p>${items.length} changes · ${esc(range)}</p></div><button type="button" class="mcl-x" data-mcl-close aria-label="Close change history">×</button></header>
         <div class="mcl-bar"><label class="mcl-select"><span class="sr-only">Show</span><select data-mcl-filter-select aria-label="Show changes">${['All', ...TYPES.filter(t => items.some(i => i.type === t))].map(t => `<option value="${esc(t)}">${t === 'All' ? 'All changes' : esc(t)}</option>`).join('')}</select></label></div>
         <ol class="mcl-list"></ol>
-        <p class="mcl-foot">Audience, budget and date changes wait for your approval in the Feed.</p>
+        <p class="mcl-foot">Bigger changes wait for you in the Feed.</p>
       </aside>`;
     document.body.append(drawer);
     const draw = () => {
