@@ -377,3 +377,50 @@
 .pd-roles small { margin-left: 0; }
 .pd-roles small::before { content: "·"; margin-right: 10px; color: #c9c4cc; }
 .pd-div { width: 1px; height: 14px; background: #e2dce6; }
+
+/* ==== Campaign detail: one type scale + one box style (Demandbase, Google, LinkedIn) ====
+   Sentence 21 Lora · tab title 22 Lora · card title 18 Lora · big number 28/600
+   body 14 · secondary 13 · meta/labels 12 · tags 11
+   ink #262626 · secondary #6a6370 · tertiary #8a818d · border #ece7ef · radius 14 / 10 (insets) */
+html body .ia-campaign-content :is(.dbo-card, .dbo-results, .dbcd-panel, .dbcd-creative-tile, .pd-ad-card) { border: 1px solid #ece7ef !important; border-radius: 14px !important; background: #fff !important; box-shadow: none !important; }
+html body .ia-campaign-content :is(.dbo-card, .dbo-rail .dbo-card) { padding: 18px 20px !important; }
+html body .ia-campaign-content :is(.dbo-card h3, .dbo-rail .dbo-card h3, .dbcd-panel-head h3, .dbcd-panel > h3) { margin: 0 0 12px; color: #262626 !important; font: 500 18px/1.3 Lora, Georgia, serif !important; letter-spacing: 0 !important; }
+html body .ia-campaign-content .dbo-card-headline h3 { margin-bottom: 4px; }
+html body .ia-campaign-content .dbo-card-head h3 { margin-bottom: 0; }
+html body .ia-campaign-content .dbo-card-head { margin-bottom: 12px; }
+/* Tab-level section heads (Creatives, Publishers) */
+html body .ia-campaign-content .dbcd-section-head { display: grid !important; gap: 4px; margin: 0 0 16px !important; }
+html body .ia-campaign-content .dbcd-section-head h2 { margin: 0 !important; color: #262626 !important; font: 500 22px/1.3 Lora, Georgia, serif !important; letter-spacing: 0 !important; }
+html body .ia-campaign-content .dbcd-section-head p { margin: 0 !important; color: #6a6370 !important; font: 400 13px/1.5 Inter, Arial, sans-serif !important; text-align: left !important; }
+html body .ia-campaign-content .dbcd-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 20px 6px !important; border: 0 !important; }
+html body .ia-campaign-content .dbcd-panel-head span { color: #8a818d !important; font: 400 12px/1.3 Inter, Arial, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
+/* Tables: one style everywhere */
+html body .ia-campaign-content table thead th { padding: 10px 14px !important; border-bottom: 1px solid #eee9f0 !important; background: #faf8fb !important; color: #6a6370 !important; font: 500 12px/1.3 Inter, Arial, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .ia-campaign-content table tbody :is(td, th) { padding: 11px 14px !important; border-bottom: 1px solid #f2eff4 !important; color: #262626 !important; font: 400 14px/1.35 Inter, Arial, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; font-variant-numeric: tabular-nums; }
+html body .ia-campaign-content table tbody th { font-weight: 500 !important; }
+html body .ia-campaign-content .dbcd-table-panel .dbcd-table-wrap { padding: 0 20px 8px; }
+/* Labels, subs, footnotes */
+html body .ia-campaign-content :is(.dbo-step > span, .dbo-spend > span) { color: #6a6370 !important; font: 500 12px/1.3 Inter, Arial, sans-serif !important; }
+html body .ia-campaign-content .dbo-step[aria-pressed="true"] > span { color: #262626 !important; }
+html body .ia-campaign-content :is(.dbo-step > small, .dbo-spend > small, .dbo-status, .pd-muted) { color: #6a6370 !important; font: 400 12px/1.45 Inter, Arial, sans-serif !important; }
+html body .ia-campaign-content :is(.dbo-mini dt, .pd-ad-meta dt, .dbo-timeline time, .pd-decision > span) { color: #8a818d !important; font: 400 12px/1.3 Inter, Arial, sans-serif !important; }
+html body .ia-campaign-content :is(.dbo-mini dd) { font: 500 13px/1.3 Inter, Arial, sans-serif !important; }
+html body .ia-campaign-content :is(.dbcd-footnote, .dbo-foot, .mca-foot) { color: #8a818d !important; font: 400 12px/1.5 Inter, Arial, sans-serif !important; }
+html body .ia-campaign-content :is(.dbo-card-headline p, .dbo-help, .pd-read, .pd-decision p, .dbo-timeline p, .dbo-alerts-compact .dbo-alert a) { color: #3a3340 !important; font: 400 13px/1.5 Inter, Arial, sans-serif !important; }
+html body .ia-campaign-content .dbo-card-headline p { color: #6a6370 !important; }
+html body .ia-campaign-content :is(.pd-link, .mcl-all, .dbo-card-head a, .dbo-spend > small a) { color: #5b3fa0 !important; font: 500 12px/1.3 Inter, Arial, sans-serif !important; }
+html body .ia-campaign-content .dbo-spend > small a { font-size: 12px !important; }
+/* Controls: filter pills + segmented toggle + small buttons */
+html body .ia-campaign-content :is(.dba-filter button, .dbo-seg button) { height: 28px !important; padding: 0 10px !important; font: 500 12px/1 Inter, Arial, sans-serif !important; }
+html body .ia-campaign-content :is(.dba-all, .pd-ask, .dbcr-note .mp-btn) { height: 32px !important; border: 1px solid #e8e5e1 !important; border-radius: 8px !important; background: #fff !important; color: #514f58 !important; font: 500 13px/1 Inter, Arial, sans-serif !important; }
+/* Tags */
+html body .ia-campaign-content :is(.dbo-live, .md-ad-status, .dbcr-status, .dba-lift, .pd-badge, .mcl-type) { font: 500 11px/1.6 Inter, Arial, sans-serif !important; font-style: normal !important; border-radius: 99px !important; }
+/* Demandbase creative tiles: readable titles and meta */
+html body .ia-campaign-content .dbcd-creative-tile figcaption strong { color: #262626 !important; font: 500 14px/1.35 Inter, Arial, sans-serif !important; }
+html body .ia-campaign-content .dbcd-creative-tile figcaption span { color: #6a6370 !important; font: 400 12px/1.4 Inter, Arial, sans-serif !important; }
+html body .ia-campaign-content .dbcd-creative-tile figcaption .dbcr-ctr b { color: #262626 !important; font-weight: 600 !important; }
+html body .ia-campaign-content .pd-ad-meta > div b { font: 500 14px/1.35 Inter, Arial, sans-serif !important; }
+html body .ia-campaign-content .pd-ad-meta dd { font: 500 14px/1.3 Inter, Arial, sans-serif !important; }
+html body .ia-campaign-content .dbcr-note { border-radius: 10px !important; }
+html body .ia-campaign-content .dbcr-note p { font: 400 13px/1.5 Inter, Arial, sans-serif !important; color: #3a3340 !important; }
+html body .ia-campaign-content .dba .dba-table thead th, html body .ia-campaign-content .dbo .dbo-table thead th { color: #6a6370 !important; }
