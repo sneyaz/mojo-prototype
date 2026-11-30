@@ -48,33 +48,39 @@
       let clickLeft = clicks;
       clickers.forEach((r, i) => { r.clicks = i === clickers.length - 1 ? Math.max(1, clickLeft) : Math.max(1, Math.round(r.impressions / cw * clicks)); clickLeft -= r.clicks; });
       rows.forEach(r => { if (!r.clicked) r.clicks = 0; r.visits = r.clicked ? Math.max(1, Math.round(r.clicks * (0.4 + rnd()))) : (rnd() < 0.15 ? 1 : 0); r.stage = r.lifted ? STAGES[1 + Math.floor(rnd() * 2)] : STAGES[Math.floor(rnd() * 2)]; });
-      const PER = 25;
-      const state = {seg: 'all', q: '', page: 1};
-      const SEGS = [['all','All reached',() => true],['clicked','Clicked',r => r.clicked],['lifted','Marked lifted',r => r.lifted],['quiet','Reached, no response',r => !r.clicked && !r.visits]];
+      const warmth = r => (r.lifted && r.clicked ? 0 : r.clicked ? 1 : r.lifted ? 2 : 3);
+      const display = [...rows].sort((x, y) => warmth(x) - warmth(y) || y.clicks - x.clicks || y.visits - x.visits || y.impressions - x.impressions);
+      const state = {seg: 'all', q: '', page: 1, all: false};
+      const SEGS = [['all','All reached',() => true],['clicked','Clicked',r => r.clicked],['lifted','Lifted',r => r.lifted],['quiet','No response',r => !r.clicked && !r.visits]];
       const draw = () => {
         const test = SEGS.find(x => x[0] === state.seg)[2];
         const q = state.q.toLowerCase();
-        const shown = rows.filter(r => test(r) && (!q || r.name.toLowerCase().includes(q)));
+        const shown = display.filter(r => test(r) && (!q || r.name.toLowerCase().includes(q)));
+        const PER = state.all || q ? 25 : 10;
         const pages = Math.max(1, Math.ceil(shown.length / PER)); state.page = Math.min(state.page, pages);
         const start = (state.page - 1) * PER, list = shown.slice(start, start + PER);
-        host.querySelector('[data-dba-segs]').innerHTML = SEGS.map(([id, label, fn]) => `<button type="button" class="${state.seg === id ? 'is-on' : ''}" data-dba-seg="${id}" aria-pressed="${state.seg === id}"><strong>${whole(rows.filter(fn).length)}</strong><span>${escape(label)}</span></button>`).join('');
+        host.querySelector('[data-dba-segs]').innerHTML = SEGS.map(([id, label]) => `<button type="button" class="${state.seg === id ? 'is-on' : ''}" data-dba-seg="${id}" aria-pressed="${state.seg === id}">${escape(label)}</button>`).join('');
+        host.dispatchEvent(new CustomEvent('dba:seg', {detail: state.seg}));
         host.querySelector('[data-dba-rows]').innerHTML = list.length ? list.map(r => `<tr><th scope="row"><span class="acct-name">${(window.MojoAcctLogo?window.MojoAcctLogo(r.name):'')}${escape(r.name)}</span></th><td>${escape(r.stage)}</td><td class="num">${whole(r.impressions)}</td><td class="num">${r.clicks ? whole(r.clicks) : '<span class="dba-zero">0</span>'}</td><td class="num">${r.visits ? whole(r.visits) : '<span class="dba-zero">0</span>'}</td><td>${r.lifted ? '<span class="dba-lift">Lifted</span>' : '<span class="dba-zero">—</span>'}</td></tr>`).join('') : `<tr><td colspan="6" class="dba-empty">No accounts match.</td></tr>`;
         const nums = [...new Set([1, pages, state.page - 1, state.page, state.page + 1].filter(n => n >= 1 && n <= pages))].sort((x, y) => x - y);
         let prev = 0; const btns = [];
         nums.forEach(n => { if (n - prev > 1) btns.push('<span class="dba-gap">…</span>'); btns.push(`<button type="button" data-dba-page="${n}" class="${n === state.page ? 'is-on' : ''}">${n}</button>`); prev = n; });
-        host.querySelector('[data-dba-pager]').innerHTML = `<span>${shown.length ? `${start + 1}–${start + list.length} of ${whole(shown.length)} accts` : '0 accts'}</span><div><button type="button" data-dba-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>${btns.join('')}<button type="button" data-dba-page="${state.page + 1}" ${state.page >= pages ? 'disabled' : ''} aria-label="Next page">›</button></div>`;
+        const showAll = !state.all && !q && shown.length > PER;
+        host.querySelector('[data-dba-pager]').innerHTML = showAll ? `<span>Warmest ${list.length} of ${whole(shown.length)} accts</span><button type="button" class="dba-all" data-dba-all>Show all ${whole(shown.length)}</button>` : `<span>${shown.length ? `${start + 1}–${start + list.length} of ${whole(shown.length)} accts` : '0 accts'}</span><div><button type="button" data-dba-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>${btns.join('')}<button type="button" data-dba-page="${state.page + 1}" ${state.page >= pages ? 'disabled' : ''} aria-label="Next page">›</button></div>`;
       };
       host.innerHTML = `<section class="dba">
-        <div class="dba-head"><div class="dbo-card-headline"><h3>Accounts</h3><p>Every account this campaign reached, ${escape(reportNote)}.</p></div><label class="dba-search"><input type="search" placeholder="Find an account" aria-label="Find an account" data-dba-search></label></div>
-        <div class="dba-segs" data-dba-segs></div>
+        <div class="dba-head"><div class="dbo-card-headline"><h3>Accounts</h3><p>Warmest first: lifted accounts that clicked lead.</p></div><label class="dba-search"><input type="search" placeholder="Find an account" aria-label="Find an account" data-dba-search></label></div>
+        <div class="dba-filter" role="group" aria-label="Show accounts" data-dba-segs></div>
         <div class="dbcd-table-wrap"><table class="dba-table" data-pagination-managed="true"><thead><tr><th>Account</th><th>Journey stage</th><th class="num">Impressions</th><th class="num">Ad clicks</th><th class="num">Site visits</th><th><span tabindex="0" data-tip="Demandbase marks an account lifted when its engagement rose after seeing ads. It shows interest, not proof the ads caused it.">Lift</span></th></tr></thead><tbody data-dba-rows></tbody></table></div>
         <nav class="dba-pager" data-dba-pager aria-label="Account pages"></nav>
         <p class="dbcd-footnote">Sample accounts sized to this campaign’s reported totals. Real accounts come from Demandbase campaign reporting.</p>
       </section>`;
       host.addEventListener('click', e => {
         const seg = e.target.closest('[data-dba-seg]'); if (seg) { state.seg = seg.dataset.dbaSeg; state.page = 1; draw(); return; }
+        if (e.target.closest('[data-dba-all]')) { state.all = true; state.page = 1; draw(); return; }
         const pg = e.target.closest('[data-dba-page]'); if (pg && !pg.disabled) { state.page = Number(pg.dataset.dbaPage); draw(); }
       });
+      host.dbaSetSeg = seg => { state.seg = seg; state.page = 1; draw(); };
       host.querySelector('[data-dba-search]').addEventListener('input', e => { state.q = e.target.value.trim(); state.page = 1; draw(); });
       draw();
     };
@@ -98,33 +104,41 @@
       body.innerHTML = `<section class="dbcd-view dbo">
         <p class="dbo-sentence">Reaching ${v(`${seg} ${list}`)}${region ? ` in ${v(region)}` : ''} with display ads. It spent ${v(money(spend))} between ${v('Oct 2')} and ${v('Nov 2')}.</p>
         <p class="dbo-status"><span class="dbo-live is-snapshot">Snapshot</span>Numbers from the Oct 2–Nov 2 Demandbase export.</p>
-        <div class="dbo-tiles">
-          ${tile('Spent', money(spend), 'No budget in the data · <a href="#" data-dbo-ask="Set a budget for ${escape(name)} so you can track pacing">Add one to track pacing</a>', null)}
-          ${tile('Accounts reached', reached ? whole(reached) : '—', 'Saw at least one ad', null)}
-          ${tile('Accounts that clicked', clicked ? whole(clicked) : '—', `${clickedPct}% of reached`, clickedPct)}
-          ${tile('Marked lifted', lifted ? whole(lifted) : '—', `${liftedPct}% of reached`, liftedPct, 'Interest, not proof')}
-        </div>
-        <div class="dbo-grid">
-          <div class="dbo-col">
+        <section class="dbo-results" aria-label="Results">
+          <div class="dbo-spend"><span>Spent</span><strong>${money(spend)}</strong><small>No budget in the data · <a href="#" data-dbo-ask="Set a budget for ${escape(name)} so you can track pacing">Add one to track pacing</a></small><p class="dbo-delivery-line">${impressions ? whole(impressions) : '—'} impressions · ${clicks ? whole(clicks) : '—'} ad clicks · ${escape(ctr)} CTR</p></div>
+          <div class="dbo-funnel" role="group" aria-label="Accounts funnel. Pick a step to filter the accounts list.">
+            ${[['all','Reached',reached,'Saw at least one ad',null],['clicked','Clicked',clicked,`${clickedPct}% of reached`,clickedPct],['lifted','Lifted',lifted,`${liftedPct}% of reached · interest, not proof`,liftedPct]].map(([id,label,val,sub,pct],i)=>`${i?'<span class="dbo-arrow" aria-hidden="true">→</span>':''}<button type="button" class="dbo-step" data-dbo-step="${id}" aria-pressed="${id==='all'}"><span>${label}</span><strong>${val ? whole(val) : '—'}</strong><small>${escape(sub)}</small>${pct!=null?`<i class="dbo-bar"><b style="width:${Math.max(2,Math.min(100,pct))}%"></b></i>`:''}</button>`).join('')}
+          </div>
+        </section>
+        <div class="dbo-layout">
+          <div class="dbo-main">
+            <div class="dbo-card dbo-accounts" data-dbo-accounts></div>
             <div class="dbo-card"><div class="dbo-card-head"><h3>Delivery by week</h3><div class="dbcd-segment dbo-seg" role="group" aria-label="Chart metric">${[['impressions','Impressions',impressions],['spend','Spend',spend],['clicks','Clicks',clicks]].map(([id,label,total],i)=>`<button type="button" data-dbo-trend="${id}" aria-pressed="${i===0}" ${total?'':'disabled'}>${label}</button>`).join('')}</div></div>
-              <dl class="dbo-delivery"><div><dt>Impressions</dt><dd>${impressions ? whole(impressions) : '—'}</dd></div><div><dt>Ad clicks</dt><dd>${clicks ? whole(clicks) : '—'}</dd></div><div><dt>CTR</dt><dd>${escape(ctr)}</dd></div></dl>
               <div data-dbo-chart>${impressions ? chart(impressions, 'Impressions') : empty('No delivery yet', 'Impressions show here once the campaign serves.')}</div>
               <p class="dbcd-footnote">Illustrative weekly shape based on the campaign total.</p></div>
           </div>
-          <div class="dbo-col">
+          <aside class="dbo-rail">
             <div class="dbo-card"><h3>What Mojo changed</h3><ol class="dbo-log">${log.map(([d, t]) => `<li><span>${escape(d)}</span><p>${escape(t)}</p></li>`).join('')}</ol>
-              <p class="dbo-foot">Mojo adjusts bids, pacing, frequency, publishers and ad rotation within your budget. It never changes the audience, budget or dates without asking.</p></div>
-            <div class="dbo-card"><div class="dbo-card-head"><h3>Routines on this campaign</h3><a href="Routines.html">All routines →</a></div><p class="dbo-help">Routines are checks Mojo runs for you. Turn one on to include this campaign.</p><div class="dbo-alerts">${toggle('pacing', 'Pacing watch', 'pacing-watch', 'Tells you if spend falls 15% behind plan.')}${toggle('rejected', 'Creative fatigue watch', 'creative-fatigue-watch', 'Tells you if an ad is rejected or stops working.')}${toggle('digest', 'Weekly report writer', 'weekly-report-writer', 'Drafts a Monday summary for Slack. Nothing is sent without you.')}</div></div>
-          </div>
+              <p class="dbo-foot">Mojo tunes bids, pacing, frequency, publishers and ad rotation within your budget. It asks before changing the audience, budget or dates.</p></div>
+            <div class="dbo-card dbo-routines"><div class="dbo-card-head"><h3>Routines</h3><a href="Routines.html">All routines →</a></div>
+              <p class="dbo-help" data-dbo-routine-sum></p>
+              <details><summary>Manage on this campaign</summary><div class="dbo-alerts">${toggle('pacing', 'Pacing watch', 'pacing-watch', 'Tells you if spend falls 15% behind plan.')}${toggle('rejected', 'Creative fatigue watch', 'creative-fatigue-watch', 'Tells you if an ad is rejected or stops working.')}${toggle('digest', 'Weekly report writer', 'weekly-report-writer', 'Drafts a Monday summary for Slack. Nothing is sent without you.')}</div></details></div>
+          </aside>
         </div>
-        <div class="dbo-card dbo-accounts" data-dbo-accounts></div>
       </section>`;
-      mountAccounts(body.querySelector('[data-dbo-accounts]'));
+      const acctHost = body.querySelector('[data-dbo-accounts]');
+      mountAccounts(acctHost);
+      const steps = body.querySelectorAll('[data-dbo-step]');
+      acctHost.addEventListener('dba:seg', e => steps.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dboStep === e.detail))));
+      steps.forEach(b => b.addEventListener('click', () => { acctHost.dbaSetSeg?.(b.dataset.dboStep); acctHost.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); }));
+      const ROUTINE_NAMES = {pacing: 'Pacing watch', rejected: 'Creative fatigue watch', digest: 'Weekly report writer'};
+      const sumRoutines = () => { const on = Object.keys(ROUTINE_NAMES).filter(k => alerts[k]); body.querySelector('[data-dbo-routine-sum]').innerHTML = on.length ? `<b>${on.length} watching:</b> ${on.map(k => escape(ROUTINE_NAMES[k])).join(', ')}.` : 'No routines are watching this campaign.'; };
+      sumRoutines();
       const trendTotals = {impressions:[impressions,'Impressions'], spend:[spend,'Spend'], clicks:[clicks,'Clicks']};
       body.querySelectorAll('[data-dbo-trend]').forEach(btn => btn.addEventListener('click', () => { const [total,label] = trendTotals[btn.dataset.dboTrend]; body.querySelectorAll('[data-dbo-trend]').forEach(b => b.setAttribute('aria-pressed', String(b === btn))); body.querySelector('[data-dbo-chart]').innerHTML = chart(total, label); }));
       body.querySelectorAll('[data-dbo-ask]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); window.MojoOpenChat?.(el.dataset.dboAsk, true); }));
       body.querySelector('[data-dbo-form]')?.addEventListener('submit', e => { e.preventDefault(); const q = e.target.querySelector('input').value.trim(); if (q) window.MojoOpenChat?.(`${q} (${name})`, true); });
-      body.querySelectorAll('[data-dbo-alert]').forEach(input => input.addEventListener('change', () => { alerts[input.dataset.dboAlert] = input.checked; try { localStorage.setItem(key, JSON.stringify(alerts)); } catch {} }));
+      body.querySelectorAll('[data-dbo-alert]').forEach(input => input.addEventListener('change', () => { alerts[input.dataset.dboAlert] = input.checked; try { localStorage.setItem(key, JSON.stringify(alerts)); } catch {} sumRoutines(); }));
       return;
     }
     if(tab === 'performance') {

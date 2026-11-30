@@ -35,9 +35,9 @@ document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => 
   document.addEventListener('mojo:board-source-connected',syncWebEngagement);
   linkedinPreview.querySelector('button').addEventListener('click',()=>{
     const button=linkedinPreview.querySelector('button'),rows=linkedinPreview.querySelector('.md-linkedin-preview-rows');
-    if(linkedinPreview.classList.contains('is-loaded'))return;
+    if(linkedinPreview.classList.contains('is-loaded')){const open=rows.hidden;rows.hidden=!open;button.textContent=open?'Hide top segments':'See top segments';button.setAttribute('aria-expanded',String(open));return;}
     button.disabled=true;button.textContent='Loading Q4 rows…';rows.hidden=false;rows.innerHTML='<span class="md-linked-skeleton"></span><span class="md-linked-skeleton"></span>';
-    const finish=()=>{rows.innerHTML='<div><strong>LinkedIn · EMEA</strong><span>$55K spend</span><span>610 engaged</span><span>14 opportunities</span></div><div><strong>LinkedIn · Manufacturing</strong><span>$49K spend</span><span>520 engaged</span><span>12 opportunities</span></div>';linkedinPreview.classList.add('is-loaded');button.textContent='Top segments shown';};
+    const finish=()=>{rows.innerHTML='<div><strong>LinkedIn · EMEA</strong><span>$55K spend</span><span>610 engaged</span><span>14 opportunities</span></div><div><strong>LinkedIn · Manufacturing</strong><span>$49K spend</span><span>520 engaged</span><span>12 opportunities</span></div>';linkedinPreview.classList.add('is-loaded');button.disabled=false;button.textContent='Hide top segments';button.setAttribute('aria-expanded','true');};
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else setTimeout(finish,260);
   });
   campaigns.prepend(dashboardSummary);
