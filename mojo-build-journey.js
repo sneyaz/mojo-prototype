@@ -202,14 +202,28 @@
     const f = facts(group.lead.item), members = group.members;
     const total = members.reduce((sum, member) => sum + moneyOf(facts(member.item).budget), 0);
     const page = String(f.landing || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
-    const who = String(f.audience || 'accounts Mojo is still finding').replace(/^(Up to|About|All|Any|Every|Around|Roughly)\b/, w => w.toLowerCase()).replace(/^([A-Z])(?=[a-z]+ [a-z])/, c => c.toLowerCase());
+    const lower = t => String(t || '').replace(/^(Up to|About|All|Any|Every|Around|Roughly)\b/, w => w.toLowerCase()).replace(/^([A-Z])(?=[a-z]+( |$))/, c => c.toLowerCase());
+    const who = lower(f.audience);
     const linkable = links && canEditInCanvas(group.lead.item);
-    const v = (text, key) => !rich ? escape(text) : linkable && key ? `<button type="button" class="mbj-v mbj-adlib" data-open-canvas="${group.lead.index}" data-open-canvas-field="${key}" title="Edit in canvas">${escape(text)}</button>` : `<b class="mbj-v">${escape(text)}</b>`;
-    const parts = [`Reach ${v(who, 'audience')}`];
-    if (f.creative) parts.push(`${twoLines ? '<br>' : ' '}with ${v(`“${f.creative}”`, 'creative')}`);
-    if (page) parts.push(`, sending them to ${v(page, 'landing')}`);
-    const spend = total ? ` ${v(usd(total), 'budget')}${f.flight ? ` over ${v(f.flight, 'flight')}` : ''}.` : '';
-    return parts.join('') + '.' + spend;
+    /* One value in the sentence. Filled: purple ad-lib. Missing: amber blank. Long: shortened, full text on hover. */
+    const v = (text, key, opt = {}) => {
+      let shown = String(text), tip = opt.tip || '';
+      if (opt.max && shown.length > opt.max) { tip = tip || shown; shown = shown.slice(0, opt.max - 1).trimEnd() + '…'; }
+      if (!rich) return escape(text);
+      const cls = ['mbj-v'];
+      if (opt.missing) cls.push('is-missing');
+      if (opt.warn) cls.push('is-warn');
+      const tipAttr = tip ? ` title="${escape(tip)}" aria-label="${escape(`${shown}. ${tip}`)}"` : ' title="Edit in canvas"';
+      if (linkable && key) return `<button type="button" class="${cls.join(' ')} mbj-adlib" data-open-canvas="${group.lead.index}" data-open-canvas-field="${key}"${tipAttr}>${escape(shown)}</button>`;
+      return `<b class="${cls.join(' ')}"${tip ? ` title="${escape(tip)}"` : ''}>${escape(shown)}</b>`;
+    };
+    const blank = (label, key) => v(label, key, {missing: true});
+    let out = `Reach ${f.audience ? v(who, 'audience', {max: 60}) : blank('Pick an audience', 'audience')}`;
+    out += `${twoLines ? '<br>' : ' '}with ${f.creative ? v(`“${f.creative}”`, 'creative', {max: 46}) : blank('Add a message', 'creative')}`;
+    out += `, sending them to ${page ? v(page, f.tracking ? 'landing' : 'tracking', f.tracking ? {} : {warn: true, tip: 'Add tracking before launch'}) : blank('Pick a landing page', 'landing')}`;
+    if (f.conversion) out += ` for ${v(lower(f.conversion), 'conversion')}`;
+    out += `. Spend ${total ? v(usd(total), 'budget') : blank('Set a budget', 'budget')} over ${f.flight ? v(f.flight, 'flight') : blank('Pick dates', 'flight')}.`;
+    return out;
   }
   function groupCard(group) {
     const {lead, members, open} = group, draft = lead.item, index = lead.index, state = group.stage, f = facts(draft);

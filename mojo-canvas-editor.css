@@ -804,3 +804,9 @@
 .mbj-card p.mbj-story .mbj-adlib:focus-visible { outline: 2px solid #7954aa; outline-offset: 2px; border-radius: 3px; }
 .mbj-card p.mbj-story .mbj-v:last-of-type { white-space: normal; }
 .mbj-card p.mbj-story .mbj-adlib[data-open-canvas-field="flight"] { white-space: nowrap; }
+/* Ad-lib states on Build cards (C style): missing = amber blank, warn = amber underline */
+.mbj-card p.mbj-story .mbj-adlib.is-missing { padding: 0 6px; border: 1px solid #e8c38a; border-radius: 5px; background: #fdf6ec; color: #9a5d14; font-weight: 500; text-decoration: none; }
+.mbj-card p.mbj-story .mbj-adlib.is-missing:hover { border-color: #d39a45; background: #fbeed9; }
+.mbj-card p.mbj-story .mbj-adlib.is-warn { text-decoration-color: #e0a854; }
+.mbj-card p.mbj-story .mbj-adlib.is-warn:hover { text-decoration-color: #b8792a; }
+.mbj-card p.mbj-story { -webkit-line-clamp: 4 !important; }
