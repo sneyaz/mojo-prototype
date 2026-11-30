@@ -424,3 +424,28 @@ html body .ia-campaign-content .pd-ad-meta dd { font: 500 14px/1.3 Inter, Arial,
 html body .ia-campaign-content .dbcr-note { border-radius: 10px !important; }
 html body .ia-campaign-content .dbcr-note p { font: 400 13px/1.5 Inter, Arial, sans-serif !important; color: #3a3340 !important; }
 html body .ia-campaign-content .dba .dba-table thead th, html body .ia-campaign-content .dbo .dbo-table thead th { color: #6a6370 !important; }
+/* ---- Change history drawer v2: clean list ---- */
+.mcl-panel { width: min(420px, 100vw) !important; }
+.mcl-head { padding: 22px 24px 8px !important; }
+.mcl-head h2 { font-size: 20px !important; }
+.mcl-head p { color: #8a818d !important; font-size: 12px !important; }
+.mcl-bar { padding: 4px 24px 12px; border-bottom: 1px solid #f2eff4; }
+.mcl-select select { height: 30px; padding: 0 28px 0 10px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff; color: #262626; font: 600 12px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mcl-list { margin: 0; padding: 4px 12px 12px !important; list-style: none; }
+.mcl-row { position: relative; display: grid !important; grid-template-columns: 48px minmax(0, 1fr); gap: 0 12px !important; padding: 12px !important; border: 0 !important; border-radius: 10px; }
+.mcl-row + .mcl-row::before { content: ""; position: absolute; top: 0; left: 12px; right: 12px; height: 1px; background: #f2eff4; }
+.mcl-row:hover, .mcl-row:focus-within { background: #faf8fb; }
+.mcl-row:hover::before, .mcl-row:hover + .mcl-row::before, .mcl-row:focus-within::before, .mcl-row:focus-within + .mcl-row::before { background: transparent; }
+.mcl-row time { padding-top: 2px; color: #8a818d; font: 400 12px/1.4 Inter, Arial, sans-serif; }
+.mcl-main { display: grid; gap: 3px; min-width: 0; }
+.mcl-main strong { color: #262626; font: 500 13px/1.4 Inter, Arial, sans-serif; }
+.mcl-main p { margin: 0; color: #6a6370; font: 400 12px/1.45 Inter, Arial, sans-serif; }
+.mcl-main .mcl-state { color: #8a5a1c; font-weight: 500; }
+.mcl-row.is-undone strong { color: #8a818d; text-decoration: none !important; }
+.mcl-actions { grid-column: 2; display: flex; gap: 14px; height: 0; overflow: hidden; margin: 0 !important; opacity: 0; transition: opacity .12s; }
+.mcl-row:hover .mcl-actions, .mcl-row:focus-within .mcl-actions, .mcl-row.is-undone .mcl-actions { height: auto; margin-top: 6px !important; opacity: 1; }
+.mcl-actions button { padding: 0; border: 0; background: none; color: #5b3fa0; font: 500 12px/1.3 Inter, Arial, sans-serif; cursor: pointer; }
+.mcl-actions button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mcl-foot { padding: 12px 24px 16px !important; font-size: 12px !important; }
+@media (hover: none) { .mcl-actions { height: auto; margin-top: 6px !important; opacity: 1; } }

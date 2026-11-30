@@ -21,32 +21,27 @@ window.MojoChangeLog = (() => {
     let filter = 'All';
     drawer = document.createElement('div');
     drawer.className = 'mcl';
+    const range = `${items[items.length - 1].date}–${items[0].date}`;
     drawer.innerHTML = `<div class="mcl-scrim" data-mcl-close></div>
       <aside class="mcl-panel" role="dialog" aria-modal="true" aria-labelledby="mcl-title">
-        <header class="mcl-head"><div><h2 id="mcl-title">Change history</h2><p>${esc(name)} · ${items.length} changes by Mojo</p></div><button type="button" class="mcl-x" data-mcl-close aria-label="Close change history">×</button></header>
-        <div class="mcl-filters" role="group" aria-label="Filter changes"></div>
-        <div class="mcl-list"></div>
-        <p class="mcl-foot">Mojo only tunes delivery within your budget. Audience, budget and date changes wait for your approval in the Feed.</p>
+        <header class="mcl-head"><div><h2 id="mcl-title">Change history</h2><p>${items.length} changes · ${esc(range)}</p></div><button type="button" class="mcl-x" data-mcl-close aria-label="Close change history">×</button></header>
+        <div class="mcl-bar"><label class="mcl-select"><span class="sr-only">Show</span><select data-mcl-filter-select aria-label="Show changes">${['All', ...TYPES.filter(t => items.some(i => i.type === t))].map(t => `<option value="${esc(t)}">${t === 'All' ? 'All changes' : esc(t)}</option>`).join('')}</select></label></div>
+        <ol class="mcl-list"></ol>
+        <p class="mcl-foot">Audience, budget and date changes wait for your approval in the Feed.</p>
       </aside>`;
     document.body.append(drawer);
     const draw = () => {
-      const counts = Object.fromEntries(TYPES.map(t => [t, items.filter(i => i.type === t).length]));
-      drawer.querySelector('.mcl-filters').innerHTML = ['All', ...TYPES.filter(t => counts[t])].map(t => `<button type="button" class="${t === filter ? 'is-on' : ''}" aria-pressed="${t === filter}" data-mcl-filter="${esc(t)}">${esc(t)}${t === 'All' ? '' : ` <span>${counts[t]}</span>`}</button>`).join('');
       const list = items.filter(i => filter === 'All' || i.type === filter);
-      const weeks = [...new Set(list.map(i => i.week))];
-      drawer.querySelector('.mcl-list').innerHTML = weeks.map(w => `<section><h3>${esc(w)}</h3>${list.filter(i => i.week === w).map(i => {
+      drawer.querySelector('.mcl-list').innerHTML = list.map(i => {
         const off = undone.has(i.id);
-        return `<article class="mcl-row${off ? ' is-undone' : ''}"><div class="mcl-row-top"><time>${esc(i.date)}</time><span class="mcl-type">${esc(i.type || 'Setup')}</span>${off ? '<span class="mcl-undone">Undone</span>' : ''}</div>
-          <strong>${esc(i.title)}</strong>
-          ${i.from ? `<p class="mcl-diff"><s>${esc(i.from)}</s><span aria-hidden="true">→</span><b>${esc(i.to)}</b></p>` : ''}
-          ${i.why ? `<p class="mcl-why">${esc(i.why)}</p>` : ''}
-          <div class="mcl-actions">${i.undo ? `<button type="button" data-mcl-undo="${esc(i.id)}">${off ? 'Restore' : 'Undo'}</button>` : i.note ? `<span>${esc(i.note)}</span>` : ''}${i.type ? `<button type="button" data-mcl-ask="${esc(i.id)}">Ask why</button>` : ''}</div></article>`;
-      }).join('')}</section>`).join('');
+        const detail = i.why || '';
+        return `<li class="mcl-row${off ? ' is-undone' : ''}"><time>${esc(i.date)}</time><div class="mcl-main"><strong>${esc(i.title)}</strong>${detail ? `<p>${esc(detail)}</p>` : ''}${off ? '<p class="mcl-state">Undone</p>' : ''}</div>
+          <div class="mcl-actions">${i.undo ? `<button type="button" data-mcl-undo="${esc(i.id)}">${off ? 'Restore' : 'Undo'}</button>` : ''}${i.type ? `<button type="button" data-mcl-ask="${esc(i.id)}">Ask why</button>` : ''}</div></li>`;
+      }).join('');
     };
     draw();
     drawer.addEventListener('click', e => {
       if (e.target.closest('[data-mcl-close]')) return close();
-      const f = e.target.closest('[data-mcl-filter]'); if (f) { filter = f.dataset.mclFilter; draw(); drawer.querySelector(`[data-mcl-filter="${filter}"]`)?.focus(); return; }
       const u = e.target.closest('[data-mcl-undo]');
       if (u) { const id = u.dataset.mclUndo; undone.has(id) ? undone.delete(id) : undone.add(id); saveUndone(name, undone); draw(); document.dispatchEvent(new CustomEvent('mojo:change-log-updated', {detail: {name}})); return; }
       const a = e.target.closest('[data-mcl-ask]');
@@ -54,8 +49,9 @@ window.MojoChangeLog = (() => {
     });
     onKey = e => { if (e.key === 'Escape' && drawer) { e.preventDefault(); close(); } };
     document.addEventListener('keydown', onKey);
+    drawer.querySelector('[data-mcl-filter-select]').addEventListener('change', e => { filter = e.target.value; draw(); });
     drawer.addEventListener('keydown', e => {
-      if (e.key === 'Tab') { const f = [...drawer.querySelectorAll('button')]; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+      if (e.key === 'Tab') { const f = [...drawer.querySelectorAll('button, select')]; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
     });
     requestAnimationFrame(() => { drawer?.classList.add('is-open'); drawer?.querySelector('.mcl-x').focus(); });
   }

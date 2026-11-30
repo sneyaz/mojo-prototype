@@ -100,15 +100,15 @@
       const tile = (label, value, sub, barPct, note) => `<div class="dbo-tile"><span>${escape(label)}</span><strong>${escape(value)}</strong><small>${sub}</small>${barPct != null ? `<i class="dbo-bar"><b style="width:${Math.max(2, Math.min(100, barPct))}%"></b></i>` : ''}${note ? `<em>${escape(note)}</em>` : ''}</div>`;
       const accounts = [['Harborline Health','Decision',7,'Today'],['Northwind Analytics','Decision',6,'Yesterday'],['Summitgate Systems','Consideration',5,'2 days ago'],['Clearpath Financial','Consideration',4,'4 days ago'],['Ironforge Security','Awareness',2,'1 week ago']];
       const log = [
-        {id:'c9', date:'Nov 1', week:'Week of Oct 27', type:'Publishers', title:'Paused two publishers with low viewability.', from:'Active', to:'Paused', why:'Viewability stayed under 40% for 7 days.', undo:true},
-        {id:'c8', date:'Oct 29', week:'Week of Oct 27', type:'Bids', title:'Lowered bids on Awareness-stage accounts.', from:'$9.80 CPM', to:'$8.40 CPM', why:'Most had already seen 6+ ads without engaging.', undo:true},
-        {id:'c7', date:'Oct 27', week:'Week of Oct 27', type:'Ads', title:'Shifted rotation toward “Make the handoff the easy part”.', from:'33% of impressions', to:'45% of impressions', why:'Its CTR was 1.4× the campaign average.', undo:true},
-        {id:'c6', date:'Oct 24', week:'Week of Oct 20', type:'Frequency', title:'Capped frequency at 6 ads per account per week.', from:'9 per week', to:'6 per week', why:'Accounts past 6 views stopped clicking.', undo:true},
-        {id:'c5', date:'Oct 21', week:'Week of Oct 20', type:'Publishers', title:'Added three publishers from your industry list.', from:'14 publishers', to:'17 publishers', why:'They reach more Decision-stage accounts per dollar.', undo:true},
-        {id:'c4', date:'Oct 16', week:'Week of Oct 13', type:'Budget moves', title:'Moved 12% of budget to the ad group reaching more accounts per dollar.', from:'Ad group B 40%', to:'Ad group B 52%', why:'It reached new accounts at $0.21 less per impression.', undo:true},
-        {id:'c3', date:'Oct 12', week:'Week of Oct 6', type:'Bids', title:'Raised bids for Decision-stage accounts.', from:'$8.40 CPM', to:'$10.20 CPM', why:'They were losing auctions on key publishers.', undo:true},
-        {id:'c2', date:'Oct 7', week:'Week of Oct 6', type:'Ads', title:'Paused a rejected 300×600 ad size.', why:'A publisher rejected it for text-to-image ratio.', note:'Fix the file to resubmit'},
-        {id:'c1', date:'Oct 2', week:'Week of Sep 29', title:'Launched.', why:'Campaign went live with 3 ads and 14 publishers.'}
+        {id:'c9', date:'Nov 1', week:'Week of Oct 27', type:'Publishers', title:'Paused two low-viewability publishers', from:'Active', to:'Paused', why:'Under 40% viewable for 7 days.', undo:true},
+        {id:'c8', date:'Oct 29', week:'Week of Oct 27', type:'Bids', title:'Lowered Awareness-stage bids to $8.40 CPM', from:'$9.80 CPM', to:'$8.40 CPM', why:'Most had seen 6+ ads without engaging.', undo:true},
+        {id:'c7', date:'Oct 27', week:'Week of Oct 27', type:'Ads', title:'Gave “Make the handoff the easy part” more impressions', from:'33% of impressions', to:'45% of impressions', why:'Its CTR is 1.4× the campaign average.', undo:true},
+        {id:'c6', date:'Oct 24', week:'Week of Oct 20', type:'Frequency', title:'Capped frequency at 6 ads per account a week', from:'9 per week', to:'6 per week', why:'Accounts stopped clicking after 6 views.', undo:true},
+        {id:'c5', date:'Oct 21', week:'Week of Oct 20', type:'Publishers', title:'Added three publishers from your industry list', from:'14 publishers', to:'17 publishers', why:'More Decision-stage reach per dollar.', undo:true},
+        {id:'c4', date:'Oct 16', week:'Week of Oct 13', type:'Budget moves', title:'Moved 12% of budget to ad group B', from:'Ad group B 40%', to:'Ad group B 52%', why:'It reaches new accounts for less.', undo:true},
+        {id:'c3', date:'Oct 12', week:'Week of Oct 6', type:'Bids', title:'Raised Decision-stage bids to $10.20 CPM', from:'$8.40 CPM', to:'$10.20 CPM', why:'They were losing key auctions.', undo:true},
+        {id:'c2', date:'Oct 7', week:'Week of Oct 6', type:'Ads', title:'Paused a rejected 300×600 ad', why:'A publisher flagged its text-to-image ratio.', note:'Fix the file to resubmit'},
+        {id:'c1', date:'Oct 2', week:'Week of Sep 29', title:'Launched', why:'3 ads across 14 publishers.'}
       ];
       const toggle = (id, routine, slug, what) => `<label class="dbo-alert" title="${escape(what)}"><span><a href="Routines.html#${slug}">${escape(routine)}</a><small>${escape(what)}</small></span><input type="checkbox" role="switch" data-dbo-alert="${id}" aria-label="${escape(routine)} on this campaign" ${alerts[id] ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
       body.innerHTML = `<section class="dbcd-view dbo">
