@@ -99,3 +99,17 @@ html body .map-split input[type="checkbox"] { appearance: auto !important; -webk
 .map-pager button { width: 28px; height: 28px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff; color: #514f58; font: 500 14px/1 Inter, Arial, sans-serif; cursor: pointer; }
 .map-pager button:hover:not(:disabled) { background: #faf8fb; }
 .map-pager button:disabled { opacity: .4; cursor: default; }
+
+/* Simplified panel: title, count (exclusions in a tooltip), one-line why, accounts; split is a quiet action on the list */
+.map-head { padding-bottom: 0; }
+.map-count { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.map-info { position: relative; display: inline-grid; place-items: center; width: 15px; height: 15px; border: 1px solid #c9c2cd; border-radius: 50%; color: #8a818d; font: 600 10px/1 Inter, Arial, sans-serif; cursor: help; }
+.map-info:hover, .map-info:focus-visible { border-color: #5b3fa0; color: #5b3fa0; outline: none; }
+.map-info::after { content: attr(data-tip); position: absolute; left: -10px; top: calc(100% + 8px); z-index: 5; width: 240px; padding: 8px 10px; border-radius: 8px; background: #262626; color: #fff; font: 400 12px/1.45 Inter, Arial, sans-serif; text-align: left; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.map-info:hover::after, .map-info:focus-visible::after { opacity: 1; }
+html body .map-why { margin-top: 10px !important; }
+.map-sample-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.map-sample-head h3 { margin: 0 !important; }
+.map-sample .map-seg { margin: 0 0 12px; }
+.map-foot .map-link { margin-right: auto; color: #5b3fa0; font: 500 13px/1 Inter, Arial, sans-serif; text-decoration: none; }
+.map-foot .map-link:hover { text-decoration: underline; text-underline-offset: 3px; }

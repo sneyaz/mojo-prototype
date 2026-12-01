@@ -230,3 +230,9 @@ html body #ia-panel-quarterly .mso-lookbook { margin-left: 0 !important; margin-
 html body .mqr-page-heading h1, html body .mg-head-title h1, html body .mri-head h1, html body .mrm .mrc-head h1 { margin: 0 !important; color: #262626 !important; font: 500 25px/1.2 Lora, Georgia, serif !important; letter-spacing: -.02em !important; }
 html body .mqr-page-heading { padding-top: 22px !important; }
 html body .ia-portfolio .mrm { padding-top: 23px !important; }
+
+/* Plan section tabs use the same pill component as Report's view tabs */
+html body .mf-strategy .mcp-tabs { display: inline-flex !important; align-items: center; gap: 2px !important; height: auto !important; padding: 4px !important; border: 0 !important; border-radius: 999px !important; background: #f9f7f5 !important; box-shadow: none !important; }
+html body .mf-strategy .mcp-tabs [role="tab"] { height: 31px !important; padding: 7px 14px !important; border: 1px solid transparent !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important; color: #796f72 !important; font: 600 12px/12px Inter, Arial, sans-serif !important; letter-spacing: 0 !important; }
+html body .mf-strategy .mcp-tabs [role="tab"]:hover { color: #4a3a51 !important; }
+html body .mf-strategy .mcp-tabs [role="tab"][aria-selected="true"] { border-color: #ebe6e1 !important; background: #fff !important; color: #4a3a51 !important; box-shadow: 0 1px 3px rgba(53, 42, 30, .06) !important; }

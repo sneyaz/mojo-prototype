@@ -53,14 +53,10 @@ window.MojoAudiencePanel = (() => {
     panel.className = 'map';
     panel.innerHTML = `<div class="map-scrim" data-map-close></div>
       <aside class="map-panel" role="dialog" aria-modal="true" aria-labelledby="map-title">
-        <header class="map-head"><span class="map-kicker">Audience</span><span><a class="map-link" href="${esc(spec.href || 'AppWorkspace.html?app=audience-builder#dashboards')}">Open in Audiences →</a><button type="button" class="map-x" data-map-close aria-label="Close">×</button></span></header>
+        <header class="map-head"><span class="map-kicker">Audience</span><button type="button" class="map-x" data-map-close aria-label="Close">×</button></header>
         <div class="map-body">
-          <div><h2 id="map-title">${esc(spec.name)}</h2>${total ? `<p class="map-count"><b>${esc(total)}</b> accounts${spec.note ? ` · ${esc(spec.note)}` : ''}<button type="button" class="map-split-link" data-map-seg-toggle>Split this audience</button></p>` : ''}</div>
-          <section class="map-seg" data-map-seg hidden><label class="map-split-by"><span>Split by</span><select data-map-split-select>${Object.entries(SPLITS).filter(([k]) => !(k === 'stage' && spec.criteria?.some(c => /stage/i.test(c[0])))).map(([k, [label]]) => `<option value="${k}">${esc(label)}</option>`).join('')}</select></label><div data-map-split-body></div></section>
-          ${spec.why ? `<p class="map-why">${esc(spec.why)}</p>` : ''}
-          ${spec.criteria?.length ? `<p class="map-rules-line">${spec.criteria.map(([, v]) => `<span>${esc(v)}</span>`).join('')}${spec.focus ? `<span class="is-focus">Adds ${esc(spec.focus.join(' and '))}</span>` : ''}</p>` : ''}
-          <section class="map-sample"><h3>Accounts</h3><ul class="map-accts" data-map-list></ul><nav class="map-pager" data-map-pager aria-label="Account pages"></nav></section>
-          <p class="map-excl">${esc(spec.excl || 'Customers, open opportunities, competitors and do-not-contact accounts are always left out.')}</p>
+          <div><h2 id="map-title">${esc(spec.name)}</h2>${total ? `<p class="map-count"><b>${esc(total)}</b> accounts${spec.note ? ` · ${esc(spec.note)}` : ''}<span class="map-info" tabindex="0" role="note" aria-label="${esc(spec.excl || 'Customers, open opportunities, competitors and do-not-contact accounts are always left out.')}" data-tip="${esc(spec.excl || 'Customers, open opportunities, competitors and do-not-contact accounts are always left out.')}">i</span></p>` : ''}${spec.why ? `<p class="map-why">${esc(spec.why)}</p>` : ''}</div>
+          <section class="map-sample"><div class="map-sample-head"><h3>Accounts</h3><button type="button" class="map-split-link" data-map-seg-toggle>Split</button></div><div class="map-seg" data-map-seg hidden><label class="map-split-by"><span>Split by</span><select data-map-split-select>${Object.entries(SPLITS).filter(([k]) => !(k === 'stage' && spec.criteria?.some(c => /stage/i.test(c[0])))).map(([k, [label]]) => `<option value="${k}">${esc(label)}</option>`).join('')}</select></label><div data-map-split-body></div></div><ul class="map-accts" data-map-list></ul><nav class="map-pager" data-map-pager aria-label="Account pages"></nav></section>
         </div>
         <footer class="map-foot" data-map-foot></footer>
       </aside>`;
@@ -90,7 +86,7 @@ window.MojoAudiencePanel = (() => {
       const n = pickedCount();
       if (seg.saved) { foot.innerHTML = `<div class="map-saved" role="status"><span aria-hidden="true">✓</span><p><b>Saved “${esc(seg.saved.name)}”</b> · ${fmt(seg.saved.accountNames.length)} accounts, ready to use</p></div><button type="button" class="map-btn" data-map-use>Use in a new campaign</button>`; return; }
       if (seg.saving) { foot.innerHTML = `<form class="map-save" data-map-save><label class="sr-only" for="map-nm">Audience name</label><input id="map-nm" value="${esc(spec.name)} · ${esc([...seg.picked].join(', '))}"><button type="button" class="map-btn" data-map-cancel>Cancel</button><button class="map-btn-primary">Save</button></form>`; panel.querySelector('#map-nm').select(); return; }
-      foot.innerHTML = n ? `<span class="map-sel">${fmt(n)} of ${fmt(totalN)} selected</span><button type="button" class="map-btn" data-map-clear>Clear</button><button type="button" class="map-btn-primary" data-map-save-open>Save ${fmt(n)} as audience</button>` : '<button type="button" class="map-btn" data-map-ask>Ask Mojo to adjust</button>';
+      foot.innerHTML = n ? `<span class="map-sel">${fmt(n)} of ${fmt(totalN)} selected</span><button type="button" class="map-btn" data-map-clear>Clear</button><button type="button" class="map-btn-primary" data-map-save-open>Save ${fmt(n)} as audience</button>` : `<a class="map-link" href="${esc(spec.href || 'AppWorkspace.html?app=audience-builder#dashboards')}">Open in Audiences</a><button type="button" class="map-btn" data-map-ask>Ask Mojo to adjust</button>`;
     };
     drawSplit(); drawFoot(); drawList();
     panel.addEventListener('change', e => {
@@ -113,7 +109,7 @@ window.MojoAudiencePanel = (() => {
       if (e.target.closest('[data-map-ask]')) { close(); window.MojoOpenChat?.(`Adjust the audience “${spec.name}”`, true); return; }
       if (e.target.closest('[data-map-seg-toggle]')) {
         const box = panel.querySelector('[data-map-seg]'), btn = e.target.closest('[data-map-seg-toggle]');
-        box.hidden = !box.hidden; btn.textContent = box.hidden ? 'Split this audience' : 'Hide split';
+        box.hidden = !box.hidden; btn.textContent = box.hidden ? 'Split' : 'Done';
         seg.split = box.hidden ? null : panel.querySelector('[data-map-split-select]').value; seg.picked.clear(); seg.saved = null; seg.saving = false;
         seg.page = 1; drawSplit(); drawFoot(); drawList(); const cnt = panel.querySelector('.map-count b'); if (cnt) cnt.textContent = total; return;
       }

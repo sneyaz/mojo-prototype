@@ -43,7 +43,7 @@
     const d = DATA[when], max = Math.max(...d.rows.map(r => num(r.count)));
     host.innerHTML = `<div class="mpa-head"><div><h1>Audiences</h1><p>Build one for a campaign, or reuse one you’ve run.</p></div>
         <button type="button" class="mpa-link mpa-create" data-mpa-create>+ Create new audience</button></div>
-      <div class="mpa-when mrm-switch" role="group" aria-label="Show audiences from">${[['current','Current campaigns'],['previous','Previous campaigns']].map(([k, l]) => `<button type="button" data-mpa-when="${k}" aria-pressed="${when === k}">${l}</button>`).join('')}</div>
+      <p class="mpa-from">Showing audiences from <span class="mpa-pick"><button type="button" class="mpa-pick-trigger" aria-haspopup="listbox" aria-expanded="false">${when === 'current' ? 'current campaigns' : 'previous campaigns'}</button><span class="mpa-pick-menu" role="listbox" aria-label="Show audiences from" hidden>${[['current','Current campaigns'],['previous','Previous campaigns']].map(([k, l]) => `<button type="button" role="option" data-mpa-when="${k}" aria-selected="${when === k}">${l}</button>`).join('')}</span></span></p>
       <section class="mpa-section" id="mpa-recs" aria-labelledby="mpa-recs-h"><h2 id="mpa-recs-h"><span class="mpa-spark" aria-hidden="true">✦</span> Recommended by Mojo</h2>
         <ul class="mpa-recs">${d.recs.map(r => { const p = preset(r.key); return `<li class="mpa-rec" title="${esc(r.why)}">
           <div class="mpa-rec-top"><span class="mpa-tag">${esc(r.tag)}</span><span class="mpa-src" title="From ${esc(r.from.join(' and '))}">${r.chs.map(logo).join('')}${r.from.length > 1 ? `${r.from.length} campaigns` : esc(r.from[0])}</span></div>
@@ -60,8 +60,11 @@
     if (e.target.closest('[data-mpa-create]')) { window.MojoOpenChat?.('Help me build an audience for a campaign. I want to reach ', true); return; }
     if (e.target.closest('[data-mpa-recs]')) { const s = host.querySelector('#mpa-recs'); s.scrollIntoView({behavior:'smooth', block:'start'}); s.classList.add('mpa-flash'); setTimeout(() => s.classList.remove('mpa-flash'), 1400); return; }
     const ended = e.target.closest('[data-mpa-ended]'); if (ended) { window.MojoOpenChat?.(`How did ${ended.dataset.mpaEnded} perform, and who did it reach?`, true); return; }
-    const w = e.target.closest('[data-mpa-when]'); if (w) { when = w.dataset.mpaWhen; render(host); return; }
+    const pt = e.target.closest('.mpa-pick-trigger'); if (pt) { const m = pt.nextElementSibling; m.hidden = !m.hidden; pt.setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) m.querySelector('[aria-selected="true"]')?.focus(); return; }
+    const w = e.target.closest('[data-mpa-when]'); if (w) { when = w.dataset.mpaWhen; render(host); host.querySelector('.mpa-pick-trigger')?.focus(); return; }
     const u = e.target.closest('[data-mpa-use]'); if (u) { useInCampaign(u.dataset.mpaUse, u.dataset.mpaCount); }
   });
+  document.addEventListener('pointerdown', e => { document.querySelectorAll('.mpa-pick-menu:not([hidden])').forEach(m => { if (!m.parentElement.contains(e.target)) { m.hidden = true; m.previousElementSibling.setAttribute('aria-expanded', 'false'); } }); });
+  document.addEventListener('keydown', e => { const m = e.target.closest?.('.mpa-pick'); if (!m) return; const menu = m.querySelector('.mpa-pick-menu'); if (e.key === 'Escape' && !menu.hidden) { menu.hidden = true; m.querySelector('.mpa-pick-trigger').focus(); } if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !menu.hidden) { e.preventDefault(); const opts = [...menu.children], i = opts.indexOf(document.activeElement); opts[(i + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length].focus(); } });
   window.MojoPlanAudiences = {render};
 })();
