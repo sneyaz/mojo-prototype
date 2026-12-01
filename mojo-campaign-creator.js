@@ -101,6 +101,72 @@
       return `<details class="mcc-channel-card" data-channel-card="${escape(name)}" ${checked?'':'hidden'} ${checked&&name===firstSelected?'open':''}><summary class="mcc-channel-card-head">${logo(name)}<div><strong>${escape(name)}</strong><small data-channel-target>${escape(plan.target||meta.hint)}</small></div><span data-channel-budget>${plan.budget?'$'+Number(plan.budget).toLocaleString():'No budget yet'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="mcc-channel-fields mcc-rows"><label class="mcc-row"><span class="mcc-row-label">${meta.target}</span><textarea name="channel_target_${meta.key}" rows="1" placeholder="Who or what should this channel reach?">${escape(plan.target)}</textarea></label><label class="mcc-row"><span class="mcc-row-label">${meta.message}</span><textarea name="channel_message_${meta.key}" rows="1" placeholder="What should they see?">${escape(plan.message)}</textarea></label><label class="mcc-row"><span class="mcc-row-label">Budget</span><span class="mcc-affix"><i>$</i><input name="channel_budget_${meta.key}" type="number" min="0" step="100" value="${escape(plan.budget)}"></span></label><label class="mcc-row"><span class="mcc-row-label">Pause or review if</span><textarea name="channel_stop_${meta.key}" rows="1" placeholder="Channel-specific stop rule">${escape(plan.stop)}</textarea></label></div></details>`;
     }).join('');
   };
+
+  /* Draft view uses the same canvas metaphor as Plan and Build: an editable sentence, then setup cards with Edit / Done. */
+  const short = t => { t = String(t || ''); if (t.length <= 46) return t; const cut = t.search(/ · |,| and about| based on|;/); return cut > 12 && cut < 58 ? t.slice(0, cut) : t.slice(0, 44).replace(/\s+\S*$/, '') + '…'; };
+  const fmtDate = v => { if (!v) return ''; const d = new Date(v + 'T12:00:00'); return isNaN(d) ? v : d.toLocaleDateString('en-US', {month:'short', day:'numeric'}); };
+  const endDate = (v, days) => { if (!v || !days) return ''; const d = new Date(v + 'T12:00:00'); d.setDate(d.getDate() + Number(days)); return d.toLocaleDateString('en-US', {month:'short', day:'numeric'}); };
+  const cardKeys = [['direction','Direction'],['who','Who'],['message','Message'],['channels','Platforms'],['budget','Budget and timing'],['measure','How we’ll know']];
+  const field = (label, html) => `<label class="mpc-field"><span>${label}</span>${html}</label>`;
+  const perPlatform = (item, kind, label, rows = 2) => {
+    const plans = defaultChannelPlans(item);
+    return Object.entries(channelMeta).map(([name, meta]) => `<div class="mcc-cv-plat" data-plat="${escape(name)}" ${(item.channels || []).includes(name) ? '' : 'hidden'}>${field(`${logo(name)} ${escape(name)} · ${label(meta)}`, kind === 'budget' ? `<span class="mcc-cv-money"><i>$</i><input name="channel_budget_${meta.key}" type="number" min="0" step="100" value="${escape(plans[name].budget)}"></span>` : `<textarea name="channel_${kind}_${meta.key}" rows="${rows}" placeholder="${kind === 'target' ? 'Who or what should this platform reach?' : kind === 'message' ? 'What should they see?' : 'When should Mojo pause or review?'}">${escape(plans[name][kind])}</textarea>`)}</div>`).join('');
+  };
+  function canvasMarkup(item) {
+    const fields = {
+      direction: field('Campaign name', `<input name="name" value="${escape(item.name)}" placeholder="Name this campaign">`) + field('Goal', `<textarea name="goal" rows="2" placeholder="What should this campaign improve?">${escape(item.goal)}</textarea>`),
+      who: perPlatform(item, 'target', meta => meta.target),
+      message: perPlatform(item, 'message', meta => meta.message),
+      channels: `<div class="mcc-channel-chips">${Object.keys(icons).map(name => `<label class="mcc-chip"><input type="checkbox" name="channels" value="${escape(name)}" ${(item.channels || []).includes(name) ? 'checked' : ''}>${logo(name)}${escape(name)}</label>`).join('')}</div>`,
+      budget: `<div class="mpc-pair">${field('Budget cap', `<span class="mcc-cv-money"><i>$</i><input name="budget" type="number" min="100" step="100" value="${escape(item.budget)}" placeholder="0"></span>`)}${field('Starts', `<input name="start" type="date" value="${escape(item.start || dateDefault)}">`)}</div><div class="mpc-pair">${field('Days', `<input name="duration" type="number" min="1" max="365" value="${escape(item.duration)}">`)}<span></span></div><p class="mcc-cv-sub">Split by platform</p>${perPlatform(item, 'budget', () => 'Budget')}`,
+      measure: field('Success looks like', `<textarea name="success" rows="2" placeholder="How will you know this worked?">${escape(item.success)}</textarea>`) + perPlatform(item, 'stop', () => 'Pause or review if')
+    };
+    return `<div class="mcc-flow-toolbar"><button type="button" data-mcc="new">← Campaign ideas</button></div>
+      <div class="mcc-draft-head"><span class="mcc-cv-kicker">${escape(item.type || 'Draft')}</span><h2>${escape(item.title)}</h2><p>${escape(item.evidence)}</p></div>
+      <form class="mcc-form mcc-cv" novalidate>
+        <p class="mpc-sentence mcc-cv-sentence" data-cv-sentence></p>
+        <p class="mpc-section">Plan</p>
+        <div class="mpc-cards">${cardKeys.map(([k, title]) => `<section class="mpc-card" data-cv-card="${k}"><header><span class="mpc-check" data-cv-check="${k}">✓</span><div><h4>${title}</h4><div class="mpc-sum" data-cv-sum="${k}"></div></div><button type="button" class="mpc-edit" data-cv-toggle="${k}">Edit ▾</button></header><div class="mpc-form mcc-cv-fields" data-cv-fields="${k}" hidden>${fields[k]}</div></section>`).join('')}</div>
+        <div class="mcc-form-footer mcc-cv-foot"><output class="mcc-validation" role="status"></output><button type="button" class="mcc-cv-ghost" data-mcc="chat">Plan with Mojo</button><button type="submit" class="mcc-cv-ghost" data-mcc-then="canvas">Save and open in Build</button><button type="submit" class="mcc-save">Save campaign draft</button></div>
+      </form>`;
+  }
+  function readCanvas(form) {
+    const data = new FormData(form), channels = data.getAll('channels').map(String);
+    const per = kind => channels.map(name => [name, String(data.get(`channel_${kind}_${channelMeta[name].key}`) || '').trim()]);
+    return {name: String(data.get('name') || '').trim(), goal: String(data.get('goal') || '').trim(), success: String(data.get('success') || '').trim(),
+      budget: Number(data.get('budget')) || 0, start: String(data.get('start') || ''), duration: Number(data.get('duration')) || 0, channels,
+      target: per('target'), message: per('message'), stop: per('stop'), split: channels.map(name => [name, Number(data.get(`channel_budget_${channelMeta[name].key}`)) || 0])};
+  }
+  function refreshCanvas(form) {
+    if (!form) return;
+    const v = readCanvas(form);
+    const ad = (key, text, missing) => `<span role="button" tabindex="0" class="mpc-adlib${text ? '' : ' is-missing'}" data-cv-open="${key}" title="${escape(text || '')}">${escape(text ? short(text) : missing)}</span>`;
+    const firstOf = rows => rows.map(([, t]) => t).find(Boolean) || '';
+    const who = firstOf(v.target), msg = firstOf(v.message);
+    form.querySelector('[data-cv-sentence]').innerHTML = `Reach ${ad('who', who, 'pick an audience')} with ${ad('message', msg ? `“${msg}”` : '', 'add a message')} on ${ad('channels', v.channels.join(' and '), 'pick platforms')}. Spend ${ad('budget', v.budget ? '$' + v.budget.toLocaleString() : '', 'set a budget')} over ${ad('budget', v.duration ? `${v.duration} days` : '', 'pick dates')}. It worked if ${ad('measure', v.success, 'add a success rule')}.`;
+    const rows = list => list.filter(([, t]) => t).map(([name, t]) => `<div class="mcc-cv-row">${logo(name)}<span>${escape(t)}</span></div>`).join('');
+    const allocated = v.split.reduce((sum, [, n]) => sum + n, 0);
+    const sums = {
+      direction: v.name ? `${escape(v.name)}${v.goal ? `<p class="mpc-sum-sub">${escape(v.goal)}</p>` : ''}` : '',
+      who: rows(v.target), message: rows(v.message.map(([n, t]) => [n, t ? `“${t}”` : ''])),
+      channels: v.channels.map(name => `<span class="mpc-ch">${logo(name)}${escape(name)}</span>`).join(''),
+      budget: v.budget ? `$${v.budget.toLocaleString()} cap · ${fmtDate(v.start)}–${endDate(v.start, v.duration)} (${v.duration} days)<p class="mpc-sum-sub${allocated > v.budget ? ' is-over' : ''}">${v.split.map(([n, b]) => `${escape(n.replace(' Ads', ''))} $${b.toLocaleString()}`).join(' · ')}${allocated > v.budget ? ' · over the cap' : ''}</p>` : '',
+      measure: v.success ? `${escape(v.success)}${firstOf(v.stop) ? `<p class="mpc-sum-sub">Review if: ${escape(firstOf(v.stop))}</p>` : ''}` : ''
+    };
+    Object.entries(sums).forEach(([k, html]) => {
+      form.querySelector(`[data-cv-sum="${k}"]`).innerHTML = html || '<span class="mcc-cv-empty">Not set yet</span>';
+      const check = form.querySelector(`[data-cv-check="${k}"]`); check.classList.toggle('is-missing', !html); check.textContent = html ? '✓' : '';
+    });
+  }
+  function toggleCard(form, key, open) {
+    const card = form.querySelector(`[data-cv-card="${key}"]`); if (!card) return;
+    const fields = card.querySelector('[data-cv-fields]'), willOpen = open ?? fields.hidden;
+    form.querySelectorAll('[data-cv-card]').forEach(other => { const f = other.querySelector('[data-cv-fields]'); f.hidden = true; other.classList.remove('is-open'); other.querySelector('[data-cv-toggle]').textContent = 'Edit ▾'; });
+    if (!willOpen) { refreshCanvas(form); return; }
+    fields.hidden = false; card.classList.add('is-open'); card.querySelector('[data-cv-toggle]').textContent = 'Done ▴';
+    card.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    fields.querySelector('input:not([type=checkbox]),textarea')?.focus({preventScroll: true});
+  }
   function addBriefOption(afterNode) {
     const id = `mcc-brief-file-${++briefCounter}`;
     const block = document.createElement('div');
@@ -126,6 +192,9 @@
     panel.setAttribute('aria-label','Campaign planning with Mojo');
     body.append(panel);
     panel.addEventListener('click', event => {
+      const cvForm = event.target.closest('form.mcc-cv');
+      const cvToggle = event.target.closest('[data-cv-toggle]'), cvOpen = event.target.closest('[data-cv-open]');
+      if (cvForm && (cvToggle || cvOpen)) { toggleCard(cvForm, (cvToggle || cvOpen).dataset.cvToggle || cvOpen.dataset.cvOpen, cvOpen ? true : undefined); return; }
       const action = event.target.closest('[data-mcc]');
       if (!action) return;
       if (action.dataset.mcc === 'close') closePanel();
@@ -142,8 +211,8 @@
     });
     panel.addEventListener('change', event => {
       if (event.target.matches('input[name="channels"]')) {
-        const card=panel.querySelector(`[data-channel-card="${event.target.value}"]`);
-        if(card){card.hidden=!event.target.checked;card.open=event.target.checked;}
+        panel.querySelectorAll(`[data-plat="${event.target.value}"]`).forEach(row => { row.hidden = !event.target.checked; });
+        refreshCanvas(event.target.closest('form.mcc-cv'));
         return;
       }
       if (!event.target.matches('.mcc-brief-drop input[type="file"]')) return;
@@ -152,6 +221,11 @@
     });
     panel.addEventListener('dragover', event => { const drop = event.target.closest('.mcc-brief-drop'); if (!drop) return; event.preventDefault(); drop.classList.add('mcc-dragging'); });
     panel.addEventListener('toggle',event=>{const card=event.target;if(!card.matches?.('.mcc-channel-card')||!card.open)return;panel.querySelectorAll('.mcc-channel-card').forEach(other=>{if(other!==card)other.open=false});},true);
+    panel.addEventListener('input', event => { const cv = event.target.closest('form.mcc-cv'); if (cv) refreshCanvas(cv); });
+    panel.addEventListener('keydown', event => {
+      if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('[data-cv-open]')) { event.preventDefault(); event.target.click(); return; }
+      if (event.key === 'Enter' && event.target.matches('form.mcc-cv input:not([type=checkbox])')) { event.preventDefault(); toggleCard(event.target.closest('form'), event.target.closest('[data-cv-card]').dataset.cvCard, false); }
+    });
     panel.addEventListener('input',event=>{const card=event.target.closest('.mcc-channel-card');if(!card)return;if(event.target.name.startsWith('channel_target_'))card.querySelector('[data-channel-target]').textContent=event.target.value.trim()||'Targeting to add';if(event.target.name.startsWith('channel_budget_'))card.querySelector('[data-channel-budget]').textContent=Number(event.target.value)>0?'$'+Number(event.target.value).toLocaleString():'No budget yet';});
     panel.addEventListener('dragleave', event => { const drop = event.target.closest('.mcc-brief-drop'); if (drop && !drop.contains(event.relatedTarget)) drop.classList.remove('mcc-dragging'); });
     panel.addEventListener('drop', event => { const drop = event.target.closest('.mcc-brief-drop'); if (!drop) return; event.preventDefault(); drop.classList.remove('mcc-dragging'); const file = event.dataTransfer?.files?.[0]; if (file) { briefFile = file; updateBrief(drop.closest('.mcc-brief')); } });
@@ -162,10 +236,12 @@
       const data = new FormData(form);
       const channels = data.getAll('channels').map(String);
       const output = form.querySelector('.mcc-validation');
-      if (!channels.length) { output.textContent = 'Choose at least one channel.'; form.querySelector('[name="channels"]')?.focus(); return; }
+      const need = [['name','direction','Add a campaign name.'],['goal','direction','Add a goal.'],['success','measure','Add how you’ll know it worked.'],['budget','budget','Set a budget cap.'],['start','budget','Pick a start date.'],['duration','budget','Set how many days it runs.']].find(([f]) => !String(data.get(f) || '').trim() || (['budget','duration'].includes(f) && !(Number(data.get(f)) > 0)));
+      if (!channels.length) { output.textContent = 'Choose at least one platform.'; toggleCard(form, 'channels', true); return; }
+      if (need) { output.textContent = need[2]; toggleCard(form, need[1], true); form.querySelector(`[name="${need[0]}"]`)?.focus(); return; }
       const channelPlans=Object.fromEntries(channels.map(name=>{const key=channelMeta[name].key;return [name,{target:String(data.get(`channel_target_${key}`)||'').trim(),message:String(data.get(`channel_message_${key}`)||'').trim(),budget:Number(data.get(`channel_budget_${key}`)||0),stop:String(data.get(`channel_stop_${key}`)||'').trim()}]}));
       const allocated=Object.values(channelPlans).reduce((sum,plan)=>sum+plan.budget,0);
-      if(allocated>Number(data.get('budget'))){output.textContent=`Channel budgets total $${allocated.toLocaleString()}, above the campaign cap.`;form.querySelector('.mcc-channel-card:not([hidden]) input[type="number"]')?.focus();return}
+      if(allocated>Number(data.get('budget'))){output.textContent=`Platform budgets total $${allocated.toLocaleString()}, above the $${Number(data.get('budget')).toLocaleString()} cap.`;toggleCard(form,'budget',true);return}
       const item = {
         id:selected.draftId || `draft-${Date.now()}`, source:selected.id, name:String(data.get('name')).trim(),
         goal:String(data.get('goal')).trim(), audience:[...new Set(channels.map(name=>channelPlans[name].target).filter(Boolean))].join(' · '),
@@ -213,9 +289,11 @@
     const item = selected;
     const turn = document.createElement('div');
     turn.className = 'mcc-turn';
-    turn.innerHTML = `<div class="mcc-flow-toolbar"><button type="button" data-mcc="new">← Campaign ideas</button></div><div class="mcc-draft-head"><h2>${escape(item.title)}</h2><p>${escape(item.evidence)}</p></div><form class="mcc-form mcc-form2"><div class="mcc-rows"><label class="mcc-row"><span class="mcc-row-label">Name</span><input name="name" required value="${escape(item.name)}" placeholder="Name this campaign"></label><label class="mcc-row"><span class="mcc-row-label">Goal</span><textarea name="goal" required rows="1" placeholder="What should this campaign improve?">${escape(item.goal)}</textarea></label><label class="mcc-row"><span class="mcc-row-label">Success looks like</span><textarea name="success" required rows="1" placeholder="How will you know this worked?">${escape(item.success)}</textarea></label><div class="mcc-row" role="group" aria-labelledby="mcc-platforms-label"><span class="mcc-row-label" id="mcc-platforms-label">Platforms</span><div class="mcc-channel-chips">${Object.keys(icons).map(name => `<label class="mcc-chip"><input type="checkbox" name="channels" value="${escape(name)}" ${item.channels.includes(name)?'checked':''}>${logo(name)}${escape(name)}</label>`).join('')}</div></div><label class="mcc-row"><span class="mcc-row-label">Budget cap</span><span class="mcc-affix"><i>$</i><input name="budget" type="number" required min="100" step="100" value="${escape(item.budget)}" placeholder="0"></span></label><div class="mcc-row mcc-row-when"><span class="mcc-row-label">When</span><span class="mcc-when"><input name="start" type="date" required value="${escape(item.start || dateDefault)}" aria-label="Start date"><span>for</span><span class="mcc-affix mcc-affix-end"><input name="duration" type="number" required min="1" max="365" value="${escape(item.duration)}" aria-label="Flight length in days"><i>days</i></span></span></div></div><div class="mcc-channel-section"><p class="mcc-rows-title">Each platform</p>${channelSections(item)}</div><div class="mcc-form-footer"><p>${item.id === 'custom' ? 'Fill what you know. Mojo can fill the rest.' : 'Everything here is editable before you save.'}</p><output class="mcc-validation" role="status"></output><button type="button" class="mcc-chat mcc-link" data-mcc="chat">Plan with Mojo</button><button type="submit" class="mcc-link mcc-canvas-link" data-mcc-then="canvas">Edit in canvas</button><button type="submit" class="mcc-save">Save campaign draft</button></div></form>`;
-    addBriefOption(turn.querySelector('.mcc-draft-head'));
+    turn.innerHTML = canvasMarkup(item);
     panel.replaceChildren(turn);
+    refreshCanvas(turn.querySelector('form'));
+    if (item.id === 'custom') toggleCard(turn.querySelector('form'), 'direction', true);
+    addBriefOption(turn.querySelector('.mcc-draft-head'));
     requestAnimationFrame(() => turn.scrollIntoView({block:'start'}));
   }
   document.getElementById('chatOn')?.addEventListener('change', event => {
