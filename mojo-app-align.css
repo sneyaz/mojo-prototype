@@ -153,3 +153,10 @@ html body .mojo-scope-initiative-pill { display: inline-flex; align-items: cente
 html body .mojo-scope-initiative-pill:hover { background: #faf8fb; border-color: #d9cfe3; }
 html body .mojo-scope-initiative-pill[aria-pressed="true"] { border-color: #5b3fa0; background: #f1ecf9; color: #5b3fa0; }
 html body .mojo-scope-initiative-pill:focus-visible { outline: 2px solid #a58cc6; outline-offset: 2px; }
+/* Plan › Refine in canvas: Save/Cancel stay visible; saved edits get a brief confirmation */
+html body .mso-canvas-brief-form .mso-canvas-brief-actions { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; gap: 8px; margin: 8px -18px -18px; padding: 12px 18px; border-top: 1px solid #ece7ef; background: #fff; border-radius: 0 0 14px 14px; }
+html body .mso-canvas-brief-form .mso-canvas-brief-actions button { height: 32px !important; padding: 0 14px !important; border-radius: 8px !important; font: 500 13px/1 Inter, Arial, sans-serif !important; }
+html body .mso-canvas-brief-form .mso-canvas-brief-actions [type="submit"] { order: 2; border: 0 !important; background: #5b3fa0 !important; color: #fff !important; }
+html body .mso-canvas-brief-form .mso-canvas-brief-actions [data-cancel-canvas-brief] { order: 1; border: 1px solid #e8e5e1 !important; background: #fff !important; color: #514f58 !important; }
+html body .mso-preview-label .mso-edited { color: #2a7a51; font-style: normal; text-transform: none; letter-spacing: 0; }
+html body [data-plan-preview].mso-just-saved { box-shadow: 0 0 0 2px #cfe9da; transition: box-shadow .3s; }
