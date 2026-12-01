@@ -138,3 +138,6 @@ html body .mojo-create-cta, html body .modulenav .mojo-create-cta {
   height: 32px !important; min-height: 32px !important; padding: 0 11px !important; gap: 5px !important;
   font: 500 13px/1 Inter, Arial, sans-serif !important; letter-spacing: 0 !important; }
 html body .mojo-create-cta svg { width: 13px !important; height: 13px !important; }
+/* Fix-to-launch is a primary button: keep its text readable over the canvas editor's older purple-text rule */
+html body .mce .mce-fix-button, html body .mce-fix-button { color: #fff !important; font: 500 14px/1 Inter, Arial, sans-serif !important; }
+html body .mce-fix-button .mce-fix-dot { background: #f2b35c !important; }
