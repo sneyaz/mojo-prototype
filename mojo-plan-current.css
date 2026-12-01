@@ -93,43 +93,56 @@
 /* ===== Plan › Audiences ===== */
 .mf-strategy .mpa[hidden] { display: none !important; }
 .mpa { box-sizing: border-box; width: 100%; max-width: 1000px; margin: 0 auto 60px; color: #262626; font-family: Inter, Arial, sans-serif; }
-.mpa-head h1 { margin: 0 0 6px; color: #262626; font: 500 25px/1.2 Lora, Georgia, serif; letter-spacing: -.02em; }
-.mpa-head p { margin: 0 0 20px; color: #6a6370; font: 400 13px/1.5 Inter, Arial, sans-serif; }
-.mpa-start { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; }
-.mpa-start-card { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px; border: 1px solid #ece7ef; border-radius: 14px; background: #fff; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
-.mpa-start-card:hover { border-color: #d9cfe3; box-shadow: 0 4px 14px rgba(40, 25, 60, .05); }
-.mpa-start-card strong { display: block; color: #262626; font: 400 18px/1.3 Lora, Georgia, serif; }
-.mpa-start-card small { display: block; margin-top: 3px; color: #6a6370; font: 400 13px/1.45 Inter, Arial, sans-serif; }
-.mpa-start-icon { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 8px; background: #f3f1f4; color: #514f58; font: 400 18px/1 Inter, Arial, sans-serif; }
-.mpa-start-icon.is-mojo { background: #f1ecf8; color: #5b3fa0; font-size: 14px; }
-.mpa-when { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: #6a6370; font: 400 13px/1 Inter, Arial, sans-serif; }
-.mpa-when .mrm-switch { display: inline-flex; gap: 2px; margin: 0; padding: 3px; border-radius: 999px; background: #f3f1f4; }
-.mpa-when .mrm-switch button { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: #514f58; font: 500 13px/1 Inter, Arial, sans-serif; cursor: pointer; }
-.mpa-when .mrm-switch button[aria-pressed="true"] { background: #fff; color: #262626; box-shadow: 0 1px 2px rgba(30, 20, 40, .12); }
+.mpa-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.mpa-head h1 { margin: 0 0 4px; color: #262626; font: 500 25px/1.2 Lora, Georgia, serif; letter-spacing: -.02em; }
+.mpa-head p { margin: 0; color: #6a6370; font: 400 13px/1.5 Inter, Arial, sans-serif; }
+.mpa-start { display: flex; gap: 8px; flex: none; }
+.mpa-primary { height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #5b3fa0; color: #fff; font: 500 14px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.mpa-primary:hover { background: #4e3590; }
+.mpa-btn { height: 32px; padding: 0 12px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff; color: #262626; font: 500 13px/1 Inter, Arial, sans-serif; white-space: nowrap; cursor: pointer; }
+.mpa-start .mpa-btn { height: 36px; }
+.mpa-btn:hover { background: #faf8fb; }
+.mpa-when.mrm-switch { display: inline-flex; gap: 2px; margin: 0 0 6px; padding: 3px; border-radius: 999px; background: #f3f1f4; }
+.mpa-when.mrm-switch button { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: #514f58; font: 500 13px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.mpa-when.mrm-switch button[aria-pressed="true"] { background: #fff; color: #262626; box-shadow: 0 1px 2px rgba(30, 20, 40, .12); }
 .mpa-section { margin-top: 22px; border-radius: 14px; transition: box-shadow .3s; }
-.mpa-section.mpa-flash { box-shadow: 0 0 0 4px #efe8f8; }
+.mpa-section.mpa-flash { box-shadow: 0 0 0 6px #efe8f8; }
 .mpa-section h2 { margin: 0 0 10px; color: #262626; font: 400 20px/1.3 Lora, Georgia, serif; }
-.mpa-recs { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border: 1px solid #ece7ef; border-radius: 14px; background: #fff; overflow: hidden; }
-.mpa-rec { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-top: 1px solid #f2eff4; }
-.mpa-rec:first-child { border-top: 0; }
-.mpa-rec-copy strong { color: #262626; font: 500 14px/1.35 Inter, Arial, sans-serif; }
-.mpa-count { margin-left: 8px; color: #6a6370; font: 400 13px/1 Inter, Arial, sans-serif; }
-.mpa-rec-copy p { margin: 3px 0 2px; color: #3a3340; font: 400 13px/1.45 Inter, Arial, sans-serif; }
-.mpa-rec-copy small { color: #8a818d; font: 400 12px/1.4 Inter, Arial, sans-serif; }
-.mpa-actions, .mpa-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex: none; white-space: nowrap; }
+.mpa-spark { color: #5b3fa0; font-size: 14px; vertical-align: 2px; }
+.mpa-recs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.mpa-rec { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border: 1px solid #ece7ef; border-radius: 14px; background: #fff; }
+.mpa-rec:hover { border-color: #d9cfe3; box-shadow: 0 4px 14px rgba(40, 25, 60, .05); }
+.mpa-rec-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.mpa-tag { padding: 3px 8px; border-radius: 999px; background: #f1ecf8; color: #5b3fa0; font: 500 11px/1.2 Inter, Arial, sans-serif; white-space: nowrap; }
+.mpa-src { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; color: #8a818d; font: 400 11px/1.2 Inter, Arial, sans-serif; white-space: nowrap; text-overflow: ellipsis; }
+.mpa-src img { width: 14px; height: 14px; object-fit: contain; }
+.mpa-big { color: #262626; font: 400 30px/1.1 Lora, Georgia, serif; }
+.mpa-rec > strong { min-height: 38px; color: #3a3340; font: 500 13px/1.45 Inter, Arial, sans-serif; }
+.mpa-roles { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 12px; }
+.mpa-roles span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font: 500 11px/1.2 Inter, Arial, sans-serif; }
+.mpa-roles .is-have { background: #e9f5ee; color: #2a7a51; }
+.mpa-roles .is-have::before { content: '✓'; }
+.mpa-roles .is-gap { border: 1px dashed #e6c08f; color: #a3611a; }
+.mpa-roles .is-gap::before { content: '+'; }
+.mpa-roles .is-crit { background: #f3f1f4; color: #514f58; }
+.mpa-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+.mpa-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; white-space: nowrap; }
 .mpa-link { padding: 0; border: 0; background: none; color: #5b3fa0; font: 500 13px/1.3 Inter, Arial, sans-serif; cursor: pointer; }
 .mpa-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-.mpa-btn { height: 32px; padding: 0 12px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff; color: #262626; font: 500 13px/1 Inter, Arial, sans-serif; cursor: pointer; }
-.mpa-btn:hover { background: #faf8fb; }
 .mpa-table-wrap { border: 1px solid #ece7ef; border-radius: 14px; background: #fff; overflow: hidden; }
 html body .mpa-table:not(#t) { width: 100%; border-collapse: collapse; }
 html body .mpa-table:not(#t) th { padding: 10px 16px; border-bottom: 1px solid #ece7ef; background: #fcfbfd; color: #514f58; font: 500 12px/1.3 Inter, Arial, sans-serif; text-align: left; }
 html body .mpa-table:not(#t) td { padding: 12px 16px; border-bottom: 1px solid #f2eff4; color: #262626; font: 400 13px/1.4 Inter, Arial, sans-serif; vertical-align: middle; }
 html body .mpa-table:not(#t) tr:last-child td { border-bottom: 0; }
-html body .mpa-table:not(#t) .num { text-align: right; white-space: nowrap; }
 .mpa-table td small { color: #8a818d; font-size: 12px; }
 .mpa-camp { display: inline-flex; align-items: center; gap: 10px; }
 .mpa-camp img { width: 18px; height: 18px; object-fit: contain; }
 .mpa-camp b { display: block; font-weight: 500; }
-.mpa-camp small { display: block; }
-@media (max-width: 820px) { .mpa-start { grid-template-columns: 1fr; } .mpa-rec { flex-direction: column; align-items: flex-start; } }
+.mpa-camp small { display: inline-flex; align-items: center; gap: 5px; }
+.mpa-camp small.is-live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #3a9a66; }
+.mpa-size { width: 220px; }
+.mpa-size { white-space: nowrap; }
+.mpa-size > span:last-child { display: inline-block; min-width: 48px; margin-left: 10px; }
+.mpa-bar { display: inline-block; width: 110px; height: 6px; border-radius: 99px; background: #f1edf4; vertical-align: middle; overflow: hidden; }
+.mpa-bar i { display: block; height: 100%; border-radius: 99px; background: #8d73c4; }
+@media (max-width: 960px) { .mpa-recs { grid-template-columns: 1fr; } .mpa-head { flex-direction: column; align-items: flex-start; } }

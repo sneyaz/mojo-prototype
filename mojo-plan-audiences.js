@@ -7,9 +7,9 @@
   const DATA = {
     current: {
       recs: [
-        {key:'buying_group', from:['2026-Q4-ENT-TAL-NA-ABX','2026-Q4-EMEA-TAL-ABX'], why:'Engaged with this quarter’s ads, but only one buyer role has seen you.'},
-        {key:'buying_group_owner', from:['Q4 Enterprise Pipeline'], why:'Evaluating now, with finance or security still missing.'},
-        {key:'capture_search', from:['Q4 Pipeline Search'], why:'Searching comparisons now. Retarget them on Demandbase.'}
+        {key:'buying_group', tag:'Buyer gap', chs:['Demandbase Ads'], from:['2026-Q4-ENT-TAL-NA-ABX','2026-Q4-EMEA-TAL-ABX'], why:'Engaged with this quarter’s ads, but only one buyer role has seen you.'},
+        {key:'buying_group_owner', tag:'Evaluating now', chs:['LinkedIn Ads'], from:['Q4 Enterprise Pipeline'], why:'Evaluating now, with finance or security still missing.'},
+        {key:'capture_search', tag:'Searching now', chs:['Google Ads'], from:['Q4 Pipeline Search'], why:'Searching comparisons now. Retarget them on Demandbase.'}
       ],
       rows: [
         {campaign:'2026-Q4-ENT-TAL-NA-ABX', ch:'Demandbase Ads', audience:'Enterprise target accounts · NA', count:'1,240', status:'Live'},
@@ -22,9 +22,9 @@
     },
     previous: {
       recs: [
-        {key:'regional', from:['EMEA evaluation','Manufacturing buyers'], why:'Both cohorts returned about 10× pipeline per dollar. Worth repeating together.'},
-        {key:'regional_mfg', from:['Manufacturing buyers'], why:'Still in Evaluation after the campaign ended.'},
-        {key:'customer_growth_cross_sell', from:['Enterprise ABX'], why:'Customers where a second team started researching.'}
+        {key:'regional', tag:'10× return', chs:['LinkedIn Ads'], from:['EMEA evaluation','Manufacturing buyers'], why:'Both cohorts returned about 10× pipeline per dollar. Worth repeating together.'},
+        {key:'regional_mfg', tag:'Still evaluating', chs:['LinkedIn Ads'], from:['Manufacturing buyers'], why:'Still in Evaluation after the campaign ended.'},
+        {key:'customer_growth_cross_sell', tag:'Expansion signal', chs:['Demandbase Ads'], from:['Enterprise ABX'], why:'Customers where a second team started researching.'}
       ],
       rows: [
         {campaign:'Enterprise ABX', ch:'Demandbase Ads', audience:'Enterprise evaluation accounts', count:'980', status:'Ended Nov 15'},
@@ -36,20 +36,23 @@
   let when = 'current';
   const preset = key => window.MojoAudiencePanel?.presets?.[key] || {name:key};
   const useInCampaign = (name, count) => window.MojoOpenCampaignCreator?.({id:'custom', type:'From Audiences', title:'New campaign', evidence:`Audience: ${name}${count ? ` (${count} accounts)` : ''}. Fill in the rest, or ask Mojo.`, name:'', goal:'', audience:name, creative:'', channels:['Demandbase Ads'], budget:'', duration:14, success:'', stop:''});
+  const num = v => Number(String(v).replace(/[^0-9]/g, '')) || 0;
+  const roles = p => p.have ? `<div class="mpa-roles" aria-label="Buyer roles">${p.have.map(r => `<span class="is-have" title="${esc(r)} reached">${esc(r)}</span>`).join('')}${p.focus.map(r => `<span class="is-gap" title="${esc(r)} not reached yet">${esc(r)}</span>`).join('')}</div>` : `<div class="mpa-roles"><span class="is-crit">${esc(p.criteria?.[0]?.[1] || '')}</span></div>`;
   function render(host) {
     if (!host) return;
-    const d = DATA[when];
-    host.innerHTML = `<div class="mpa-head"><h1>Audiences</h1><p>Build an audience for your next campaign, or reuse one from a campaign you’ve run.</p></div>
-      <div class="mpa-start">
-        <button type="button" class="mpa-start-card" data-mpa-create><span class="mpa-start-icon" aria-hidden="true">+</span><span><strong>Create new</strong><small>Describe who you want to reach. Mojo builds it with you in chat.</small></span></button>
-        <button type="button" class="mpa-start-card" data-mpa-recs><span class="mpa-start-icon is-mojo" aria-hidden="true">✦</span><span><strong>Use a Mojo recommendation</strong><small>Built from what your current and previous campaigns reached.</small></span></button>
-      </div>
-      <div class="mpa-when" role="group" aria-label="Show audiences from"><span>From</span><div class="mrm-switch">${[['current','Current campaigns'],['previous','Previous campaigns']].map(([k, l]) => `<button type="button" data-mpa-when="${k}" aria-pressed="${when === k}">${l}</button>`).join('')}</div></div>
-      <section class="mpa-section" id="mpa-recs" aria-labelledby="mpa-recs-h"><h2 id="mpa-recs-h">Recommended by Mojo</h2>
-        <ul class="mpa-recs">${d.recs.map(r => { const p = preset(r.key); return `<li class="mpa-rec"><div class="mpa-rec-copy"><strong>${esc(p.name)}</strong><span class="mpa-count">${esc(p.count || '')} accounts</span><p>${esc(r.why)}</p><small>From ${r.from.map(esc).join(' and ')}</small></div><div class="mpa-actions"><button type="button" class="mpa-link" data-audience-open="${esc(r.key)}">View</button><button type="button" class="mpa-btn" data-mpa-use="${esc(p.name)}" data-mpa-count="${esc(p.count || '')}">Use in campaign</button></div></li>`; }).join('')}</ul>
+    const d = DATA[when], max = Math.max(...d.rows.map(r => num(r.count)));
+    host.innerHTML = `<div class="mpa-head"><div><h1>Audiences</h1><p>Build one for a campaign, or reuse one you’ve run.</p></div>
+        <div class="mpa-start"><button type="button" class="mpa-btn" data-mpa-recs>✦ Mojo recommendations</button><button type="button" class="mpa-primary" data-mpa-create>+ Create new</button></div></div>
+      <div class="mpa-when mrm-switch" role="group" aria-label="Show audiences from">${[['current','Current campaigns'],['previous','Previous campaigns']].map(([k, l]) => `<button type="button" data-mpa-when="${k}" aria-pressed="${when === k}">${l}</button>`).join('')}</div>
+      <section class="mpa-section" id="mpa-recs" aria-labelledby="mpa-recs-h"><h2 id="mpa-recs-h"><span class="mpa-spark" aria-hidden="true">✦</span> Recommended by Mojo</h2>
+        <ul class="mpa-recs">${d.recs.map(r => { const p = preset(r.key); return `<li class="mpa-rec" title="${esc(r.why)}">
+          <div class="mpa-rec-top"><span class="mpa-tag">${esc(r.tag)}</span><span class="mpa-src" title="From ${esc(r.from.join(' and '))}">${r.chs.map(logo).join('')}${r.from.length > 1 ? `${r.from.length} campaigns` : esc(r.from[0])}</span></div>
+          <b class="mpa-big">${esc(p.count || '')}</b><strong>${esc(p.name)}</strong>
+          ${roles(p)}
+          <div class="mpa-actions"><button type="button" class="mpa-link" data-audience-open="${esc(r.key)}">View</button><button type="button" class="mpa-btn" data-mpa-use="${esc(p.name)}" data-mpa-count="${esc(p.count || '')}">Use in campaign</button></div></li>`; }).join('')}</ul>
       </section>
       <section class="mpa-section" aria-labelledby="mpa-by-h"><h2 id="mpa-by-h">By campaign</h2>
-        <div class="mpa-table-wrap"><table class="mpa-table"><thead><tr><th>Campaign</th><th>Audience</th><th class="num">Size</th><th></th></tr></thead><tbody>${d.rows.map(r => `<tr><td><span class="mpa-camp">${logo(r.ch)}<span><b>${esc(r.campaign)}</b><small>${esc(r.status)}</small></span></span></td><td>${esc(r.audience)}</td><td class="num">${esc(r.count)}${r.unit ? ` <small>${esc(r.unit)}</small>` : r.count !== '—' ? ' <small>accounts</small>' : ''}</td><td><div class="mpa-row-actions">${r.count !== '—' ? `<button type="button" class="mpa-link" data-audience-open='${esc(JSON.stringify({name:r.audience, count:r.count, note:`Used in ${r.campaign}`}))}'>View</button>` : ''}<button type="button" class="mpa-link" data-mpa-use="${esc(r.audience)}" data-mpa-count="${esc(r.count === '—' ? '' : r.count)}">Reuse</button></div></td></tr>`).join('')}</tbody></table></div>
+        <div class="mpa-table-wrap"><table class="mpa-table"><thead><tr><th>Campaign</th><th>Audience</th><th>Accounts</th><th></th></tr></thead><tbody>${d.rows.map(r => `<tr><td><span class="mpa-camp">${logo(r.ch)}<span><b>${esc(r.campaign)}</b><small class="${/Live/.test(r.status) ? 'is-live' : ''}">${esc(r.status)}</small></span></span></td><td>${esc(r.audience)}</td><td class="mpa-size">${num(r.count) ? `<span class="mpa-bar"><i style="width:${Math.max(6, Math.round(num(r.count) / max * 100))}%"></i></span><span>${esc(r.count)}${r.unit ? ` <small>${esc(r.unit)}</small>` : ''}</span>` : `<small>${esc(r.unit || '')}</small>`}</td><td><div class="mpa-row-actions">${num(r.count) ? `<button type="button" class="mpa-link" data-audience-open='${esc(JSON.stringify({name:r.audience, count:r.count}))}'>View</button>` : ''}<button type="button" class="mpa-link" data-mpa-use="${esc(r.audience)}" data-mpa-count="${esc(num(r.count) ? r.count : '')}">Reuse</button></div></td></tr>`).join('')}</tbody></table></div>
       </section>`;
   }
   document.addEventListener('click', e => {
