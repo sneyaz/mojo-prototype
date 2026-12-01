@@ -451,3 +451,5 @@ html body .ia-campaign-content .dba .dba-table thead th, html body .ia-campaign-
 @media (hover: none) { .mcl-actions { height: auto; margin-top: 6px !important; opacity: 1; } }
 html body .ia-campaign-content .dbcr-lib { justify-self: start; margin-top: 2px; color: #5b3fa0; font: 500 12px/1.3 Inter, Arial, sans-serif; text-decoration: none; }
 html body .ia-campaign-content .dbcr-lib:hover { text-decoration: underline; text-underline-offset: 3px; }
+html body .ia-campaign-content button.dbcr-lib { padding: 0; border: 0; background: none; cursor: pointer; }
+html body .ia-campaign-content .pd-ad-meta .dbcr-lib { justify-self: start; }

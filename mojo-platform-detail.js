@@ -16,7 +16,7 @@
     'GO Prep': [['Get Ready for Your Next Growth Opportunity', 'Plan the next campaign with a clear path from interest to pipeline.'], ['Turn Buying Signals Into Action', 'Reach the right accounts with a focused go-to-market plan.']],
     'Q4 Pipeline Search': [['Build a Stronger Q4 Pipeline', 'Connect with teams actively looking for a better way forward.'], ['Reach Buyers Ready to Move', 'Put your solution in front of high-intent searches this quarter.']],
     'Enterprise Retargeting': [['Keep the Conversation Moving', 'Give buying teams a timely reason to return and learn more.'], ['Stay Visible to Key Accounts', 'Reconnect with decision-makers already exploring your solution.']],
-    'Q4 Enterprise Pipeline': [['See every buyer on one page', 'How enterprise teams line up marketing and sales around the same accounts.'], ['Your pipeline, without the guesswork', 'A short guide to finding the accounts that are ready to talk.']]
+    'Q4 Enterprise Pipeline': [['Make the handoff the easy part', 'How enterprise teams line up marketing and sales around the same accounts.'], ['Every buyer. One flow.', 'A short guide to finding the accounts that are ready to talk.']]
   };
   const SPLIT = [[0.6, 0.68], [0.4, 0.32]]; // [impression share, click share] per ad
   /* Which joins are connected in this prototype. Flip to false to see the gaps. */
@@ -55,7 +55,7 @@
         : `<div class="pd-ad pd-li"><div class="pd-li-head"><span class="pd-fav">A</span><span><b>Acme Co</b><small>Promoted</small></span></div><p>${esc(a.text)}</p><img src="${['assets/acme-creative-handoff.svg', 'assets/acme-creative-buyers.svg'][i] || 'assets/acme-creative-handoff.svg'}" alt=""><div class="pd-li-foot"><b>${esc(a.headline)}</b><span>Learn more</span></div></div>`;
       body.innerHTML = `<section class="dbcd-view pd">
         <div class="dbcd-section-head"><h2>Creatives</h2><p>Each ad vs. the campaign’s ${avg ? (avg * 100).toFixed(2) + '%' : ''} CTR.</p></div>
-        <div class="pd-ads">${ads.map((a, i) => `<article class="pd-ad-card">${preview(a, i)}<div class="pd-ad-meta"><div><b>${esc(a.title)}</b><span class="md-ad-status ${window.MojoCampaignAds?.statusClass(a.status) || ''}">${esc(a.status)}</span></div><dl><div><dt>Impressions</dt><dd>${a.imp ? whole(a.imp) : '—'}</dd></div><div><dt>Clicks</dt><dd>${a.c ? whole(a.c) : '—'}</dd></div><div><dt>CTR</dt><dd>${a.rate ? (a.rate * 100).toFixed(2) + '%' : '—'}</dd></div></dl></div></article>`).join('')}</div>
+        <div class="pd-ads">${ads.map((a, i) => `<article class="pd-ad-card">${preview(a, i)}<div class="pd-ad-meta"><div><b>${esc(a.headline)}</b><span class="md-ad-status ${window.MojoCampaignAds?.statusClass(a.status) || ''}">${esc(a.status)}</span></div><dl><div><dt>Impressions</dt><dd>${a.imp ? whole(a.imp) : '—'}</dd></div><div><dt>Clicks</dt><dd>${a.c ? whole(a.c) : '—'}</dd></div><div><dt>CTR</dt><dd>${a.rate ? (a.rate * 100).toFixed(2) + '%' : '—'}</dd></div></dl>${(() => { const id = a.headline.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return window.MojoCreatives?.items().some(c => c.id === id) ? `<button type="button" class="dbcr-lib" data-creative-open="${id}">Details →</button>` : ''; })()}</div></article>`).join('')}</div>
         <p class="dbcd-footnote">Sample ad copy.</p>
       </section>`;
       return;
