@@ -141,3 +141,9 @@ html body .mojo-create-cta svg { width: 13px !important; height: 13px !important
 /* Fix-to-launch is a primary button: keep its text readable over the canvas editor's older purple-text rule */
 html body .mce .mce-fix-button, html body .mce-fix-button { color: #fff !important; font: 500 14px/1 Inter, Arial, sans-serif !important; }
 html body .mce-fix-button .mce-fix-dot { background: #f2b35c !important; }
+/* App feeds (Audiences, AEO): Tasks / Recently Completed rail lines up with the Campaigns feed */
+@media (min-width: 1051px) {
+  html body.aud-app-body .canvaspane > .aud-content:has(> .mojo-feed-rail) { margin-left: -1px !important; margin-right: 0 !important; grid-template-columns: 168px minmax(0, 700px) minmax(146px, 1fr) !important; column-gap: 18px !important; }
+}
+html body.aud-app-body .mojo-feed-rail .aud-feed-tabs { width: 157px !important; box-sizing: border-box; }
+html body.aud-app-body .mojo-feed-rail .aud-feed-tabs a { width: 100%; box-sizing: border-box; }
