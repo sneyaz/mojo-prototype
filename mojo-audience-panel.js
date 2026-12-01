@@ -36,8 +36,12 @@ window.MojoAudiencePanel = (() => {
     if (!spec) return;
     close();
     lastFocus = document.activeElement;
-    const accounts = (spec.accounts || SAMPLE).slice(0, 8);
     const total = spec.count || (spec.accounts ? String(spec.accounts.length) : '');
+    /* Every account, each with a deterministic slot in every split so filters and counts agree. */
+    const N0 = spec.accounts ? spec.accounts.length : num(total);
+    const names = spec.accounts ? spec.accounts.slice() : [...SAMPLE, ...fakeNames(Math.max(0, N0 - SAMPLE.length), 3)].slice(0, N0);
+    const attr = (i, key) => { const rows = SPLITS[key][1]; const x = ((i * 7919) % N0 + 0.5) / N0; let acc = 0; for (const [l, p] of rows) { acc += p; if (x <= acc) return l; } return rows[rows.length - 1][0]; };
+    const all = names.map((n, i) => ({name: n, i}));
     panel = document.createElement('div');
     panel.className = 'map';
     panel.innerHTML = `<div class="map-scrim" data-map-close></div>
@@ -48,20 +52,31 @@ window.MojoAudiencePanel = (() => {
           <section class="map-seg" data-map-seg hidden><label class="map-split-by"><span>Split by</span><select data-map-split-select>${Object.entries(SPLITS).filter(([k]) => !(k === 'stage' && spec.criteria?.some(c => /stage/i.test(c[0])))).map(([k, [label]]) => `<option value="${k}">${esc(label)}</option>`).join('')}</select></label><div data-map-split-body></div></section>
           ${spec.why ? `<p class="map-why">${esc(spec.why)}</p>` : ''}
           ${spec.criteria?.length ? `<p class="map-rules-line">${spec.criteria.map(([, v]) => `<span>${esc(v)}</span>`).join('')}${spec.focus ? `<span class="is-focus">Adds ${esc(spec.focus.join(' and '))}</span>` : ''}</p>` : ''}
-          <section class="map-sample"><h3>Sample accounts</h3><ul class="map-accts">${accounts.slice(0, 5).map(a => `<li><span class="acct-name">${window.MojoAcctLogo ? window.MojoAcctLogo(a) : ''}${esc(a)}</span></li>`).join('')}</ul></section>
+          <section class="map-sample"><h3>Accounts</h3><ul class="map-accts" data-map-list></ul><nav class="map-pager" data-map-pager aria-label="Account pages"></nav></section>
           <p class="map-excl">Customers, open opportunities, competitors and do-not-contact accounts are always left out.</p>
         </div>
         <footer class="map-foot" data-map-foot></footer>
       </aside>`;
     document.body.append(panel);
     const totalN = num(total);
-    const seg = {split: null, picked: new Set(), saving: false, saved: null};
-    const pickedCount = () => seg.split ? SPLITS[seg.split][1].filter(([l]) => seg.picked.has(l)).reduce((t, [, p]) => t + Math.round(totalN * p), 0) : 0;
+    const seg = {split: null, picked: new Set(), saving: false, saved: null, page: 1};
+    const filtered = () => seg.split && seg.picked.size ? all.filter(a => seg.picked.has(attr(a.i, seg.split))) : all;
+    const pickedCount = () => seg.split && seg.picked.size ? filtered().length : 0;
+    const countOf = label => all.filter(a => attr(a.i, seg.split) === label).length;
+    const PER = 10;
+    const drawList = () => {
+      const list = filtered(), pages = Math.max(1, Math.ceil(list.length / PER));
+      seg.page = Math.min(seg.page, pages);
+      const start = (seg.page - 1) * PER, rows = list.slice(start, start + PER);
+      const tagKey = seg.split || 'industry';
+      panel.querySelector('[data-map-list]').innerHTML = rows.map(a => `<li><span class="acct-name">${window.MojoAcctLogo ? window.MojoAcctLogo(a.name) : ''}${esc(a.name)}</span><small>${esc(attr(a.i, tagKey))}</small></li>`).join('');
+      panel.querySelector('[data-map-pager]').innerHTML = list.length > PER ? `<span>${fmt(start + 1)}–${fmt(start + rows.length)} of ${fmt(list.length)}</span><button type="button" data-map-page="-1" aria-label="Previous page" ${seg.page === 1 ? 'disabled' : ''}>‹</button><button type="button" data-map-page="1" aria-label="Next page" ${seg.page === pages ? 'disabled' : ''}>›</button>` : '';
+    };
     const drawSplit = () => {
       const body = panel.querySelector('[data-map-split-body]');
       if (!seg.split) { body.innerHTML = ''; return; }
       const rows = SPLITS[seg.split][1];
-      body.innerHTML = `<ul class="map-split">${rows.map(([l, p]) => { const n = Math.round(totalN * p); return `<li><label><input type="checkbox" data-map-pick="${esc(l)}" ${seg.picked.has(l) ? 'checked' : ''}><span class="map-split-l">${esc(l)}</span><span class="map-split-bar"><b style="width:${Math.round(p / rows[0][1] * 100) > 100 ? 100 : Math.round(p / Math.max(...rows.map(r => r[1])) * 100)}%"></b></span><span class="map-split-n">${fmt(n)}</span></label></li>`; }).join('')}</ul>`;
+      body.innerHTML = `<ul class="map-split">${rows.map(([l, p]) => { const n = countOf(l); return `<li><label><input type="checkbox" data-map-pick="${esc(l)}" ${seg.picked.has(l) ? 'checked' : ''}><span class="map-split-l">${esc(l)}</span><span class="map-split-bar"><b style="width:${Math.round(p / rows[0][1] * 100) > 100 ? 100 : Math.round(p / Math.max(...rows.map(r => r[1])) * 100)}%"></b></span><span class="map-split-n">${fmt(n)}</span></label></li>`; }).join('')}</ul>`;
     };
     const drawFoot = () => {
       const foot = panel.querySelector('[data-map-foot]');
@@ -70,19 +85,19 @@ window.MojoAudiencePanel = (() => {
       if (seg.saving) { foot.innerHTML = `<form class="map-save" data-map-save><label class="sr-only" for="map-nm">Audience name</label><input id="map-nm" value="${esc(spec.name)} · ${esc([...seg.picked].join(', '))}"><button type="button" class="map-btn" data-map-cancel>Cancel</button><button class="map-btn-primary">Save</button></form>`; panel.querySelector('#map-nm').select(); return; }
       foot.innerHTML = n ? `<span class="map-sel">${fmt(n)} of ${fmt(totalN)} selected</span><button type="button" class="map-btn" data-map-clear>Clear</button><button type="button" class="map-btn-primary" data-map-save-open>Save ${fmt(n)} as audience</button>` : '<button type="button" class="map-btn" data-map-ask>Ask Mojo to adjust</button>';
     };
-    drawSplit(); drawFoot();
+    drawSplit(); drawFoot(); drawList();
     panel.addEventListener('change', e => {
-      if (e.target.matches('[data-map-split-select]')) { seg.split = e.target.value; seg.picked.clear(); seg.saved = null; seg.saving = false; drawSplit(); drawFoot(); const cnt = panel.querySelector('.map-count b'); if (cnt) cnt.textContent = total; return; }
+      if (e.target.matches('[data-map-split-select]')) { seg.split = e.target.value; seg.picked.clear(); seg.saved = null; seg.saving = false; seg.page = 1; drawSplit(); drawFoot(); drawList(); const cnt = panel.querySelector('.map-count b'); if (cnt) cnt.textContent = total; return; }
       const c = e.target.closest('[data-map-pick]'); if (!c) return;
       c.checked ? seg.picked.add(c.dataset.mapPick) : seg.picked.delete(c.dataset.mapPick);
-      seg.saved = null; seg.saving = false; drawFoot();
-      const cnt = panel.querySelector('.map-count b'); if (cnt) cnt.textContent = seg.picked.size ? `${fmt(pickedCount())} of ${total}` : total;
+      seg.saved = null; seg.saving = false; seg.page = 1; drawFoot(); drawList();
+      const cnt = panel.querySelector('.map-count b'); if (cnt) cnt.textContent = seg.picked.size ? `${fmt(pickedCount())} of ${fmt(totalN)}` : total;
     });
     panel.addEventListener('submit', e => {
       if (!e.target.matches('[data-map-save]')) return;
       e.preventDefault();
       const name = panel.querySelector('#map-nm').value.trim() || spec.name;
-      const draft = {id: `seg-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now() % 100000}`, name, accountNames: fakeNames(pickedCount(), name.length), definition: `${spec.name}, ${SPLITS[seg.split][0].toLowerCase()}: ${[...seg.picked].join(', ')}`, type: 'Segment', source: `Split from ${spec.name}`, created: 'Today', status: 'Active'};
+      const draft = {id: `seg-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now() % 100000}`, name, accountNames: filtered().map(a => a.name), definition: `${spec.name}, ${SPLITS[seg.split][0].toLowerCase()}: ${[...seg.picked].join(', ')}`, type: 'Segment', source: `Split from ${spec.name}`, created: 'Today', status: 'Active'};
       try { const list = JSON.parse(localStorage.getItem('mojo-selected-audience-drafts-v1') || '[]'); list.push(draft); localStorage.setItem('mojo-selected-audience-drafts-v1', JSON.stringify(list)); } catch {}
       seg.saving = false; seg.saved = draft; drawFoot();
     });
@@ -93,9 +108,10 @@ window.MojoAudiencePanel = (() => {
         const box = panel.querySelector('[data-map-seg]'), btn = e.target.closest('[data-map-seg-toggle]');
         box.hidden = !box.hidden; btn.textContent = box.hidden ? 'Split this audience' : 'Hide split';
         seg.split = box.hidden ? null : panel.querySelector('[data-map-split-select]').value; seg.picked.clear(); seg.saved = null; seg.saving = false;
-        drawSplit(); drawFoot(); const cnt = panel.querySelector('.map-count b'); if (cnt) cnt.textContent = total; return;
+        seg.page = 1; drawSplit(); drawFoot(); drawList(); const cnt = panel.querySelector('.map-count b'); if (cnt) cnt.textContent = total; return;
       }
-      if (e.target.closest('[data-map-clear]')) { seg.picked.clear(); drawSplit(); drawFoot(); const cnt = panel.querySelector('.map-count b'); if (cnt) cnt.textContent = total; return; }
+      const pg = e.target.closest('[data-map-page]'); if (pg && !pg.disabled) { seg.page += Number(pg.dataset.mapPage); drawList(); return; }
+      if (e.target.closest('[data-map-clear]')) { seg.picked.clear(); seg.page = 1; drawSplit(); drawFoot(); drawList(); const cnt = panel.querySelector('.map-count b'); if (cnt) cnt.textContent = total; return; }
       if (e.target.closest('[data-map-save-open]')) { seg.saving = true; drawFoot(); return; }
       if (e.target.closest('[data-map-cancel]')) { seg.saving = false; drawFoot(); return; }
       if (e.target.closest('[data-map-use]')) { const n = seg.saved.name; close(); window.MojoOpenChat?.(`Draft a campaign for the “${n}” audience`, true); }

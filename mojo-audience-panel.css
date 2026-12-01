@@ -93,3 +93,9 @@ html body .map-split input[type="checkbox"] { appearance: auto !important; -webk
 .map-sample { gap: 4px !important; padding-top: 4px; }
 .map-sample h3 { color: #6a6370 !important; font: 500 12px/1.3 Inter, Arial, sans-serif !important; }
 .map-excl { margin: 0; color: #8a818d; font: 400 12px/1.5 Inter, Arial, sans-serif; }
+.map-accts li small { color: #8a818d; font: 400 12px/1.3 Inter, Arial, sans-serif; }
+.map-pager { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-top: 6px; color: #8a818d; font: 400 12px/1 Inter, Arial, sans-serif; }
+.map-pager span { margin-right: 6px; }
+.map-pager button { width: 28px; height: 28px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff; color: #514f58; font: 500 14px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.map-pager button:hover:not(:disabled) { background: #faf8fb; }
+.map-pager button:disabled { opacity: .4; cursor: default; }
