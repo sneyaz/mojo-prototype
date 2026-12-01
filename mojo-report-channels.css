@@ -144,3 +144,5 @@
 .mrm-switch button[aria-pressed="true"] { background: #fff; color: #262626; box-shadow: 0 1px 2px rgba(30, 20, 40, .12); }
 .ia-portfolio.mf-channels-lens #ia-panel-channels { padding-top: 4px !important; }
 .ia-portfolio.mf-dashboard-lens #ia-panel-campaigns .md-dashboard-summary { display: none !important; }
+#ia-panel-campaigns .md-platform-icon[data-mrm-jump] { border-radius: 50%; cursor: pointer; transition: box-shadow .15s; }
+#ia-panel-campaigns .md-platform-icon[data-mrm-jump]:hover, #ia-panel-campaigns .md-platform-icon[data-mrm-jump]:focus-visible { outline: none; box-shadow: 0 0 0 3px #e9e1f3; }

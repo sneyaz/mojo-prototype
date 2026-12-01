@@ -85,6 +85,13 @@
     const sync=()=>{const v=lens?.value;head.querySelectorAll('[data-mrm-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mrmView===v)));head.classList.toggle('is-campaigns',v==='campaigns')};
     head.addEventListener('click',event=>{const b=event.target.closest('[data-mrm-view]');if(!b||!lens||lens.value===b.dataset.mrmView)return;lens.value=b.dataset.mrmView;lens.dispatchEvent(new Event('input',{bubbles:true}));lens.dispatchEvent(new Event('change',{bubbles:true}));history.replaceState(null,'','#'+b.dataset.mrmView);sync()});
     lens?.addEventListener('change',sync);window.addEventListener('hashchange',()=>setTimeout(sync,0));sync();
+    /* By campaign → By channel: a row's channel logo opens that channel's detail. */
+    const channelNames=['Demandbase Ads','Google Ads','LinkedIn Ads'];
+    const decorate=()=>root.querySelectorAll('#ia-panel-campaigns .md-platform-icon:not([data-mrm-jump])').forEach(img=>{if(!channelNames.includes(img.alt))return;img.dataset.mrmJump=img.alt;img.tabIndex=0;img.setAttribute('role','button');img.title=`See ${img.alt} by channel`;img.setAttribute('aria-label',`See ${img.alt} by channel`)});
+    decorate();new MutationObserver(decorate).observe(campaigns||root,{childList:true,subtree:true});
+    const jump=name=>{head.querySelector('[data-mrm-view="channels"]').click();requestAnimationFrame(()=>requestAnimationFrame(()=>{const select=head.querySelector('.mrc-head-actions select');if(select&&select.value!=='all'){select.value='all';select.dispatchEvent(new Event('change',{bubbles:true}))}const card=panel.querySelector(`.mrc-card[data-channel="${CSS.escape(name)}"]`);if(!card)return;card.scrollIntoView({behavior:'smooth',block:'start'});card.classList.add('mrc-flash');setTimeout(()=>card.classList.remove('mrc-flash'),1400)}))};
+    root.addEventListener('click',event=>{const img=event.target.closest('[data-mrm-jump]');if(!img)return;event.preventDefault();event.stopPropagation();jump(img.dataset.mrmJump)},true);
+    root.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.matches?.('[data-mrm-jump]')){event.preventDefault();jump(event.target.dataset.mrmJump)}});
   };
   const render=async()=>{
     const panel=document.querySelector('#ia-panel-channels');
