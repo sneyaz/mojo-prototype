@@ -166,6 +166,7 @@
       addQuarterComparison(report);
       panel.replaceChildren(report);
       bind(panel);
+      document.dispatchEvent(new Event('mojo:report-channels-rendered'));
     } catch (error) {
       panel.innerHTML = '<p class="mqr-loading" role="status">Executive Review could not load. Refresh to try again.</p>';
       console.error(error);

@@ -50,4 +50,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   root.addEventListener('click',event=>{if(event.target.closest('[data-dashboard-tab]'))setTimeout(sync,0)});
   window.addEventListener('hashchange',()=>requestAnimationFrame(sync));
   requestAnimationFrame(()=>requestAnimationFrame(sync));
+  /* Views render asynchronously; re-place the filters whenever the active panel's content changes. */
+  let queued=0;new MutationObserver(()=>{if(queued)return;queued=requestAnimationFrame(()=>{queued=0;sync()})}).observe(root,{childList:true,subtree:true});
 });
