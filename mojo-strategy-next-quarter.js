@@ -182,16 +182,77 @@ function refine(id=selected()){
  chatFlow.querySelector('form').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);const changes=Object.fromEntries(['title','goal','audience','channels','success','holdout','signal','outcome'].map(k=>[k,String(data.get(k)).trim()]));changes.budget=Number(data.get('budget'));changes.duration=Number(data.get('duration'));changes.changedAt=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});state.edits[id]=changes;save();render();chatFlow.remove();openPlanBrief(true);});
  chatFlow.querySelector('input')?.focus({preventScroll:true});
 }
-/* Refine in canvas: the Campaign blueprint card becomes the brief form. Same fields and save path as refine(). */
+/* Refine in canvas: a Plan canvas with the same metaphor as the Build canvas —
+   an editable sentence, setup cards that save on Done, and what Mojo expects on the right. */
 function refineInCanvas(id=selected()){
- const preview=document.querySelector('[data-plan-preview]');if(!id||!preview)return;
- const p=planFor(id);
- preview.innerHTML=`<span class="mso-preview-label">Campaign blueprint · editing</span><h4>${esc(p.title)}</h4><form class="mso-chat-form mso-canvas-brief-form"><label>Direction<input name="title" required value="${esc(p.title)}"></label><label>Goal<textarea name="goal" required>${esc(p.goal)}</textarea></label><label>Audience<input name="audience" required value="${esc(p.audience)}"></label><label>Channel jobs<textarea name="channels" required>${esc(p.channels)}</textarea></label><div class="mso-chat-pair"><label>Budget cap ($)<input name="budget" type="number" min="0" required value="${p.budget}"></label><label>Duration (days)<input name="duration" type="number" min="1" required value="${p.duration}"></label></div><label>Success rule<textarea name="success" required>${esc(p.success)}</textarea></label><label>Comparison group<textarea name="holdout" required>${esc(p.holdout)}</textarea></label><label>Early signal<textarea name="signal" required>${esc(p.signal)}</textarea></label><label>Business result<textarea name="outcome" required>${esc(p.outcome)}</textarea></label><div class="mso-canvas-brief-actions"><button type="submit">Save brief</button><button type="button" data-cancel-canvas-brief>Cancel</button></div></form>`;
- const form=preview.querySelector('form');
- form.addEventListener('submit',event=>{event.preventDefault();const data=new FormData(form);const changes=Object.fromEntries(['title','goal','audience','channels','success','holdout','signal','outcome'].map(k=>[k,String(data.get(k)).trim()]));changes.budget=Number(data.get('budget'));changes.duration=Number(data.get('duration'));changes.changedAt=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});state.edits[id]=changes;save();render();if(document.querySelector('.chatpane .mso-plan-chat-brief'))openPlanBrief(true);const pv=document.querySelector('[data-plan-preview]');if(pv){pv.classList.add('mso-just-saved');pv.scrollIntoView({block:'nearest'});setTimeout(()=>pv.classList.remove('mso-just-saved'),1600)}});
- form.querySelector('[data-cancel-canvas-brief]').addEventListener('click',()=>render());
- preview.scrollIntoView({block:'start',behavior:'smooth'});
- form.querySelector('input')?.focus({preventScroll:true});
+ if(!id)return;
+ if(selected()!==id)state.chosen=id;
+ const view=root?.querySelector('.mso-view:not([hidden])');if(!view)return;
+ view.querySelector('.mpc')?.remove();
+ const host=document.createElement('section');host.className='mpc';host.setAttribute('aria-label','Plan canvas');
+ view.prepend(host);view.classList.add('mso-canvas-open');
+ let open=null;
+ const base=optionPlans[id]||{};
+ const meta=optionMeta[id]||{};
+ const field=(k,label,val,type='input')=>`<label class="mpc-field"><span>${label}</span>${type==='textarea'?`<textarea name="${k}" rows="2">${esc(val)}</textarea>`:`<input name="${k}" ${type==='number'?'type="number" min="0"':''} value="${esc(val)}">`}</label>`;
+ const draw=()=>{
+  const p=planFor(id),e=state.edits[id]||{};
+  const title=e.title||optionDisplayTitles[id]||p.title;
+  const message=e.message||meta.creative||'';
+  const [reach0,total]=reachFor(id);
+  const scale=base.budget?Math.max(.2,(Number(p.budget)||0)/base.budget):1;
+  const reach=Math.min(total,Math.round(reach0*scale));
+  const short=t=>{t=String(t||'');if(t.length<=48)return t;const cut=t.search(/,| and about| based on| with a /);return cut>12&&cut<60?t.slice(0,cut):t.slice(0,46).replace(/\s+\S*$/,'')+'…'};
+  const v=(key,text,miss)=>`<span role="button" tabindex="0" class="mpc-adlib${miss?' is-missing':''}" data-mpc-open="${key}" title="${esc(text||'')}">${esc(short(text)||miss||'')}</span>`;
+  const cards=[
+   ['why','Direction',`${esc(title)}`,`<p class="mpc-sum-sub">${esc(p.goal)}</p>`,field('title','Direction',title)+field('goal','Goal',p.goal,'textarea')],
+   ['who','Who',esc(p.audience),`<button type="button" class="mpc-link" data-audience-open="${esc(id)}">View audience →</button>`,field('audience','Audience',p.audience)],
+   ['message','Message',`“${esc(message)}”`,optionCreativeThumbs(id),field('message','Message',message)],
+   ['channels','Channels',`${(p.draft?.channels||[]).map(c=>`<span class="mpc-ch">${channelLogo(c)}${esc(c)}</span>`).join('')}`,`<p class="mpc-sum-sub">${esc(p.channels)}</p>`,field('channels','What each channel does',p.channels,'textarea')],
+   ['budget','Budget and timing',`${money(p.budget)} over ${esc(p.duration)} days`,`<p class="mpc-sum-sub">About ${money(Math.round((p.budget||0)/Math.max(1,p.duration||1)))} a day</p>`,`<div class="mpc-pair">${field('budget','Budget cap ($)',p.budget,'number')}${field('duration','Duration (days)',p.duration,'number')}</div>`],
+   ['measure','How we’ll know',esc(p.success),`<p class="mpc-sum-sub">Compared with ${esc(String(p.holdout||'').replace(/^\w/,c=>c.toLowerCase()))}</p>`,field('success','It worked if',p.success,'textarea')+field('holdout','Compared with',p.holdout,'textarea')+field('signal','Early signal',p.signal,'textarea')+field('outcome','Business result',p.outcome,'textarea')]
+  ];
+  host.innerHTML=`<nav class="mpc-crumb"><button type="button" data-mpc-close>Ideas</button><span>/</span>${esc(title)}</nav>
+   <header class="mpc-head"><div><span class="mpc-kicker">${esc(meta.tag||'Campaign idea')}</span><h2>${esc(title)}</h2></div><div class="mpc-actions">${e.changedAt?`<span class="mpc-saved">Saved ${esc(e.changedAt)}</span>`:''}<button type="button" class="mpc-btn" data-mpc-close>Back to ideas</button><button type="button" class="mpc-primary" data-mpc-build>Start building →</button></div></header>
+   <div class="mpc-grid">
+    <div class="mpc-main">
+     <p class="mpc-sentence">Reach ${v('who',p.audience)} with ${v('message',`“${message}”`)} on ${v('channels',(p.draft?.channels||[]).join(' and '))}. Spend ${v('budget',money(p.budget))} over ${v('budget',`${p.duration} days`)}. It worked if ${v('measure',p.success)}.</p>
+     <h3 class="mpc-section">Plan</h3>
+     <div class="mpc-cards">${cards.map(([k,label,summary,extra,fields])=>`<article class="mpc-card${open===k?' is-open':''}" data-mpc-card="${k}"><header><span class="mpc-check" aria-hidden="true">✓</span><div><h4>${label}</h4><div class="mpc-sum">${summary}</div></div><button type="button" class="mpc-edit" data-mpc-toggle="${k}" aria-expanded="${open===k}">${open===k?'Done ▴':'Edit ▾'}</button></header>${open===k?`<form class="mpc-form" data-mpc-form="${k}">${fields}</form>`:`<div class="mpc-extra">${extra}</div>`}</article>`).join('')}</div>
+    </div>
+    <aside class="mpc-side">
+     <div class="mpc-expect"><span class="mpc-side-label">What Mojo expects</span>
+      <p class="mpc-reach"><b>${reach.toLocaleString()}</b> of ${total.toLocaleString()} accounts reachable</p>
+      <i class="mpc-bar"><b style="width:${total?Math.round(reach/total*100):0}%"></b></i>
+      <p class="mpc-note">At ${money(p.budget)} over ${esc(p.duration)} days. Changes as you edit.</p>
+      <dl><div><dt>Likely result</dt><dd>${esc(meta.expected||'—')}</dd></div><div><dt>Confidence</dt><dd>${esc(meta.confidence||'—')}</dd></div><div><dt>Watch out</dt><dd>${esc(meta.risk||'—')}</dd></div></dl>
+     </div>
+    </aside>
+   </div>`;
+ };
+ const commit=k=>{
+  const form=host.querySelector(`[data-mpc-form="${k}"]`);if(!form)return;
+  const data=new FormData(form),p=planFor(id);
+  const changes={...(state.edits[id]||{})};
+  ['title','goal','audience','channels','success','holdout','signal','outcome','message'].forEach(f=>{if(data.has(f))changes[f]=String(data.get(f)).trim()});
+  ['budget','duration'].forEach(f=>{if(data.has(f))changes[f]=Number(data.get(f))||p[f]});
+  changes.changedAt=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  state.edits[id]=changes;save();
+ };
+ host.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('[data-mpc-close]')){if(open)commit(open);closeCanvas();return}
+  if(t.closest('[data-mpc-build]')){if(open)commit(open);closeCanvas();savePlanToBuild();return}
+  const tg=t.closest('[data-mpc-toggle]');
+  if(tg){const k=tg.dataset.mpcToggle;if(open===k){commit(k);open=null}else{if(open)commit(open);open=k}draw();host.querySelector(`[data-mpc-card="${k}"]`)?.querySelector('input,textarea')?.focus();return}
+  const ad=t.closest('[data-mpc-open]');
+  if(ad){const k=ad.dataset.mpcOpen;if(open&&open!==k)commit(open);open=k;draw();const card=host.querySelector(`[data-mpc-card="${k}"]`);card?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});card?.querySelector('input,textarea')?.focus();}
+ });
+ host.addEventListener('submit',e=>{e.preventDefault();const k=e.target.dataset.mpcForm;commit(k);open=null;draw();});
+ host.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.mpc-adlib')){e.preventDefault();e.target.click();return}if(e.key==='Enter'&&e.target.matches('.mpc-form input')){e.preventDefault();const k=e.target.closest('form').dataset.mpcForm;commit(k);open=null;draw();}});
+ const closeCanvas=()=>{host.remove();view.classList.remove('mso-canvas-open');render();if(document.querySelector('.chatpane .mso-plan-chat-brief'))openPlanBrief(true);};
+ draw();
+ host.scrollIntoView({block:'start'});
 }
 function openPlanBrief(immediate=false){
  const id=selected();if(!id)return;
@@ -270,7 +331,7 @@ function savePlanToBuild(){
  const key='mojo-created-campaign-drafts-v1';let drafts=[];
  try{drafts=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
  if(!Array.isArray(drafts))drafts=[];
- const item={id:`strategy-${id}`,source:id,name:p.draft.name,goal:p.goal,audience:p.draft.audience,creative:p.draft.creative,channels:p.draft.channels,channelPlans,budget:p.budget,start:'2027-01-11',duration:p.duration,success:p.success,stop:p.draft.stop,...draftPlanSnapshot(id),savedAt:new Date().toISOString()};
+ const ed=state.edits[id]||{};const item={id:`strategy-${id}`,source:id,name:ed.title||p.draft.name,goal:p.goal,audience:ed.audience||p.draft.audience,creative:ed.message||p.draft.creative,channels:p.draft.channels,channelPlans,budget:p.budget,start:'2027-01-11',duration:p.duration,success:p.success,stop:p.draft.stop,...draftPlanSnapshot(id),savedAt:new Date().toISOString()};
  drafts=[item,...drafts.filter(row=>row.id!==item.id)];
  try{localStorage.setItem(key,JSON.stringify(drafts.slice(0,20)))}catch{return}
  try{sessionStorage.setItem('mojo-open-draft-build-v1','true')}catch{};location.href='CampaignLifecycle.html?view=build#draft';
@@ -285,7 +346,7 @@ function openDraftReview(){
  review.innerHTML=`<div class="mso-chat-message"><p><b>Ready to save this draft?</b><br>${esc(p.title)}</p></div><div class="mso-draft-facts"><span>${Object.keys(channelPlans).length} channel drafts</span><span>${money(p.budget)} cap</span><span>Jan 11–${esc(end)}</span><span>Readout ${esc(readout)}</span></div><p class="mso-draft-note">Audience, creative, channel budgets and success rule are already filled in.</p><div class="mso-draft-buttons"><button type="button" data-review-save>Save draft and open Build</button><button type="button" data-review-edit>Edit details</button></div><p class="mso-draft-status" role="status"></p>`;
  body.append(review);window.MojoAddChatSuggestions?.(review,['Check the budget split','Show the audience','Review the success rule']);review.scrollIntoView({block:'start',behavior:'smooth'});
  review.querySelector('[data-review-edit]').addEventListener('click',()=>window.MojoOpenCampaignCreator?.(prefill));
- review.querySelector('[data-review-save]').addEventListener('click',()=>{const key='mojo-created-campaign-drafts-v1';let drafts=[];try{drafts=JSON.parse(localStorage.getItem(key)||'[]')}catch{};if(!Array.isArray(drafts))drafts=[];const item={id:`strategy-${id}`,source:id,name:p.draft.name,goal:p.goal,audience:p.draft.audience,creative:p.draft.creative,channels:p.draft.channels,channelPlans,budget:p.budget,start:'2027-01-11',duration:p.duration,success:p.success,stop:p.draft.stop,...draftPlanSnapshot(id),savedAt:new Date().toISOString()};drafts=[item,...drafts.filter(row=>row.id!==item.id)];try{localStorage.setItem(key,JSON.stringify(drafts.slice(0,20)))}catch{};review.querySelector('.mso-draft-status').textContent='Draft saved. Opening it in Build…';review.querySelector('[data-review-save]').disabled=true;try{sessionStorage.setItem('mojo-open-draft-build-v1','true')}catch{};location.href='CampaignLifecycle.html?view=build#draft';});
+ review.querySelector('[data-review-save]').addEventListener('click',()=>{const key='mojo-created-campaign-drafts-v1';let drafts=[];try{drafts=JSON.parse(localStorage.getItem(key)||'[]')}catch{};if(!Array.isArray(drafts))drafts=[];const ed=state.edits[id]||{};const item={id:`strategy-${id}`,source:id,name:ed.title||p.draft.name,goal:p.goal,audience:ed.audience||p.draft.audience,creative:ed.message||p.draft.creative,channels:p.draft.channels,channelPlans,budget:p.budget,start:'2027-01-11',duration:p.duration,success:p.success,stop:p.draft.stop,...draftPlanSnapshot(id),savedAt:new Date().toISOString()};drafts=[item,...drafts.filter(row=>row.id!==item.id)];try{localStorage.setItem(key,JSON.stringify(drafts.slice(0,20)))}catch{};review.querySelector('.mso-draft-status').textContent='Draft saved. Opening it in Build…';review.querySelector('[data-review-save]').disabled=true;try{sessionStorage.setItem('mojo-open-draft-build-v1','true')}catch{};location.href='CampaignLifecycle.html?view=build#draft';});
 }
 function refineStrategyStatement(){
  window.MojoOpenChat?.('',false);

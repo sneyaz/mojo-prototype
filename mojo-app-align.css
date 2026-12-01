@@ -160,3 +160,64 @@ html body .mso-canvas-brief-form .mso-canvas-brief-actions [type="submit"] { ord
 html body .mso-canvas-brief-form .mso-canvas-brief-actions [data-cancel-canvas-brief] { order: 1; border: 1px solid #e8e5e1 !important; background: #fff !important; color: #514f58 !important; }
 html body .mso-preview-label .mso-edited { color: #2a7a51; font-style: normal; text-transform: none; letter-spacing: 0; }
 html body [data-plan-preview].mso-just-saved { box-shadow: 0 0 0 2px #cfe9da; transition: box-shadow .3s; }
+
+/* ===== Plan canvas (Refine in canvas) — same metaphor as the Build canvas ===== */
+html body .mso-view.mso-canvas-open > :not(.mpc) { display: none !important; }
+.mpc { display: grid; gap: 18px; padding: 8px 0 48px; font-family: Inter, Arial, sans-serif; }
+.mpc-crumb { display: flex; align-items: center; gap: 8px; color: #514f58; font: 500 13px/1.3 Inter, Arial, sans-serif; }
+.mpc-crumb button { padding: 0; border: 0; background: none; color: #5b3fa0; font: inherit; cursor: pointer; }
+.mpc-crumb button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mpc-crumb span { color: #b9b1bd; }
+.mpc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid #ece7ef; }
+.mpc-kicker { color: #514f58; font: 600 12px/1.3 Inter, Arial, sans-serif; }
+.mpc-head h2 { margin: 4px 0 0; color: #262626; font: 400 30px/1.2 Lora, Georgia, serif; }
+.mpc-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.mpc-saved { margin-right: 6px; color: #2a7a51; font: 500 12px/1 Inter, Arial, sans-serif; }
+.mpc-btn { height: 32px; padding: 0 12px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff; color: #514f58; font: 500 13px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.mpc-btn:hover { background: #faf8fb; }
+.mpc-primary { height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #5b3fa0; color: #fff; font: 500 14px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.mpc-primary:hover { background: #4e3590; }
+.mpc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
+.mpc-main { display: grid; gap: 14px; min-width: 0; }
+.mpc-sentence { margin: 0; color: #262626; font: 400 23px/1.6 Lora, Georgia, serif; }
+.mpc-adlib { display: inline; padding: 0; border: 0; border-bottom: 1px dotted #c9bcd6; background: none; color: #5e3d9c; font: inherit; text-align: left; cursor: pointer; }
+.mpc-adlib:hover { border-bottom-color: #5e3d9c; background: #f8f5fb; }
+.mpc-adlib:focus-visible { outline: 2px solid #a58cc6; outline-offset: 2px; border-radius: 3px; }
+.mpc-section { margin: 10px 0 0; color: #514f58; font: 600 12px/1 Inter, Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.mpc-cards { display: grid; gap: 10px; }
+.mpc-card { padding: 16px 18px; border: 1px solid #ece7ef; border-radius: 14px; background: #fff; }
+.mpc-card.is-open { border-color: #d9cfe3; box-shadow: 0 4px 14px rgba(40, 25, 60, .05); }
+.mpc-card > header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.mpc-check { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-top: 2px; border: 1.5px solid #8fc2a5; border-radius: 50%; color: #2a7a51; font: 700 11px/1 Inter, Arial, sans-serif; }
+.mpc-card h4 { margin: 0; color: #262626; font: 400 20px/1.3 Lora, Georgia, serif; }
+.mpc-sum { margin-top: 2px; color: #3a3340; font: 400 13px/1.5 Inter, Arial, sans-serif; }
+.mpc-ch { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
+.mpc-ch svg, .mpc-ch img { width: 16px; height: 16px; }
+.mpc-edit { padding: 0; border: 0; background: none; color: #5b3fa0; font: 500 13px/1.3 Inter, Arial, sans-serif; white-space: nowrap; cursor: pointer; }
+.mpc-edit:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mpc-extra { margin: 6px 0 0 36px; }
+.mpc-extra:empty { display: none; }
+.mpc-sum-sub { margin: 0; color: #6a6370; font: 400 12px/1.5 Inter, Arial, sans-serif; }
+.mpc-link { padding: 0; border: 0; background: none; color: #5b3fa0; font: 500 12px/1.3 Inter, Arial, sans-serif; cursor: pointer; }
+.mpc-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mpc-form { display: grid; gap: 12px; margin: 14px 0 0 36px; }
+.mpc-field { display: grid; gap: 5px; }
+.mpc-field span { color: #514f58; font: 600 12px/1 Inter, Arial, sans-serif; }
+.mpc-field input, .mpc-field textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff; color: #262626; font: 400 13px/1.45 Inter, Arial, sans-serif; resize: vertical; }
+.mpc-field input { height: 36px; padding: 0 10px; }
+.mpc-field input:focus, .mpc-field textarea:focus { outline: 2px solid #c9bcd6; border-color: #a58cc6; }
+.mpc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mpc-side { position: sticky; top: 16px; }
+.mpc-expect { display: grid; gap: 8px; padding: 18px 20px; border: 1px solid #ece7ef; border-radius: 14px; background: #fff; }
+.mpc-side-label { color: #514f58; font: 600 12px/1 Inter, Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.mpc-reach { margin: 4px 0 0; color: #3a3340; font: 400 14px/1.4 Inter, Arial, sans-serif; }
+.mpc-reach b { color: #262626; font: 400 28px/1.1 Lora, Georgia, serif; }
+.mpc-bar { display: block; height: 6px; border-radius: 99px; background: #f1edf4; overflow: hidden; }
+.mpc-bar b { display: block; height: 100%; border-radius: 99px; background: #5b3fa0; transition: width .3s; }
+.mpc-note { margin: 0; color: #8a818d; font: 400 12px/1.4 Inter, Arial, sans-serif; }
+.mpc-expect dl { display: grid; gap: 0; margin: 6px 0 0; }
+.mpc-expect dl div { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid #f2eff4; }
+.mpc-expect dt { color: #8a818d; font: 400 12px/1.3 Inter, Arial, sans-serif; }
+.mpc-expect dd { margin: 0; color: #262626; font: 400 13px/1.45 Inter, Arial, sans-serif; }
+@media (max-width: 1100px) { .mpc-grid { grid-template-columns: 1fr; } .mpc-side { position: static; } .mpc-head { flex-wrap: wrap; } }
+html body .mpc-adlib { display: inline !important; cursor: pointer; }
