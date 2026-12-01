@@ -6,6 +6,7 @@
     {id:'campaigns',name:'Campaigns',description:'Inspect delivery, performance, and the next campaign decision.',category:'growth',status:'installed',icon:'campaigns',entryRoute:'HomeSystem.html#feed-insights',previewRoute:null,steps:['Review campaign signals','Inspect performance','Approve the next move']},
     {id:'audience-builder',name:'Audiences',description:'See who qualifies, where audiences are used, and what needs review.',category:'growth',status:'installed',icon:'audience',entryRoute:'AppWorkspace.html?app=audience-builder#feed',previewRoute:null,steps:['Review audience changes','Inspect targeting and freshness','Approve audience standards']},
     {id:'aeo',name:'AEO',description:'Track how answer engines mention your brand, cite your pages, and describe your product.',category:'growth',status:'installed',icon:'aeo',entryRoute:'AppWorkspace.html?app=aeo#feed',previewRoute:null,steps:['Review answer changes','Inspect buyer questions and cited pages','Approve content corrections']},
+    {id:'creatives',name:'Creatives',description:'Every ad you can run: where it’s used, what needs fixing, and new uploads.',category:'creative',status:'installed',icon:'image',entryRoute:'Creatives.html#library',previewRoute:null,steps:['See every creative','Fix rejected or tired ads','Upload new files']},
     {id:'icp-builder',name:'ICP Builder',description:'Define the accounts most likely to become customers.',category:'revenue',status:'planned',icon:'target',entryRoute:null,previewRoute:'AppPreview.html?app=icp-builder',steps:['Compare won accounts','Review fit criteria','Save an ICP draft']},
     {id:'creative-studio',name:'Creative Studio',description:'Review messaging and prepare replacement ad variants.',category:'creative',status:'planned',icon:'spark',entryRoute:null,previewRoute:'AppPreview.html?app=creative-studio',steps:['Choose an ad group','Compare messages','Draft variants for review']},
     {id:'lifecycle-journeys',name:'Journey Progression',description:'Spot engaged accounts that need a next step across paid, email, and sales.',category:'lifecycle',status:'planned',icon:'path',entryRoute:null,previewRoute:'AppPreview.html?app=lifecycle-journeys',jobFamily:'Marketing automation',input:'Account engagement, campaign touches, and CRM stage',output:'A proposed next step for each stalled account',approval:'A marketer reviews the handoff before anyone is contacted',components:['Revenue Intelligence','Journey Progression','Email Agent'],example:'An account visits pricing after an ad click, but the opportunity has no next step.',steps:['Match the account to recent activity','Check its CRM stage and contact rules','Draft a follow-up for owner review']},
@@ -26,13 +27,13 @@
     'answer-readiness':[{id:'answer-fact-watch',name:'Answer fact watch',cadence:'Weekly',description:'Compare sampled buyer answers with approved product facts.'}]
   };
   const readIds = () => {try {const ids=JSON.parse(localStorage.getItem(storageKey)||'[]');return Array.isArray(ids)?ids.filter(id=>apps.some(app=>app.id===id&&app.id!=='campaigns')):[];} catch {return [];}};
-  const installedIds = () => [...new Set(['campaigns','audience-builder','aeo',...readIds()])];
+  const installedIds = () => [...new Set(['campaigns','audience-builder','aeo','creatives',...readIds()])];
   const getApps = () => apps.map(app => {
     const installed=installedIds().includes(app.id);
-    return {...app,status:installed?'installed':'planned',entryRoute:installed?(app.id==='campaigns'?'HomeSystem.html#feed-insights':`AppWorkspace.html?app=${app.id}#feed`):null,previewRoute:installed?null:app.previewRoute};
+    return {...app,status:installed?'installed':'planned',entryRoute:installed?(app.id==='campaigns'?'HomeSystem.html#feed-insights':app.id==='creatives'?'Creatives.html#library':`AppWorkspace.html?app=${app.id}#feed`):null,previewRoute:installed?null:app.previewRoute};
   });
   const install = id => {
-    if(id==='campaigns'||id==='audience-builder'||id==='aeo')return false;
+    if(id==='campaigns'||id==='audience-builder'||id==='aeo'||id==='creatives')return false;
     if(!apps.some(app=>app.id===id))return false;
     const ids=readIds();
     if(ids.includes(id))return false;
@@ -47,6 +48,7 @@
       audience:'<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M2 21v-3a6 6 0 0 1 12 0v3m0-4a4 4 0 0 1 7 4v2"/>',
       aeo:'<path d="M3 6h18M3 11h13M3 16h9"/><path d="m17 15 1.2 2.8L21 19l-2.8 1.2L17 23l-1.2-2.8L13 19l2.8-1.2L17 15Z"/>',
       target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+      image:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5.2-5.2L6 20"/>',
       spark:'<path d="m12 2 2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z"/>',
       path:'<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h7a5 5 0 0 1 0 10H9a4 4 0 0 0 0 4h8"/>',
       chart:'<path d="M3 20h18M5 16v-5m5 5V6m5 10v-8m5 8V4"/>',

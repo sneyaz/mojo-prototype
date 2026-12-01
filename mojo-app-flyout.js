@@ -24,7 +24,7 @@
     const currentPath=location.pathname.split('/').pop().replace(/\.html$/,'')||'index';
     const currentApp=currentPath==='AppWorkspace'||currentPath==='AppPreview'
       ?new URLSearchParams(location.search).get('app')
-      :['HomeSystem','Portfolio','BestPractices','Strategy','CampaignLifecycle'].includes(currentPath)?'campaigns':null;
+      :['HomeSystem','Portfolio','BestPractices','Strategy','CampaignLifecycle'].includes(currentPath)?'campaigns':currentPath==='Creatives'?'creatives':null;
     const boardConnected=localStorage.getItem('mojo-board-demandbase-connected-v1')==='true';
     const seenKey='mojo-board-app-seen-v1';
     let seen=new Set();
