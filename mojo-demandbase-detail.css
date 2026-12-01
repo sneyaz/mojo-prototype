@@ -501,3 +501,7 @@ html body .ia-campaign-content .dba-save-btn:hover { background: #f8f5fb; border
 .dba-save-next .dba-save-primary { background: #5b3fa0 !important; border: 0 !important; border-radius: 8px !important; }
 .dba-save-next .dba-save-primary:hover { background: #4e3590 !important; }
 .dba-save-next .dba-save-cancel { background: #fff !important; border: 1px solid #e8e5e1 !important; border-radius: 8px !important; }
+/* Funnel step next-step CTAs */
+.dbo-step > .dbo-step-cta { width: auto; align-self: flex-start; margin-top: 10px; padding: 0; border: 0; background: none; color: #5b3fa0; font: 500 13px/1.3 Inter, Arial, sans-serif; cursor: pointer; }
+.dbo-step > .dbo-step-cta:hover { text-decoration: underline; text-underline-offset: 3px; }
+.dbo-step > .dbo-step-cta:focus-visible { outline: 2px solid #a58cc6; outline-offset: 2px; border-radius: 3px; }

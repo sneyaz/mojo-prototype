@@ -159,7 +159,7 @@
           <div class="dbo-spend"><span>Spent</span><strong>${money(spend)}</strong><small>No budget set · <a href="#" data-dbo-ask="Set a budget for ${escape(name)} so you can track pacing">Add one</a></small>
             <dl class="dbo-mini"><div><dt>Impressions</dt><dd>${impressions ? new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(impressions) : '—'}</dd></div><div><dt>Ad clicks</dt><dd>${clicks ? whole(clicks) : '—'}</dd></div><div><dt>CTR</dt><dd>${escape(ctr)}</dd></div></dl></div>
           <div class="dbo-funnel" role="group" aria-label="Accounts funnel. Pick a step to filter the accounts list.">
-            ${[['all','Reached',reached,'Saw at least one ad',100,''],['clicked','Clicked',clicked,`${clickedPct}% of reached`,clickedPct,''],['lifted','Lifted',lifted,`${liftedPct}% of reached`,liftedPct,'Demandbase marks an account lifted when its engagement rose after seeing ads. It shows interest, not proof the ads caused it.']].map(([id,label,val,sub,pct,tip])=>`<button type="button" class="dbo-step" data-dbo-step="${id}" aria-pressed="${id==='all'}"><span${tip?` class="dbo-tip" title="${escape(tip)}"`:''}>${label}</span><strong>${val ? whole(val) : '—'}</strong><small>${escape(sub)}</small><i class="dbo-bar"><b style="width:${Math.max(2,Math.min(100,pct))}%"></b></i></button>`).join('')}
+            ${[['all','Reached',reached,'Saw at least one ad',100,''],['clicked','Clicked',clicked,`${clickedPct}% of reached`,clickedPct,''],['lifted','Lifted',lifted,`${liftedPct}% of reached`,liftedPct,'Demandbase marks an account lifted when its engagement rose after seeing ads. It shows interest, not proof the ads caused it.']].map(([id,label,val,sub,pct,tip])=>`<div role="button" tabindex="0" class="dbo-step" data-dbo-step="${id}" aria-pressed="${id==='all'}" aria-label="Show ${label.toLowerCase()} accounts"><span${tip?` class="dbo-tip" title="${escape(tip)}"`:''}>${label}</span><strong>${val ? whole(val) : '—'}</strong><small>${escape(sub)}</small><i class="dbo-bar"><b style="width:${Math.max(2,Math.min(100,pct))}%"></b></i>${val ? `<button type="button" class="dbo-step-cta" data-dbo-cta="${id}" data-n="${val}">${({all:'Reach their other buyers',clicked:'Retarget these accounts',lifted:'Send to sales'})[id]} →</button>` : ''}</div>`).join('')}
           </div>
         </section>
         <div class="dbo-layout">
@@ -185,6 +185,15 @@
       document.addEventListener('mojo:change-log-updated', refreshRail);
       const steps = body.querySelectorAll('[data-dbo-step]');
       acctHost.addEventListener('dba:seg', e => steps.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dboStep === e.detail))));
+      body.querySelectorAll('[data-dbo-cta]').forEach(cta => cta.addEventListener('click', e => {
+        e.stopPropagation();
+        const n = whole(Number(cta.dataset.n)), short = name.replace(/^\d{4}-Q\d-/, '');
+        const draft = (title, audience, goal) => window.MojoOpenCampaignCreator?.({id:'custom', type:'From ' + short, title, evidence:`${n} accounts from ${name}.`, name:'', goal, audience, creative:'', channels:['Demandbase Ads','LinkedIn Ads'], budget:'', duration:21, success:'', stop:''});
+        if (cta.dataset.dboCta === 'clicked') draft('Retarget clicked accounts', `${short} · Clicked (${n} accounts)`, 'Bring accounts that clicked back with a next-step offer');
+        else if (cta.dataset.dboCta === 'all') draft('Reach more of the buying group', `${short} · Reached (${n} accounts) · roles not reached yet`, 'Reach buyer roles these accounts haven’t seen yet');
+        else window.MojoOpenChat?.(`Send the ${n} lifted accounts from ${name} to their Salesforce owners, with what each one engaged with.`, true);
+      }));
+      steps.forEach(b => b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); b.click(); } }));
       steps.forEach(b => b.addEventListener('click', () => { acctHost.dbaSetSeg?.(b.dataset.dboStep); acctHost.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); }));
       const ROUTINE_NAMES = {pacing: 'Pacing watch', rejected: 'Creative fatigue watch', digest: 'Weekly report writer'};
       const sumRoutines = () => { const el = body.querySelector('[data-dbo-routine-sum]'); if (!el) return; const on = Object.keys(ROUTINE_NAMES).filter(k => alerts[k]); el.innerHTML = on.length ? `<b>${on.length} watching:</b> ${on.map(k => escape(ROUTINE_NAMES[k])).join(', ')}.` : 'No routines are watching this campaign.'; };
