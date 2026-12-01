@@ -331,12 +331,24 @@ window.MojoCreatives = (() => {
       if (iss.kind === 'utm') openDrawer(c, {landing: iss.ch}); else openUpload({replace: c, ch: iss.ch, size: iss.size});
     }
   });
+  /* Compact visual for feed cards: the ad itself plus the state of each version on the affected channel. */
+  function feedVisual(id) {
+    const c = items.find(i => i.id === id); if (!c) return '';
+    const iss = issueOf(c);
+    const v = c.versions.find(x => x.ch === (iss?.ch || 'dba')) || c.versions[0];
+    const n = v.used.length;
+    const rows = iss?.kind === 'utm'
+      ? `<li><span>Landing page</span><b class="${hasUtm(v) ? 'is-ok' : 'is-bad'}">${hasUtm(v) ? 'UTMs added' : 'No UTMs'}</b></li><li><span>Live in</span><b>${n} campaign${n === 1 ? '' : 's'}</b></li>`
+      : v.sizes.map(([sz, st]) => `<li><span>${esc(sz)}</span><b class="is-${st === 'ok' ? 'ok' : st === 'rejected' ? 'bad' : 'wait'}">${st === 'ok' ? (n ? `Running in ${n} campaign${n === 1 ? '' : 's'}` : 'Approved') : st === 'rejected' ? 'Rejected' : 'In review'}</b></li>`).join('');
+    return `<div class="mcr-fv"><button type="button" class="mcr-fv-thumb" data-creative-open="${esc(c.id)}" aria-label="See ${esc(c.name)}">${thumb(c)}</button><div class="mcr-fv-body"><span class="mcr-fv-ch">${logo(v.ch)}${esc(CH[v.ch].name)} · ${esc(v.format)}</span><ul>${rows}</ul></div></div>`;
+  }
   /* Feed cards that point at a creative show the fix as done once it's resolved. */
   document.addEventListener('mojo:creatives-updated', e => {
     document.querySelectorAll(`[data-creative-card="${e.detail.id}"]`).forEach(card => {
       const c = items.find(i => i.id === e.detail.id);
       if (c && !issueOf(c)) { const b = card.querySelector('[data-creative-fix]'); if (b) b.textContent = card.dataset.creativeDone || '✓ Done'; }
+      const fv = card.querySelector('.mcr-fv'); if (fv) fv.outerHTML = feedVisual(e.detail.id);
     });
   });
-  return {items: () => items, open: openDrawer, upload: openUpload, idFor: slug, issueOf: id => { const c = items.find(i => i.id === id); return c ? issueOf(c) : null; }};
+  return {items: () => items, visual: feedVisual, open: openDrawer, upload: openUpload, idFor: slug, issueOf: id => { const c = items.find(i => i.id === id); return c ? issueOf(c) : null; }};
 })();

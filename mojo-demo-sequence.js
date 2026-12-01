@@ -213,7 +213,8 @@
         const body=card.firstElementChild;
         const description=body?.querySelector('p');
         if(description)description.textContent=item.id==='names'&&!isRuleSaved(2)?'Mojo matched each name to its flight end date. Save the suggested naming rule in Build before applying it.':item.copy;
-        if(item.stats){const chart=card.querySelector('.mfc-chart,.mfc-stats');if(chart)chart.outerHTML='<dl class="mfc-stats">'+item.stats.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')+'</dl>'}
+        if(item.creative&&window.MojoCreatives){const chart=card.querySelector('.mfc-chart,.mfc-stats');if(chart)chart.outerHTML=window.MojoCreatives.visual(item.creative)}
+        else if(item.stats){const chart=card.querySelector('.mfc-chart,.mfc-stats');if(chart)chart.outerHTML='<dl class="mfc-stats">'+item.stats.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')+'</dl>'}
         if(['conversion','names','pacing','plan','launched'].includes(item.id)){const chart=card.querySelector('.mfc-chart,.mfc-stats');if(chart)chart.outerHTML=feedVisual(item.id)}
         const primary=card.querySelector('.mfc-primary');
         if(primary&&item.creative){const fixed=!window.MojoCreatives?.issueOf(item.creative);primary.textContent=fixed?item.done:item.action+' →';primary.href='#';primary.removeAttribute('data-seq');primary.dataset.creativeFix=item.creative;card.dataset.creativeCard=item.creative;card.dataset.creativeDone=item.done}
