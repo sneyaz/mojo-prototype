@@ -40,7 +40,6 @@
     const metric = (value, label, sub, bar, kind) => `<div class="mri-m"><strong>${value}</strong><span>${label}</span>${bar != null ? `<i class="mri-mbar"><b style="width:${Math.min(100, bar * 100).toFixed(1)}%"></b></i>` : ''}<small>${sub}</small>${kind ? known(kind) : ''}</div>`;
     return `<div class="mri">
       <div class="mri-head"><div><h1>Impact</h1><p>What your advertising accomplished <span data-mri-period-phrase>this quarter</span>, beyond impressions and clicks.</p></div><div class="mri-head-actions">${lookbackControl()}</div></div>
-      <p class="mri-period-note" data-mri-period-note hidden></p>
 
       <p class="mri-answer">Your ads reached <b>${pct(Q.reached / Q.target)} of target accounts</b>. Those accounts went on to open <b>${Q.opps} opportunities</b> worth <b>${k(Q.pipeline)}</b> in pipeline.</p>
 
@@ -125,8 +124,6 @@
       menu.querySelectorAll('[data-lookback]').forEach(b => b.setAttribute('aria-selected', String(b === opt)));
       wrap.querySelector('[data-mri-lookback-label]').textContent = l.label;
       panel.querySelector('[data-mri-period-phrase]').textContent = l.phrase;
-      const note = panel.querySelector('[data-mri-period-note]');
-      note.hidden = l.id === 'cq'; note.textContent = l.id === '30d' ? 'Sample shows current-quarter figures. Opportunities often open weeks after accounts first see ads, so short windows show fewer.' : 'Sample shows current-quarter figures for every window.';
       setOpen(false); trigger.focus();
     });
     const refresh = panel.querySelector('[data-mri-refresh]'), updated = panel.querySelector('[data-mri-updated]');

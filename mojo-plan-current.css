@@ -150,3 +150,5 @@ html body .mpa-table:not(#t) tr:last-child td { border-bottom: 0; }
 .mpa-link.is-quiet { color: #514f58; font-weight: 400; }
 .mpa-link.is-quiet:hover { color: #262626; }
 .mpa-create { flex: none; margin-bottom: 2px; font-size: 14px; }
+.mpa-camp-link { display: block; padding: 0; border: 0; background: none; color: #262626; font: 500 13px/1.4 Inter, Arial, sans-serif; text-align: left; text-decoration: none; cursor: pointer; }
+.mpa-camp-link:hover { color: #5b3fa0; text-decoration: underline; text-underline-offset: 3px; }
