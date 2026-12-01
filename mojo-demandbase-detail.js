@@ -62,7 +62,7 @@
         host.querySelector('[data-dba-segs]').innerHTML = SEGS.map(([id, label]) => `<button type="button" class="${state.seg === id ? 'is-on' : ''}" data-dba-seg="${id}" aria-pressed="${state.seg === id}">${escape(label)}</button>`).join('');
         host.dispatchEvent(new CustomEvent('dba:seg', {detail: state.seg}));
         const segRows = display.filter(test);
-        host.querySelector('[data-dba-save]').innerHTML = state.seg !== 'all' && segRows.length ? `<button type="button" class="dba-save-btn" data-dba-save-open>Save ${whole(segRows.length)} as audience</button>` : '';
+        host.querySelector('[data-dba-save]').innerHTML = state.seg !== 'all' && segRows.length ? `<button type="button" class="dba-save-btn" data-dba-save-open>Create audience</button>` : '';
         if (state.saving && state.saving !== state.seg) { state.saving = null; host.querySelector('[data-dba-save-panel]').innerHTML = ''; }
         host.querySelector('[data-dba-rows]').innerHTML = list.length ? list.map(r => `<tr><th scope="row"><span class="acct-name">${(window.MojoAcctLogo?window.MojoAcctLogo(r.name):'')}${escape(r.name)}</span></th><td>${escape(r.stage)}</td><td class="num">${whole(r.impressions)}</td><td class="num">${r.clicks ? whole(r.clicks) : '<span class="dba-zero">0</span>'}</td><td class="num">${r.visits ? whole(r.visits) : '<span class="dba-zero">0</span>'}</td><td>${r.lifted ? '<span class="dba-lift">Lifted</span>' : '<span class="dba-zero">—</span>'}</td></tr>`).join('') : `<tr><td colspan="6" class="dba-empty">No accounts match.</td></tr>`;
         const nums = [...new Set([1, pages, state.page - 1, state.page, state.page + 1].filter(n => n >= 1 && n <= pages))].sort((x, y) => x - y);
@@ -86,14 +86,14 @@
         const segRows = display.filter(SEGS.find(x => x[0] === state.seg)[2]);
         state.saving = state.seg;
         savePanel().innerHTML = `<form class="dba-save-form" data-dba-save-form>
-          <div class="dba-save-top"><strong>Save ${whole(segRows.length)} ${escape(SEG_LABEL[state.seg].toLowerCase())} accounts as an audience</strong><button type="button" class="dba-save-x" data-dba-save-cancel aria-label="Cancel">×</button></div>
+          <div class="dba-save-top"><strong>Create an audience from ${whole(segRows.length)} ${escape(SEG_LABEL[state.seg].toLowerCase())} accounts</strong><button type="button" class="dba-save-x" data-dba-save-cancel aria-label="Cancel">×</button></div>
           <label class="dba-save-field"><span>Name</span><input name="name" value="${escape(shortName)} · ${escape(SEG_LABEL[state.seg])}"></label>
           <fieldset class="dba-save-mode"><legend>Membership</legend>
-            <label><input type="radio" name="mode" value="live" checked><span><b>Keep updated</b><small>Accounts join as they become ${escape(SEG_LABEL[state.seg].toLowerCase())} in this campaign</small></span></label>
-            <label><input type="radio" name="mode" value="snapshot"><span><b>Snapshot</b><small>Just these ${whole(segRows.length)} accounts, as of today</small></span></label>
+            <label><input type="radio" name="mode" value="live" checked><span><b>Keep updated</b><small>${({clicked:'Adds accounts as they click an ad in this campaign.',lifted:'Adds accounts as they show lift from this campaign.',quiet:'Adds accounts that see ads but don’t respond. Removes them once they do.'})[state.seg]}</small></span></label>
+            <label><input type="radio" name="mode" value="snapshot"><span><b>Snapshot</b><small>Only these ${whole(segRows.length)} accounts. It won’t change.</small></span></label>
           </fieldset>
           <p class="dba-save-note">Customers, open opportunities and do-not-contact accounts are left out automatically.</p>
-          <div class="dba-save-actions"><button type="button" class="dba-save-cancel" data-dba-save-cancel>Cancel</button><button type="submit" class="dba-save-primary">Save audience</button></div>
+          <div class="dba-save-actions"><button type="button" class="dba-save-cancel" data-dba-save-cancel>Cancel</button><button type="submit" class="dba-save-primary">Create audience</button></div>
         </form>`;
         savePanel().querySelector('input[name="name"]').select();
       };
