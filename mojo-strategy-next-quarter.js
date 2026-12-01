@@ -88,7 +88,7 @@ const draftPlanSnapshot=id=>{
  const initiative=Object.entries(areaOptions).find(([,ids])=>ids.includes(id))?.[0];
  return {planTitle:state.edits[id]?.title||optionDisplayTitles[id]||plan.title,
    initiative:{buying_group:'Land',regional:'Demand',capture:'Brand',customer_growth:'Expand'}[initiative]||'Demand',
-   planBlueprint:[['Who',meta.who],['Message',meta.creative],['Where',(plan.draft.channels||[]).join(' · ')],['Spend',id==='buying_group'?`${money(plan.budget)} · Nov 11–Dec 18`:`${money(plan.budget)} · ${plan.duration} days`],['Goal',id==='buying_group'?'~3 opps':`${optionVisual[id][0]} ${optionVisual[id][1]}`]],
+   planBlueprint:[['Who',state.edits[id]?.audience||meta.who],['Message',state.edits[id]?.message||meta.creative],['Where',(plan.draft.channels||[]).join(' · ')],['Spend',id==='buying_group'&&!state.edits[id]?.duration?`${money(plan.budget)} · Nov 11–Dec 18`:`${money(plan.budget)} · ${plan.duration} days`],['Goal',id==='buying_group'?'~3 opps':`${optionVisual[id][0]} ${optionVisual[id][1]}`]],
    creatives:optionCreativeArt[id]||[]};
 };
 

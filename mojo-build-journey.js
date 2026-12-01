@@ -150,7 +150,7 @@
     return `<div class="${needsLanding?'mbj-platform-error':''}"><dt>${needsLanding?link(name):escape(name)}</dt><dd>${needsLanding?link(value||'Waiting'):escape(value||'Waiting')}</dd></div>`;
   }
   /* Summary bar: what needs you, what's ready, and what it costs. Plain sums of the entered budgets. */
-  const moneyOf = value => { const n = Number(String(value ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; };
+  const moneyOf = value => { if (typeof value === 'number') return value; const m = String(value ?? '').match(/\d[\d,]*(?:\.\d+)?/); const n = m ? Number(m[0].replace(/,/g, '')) : 0; return Number.isFinite(n) ? n : 0; };
   const usd = n => '$' + Math.round(n).toLocaleString();
   function batchLabel() {
     const items = read(), groups = groupsOf(items), readyGroups = groups.filter(group => group.stage === 'ready');
