@@ -1,0 +1,46 @@
+/* Audience side panel (mojo-audience-panel.js) */
+.map { position: fixed; inset: 0; z-index: 1000; font-family: Inter, Arial, sans-serif; }
+.map-scrim { position: absolute; inset: 0; background: rgba(30, 20, 40, .18); opacity: 0; transition: opacity .18s; }
+.map-panel { position: absolute; top: 0; right: 0; bottom: 0; display: grid; grid-template-rows: auto 1fr auto; width: min(460px, 100vw); background: #fff; box-shadow: -12px 0 40px rgba(30, 20, 40, .14); transform: translateX(24px); opacity: 0; transition: transform .2s, opacity .2s; }
+.map.is-open .map-scrim { opacity: 1; }
+.map.is-open .map-panel { transform: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .map-scrim, .map-panel { transition: none; } }
+.map-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 6px; }
+.map-head > span:last-child { display: inline-flex; align-items: center; gap: 12px; }
+.map-kicker { color: #8a818d; font: 500 12px/1 Inter, Arial, sans-serif; }
+html body .map-link { color: #5b3fa0; font: 500 13px/1.3 Inter, Arial, sans-serif; text-decoration: none; }
+html body .map-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.map-x { width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: #6a6370; font: 400 22px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.map-x:hover { background: #f5f2f7; }
+.map-body { display: flex; flex-direction: column; gap: 20px; overflow-y: auto; padding: 6px 20px 24px; }
+.map-body > * { flex: none; }
+.map-body h2 { margin: 0 0 4px; color: #262626; font: 400 22px/1.3 Lora, Georgia, serif; }
+.map-count { margin: 0; color: #6a6370; font: 400 13px/1.4 Inter, Arial, sans-serif; }
+.map-count b { color: #262626; font-weight: 600; }
+.map-why { margin: 0; padding: 12px 14px; border-radius: 10px; background: #faf8fb; color: #3a3340; font: 400 13px/1.5 Inter, Arial, sans-serif; }
+.map-body section { display: grid; gap: 8px; }
+.map-body h3 { margin: 0; color: #262626; font: 500 16px/1.3 Lora, Georgia, serif; }
+.map-rules { display: grid; gap: 0; margin: 0; }
+.map-rules div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid #f2eff4; }
+.map-rules div:first-child { border-top: 0; }
+.map-rules dt { color: #8a818d; font: 400 12px/1.5 Inter, Arial, sans-serif; }
+.map-rules dd { margin: 0; color: #262626; font: 400 13px/1.5 Inter, Arial, sans-serif; }
+.map-roles { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.map-roles li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid #ece7ef; border-radius: 99px; color: #8a818d; font: 500 12px/1.3 Inter, Arial, sans-serif; }
+.map-roles li i { width: 7px; height: 7px; border-radius: 50%; background: #d9d3dd; }
+.map-roles li.is-on { color: #262626; }
+.map-roles li.is-on i { background: #2f8a5b; }
+.map-roles li.is-focus { border-color: #d9cfe3; background: #f8f5fb; color: #5b3fa0; }
+.map-roles li.is-focus i { background: #fff; box-shadow: inset 0 0 0 2px #5b3fa0; }
+.map-roles li small { color: #8a818d; font-weight: 400; }
+.map-ex { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; color: #6a6370; font: 400 13px/1.5 Inter, Arial, sans-serif; }
+.map-ex b { color: #262626; font-weight: 500; }
+.map-accts { display: grid; margin: 0; padding: 0; list-style: none; }
+.map-accts li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid #f2eff4; color: #262626; font: 500 13px/1.4 Inter, Arial, sans-serif; }
+.map-accts li:first-child { border-top: 0; }
+.map-accts small { color: #8a818d; font: 400 12px/1.3 Inter, Arial, sans-serif; }
+.map-accts .acct-logo { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; font: 700 8px/1 Inter, Arial, sans-serif; vertical-align: middle; }
+.map-accts .acct-name { display: inline-flex; align-items: center; }
+.map-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px 18px; border-top: 1px solid #f2eff4; }
+.map-btn { height: 32px; padding: 0 12px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff; color: #514f58; font: 500 13px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.map-btn:hover { background: #faf8fb; }
