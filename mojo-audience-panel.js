@@ -47,10 +47,9 @@ window.MojoAudiencePanel = (() => {
           <div><h2 id="map-title">${esc(spec.name)}</h2>${total ? `<p class="map-count"><b>${esc(total)}</b> accounts${spec.note ? ` · ${esc(spec.note)}` : ''}<button type="button" class="map-split-link" data-map-seg-toggle>Split this audience</button></p>` : ''}</div>
           <section class="map-seg" data-map-seg hidden><label class="map-split-by"><span>Split by</span><select data-map-split-select>${Object.entries(SPLITS).filter(([k]) => !(k === 'stage' && spec.criteria?.some(c => /stage/i.test(c[0])))).map(([k, [label]]) => `<option value="${k}">${esc(label)}</option>`).join('')}</select></label><div data-map-split-body></div></section>
           ${spec.why ? `<p class="map-why">${esc(spec.why)}</p>` : ''}
-          ${spec.criteria?.length ? `<section><h3>Who’s in it</h3><dl class="map-rules">${spec.criteria.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}
-          ${spec.have ? `<section><h3>Buyer roles reached</h3><ul class="map-roles">${ROLES.map(r => `<li class="${spec.have.includes(r) ? 'is-on' : spec.focus?.includes(r) ? 'is-focus' : ''}"><i></i>${esc(r)}${spec.focus?.includes(r) ? '<small>this campaign</small>' : ''}</li>`).join('')}</ul></section>` : ''}
-          <section><h3>Always left out</h3><p class="map-ex">${EXCLUDED.map(([k, v]) => `<span>${esc(k)} <b>${v}</b></span>`).join('')}</p></section>
-          <section><h3>Sample accounts</h3><ul class="map-accts">${accounts.map((a, i) => `<li><span class="acct-name">${window.MojoAcctLogo ? window.MojoAcctLogo(a) : ''}${esc(a)}</span><small>${spec.have ? `${spec.have.length + (i % 2)} of 5 roles` : ''}</small></li>`).join('')}</ul></section>
+          ${spec.criteria?.length ? `<p class="map-rules-line">${spec.criteria.map(([, v]) => `<span>${esc(v)}</span>`).join('')}${spec.focus ? `<span class="is-focus">Adds ${esc(spec.focus.join(' and '))}</span>` : ''}</p>` : ''}
+          <section class="map-sample"><h3>Sample accounts</h3><ul class="map-accts">${accounts.slice(0, 5).map(a => `<li><span class="acct-name">${window.MojoAcctLogo ? window.MojoAcctLogo(a) : ''}${esc(a)}</span></li>`).join('')}</ul></section>
+          <p class="map-excl">Customers, open opportunities, competitors and do-not-contact accounts are always left out.</p>
         </div>
         <footer class="map-foot" data-map-foot></footer>
       </aside>`;
