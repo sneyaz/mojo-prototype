@@ -148,7 +148,7 @@
     if (!panel) return;
     panel.innerHTML = '<p class="mqr-loading" role="status">Loading Executive Review…</p>';
     try {
-      const response = await fetch(new URL('mojo-strategy-outcome.html?v=20261201aud1', document.baseURI));
+      const response = await fetch(new URL('mojo-strategy-outcome.html?v=20261201aud2', document.baseURI));
       if (!response.ok) throw new Error('Quarterly Review unavailable');
       const reportDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
       const report = reportDocument.querySelector('#mso-lookbook');
