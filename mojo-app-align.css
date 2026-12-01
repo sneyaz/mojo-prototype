@@ -224,3 +224,9 @@ html body .mpc-adlib { display: inline !important; cursor: pointer; }
 /* Open card: the editable fields replace the read-only summary (no repeat). */
 html body .mpc-card.is-open .mpc-sum, html body .mpc-card.is-open .mpc-extra { display: none !important; }
 html body .mpc-card.is-open > header { align-items: center; }
+
+/* Report view headers: one style and position for Executive Review, Initiatives, Impact, Measurement */
+html body #ia-panel-quarterly .mso-lookbook { margin-left: 0 !important; margin-right: 0 !important; }
+html body .mqr-page-heading h1, html body .mg-head-title h1, html body .mri-head h1, html body .mrm .mrc-head h1 { margin: 0 !important; color: #262626 !important; font: 500 25px/1.2 Lora, Georgia, serif !important; letter-spacing: -.02em !important; }
+html body .mqr-page-heading { padding-top: 22px !important; }
+html body .ia-portfolio .mrm { padding-top: 23px !important; }

@@ -90,7 +90,7 @@
 .mrc-share { display: flex; gap: 2px; height: 6px; margin: 2px 0 0; max-width: 260px; overflow: hidden; border-radius: 99px; }
 .mrc-i { display: inline-grid; place-items: center; width: 14px; height: 14px; border: 1px solid #b9b1bd; border-radius: 50%; color: #8a818d; font: 600 9px/1 Inter, Arial, sans-serif; font-style: normal; cursor: help; }
 
-.mrc-side { padding: 20px 22px 18px; border: 1px solid #ece7ef; border-radius: 14px; background: #fff; }
+.mrc-side { padding: 8px 0 0; border: 0; border-radius: 0; background: none; }
 .mrc-side-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 0 14px; }
 .mrc-side-head h2 { margin: 0; color: #262626; font: 500 21px/1.25 Lora, Georgia, serif; }
 .mrc-side-head p { margin: 5px 0 0; color: #6a6370; font: 400 13px/1.45 Inter, Arial, sans-serif; }
