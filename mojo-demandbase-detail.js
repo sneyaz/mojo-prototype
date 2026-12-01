@@ -61,6 +61,9 @@
         const start = (state.page - 1) * PER, list = shown.slice(start, start + PER);
         host.querySelector('[data-dba-segs]').innerHTML = SEGS.map(([id, label]) => `<button type="button" class="${state.seg === id ? 'is-on' : ''}" data-dba-seg="${id}" aria-pressed="${state.seg === id}">${escape(label)}</button>`).join('');
         host.dispatchEvent(new CustomEvent('dba:seg', {detail: state.seg}));
+        const segRows = display.filter(test);
+        host.querySelector('[data-dba-save]').innerHTML = state.seg !== 'all' && segRows.length ? `<button type="button" class="dba-save-btn" data-dba-save-open>Save ${whole(segRows.length)} as audience</button>` : '';
+        if (state.saving && state.saving !== state.seg) { state.saving = null; host.querySelector('[data-dba-save-panel]').innerHTML = ''; }
         host.querySelector('[data-dba-rows]').innerHTML = list.length ? list.map(r => `<tr><th scope="row"><span class="acct-name">${(window.MojoAcctLogo?window.MojoAcctLogo(r.name):'')}${escape(r.name)}</span></th><td>${escape(r.stage)}</td><td class="num">${whole(r.impressions)}</td><td class="num">${r.clicks ? whole(r.clicks) : '<span class="dba-zero">0</span>'}</td><td class="num">${r.visits ? whole(r.visits) : '<span class="dba-zero">0</span>'}</td><td>${r.lifted ? '<span class="dba-lift">Lifted</span>' : '<span class="dba-zero">—</span>'}</td></tr>`).join('') : `<tr><td colspan="6" class="dba-empty">No accounts match.</td></tr>`;
         const nums = [...new Set([1, pages, state.page - 1, state.page, state.page + 1].filter(n => n >= 1 && n <= pages))].sort((x, y) => x - y);
         let prev = 0; const btns = [];
@@ -69,13 +72,49 @@
         host.querySelector('[data-dba-pager]').innerHTML = showAll ? `<span>Warmest ${list.length} of ${whole(shown.length)} accts</span><button type="button" class="dba-all" data-dba-all>Show all ${whole(shown.length)}</button>` : `<span>${shown.length ? `${start + 1}–${start + list.length} of ${whole(shown.length)} accts` : '0 accts'}</span><div><button type="button" data-dba-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>${btns.join('')}<button type="button" data-dba-page="${state.page + 1}" ${state.page >= pages ? 'disabled' : ''} aria-label="Next page">›</button></div>`;
       };
       host.innerHTML = `<section class="dba">
-        <div class="dba-head"><div class="dbo-card-headline"><h3>Accounts</h3><p>Warmest first.</p></div><label class="dba-search"><input type="search" placeholder="Find an account" aria-label="Find an account" data-dba-search></label></div>
+        <div class="dba-head"><div class="dbo-card-headline"><h3>Accounts</h3><p>Warmest first.</p></div><div class="dba-head-actions"><span data-dba-save></span><label class="dba-search"><input type="search" placeholder="Find an account" aria-label="Find an account" data-dba-search></label></div></div>
         <div class="dba-filter" role="group" aria-label="Show accounts" data-dba-segs></div>
+        <div data-dba-save-panel></div>
         <div class="dbcd-table-wrap"><table class="dba-table" data-pagination-managed="true"><thead><tr><th>Account</th><th>Journey stage</th><th class="num">Impressions</th><th class="num">Ad clicks</th><th class="num">Site visits</th><th><span tabindex="0" data-tip="Demandbase marks an account lifted when its engagement rose after seeing ads. It shows interest, not proof the ads caused it.">Lift</span></th></tr></thead><tbody data-dba-rows></tbody></table></div>
         <nav class="dba-pager" data-dba-pager aria-label="Account pages"></nav>
         <p class="dbcd-footnote">Sample accounts.</p>
       </section>`;
+      const SEG_LABEL = {clicked: 'Clicked', lifted: 'Lifted', quiet: 'No response'};
+      const shortName = String(name).replace(/^2026-Q4-/, '');
+      const savePanel = () => host.querySelector('[data-dba-save-panel]');
+      const openSave = () => {
+        const segRows = display.filter(SEGS.find(x => x[0] === state.seg)[2]);
+        state.saving = state.seg;
+        savePanel().innerHTML = `<form class="dba-save-form" data-dba-save-form>
+          <div class="dba-save-top"><strong>Save ${whole(segRows.length)} ${escape(SEG_LABEL[state.seg].toLowerCase())} accounts as an audience</strong><button type="button" class="dba-save-x" data-dba-save-cancel aria-label="Cancel">×</button></div>
+          <label class="dba-save-field"><span>Name</span><input name="name" value="${escape(shortName)} · ${escape(SEG_LABEL[state.seg])}"></label>
+          <fieldset class="dba-save-mode"><legend>Membership</legend>
+            <label><input type="radio" name="mode" value="live" checked><span><b>Keep updated</b><small>Accounts join as they become ${escape(SEG_LABEL[state.seg].toLowerCase())} in this campaign</small></span></label>
+            <label><input type="radio" name="mode" value="snapshot"><span><b>Snapshot</b><small>Just these ${whole(segRows.length)} accounts, as of today</small></span></label>
+          </fieldset>
+          <p class="dba-save-note">Customers, open opportunities and do-not-contact accounts are left out automatically.</p>
+          <div class="dba-save-actions"><button type="button" class="dba-save-cancel" data-dba-save-cancel>Cancel</button><button type="submit" class="dba-save-primary">Save audience</button></div>
+        </form>`;
+        savePanel().querySelector('input[name="name"]').select();
+      };
+      host.addEventListener('submit', e => {
+        if (!e.target.matches('[data-dba-save-form]')) return;
+        e.preventDefault();
+        const data = new FormData(e.target), seg = state.saving;
+        const segRows = display.filter(SEGS.find(x => x[0] === seg)[2]);
+        const audName = String(data.get('name') || '').trim() || `${shortName} · ${SEG_LABEL[seg]}`;
+        const live = data.get('mode') === 'live';
+        const draft = {id: `seg-${audName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now() % 100000}`, name: audName, accountNames: segRows.map(r => r.name), definition: `Accounts ${seg === 'quiet' ? 'with no response' : SEG_LABEL[seg].toLowerCase()} in ${name}${live ? ', kept updated' : ', snapshot'}`, type: live ? 'Campaign segment · kept updated' : 'Campaign segment · snapshot', source: `Made from ${name}`, created: 'Today', status: 'Active'};
+        try { const list = JSON.parse(localStorage.getItem('mojo-selected-audience-drafts-v1') || '[]'); list.push(draft); localStorage.setItem('mojo-selected-audience-drafts-v1', JSON.stringify(list)); } catch {}
+        state.saving = null;
+        savePanel().innerHTML = `<div class="dba-save-done" role="status"><span class="dba-save-check" aria-hidden="true">✓</span><div><strong>“${escape(audName)}” is ready to use</strong><p>${whole(segRows.length)} accounts${live ? ', kept updated' : ''}, exclusions applied. <a class="dba-save-view" href="AppWorkspace.html?app=audience-builder#dashboards">View in Audiences</a></p></div><div class="dba-save-next">${seg === 'quiet' ? `<button type="button" class="dba-save-primary" data-dba-exclude="${segRows.length}">Exclude from this campaign</button>` : ''}<button type="button" class="${seg === 'quiet' ? 'dba-save-cancel' : 'dba-save-primary'}" data-dba-use="${escape(audName)}">Use in a new campaign</button></div><button type="button" class="dba-save-x" data-dba-save-cancel aria-label="Dismiss">×</button></div>`;
+      });
       host.addEventListener('click', e => {
+        if (e.target.closest('[data-dba-save-open]')) { openSave(); return; }
+        if (e.target.closest('[data-dba-save-cancel]')) { state.saving = null; savePanel().innerHTML = ''; return; }
+        const ex = e.target.closest('[data-dba-exclude]');
+        if (ex) { ex.closest('.dba-save-next').innerHTML = `<span class="dba-save-applied">✓ Excluded ${whole(Number(ex.dataset.dbaExclude))} accounts from this campaign. Spend shifts to accounts still engaging.</span>`; return; }
+        const use = e.target.closest('[data-dba-use]'); if (use) { window.MojoOpenChat?.(`Draft a campaign for the “${use.dataset.dbaUse}” audience`, true); return; }
         const seg = e.target.closest('[data-dba-seg]'); if (seg) { state.seg = seg.dataset.dbaSeg; state.page = 1; draw(); return; }
         if (e.target.closest('[data-dba-all]')) { state.all = true; state.page = 1; draw(); return; }
         const pg = e.target.closest('[data-dba-page]'); if (pg && !pg.disabled) { state.page = Number(pg.dataset.dbaPage); draw(); }

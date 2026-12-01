@@ -7,7 +7,7 @@
     const drafts=JSON.parse(localStorage.getItem('mojo-selected-audience-drafts-v1')||'[]');
     if(Array.isArray(drafts)) drafts.forEach(draft=>{
       if(!draft?.id||!Array.isArray(draft.accountNames))return;
-      audiences.push({id:draft.id,name:draft.name,role:draft.role,industry:draft.industry,definition:draft.definition||`Selected portfolio accounts: ${draft.accountNames.join(', ')}`,accounts:draft.accountNames.length,contacts:0,type:draft.type||'Selected accounts',source:draft.source||'Campaign account table',updated:draft.created||'Today',days:0,status:'Draft',campaigns:[],overlap:'Not checked',risk:draft.accountNames.length?'Review account IDs, exclusions, and match quality before activation.':'Match eligible TAM accounts and check exclusions before activation. No accounts are matched to this draft yet.',action:'Review the draft'});
+      audiences.push({id:draft.id,name:draft.name,role:draft.role,industry:draft.industry,definition:draft.definition||`Selected portfolio accounts: ${draft.accountNames.join(', ')}`,accounts:draft.accountNames.length,contacts:0,type:draft.type||'Selected accounts',source:draft.source||'Campaign account table',updated:draft.created||'Today',days:0,status:draft.status||'Draft',campaigns:[],overlap:'Not checked',risk:draft.status==='Active'?`Made from campaign results (${draft.source||'campaign'}). Exclusions applied.`:draft.accountNames.length?'Review account IDs, exclusions, and match quality before activation.':'Match eligible TAM accounts and check exclusions before activation. No accounts are matched to this draft yet.',action:'Review the draft'});
     });
   } catch {}
   const feed=[

@@ -20,7 +20,7 @@ window.MojoAudienceCatalog = (() => {
       const drafts = JSON.parse(localStorage.getItem(draftsKey) || '[]');
       if (Array.isArray(drafts)) drafts.forEach(draft => {
         if (!draft?.id || !Array.isArray(draft.accountNames) || list.some(item => item.id === draft.id)) return;
-        list.push({id: draft.id, name: draft.name, definition: draft.definition || '', accounts: draft.accountNames.length, type: draft.type || 'Selected accounts', source: draft.source || 'Campaign account table', updated: draft.created || 'Today', days: 0, status: 'Draft', campaigns: []});
+        list.push({id: draft.id, name: draft.name, definition: draft.definition || '', accounts: draft.accountNames.length, type: draft.type || 'Selected accounts', source: draft.source || 'Campaign account table', updated: draft.created || 'Today', days: 0, status: draft.status || 'Draft', campaigns: []});
       });
     } catch {}
     return list;
