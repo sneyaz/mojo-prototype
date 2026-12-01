@@ -221,3 +221,6 @@ html body .mso-view.mso-canvas-open > :not(.mpc) { display: none !important; }
 .mpc-expect dd { margin: 0; color: #262626; font: 400 13px/1.45 Inter, Arial, sans-serif; }
 @media (max-width: 1100px) { .mpc-grid { grid-template-columns: 1fr; } .mpc-side { position: static; } .mpc-head { flex-wrap: wrap; } }
 html body .mpc-adlib { display: inline !important; cursor: pointer; }
+/* Open card: the editable fields replace the read-only summary (no repeat). */
+html body .mpc-card.is-open .mpc-sum, html body .mpc-card.is-open .mpc-extra { display: none !important; }
+html body .mpc-card.is-open > header { align-items: center; }

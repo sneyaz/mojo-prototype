@@ -205,7 +205,7 @@ function refineInCanvas(id=selected()){
   const short=t=>{t=String(t||'');if(t.length<=48)return t;const cut=t.search(/,| and about| based on| with a /);return cut>12&&cut<60?t.slice(0,cut):t.slice(0,46).replace(/\s+\S*$/,'')+'…'};
   const v=(key,text,miss)=>`<span role="button" tabindex="0" class="mpc-adlib${miss?' is-missing':''}" data-mpc-open="${key}" title="${esc(text||'')}">${esc(short(text)||miss||'')}</span>`;
   const cards=[
-   ['why','Direction',`${esc(title)}`,`<p class="mpc-sum-sub">${esc(p.goal)}</p>`,field('title','Direction',title)+field('goal','Goal',p.goal,'textarea')],
+   ['why','Direction',`${esc(title)}`,`<p class="mpc-sum-sub">${esc(p.goal)}</p>`,field('title','Name',title)+field('goal','Goal',p.goal,'textarea')],
    ['who','Who',esc(p.audience),`<button type="button" class="mpc-link" data-audience-open="${esc(id)}"${state.edits[id]?.audience?` data-audience-name="${esc(state.edits[id].audience)}"`:''}>View audience →</button>`,field('audience','Audience',p.audience)],
    ['message','Message',`“${esc(message)}”`,optionCreativeThumbs(id),field('message','Message',message)],
    ['channels','Channels',`${(p.draft?.channels||[]).map(c=>`<span class="mpc-ch">${channelLogo(c)}${esc(c)}</span>`).join('')}`,`<p class="mpc-sum-sub">${esc(p.channels)}</p>`,field('channels','What each channel does',p.channels,'textarea')],
