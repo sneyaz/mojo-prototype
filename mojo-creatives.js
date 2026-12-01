@@ -106,6 +106,40 @@ window.MojoCreatives = (() => {
     if (id && !drawer) openDrawer(id);
   }
 
+
+  /* shadcn/ui Select, in vanilla JS: a trigger button + listbox popover over the native <select> (kept for value and change events). */
+  const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  let shadUid = 0;
+  function shadSelect(sel) {
+    const id = `shad-${++shadUid}`, opts = [...sel.options];
+    const wrap = document.createElement('div'); wrap.className = 'shad-select';
+    const label = sel.closest('label')?.querySelector('span')?.textContent || '';
+    wrap.innerHTML = `<button type="button" class="shad-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}" aria-label="${esc(label)}" data-shad-for="${esc(sel.dataset.mcrF || '')}"><span class="shad-value">${esc(sel.selectedOptions[0]?.text || '')}</span>${CHEVRON}</button>
+      <div class="shad-content" id="${id}" role="listbox" tabindex="-1" hidden>${opts.map((o, i) => `<div class="shad-item" role="option" id="${id}-${i}" data-i="${i}" aria-selected="${o.selected}"><span>${esc(o.text)}</span><i>${CHECK}</i></div>`).join('')}</div>`;
+    sel.hidden = true; sel.tabIndex = -1; sel.after(wrap);
+    const trigger = wrap.querySelector('.shad-trigger'), list = wrap.querySelector('.shad-content'), items = [...list.children];
+    let active = sel.selectedIndex;
+    const highlight = i => { active = (i + items.length) % items.length; items.forEach((el, j) => el.classList.toggle('is-active', j === active)); list.setAttribute('aria-activedescendant', items[active].id); items[active].scrollIntoView({block: 'nearest'}); };
+    const open = () => { if (!list.hidden) return; document.querySelectorAll('.shad-content:not([hidden])').forEach(o => o.previousElementSibling?.click()); list.hidden = false; trigger.setAttribute('aria-expanded', 'true'); highlight(sel.selectedIndex); list.focus(); };
+    const close = (refocus = true) => { list.hidden = true; trigger.setAttribute('aria-expanded', 'false'); if (refocus) trigger.focus(); };
+    const choose = i => { close(); if (i === sel.selectedIndex) return; sel.selectedIndex = i; sel.dispatchEvent(new Event('change', {bubbles: true})); };
+    trigger.addEventListener('click', () => list.hidden ? open() : close());
+    trigger.addEventListener('keydown', e => { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); open(); } });
+    list.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); highlight(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(active - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); highlight(0); }
+      else if (e.key === 'End') { e.preventDefault(); highlight(items.length - 1); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(active); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Tab') close(false);
+      else if (e.key.length === 1) { const k = e.key.toLowerCase(); const n = items.findIndex((el, j) => j > active && el.textContent.trim().toLowerCase().startsWith(k)); const f = n < 0 ? items.findIndex(el => el.textContent.trim().toLowerCase().startsWith(k)) : n; if (f >= 0) highlight(f); }
+    });
+    list.addEventListener('pointermove', e => { const it = e.target.closest('.shad-item'); if (it) highlight(Number(it.dataset.i)); });
+    list.addEventListener('click', e => { const it = e.target.closest('.shad-item'); if (it) choose(Number(it.dataset.i)); });
+    document.addEventListener('pointerdown', e => { if (!list.hidden && !wrap.contains(e.target)) close(false); });
+  }
   function renderLibrary() {
     const campaigns = [...new Set(items.flatMap(usedAll))].sort();
     const formats = [...new Set(items.flatMap(c => c.versions.map(v => v.format)))].sort();
@@ -131,7 +165,7 @@ window.MojoCreatives = (() => {
       </div>
       ${shown.length ? `<div class="mcr-grid">${list.map(card).join('')}</div>${shown.length > list.length ? `<div class="mcr-more"><span>Showing ${list.length} of ${shown.length}</span><button type="button" class="mcr-btn" data-mcr-all>Show all ${shown.length}</button></div>` : ''}` : `<div class="mcr-empty"><strong>No creatives match</strong><p>Try another channel, status or campaign.</p></div>`}
     </section>`;
-    root.querySelectorAll('[data-mcr-f]').forEach(sel => sel.addEventListener('change', () => { state[sel.dataset.mcrF] = sel.value; state.all = false; renderLibrary(); }));
+    root.querySelectorAll('[data-mcr-f]').forEach(sel => { sel.addEventListener('change', () => { const k = sel.dataset.mcrF; state[k] = sel.value; state.all = false; renderLibrary(); root.querySelector(`[data-shad-for="${k}"]`)?.focus(); }); shadSelect(sel); });
     const q = root.querySelector('[data-mcr-q]');
     q.addEventListener('input', () => { state.q = q.value; const pos = q.selectionStart; renderLibrary(); const n = root.querySelector('[data-mcr-q]'); n.focus(); n.setSelectionRange(pos, pos); });
   }
