@@ -161,7 +161,7 @@
     tablist.className='mf-dashboard-tabs';
     tablist.setAttribute('role','tablist');
     tablist.setAttribute('aria-label','Dashboard views');
-    tablist.innerHTML='<button type="button" role="tab" id="mf-tab-quarterly" data-dashboard-tab="quarterly" aria-controls="ia-panel-quarterly">Quarterly Review</button><button type="button" role="tab" id="mf-tab-goals" data-dashboard-tab="goals" aria-controls="ia-panel-goals">Initiatives</button><button type="button" role="tab" id="mf-tab-impact" data-dashboard-tab="impact" aria-controls="ia-panel-impact">Impact</button><button type="button" role="tab" id="mf-tab-channels" data-dashboard-tab="channels" aria-controls="ia-panel-channels">Channels</button><button type="button" role="tab" id="mf-tab-campaigns" data-dashboard-tab="campaigns" aria-controls="ia-panel-campaigns">Campaigns</button><button type="button" class="mf-report-add" aria-label="Create your own custom report" data-tooltip="Create your own custom report"><span class="mf-report-add-icon" aria-hidden="true"></span></button>';
+    tablist.innerHTML='<button type="button" role="tab" id="mf-tab-quarterly" data-dashboard-tab="quarterly" aria-controls="ia-panel-quarterly">Executive Review</button><button type="button" role="tab" id="mf-tab-goals" data-dashboard-tab="goals" aria-controls="ia-panel-goals">Initiatives</button><button type="button" role="tab" id="mf-tab-impact" data-dashboard-tab="impact" aria-controls="ia-panel-impact">Impact</button><button type="button" role="tab" id="mf-tab-channels" data-dashboard-tab="channels" aria-controls="ia-panel-channels">Measurement</button><button type="button" class="mf-report-add" aria-label="Create your own custom report" data-tooltip="Create your own custom report"><span class="mf-report-add-icon" aria-hidden="true"></span></button>';
     const addReport=tablist.querySelector('.mf-report-add');
     addReport.addEventListener('click',()=>window.MojoOpenChat?.('Help me create a custom report about ',true));
     const toolbar=document.createElement('div');
@@ -219,7 +219,7 @@
         if(panel)panel.hidden=lens?.value!==name;
       }
       if(lens?.value==='creative')root.querySelector('#ia-context-title').textContent='Creatives';
-      tabs.forEach(button=>{const selected=button.dataset.dashboardTab===lens?.value;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;});
+      tabs.forEach(button=>{const selected=button.dataset.dashboardTab===lens?.value||(button.dataset.dashboardTab==='channels'&&lens?.value==='campaigns');button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;});
     };
     const select=value=>{
       if(!lens||lens.value===value)return;
@@ -242,7 +242,7 @@
     lens?.addEventListener('change',sync);
     const syncFromHash=()=>{
       const hash=location.hash.slice(1);
-      const value=hash==='creatives'||hash==='creative'?'campaigns':hash==='quarterly-review'?'quarterly':hash==='accounts'?'impact':hash;
+      const value=hash==='creatives'||hash==='creative'?'campaigns':hash==='measurement'?'channels':hash==='quarterly-review'||hash==='executive-review'?'quarterly':hash==='accounts'?'impact':hash;
       if(['campaigns','impact','creative','goals','channels','quarterly'].includes(value)&&lens?.value!==value){
         lens.value=value;
         lens.dispatchEvent(new Event('input',{bubbles:true}));

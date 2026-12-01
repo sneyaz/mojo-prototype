@@ -132,3 +132,15 @@
 .mrc-accounts-nums .has-tip { text-decoration: underline dotted #b9b1bd; text-underline-offset: 3px; cursor: help; }
 .mrc-accounts a { margin-left: auto; color: #5b3fa0; font-weight: 500; text-decoration: none; }
 .mrc-accounts a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ===== Measurement: shared Performance header + By channel / By campaign ===== */
+.ia-portfolio .mrm { display: none; box-sizing: border-box; width: 100%; padding: 18px 0 0; font-family: Inter, Arial, sans-serif; }
+.ia-portfolio.mf-channels-lens .mrm, .ia-portfolio.mf-dashboard-lens .mrm { display: grid; gap: 16px; }
+.mrm .mrc-head { margin: 0; }
+.mrm.is-campaigns .mrc-head-actions { visibility: hidden; }
+.mrm-switch { display: inline-flex; justify-self: start; gap: 2px; margin-top: 8px; padding: 3px; border-radius: 999px; background: #f3f1f4; }
+.mrm-switch button { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: #514f58; font: 500 13px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.mrm-switch button:hover { color: #262626; }
+.mrm-switch button[aria-pressed="true"] { background: #fff; color: #262626; box-shadow: 0 1px 2px rgba(30, 20, 40, .12); }
+.ia-portfolio.mf-channels-lens #ia-panel-channels { padding-top: 4px !important; }
+.ia-portfolio.mf-dashboard-lens #ia-panel-campaigns .md-dashboard-summary { display: none !important; }

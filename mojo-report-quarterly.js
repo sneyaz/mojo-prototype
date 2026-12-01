@@ -73,6 +73,7 @@
         ? `<div class="mqr-compare-heading"><h3>Q4 vs Q3 2026</h3><p>Pipeline and reach increased. Spend fell; check delivery before treating that as an improvement.</p></div><div class="mqr-compare-legend"><span><i class="mqr-legend-prior"></i>Q3 estimate</span><span><i class="mqr-legend-current"></i>Q4 result</span></div><div class="mqr-compare-list">${measures.map(measure => `<div class="mqr-compare-row"><div class="mqr-compare-row-top"><strong>${measure.name}</strong><span class="${measure.tone === 'caution' ? 'mqr-trend-caution' : 'mqr-trend-gain'}">${measure.change} vs Q3</span></div><div class="mqr-compare-bar"><span>Q3</span><i><b class="mqr-bar-prior" style="width:${measure.priorWidth}%"></b></i><strong>${measure.prior}</strong></div><div class="mqr-compare-bar"><span>Q4</span><i><b class="mqr-bar-current" style="width:${measure.currentWidth}%"></b></i><strong>${measure.current}</strong></div></div>`).join('')}</div><p class="mqr-compare-note">Q3 values are estimates calculated from rounded changes in this review. Pipeline and cost per opportunity remain provisional.</p>`
         : `<div class="mqr-compare-empty"><h3>No comparison data for ${label}</h3><p>This prototype only has Q3 2026 figures to compare with Q4. Choose Q3 to see the quarter comparison.</p></div>`;
     };
+    picker.addEventListener('mqr-refresh', () => render());
     picker.addEventListener('change', () => {
       comparison.hidden = false;
       report.classList.add('mqr-comparison-open');
@@ -118,10 +119,34 @@
     });
   }
 
+  /* Executive Review period: the sample holds Q4 2026 figures, so other periods relabel the review and its comparison choices. */
+  const PERIODS = [
+    {id:'quarter', label:'Quarter', title:'Q4 2026 review', compare:[['q3-2026','Q3 2026'],['q2-2026','Q2 2026'],['q1-2026','Q1 2026'],['q4-2025','Q4 2025']]},
+    {id:'month', label:'Month', title:'November 2026 review', note:'Figures shown are Q4 to date in this sample.', compare:[['oct-2026','October 2026'],['sep-2026','September 2026'],['nov-2025','November 2025']]},
+    {id:'ytd', label:'Year to date', title:'2026 year to date', note:'Figures shown are Q4 in this sample.', compare:[['ytd-2025','2025 year to date']]}
+  ];
+  function bindPeriod(heading, report) {
+    const trigger = heading.querySelector('.mqr-period-trigger'), menu = heading.querySelector('.mqr-period-menu');
+    const setOpen = open => { menu.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); };
+    trigger.addEventListener('click', () => setOpen(menu.hidden));
+    document.addEventListener('pointerdown', e => { if (!heading.contains(e.target)) setOpen(false); });
+    heading.addEventListener('keydown', e => { if (e.key === 'Escape') { setOpen(false); trigger.focus(); } });
+    menu.addEventListener('click', e => {
+      const opt = e.target.closest('[data-period]'); if (!opt) return;
+      const period = PERIODS.find(p => p.id === opt.dataset.period);
+      menu.querySelectorAll('[data-period]').forEach(b => b.setAttribute('aria-selected', String(b === opt)));
+      trigger.textContent = period.label; setOpen(false); trigger.focus();
+      const label = report.querySelector('.mqr-review-period');
+      if (label) label.innerHTML = `${period.title}${period.note ? `<small class="mqr-period-note">${period.note}</small>` : ''}`;
+      const picker = report.querySelector('.mqr-quarter-picker select');
+      if (picker) { picker.innerHTML = period.compare.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); picker.setAttribute('aria-label', `Compare ${period.title} to`); picker.dispatchEvent(new Event('mqr-refresh')); }
+    });
+  }
+
   async function mount() {
     const panel = document.querySelector('#ia-panel-quarterly');
     if (!panel) return;
-    panel.innerHTML = '<p class="mqr-loading" role="status">Loading Quarterly Review…</p>';
+    panel.innerHTML = '<p class="mqr-loading" role="status">Loading Executive Review…</p>';
     try {
       const response = await fetch(new URL('mojo-strategy-outcome.html', document.baseURI));
       if (!response.ok) throw new Error('Quarterly Review unavailable');
@@ -135,13 +160,14 @@
       report.querySelector('.mso-budget-planner')?.remove();
       const heading = document.createElement('div');
       heading.className = 'mqr-page-heading';
-      heading.innerHTML = '<h1>Quarterly Review</h1>';
+      heading.innerHTML = '<h1>Review by <span class="mqr-period"><button type="button" class="mqr-period-trigger" aria-haspopup="listbox" aria-expanded="false">Quarter</button><span class="mqr-period-menu" role="listbox" aria-label="Review period" hidden>' + PERIODS.map((p, i) => `<button type="button" role="option" data-period="${p.id}" aria-selected="${i === 0}">${p.label}</button>`).join('') + '</span></span></h1>';
+      bindPeriod(heading, report);
       report.prepend(heading);
       addQuarterComparison(report);
       panel.replaceChildren(report);
       bind(panel);
     } catch (error) {
-      panel.innerHTML = '<p class="mqr-loading" role="status">Quarterly Review could not load. Refresh to try again.</p>';
+      panel.innerHTML = '<p class="mqr-loading" role="status">Executive Review could not load. Refresh to try again.</p>';
       console.error(error);
     }
   }

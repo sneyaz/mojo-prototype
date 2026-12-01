@@ -73,6 +73,19 @@
     }
     return {source:'Q4 channel summary · illustrative delivery',metrics:[['Spend',usd2(TOTALS['LinkedIn Ads'].spend)],['Impressions',n0(TOTALS['LinkedIn Ads'].impressions)],['Clicks',n0(TOTALS['LinkedIn Ads'].clicks)],['CTR',pct(TOTALS['LinkedIn Ads'].clicks/TOTALS['LinkedIn Ads'].impressions)],['CPC',usd2(TOTALS['LinkedIn Ads'].spend/TOTALS['LinkedIn Ads'].clicks)]],resultMetrics:(()=>{const t=TOTALS['LinkedIn Ads'],leads=Math.round(t.clicks*0.016);return [['Leads / conversions',n0(leads)],['Cost per lead',usd2(t.spend/leads)],['Conversion rate',pct(leads/t.clicks,2)]]})()};
   };
+  /* Measurement = one shared Performance header (totals across platforms) over two views: by channel or by campaign. */
+  const mountMeasurement=panel=>{
+    const root=panel.closest('.ia-portfolio'),campaigns=root?.querySelector('#ia-panel-campaigns'),lens=root?.querySelector('#ia-lens');
+    if(!root||root.querySelector('.mrm'))return;
+    const head=document.createElement('section');head.className='mrm';head.setAttribute('aria-label','Measurement');
+    const top=panel.querySelector('.mrc-head'),kpis=panel.querySelector('.mrc-kpis');
+    head.append(top,kpis);
+    head.insertAdjacentHTML('beforeend','<div class="mrm-switch" role="group" aria-label="View performance by"><button type="button" data-mrm-view="channels" data-dashboard-tab="channels">By channel</button><button type="button" data-mrm-view="campaigns" data-dashboard-tab="campaigns">By campaign</button></div>');
+    (campaigns&&campaigns.parentElement===panel.parentElement&&campaigns.compareDocumentPosition(panel)&Node.DOCUMENT_POSITION_FOLLOWING?campaigns:panel).before(head);
+    const sync=()=>{const v=lens?.value;head.querySelectorAll('[data-mrm-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mrmView===v)));head.classList.toggle('is-campaigns',v==='campaigns')};
+    head.addEventListener('click',event=>{const b=event.target.closest('[data-mrm-view]');if(!b||!lens||lens.value===b.dataset.mrmView)return;lens.value=b.dataset.mrmView;lens.dispatchEvent(new Event('input',{bubbles:true}));lens.dispatchEvent(new Event('change',{bubbles:true}));history.replaceState(null,'','#'+b.dataset.mrmView);sync()});
+    lens?.addEventListener('change',sync);window.addEventListener('hashchange',()=>setTimeout(sync,0));sync();
+  };
   const render=async()=>{
     const panel=document.querySelector('#ia-panel-channels');
     if(!panel||panel.dataset.channelsReady)return !!panel;
@@ -81,7 +94,7 @@
     try{const response=await fetch('mojo-plan-campaigns.json');if(response.ok)rows=await response.json()}catch{}
     const goals=read('mojo-campaign-goals-v1')?.goals||[];
     const assigned=read('mojo-campaign-goals-v1')?.assignments||{};
-    panel.innerHTML=`<div class="mrc-head"><div><h1>Channels</h1><p>One view of delivery across every ad platform, then each channel in detail.</p></div><div class="mrc-head-actions"><select aria-label="Filter channels"><option value="all">All channels</option><option value="Demandbase Ads">Demandbase Ads</option><option value="LinkedIn Ads">LinkedIn Ads</option><option value="Google Ads">Google Ads</option></select></div></div>${overview(rows)}<h2 class="mrc-by-channel">By channel</h2><div class="mrc-grid">${platforms.map(channel=>{
+    panel.innerHTML=`<div class="mrc-head"><div><h1>Performance</h1><p>One view of delivery across every ad platform, then each channel in detail.</p></div><div class="mrc-head-actions"><select aria-label="Filter channels"><option value="all">All channels</option><option value="Demandbase Ads">Demandbase Ads</option><option value="LinkedIn Ads">LinkedIn Ads</option><option value="Google Ads">Google Ads</option></select></div></div>${overview(rows)}<h2 class="mrc-by-channel">By channel</h2><div class="mrc-grid">${platforms.map(channel=>{
       const items=rows.filter(row=>row.platform===channel);
       const related=model.entries.filter(entry=>model.byId(entry.id).channels.includes(channel));
       const view=performance(channel,items);
@@ -97,6 +110,7 @@
     });
     const fillAds=(tries=0)=>{const slots=[...panel.querySelectorAll('[data-mrc-ads]:empty')];if(!slots.length)return;if(!window.MojoCampaignRecords||!window.MojoCampaignAds){if(tries<40)setTimeout(()=>fillAds(tries+1),150);return}slots.forEach(slot=>{slot.outerHTML=adTeaser(slot.dataset.mrcAds)||''})};
     fillAds();
+    mountMeasurement(panel);
     document.dispatchEvent(new Event('mojo:report-channels-rendered'));
     return true;
   };
