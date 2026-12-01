@@ -22,13 +22,14 @@
     return base;
   };
   const save=()=>{localStorage.setItem(goalsKey,JSON.stringify(state));window.dispatchEvent(new CustomEvent('mojo:plan-organization-saved',{detail:state}));};
-  const hashView=()=>/^(#current-plan|#initiative-|#campaign-group)/.test(location.hash)?'current':'ideas';
+  const hashView=()=>/^(#current-plan|#organization|#initiative-|#campaign-group)/.test(location.hash)?'current':/^#audiences/.test(location.hash)?'audiences':'ideas';
   const setView=(next,updateHash=false)=>{
     view=next;
     root.querySelector('#mcp-current').hidden=next!=='current';
     root.querySelector('#mcp-ideas').hidden=next!=='ideas';
+    const aud=root.querySelector('#mcp-audiences');if(aud){aud.hidden=next!=='audiences';if(next==='audiences')window.MojoPlanAudiences?.render(aud);}
     root.querySelectorAll('[data-mcp-view]').forEach(button=>{const on=button.dataset.mcpView===next;button.setAttribute('aria-selected',String(on));button.tabIndex=on?0:-1});
-    if(updateHash)history.replaceState(null,'',next==='current'?'#current-plan':'#ideas');
+    if(updateHash)history.replaceState(null,'',next==='current'?'#current-plan':next==='audiences'?'#audiences':'#ideas');
   };
   const campaignRow=row=>{
     const assigned=state.assignments[row.name]||'';
