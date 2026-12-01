@@ -147,3 +147,9 @@ html body .mce-fix-button .mce-fix-dot { background: #f2b35c !important; }
 }
 html body.aud-app-body .mojo-feed-rail .aud-feed-tabs { width: 157px !important; box-sizing: border-box; }
 html body.aud-app-body .mojo-feed-rail .aud-feed-tabs a { width: 100%; box-sizing: border-box; }
+/* Campaign picker › Initiatives pills (were unstyled browser buttons) */
+html body .mojo-scope-initiative-options { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+html body .mojo-scope-initiative-pill { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border: 1px solid #e8e5e1; border-radius: 99px; background: #fff; color: #514f58; font: 500 12px/1 Inter, Arial, sans-serif; white-space: nowrap; cursor: pointer; transition: background .12s, border-color .12s; }
+html body .mojo-scope-initiative-pill:hover { background: #faf8fb; border-color: #d9cfe3; }
+html body .mojo-scope-initiative-pill[aria-pressed="true"] { border-color: #5b3fa0; background: #f1ecf9; color: #5b3fa0; }
+html body .mojo-scope-initiative-pill:focus-visible { outline: 2px solid #a58cc6; outline-offset: 2px; }
