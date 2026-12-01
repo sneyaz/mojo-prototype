@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const slot=ensureSlot(panel,view);
     if(scope){scope.hidden=!['goals','campaigns'].includes(view);if(!scope.hidden&&slot&&scope.parentElement!==slot)slot.append(scope)}
     if(quarterScope){quarterScope.hidden=view!=='quarterly';if(!quarterScope.hidden&&slot&&quarterScope.parentElement!==slot)slot.append(quarterScope)}
-    if(range){range.hidden=view==='accounts';if(slot&&range.parentElement!==slot)slot.append(range)}
+    if(range){range.hidden=view==='accounts'||view==='impact';if(slot&&range.parentElement!==slot)slot.append(range)}
   };
   document.addEventListener('mojo:goals-rendered',()=>requestAnimationFrame(sync));
   document.addEventListener('mojo:report-channels-rendered',()=>requestAnimationFrame(sync));

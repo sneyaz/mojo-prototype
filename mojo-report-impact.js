@@ -39,7 +39,8 @@
     const known = kind => `<span class="mri-known ${KNOWN[kind][0]}" tabindex="0" data-tip="${esc(KNOWN[kind][1])}">${esc(kind)}</span>`;
     const metric = (value, label, sub, bar, kind) => `<div class="mri-m"><strong>${value}</strong><span>${label}</span>${bar != null ? `<i class="mri-mbar"><b style="width:${Math.min(100, bar * 100).toFixed(1)}%"></b></i>` : ''}<small>${sub}</small>${kind ? known(kind) : ''}</div>`;
     return `<div class="mri">
-      <div class="mri-head"><div><h1>Impact</h1><p>What your advertising accomplished in Q4, beyond impressions and clicks.</p></div></div>
+      <div class="mri-head"><div><h1>Impact</h1><p>What your advertising accomplished <span data-mri-period-phrase>this quarter</span>, beyond impressions and clicks.</p></div><div class="mri-head-actions">${lookbackControl()}</div></div>
+      <p class="mri-period-note" data-mri-period-note hidden></p>
 
       <p class="mri-answer">Your ads reached <b>${pct(Q.reached / Q.target)} of target accounts</b>. Those accounts went on to open <b>${Q.opps} opportunities</b> worth <b>${k(Q.pipeline)}</b> in pipeline.</p>
 
@@ -97,11 +98,51 @@
     </div>`;
   }
 
+  /* Lookback windows that match how B2B pipeline matures: short windows show early signals, longer ones catch opportunities that open weeks after exposure. */
+  const LOOKBACKS = [
+    {id:'30d', label:'Last 30 days', hint:'Early signals. Pipeline lags behind.', phrase:'in the last 30 days'},
+    {id:'90d', label:'Last 90 days', hint:'About one sales cycle.', phrase:'in the last 90 days'},
+    {id:'cq', label:'Current quarter', hint:'Quarter to date.', phrase:'this quarter'},
+    {id:'lq', label:'Last quarter', hint:'Closed out, most complete.', phrase:'last quarter'},
+    {id:'l2q', label:'Last 2 quarters', hint:'For longer sales cycles.', phrase:'over the last 2 quarters'}
+  ];
+  let refreshedAt = Date.now() - 2 * 60 * 60 * 1000;
+  const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} hr ago`; };
+  function lookbackControl() {
+    return `<div class="mri-lookback"><button type="button" class="mri-lookback-trigger" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span data-mri-lookback-label>Current quarter</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="mri-lookback-menu" role="listbox" aria-label="Lookback period" hidden>${LOOKBACKS.map(l => `<button type="button" role="option" data-lookback="${l.id}" aria-selected="${l.id === 'cq'}"><span>${l.label}</span><small>${l.hint}</small></button>`).join('')}</div></div><button type="button" class="mri-refresh" data-mri-refresh title="Refresh data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg><span data-mri-updated>Updated ${ago(refreshedAt)}</span></button>`;
+  }
+  function bindLookback(panel) {
+    const wrap = panel.querySelector('.mri-lookback'); if (!wrap) return;
+    const trigger = wrap.querySelector('.mri-lookback-trigger'), menu = wrap.querySelector('.mri-lookback-menu');
+    const setOpen = open => { menu.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); };
+    trigger.addEventListener('click', () => setOpen(menu.hidden));
+    document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) setOpen(false); });
+    wrap.addEventListener('keydown', e => { if (e.key === 'Escape') { setOpen(false); trigger.focus(); } });
+    menu.addEventListener('click', e => {
+      const opt = e.target.closest('[data-lookback]'); if (!opt) return;
+      const l = LOOKBACKS.find(x => x.id === opt.dataset.lookback);
+      menu.querySelectorAll('[data-lookback]').forEach(b => b.setAttribute('aria-selected', String(b === opt)));
+      wrap.querySelector('[data-mri-lookback-label]').textContent = l.label;
+      panel.querySelector('[data-mri-period-phrase]').textContent = l.phrase;
+      const note = panel.querySelector('[data-mri-period-note]');
+      note.hidden = l.id === 'cq'; note.textContent = l.id === '30d' ? 'Sample shows current-quarter figures. In 30 days, expect fewer opportunities: most open weeks after accounts first see ads.' : 'Sample shows current-quarter figures for every window.';
+      setOpen(false); trigger.focus();
+    });
+    const refresh = panel.querySelector('[data-mri-refresh]'), updated = panel.querySelector('[data-mri-updated]');
+    refresh.addEventListener('click', () => {
+      if (refresh.classList.contains('is-busy')) return;
+      refresh.classList.add('is-busy'); updated.textContent = 'Refreshing…';
+      setTimeout(() => { refreshedAt = Date.now(); refresh.classList.remove('is-busy'); updated.textContent = `Updated ${ago(refreshedAt)}`; }, 1200);
+    });
+    setInterval(() => { if (!refresh.classList.contains('is-busy')) updated.textContent = `Updated ${ago(refreshedAt)}`; }, 60000);
+  }
+
   function render() {
     const panel = document.querySelector('#ia-panel-impact');
     if (!panel || panel.dataset.impactReady) return;
     panel.dataset.impactReady = 'true';
     panel.innerHTML = html();
+    bindLookback(panel);
     document.dispatchEvent(new Event('mojo:report-channels-rendered'));
   }
   const start = () => { render(); new MutationObserver(render).observe(document.body, {childList: true, subtree: true}); };
