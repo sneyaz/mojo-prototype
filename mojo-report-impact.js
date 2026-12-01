@@ -100,11 +100,12 @@
 
   /* Lookback windows that match how B2B pipeline matures: short windows show early signals, longer ones catch opportunities that open weeks after exposure. */
   const LOOKBACKS = [
-    {id:'30d', label:'Last 30 days', hint:'Early signals. Pipeline lags behind.', phrase:'in the last 30 days'},
-    {id:'90d', label:'Last 90 days', hint:'About one sales cycle.', phrase:'in the last 90 days'},
-    {id:'cq', label:'Current quarter', hint:'Quarter to date.', phrase:'this quarter'},
-    {id:'lq', label:'Last quarter', hint:'Closed out, most complete.', phrase:'last quarter'},
-    {id:'l2q', label:'Last 2 quarters', hint:'For longer sales cycles.', phrase:'over the last 2 quarters'}
+    {id:'30d', label:'Last 30 days', hint:'Nov 1 – Dec 1', phrase:'in the last 30 days'},
+    {id:'90d', label:'Last 90 days', hint:'Sep 2 – Dec 1', phrase:'in the last 90 days'},
+    {id:'cq', label:'Current quarter', hint:'Oct 1 – Dec 1', phrase:'this quarter'},
+    {id:'lq', label:'Last quarter', hint:'Jul 1 – Sep 30', phrase:'last quarter'},
+    {id:'l2q', label:'Last 2 quarters', hint:'Jul 1 – Dec 1', phrase:'over the last 2 quarters'},
+    {id:'ytd', label:'Year to date', hint:'Jan 1 – Dec 1', phrase:'this year'}
   ];
   let refreshedAt = Date.now() - 2 * 60 * 60 * 1000;
   const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} hr ago`; };
@@ -125,7 +126,7 @@
       wrap.querySelector('[data-mri-lookback-label]').textContent = l.label;
       panel.querySelector('[data-mri-period-phrase]').textContent = l.phrase;
       const note = panel.querySelector('[data-mri-period-note]');
-      note.hidden = l.id === 'cq'; note.textContent = l.id === '30d' ? 'Sample shows current-quarter figures. In 30 days, expect fewer opportunities: most open weeks after accounts first see ads.' : 'Sample shows current-quarter figures for every window.';
+      note.hidden = l.id === 'cq'; note.textContent = l.id === '30d' ? 'Sample shows current-quarter figures. Opportunities often open weeks after accounts first see ads, so short windows show fewer.' : 'Sample shows current-quarter figures for every window.';
       setOpen(false); trigger.focus();
     });
     const refresh = panel.querySelector('[data-mri-refresh]'), updated = panel.querySelector('[data-mri-updated]');
