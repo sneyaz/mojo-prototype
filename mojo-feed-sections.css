@@ -244,3 +244,6 @@
 .mfd-sort-label .mojo-select-menu{left:auto;right:0;width:150px;min-width:150px}
 .mfd-sort-tooltip{position:fixed;z-index:10000;box-sizing:border-box;width:235px;padding:9px 11px;border-radius:7px;background:#29252c;color:#fff;box-shadow:0 8px 20px #251d2b33;font:500 11px/1.4 Inter,Arial,sans-serif;pointer-events:none}
 .mfd-sort-tooltip[hidden]{display:none!important}
+/* Feed filters stay in view while scrolling */
+.mf-stream > .mfd-unified-controls { position: sticky; top: 0; z-index: 20; margin-left: -8px !important; margin-right: -8px !important; padding: 10px 8px; width: calc(100% + 16px); max-width: 716px; background: #fff; transition: box-shadow .15s; }
+.mf-stream > .mfd-unified-controls.is-stuck { box-shadow: 0 8px 12px -10px rgba(30, 20, 40, .18); }

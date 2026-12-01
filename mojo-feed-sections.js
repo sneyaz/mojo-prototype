@@ -439,6 +439,7 @@
       controls.className='mfd-unified-controls';
       controls.innerHTML='<div class="mfd-unified-toolbar"><div class="mfd-area-filters" role="group" aria-label="Filter feed"><button type="button" data-feed-filter="All" aria-pressed="true">All</button><button type="button" data-feed-filter="Optimize" aria-pressed="false">Optimize</button><button type="button" data-feed-filter="Fix" aria-pressed="false">Fix</button></div><label class="mfd-sort-label"><span>Sort feed</span><select aria-label="Sort feed"><option value="signal">Biggest signal</option><option value="urgency" selected>Most urgent</option><option value="ease">Easiest to fix</option></select></label></div>';
       section.before(controls);
+      { const pane=controls.closest('.canvaspane'); if(pane){ const onScroll=()=>controls.classList.toggle('is-stuck', controls.getBoundingClientRect().top - pane.getBoundingClientRect().top <= 1 && pane.scrollTop > 0); pane.addEventListener('scroll', onScroll, {passive:true}); } }
       const sortExplanations={
         urgency:'Ranks lost value, affected traffic, and worsening trends.',
         ease:'Ranks one-click fixes, access requests, then developer work.'
