@@ -11,6 +11,13 @@ window.MojoAudiencePanel = (() => {
     buying_group_owner: {name: 'Evaluation accounts missing finance or security', count: '412', criteria: [['Journey stage', 'Evaluation'], ['Missing roles', 'Finance or Security'], ['Channel', 'Demandbase Ads']], have: ['Marketing', 'IT'], focus: ['Finance', 'Security'], why: 'These accounts are already evaluating, but finance or security hasn’t seen anything from you yet.'},
     buying_group_search: {name: 'In-market accounts showing relevant intent', count: 'Up to 412', criteria: [['Intent', 'Researching evaluation topics'], ['Journey stage', 'Evaluation'], ['Channel', 'Demandbase Ads']], have: ['Marketing'], focus: ['Finance', 'Security'], why: 'Intent shows which evaluating accounts are researching now, so spend goes where interest is live.'},
     regional: {name: 'EMEA and Manufacturing evaluation accounts', count: '520', criteria: [['Journey stage', 'Evaluation'], ['Region / industry', 'EMEA · Manufacturing'], ['Held out', '52 accounts, to measure lift']], have: ['Marketing', 'IT'], focus: ['Finance', 'Security'], why: 'These cohorts returned the most pipeline per dollar in Q4. A held-out group shows whether it repeats.'},
+    regional_mfg: {name: 'Manufacturing evaluation accounts', count: '208', criteria: [['Journey stage', 'Evaluation'], ['Industry', 'Manufacturing'], ['Held out', '21 accounts, to measure lift']], have: ['Marketing', 'IT'], focus: ['Finance', 'Security'], why: 'Manufacturing returned strong pipeline per dollar in Q4. A focused test checks whether an industry message helps.'},
+    capture: {name: 'Target accounts comparing vendors', count: '~180', criteria: [['Intent', 'Researching alternatives and comparisons'], ['Fit', 'Target account list'], ['Channels', 'Google Ads · Demandbase Ads']], why: 'These accounts are comparing vendors now. Clear comparison proof plus paid capture keeps Acme in the shortlist.'},
+    capture_answer: {name: 'Target accounts comparing vendors', count: '~180', criteria: [['Intent', 'Researching alternatives and comparisons'], ['Fit', 'Target account list'], ['Channel', 'Google Ads']], why: 'AI comparison answers mention Acme in only 1 of 4. Fixing those answers first helps every account that asks.'},
+    capture_search: {name: 'Accounts showing comparison intent', count: '~180', criteria: [['Intent', 'Comparison and pricing searches'], ['Fit', 'Target account list'], ['Channels', 'Google Ads · Demandbase Ads']], why: 'These accounts are searching comparisons now. Paid search and retargeting meet them at that moment.'},
+    customer_growth: {name: 'Customers ready to expand', count: '146', criteria: [['Status', 'Current customer'], ['Signal', 'Interest from another team or an active champion'], ['Channel', 'Demandbase Ads']], why: 'These customers show signs another team could use Acme. Reaching that team starts the expansion conversation.', excl: 'Accounts with an open expansion opportunity, competitors and do-not-contact accounts are always left out.'},
+    customer_growth_cross_sell: {name: 'Customers with interest from another team', count: '92', criteria: [['Status', 'Current customer'], ['Signal', 'A second team is researching'], ['Channel', 'Demandbase Ads']], why: 'Another team at these customers is researching use cases Acme covers.', excl: 'Accounts with an open expansion opportunity, competitors and do-not-contact accounts are always left out.'},
+    customer_growth_advocacy: {name: 'Customers with active champions', count: '64', criteria: [['Status', 'Current customer'], ['Signal', 'Active champion engaged this quarter'], ['Channel', 'Demandbase Ads']], why: 'Champions are engaged here. Proof for their next use case gives them something to share internally.', excl: 'Accounts with an open expansion opportunity, competitors and do-not-contact accounts are always left out.'},
     regional_emea: {name: 'EMEA evaluation accounts', count: '312', criteria: [['Journey stage', 'Evaluation'], ['Region', 'EMEA'], ['Held out', '31 accounts, to measure lift']], have: ['Marketing', 'IT'], focus: ['Finance', 'Security'], why: 'EMEA returned 10.2× pipeline per dollar in Q4. A focused test checks whether it holds.'}
   };
 
@@ -32,7 +39,7 @@ window.MojoAudiencePanel = (() => {
   let panel, onKey, lastFocus;
   function close() { panel?.remove(); panel = null; if (onKey) document.removeEventListener('keydown', onKey); lastFocus?.focus?.(); }
   function open(spec) {
-    if (typeof spec === 'string') spec = PRESETS[spec] || {name: spec};
+    if (typeof spec === 'string') spec = PRESETS[spec] || PRESETS[spec.split('_')[0]] || null;
     if (!spec) return;
     close();
     lastFocus = document.activeElement;
@@ -53,7 +60,7 @@ window.MojoAudiencePanel = (() => {
           ${spec.why ? `<p class="map-why">${esc(spec.why)}</p>` : ''}
           ${spec.criteria?.length ? `<p class="map-rules-line">${spec.criteria.map(([, v]) => `<span>${esc(v)}</span>`).join('')}${spec.focus ? `<span class="is-focus">Adds ${esc(spec.focus.join(' and '))}</span>` : ''}</p>` : ''}
           <section class="map-sample"><h3>Accounts</h3><ul class="map-accts" data-map-list></ul><nav class="map-pager" data-map-pager aria-label="Account pages"></nav></section>
-          <p class="map-excl">Customers, open opportunities, competitors and do-not-contact accounts are always left out.</p>
+          <p class="map-excl">${esc(spec.excl || 'Customers, open opportunities, competitors and do-not-contact accounts are always left out.')}</p>
         </div>
         <footer class="map-foot" data-map-foot></footer>
       </aside>`;
@@ -126,6 +133,7 @@ window.MojoAudiencePanel = (() => {
     e.preventDefault();
     let spec = t.dataset.audienceOpen;
     if (spec.startsWith('{')) { try { spec = JSON.parse(spec); } catch {} }
+    if (typeof spec === 'string' && t.dataset.audienceName && PRESETS[spec]) spec = {...PRESETS[spec], name: t.dataset.audienceName};
     open(spec);
   });
   return {open, close, presets: PRESETS};
