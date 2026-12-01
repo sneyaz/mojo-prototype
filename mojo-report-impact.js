@@ -68,7 +68,7 @@
         <div class="mri-card-head"><h2>By channel</h2><p>Each opportunity is counted once, under the first channel the account saw.</p></div>
         <div class="mri-table-wrap"><table class="mri-table" data-pagination-managed="true"><thead><tr>
           <th>Channel</th><th class="num">Spend</th><th class="num">Accounts reached</th><th class="num">Engaged</th><th class="num">Opportunities</th><th class="num">Pipeline</th><th class="num">Cost per opportunity</th></tr></thead>
-          <tbody>${CHANNELS.map(c => `<tr><th scope="row"><span class="mri-ch"><img src="${LOGO[c.name]}" alt="">${esc(c.name)}</span></th>
+          <tbody>${CHANNELS.map(c => `<tr><th scope="row"><a class="mri-ch mri-ch-link" href="#channels" data-mri-channel="${esc(c.name)}" title="See ${esc(c.name)} on Channels"><img src="${LOGO[c.name]}" alt="">${esc(c.name)}</a></th>
             <td class="num">${k(c.spend)}</td>
             <td class="num">${c.reached != null ? n0(c.reached) : `<span class="mri-na" tabindex="0" data-tip="${esc(c.reachedNote)}">Not reported</span>`}</td>
             <td class="num">${c.engaged != null ? n0(c.engaged) : `<span class="mri-na" tabindex="0" data-tip="${esc(c.reachedNote)}">Not reported</span>`}</td>
@@ -107,3 +107,19 @@
   const start = () => { render(); new MutationObserver(render).observe(document.body, {childList: true, subtree: true}); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();
+/* Impact › By channel: channel names open that channel's card on the Channels tab. */
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-mri-channel]'); if (!a) return;
+  e.preventDefault();
+  const name = a.dataset.mriChannel;
+  if (location.hash !== '#channels') location.hash = '#channels';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let tries = 0;
+  const go = () => {
+    const card = document.querySelector(`#ia-panel-channels .mrc-card[data-channel="${CSS.escape(name)}"], .mrc-card[data-channel="${CSS.escape(name)}"]`);
+    if (card && card.offsetParent) { card.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'}); card.classList.add('mrc-flash'); setTimeout(() => card.classList.remove('mrc-flash'), 1400); return; }
+    if (tries++ < 30) setTimeout(go, 100);
+  };
+  setTimeout(go, 50);
+});
+

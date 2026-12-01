@@ -235,3 +235,6 @@
 /* Placeholder account logos */
 .acct-logo { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; margin-right: 9px; font: 700 9px/1 Inter, Arial, sans-serif; letter-spacing: .02em; vertical-align: middle; }
 .acct-name { display: inline-flex; align-items: center; }
+/* Channel names link to the Channels tab */
+html body a.mri-ch-link { color: #262626; text-decoration: none; }
+html body a.mri-ch-link:hover { color: #5b3fa0; text-decoration: underline; text-underline-offset: 3px; }
