@@ -42,14 +42,14 @@
     if (!host) return;
     const d = DATA[when], max = Math.max(...d.rows.map(r => num(r.count)));
     host.innerHTML = `<div class="mpa-head"><div><h1>Audiences</h1><p>Build one for a campaign, or reuse one you’ve run.</p></div>
-        <div class="mpa-start"><button type="button" class="mpa-btn" data-mpa-recs>✦ Mojo recommendations</button><button type="button" class="mpa-primary" data-mpa-create>+ Create new</button></div></div>
+        <button type="button" class="mpa-link mpa-create" data-mpa-create>+ Create new audience</button></div>
       <div class="mpa-when mrm-switch" role="group" aria-label="Show audiences from">${[['current','Current campaigns'],['previous','Previous campaigns']].map(([k, l]) => `<button type="button" data-mpa-when="${k}" aria-pressed="${when === k}">${l}</button>`).join('')}</div>
       <section class="mpa-section" id="mpa-recs" aria-labelledby="mpa-recs-h"><h2 id="mpa-recs-h"><span class="mpa-spark" aria-hidden="true">✦</span> Recommended by Mojo</h2>
         <ul class="mpa-recs">${d.recs.map(r => { const p = preset(r.key); return `<li class="mpa-rec" title="${esc(r.why)}">
           <div class="mpa-rec-top"><span class="mpa-tag">${esc(r.tag)}</span><span class="mpa-src" title="From ${esc(r.from.join(' and '))}">${r.chs.map(logo).join('')}${r.from.length > 1 ? `${r.from.length} campaigns` : esc(r.from[0])}</span></div>
           <b class="mpa-big">${esc(p.count || '')}</b><strong>${esc(p.name)}</strong>
           ${roles(p)}
-          <div class="mpa-actions"><button type="button" class="mpa-link" data-audience-open="${esc(r.key)}">View</button><button type="button" class="mpa-btn" data-mpa-use="${esc(p.name)}" data-mpa-count="${esc(p.count || '')}">Use in campaign</button></div></li>`; }).join('')}</ul>
+          <div class="mpa-actions"><button type="button" class="mpa-link is-quiet" data-audience-open="${esc(r.key)}">View accounts</button><button type="button" class="mpa-link" data-mpa-use="${esc(p.name)}" data-mpa-count="${esc(p.count || '')}">Use in campaign →</button></div></li>`; }).join('')}</ul>
       </section>
       <section class="mpa-section" aria-labelledby="mpa-by-h"><h2 id="mpa-by-h">By campaign</h2>
         <div class="mpa-table-wrap"><table class="mpa-table"><thead><tr><th>Campaign</th><th>Audience</th><th>Accounts</th><th></th></tr></thead><tbody>${d.rows.map(r => `<tr><td><span class="mpa-camp">${logo(r.ch)}<span><b>${esc(r.campaign)}</b><small class="${/Live/.test(r.status) ? 'is-live' : ''}">${esc(r.status)}</small></span></span></td><td>${esc(r.audience)}</td><td class="mpa-size">${num(r.count) ? `<span class="mpa-bar"><i style="width:${Math.max(6, Math.round(num(r.count) / max * 100))}%"></i></span><span>${esc(r.count)}${r.unit ? ` <small>${esc(r.unit)}</small>` : ''}</span>` : `<small>${esc(r.unit || '')}</small>`}</td><td><div class="mpa-row-actions">${num(r.count) ? `<button type="button" class="mpa-link" data-audience-open='${esc(JSON.stringify({name:r.audience, count:r.count}))}'>View</button>` : ''}<button type="button" class="mpa-link" data-mpa-use="${esc(r.audience)}" data-mpa-count="${esc(num(r.count) ? r.count : '')}">Reuse</button></div></td></tr>`).join('')}</tbody></table></div>
