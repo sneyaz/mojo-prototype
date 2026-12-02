@@ -315,3 +315,29 @@ html body .mpa-table-v6:not(#t) td { padding-top: 14px !important; padding-botto
 .mpa-list-head { align-items: flex-end; margin-top: 8px; }
 html body .mpa-list-title { margin: 0 0 2px !important; color: #262626; font: 400 20px/1.3 Lora, Georgia, serif !important; }
 .mpa-list-head .mpa-sorted { display: block; color: #6a6370; font-size: 13px; }
+/* Edit panel v2: who's in it, where it can run */
+.mpe-head { align-items: flex-start; padding: 20px 22px 0; }
+.mpe-title { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+.mpe-title h2 { margin: 0; color: #262626; font: 400 22px/1.25 Lora, Georgia, serif; }
+.mpe-rename { flex: none; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: #8a818d; font-size: 14px; cursor: pointer; }
+.mpe-rename:hover { background: #f6f3f8; color: #5b3fa0; }
+.mpe-name-input { width: 100%; height: 38px; padding: 0 10px; border: 1px solid #a58cc6; border-radius: 8px; color: #262626; font: 400 18px/1.3 Lora, Georgia, serif; outline: 2px solid #ece4f6; }
+.mpe > .mpe-from { margin: 4px 22px 0; color: #8a818d; font-size: 12px; }
+.mpe-body { gap: 22px; padding-top: 18px; }
+.mpe-sec h3 { margin: 0 0 8px; color: #514f58; font: 600 12px/1 Inter, Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.mpe-who { display: flex; align-items: baseline; gap: 6px; margin: 0; color: #514f58; font: 400 14px/1.4 Inter, Arial, sans-serif; }
+.mpe-who b { color: #262626; font: 600 20px/1.2 Inter, Arial, sans-serif; }
+.mpe-who .mpa-link { margin-left: 6px; }
+.mpe-note { margin: 8px 0 0; color: #6a6370; font: 400 12px/1.45 Inter, Arial, sans-serif; }
+.mpe-note label { display: inline-flex; align-items: center; gap: 6px; color: #3a3340; cursor: pointer; }
+.mpe-note input { accent-color: #5b3fa0; appearance: auto !important; }
+.mpe-chlist li { grid-template-columns: 20px 1fr auto; padding: 12px 14px; }
+.mpe-chlist small { cursor: help; }
+.mpe-on { color: #2a7a51; font: 500 12px/1 Inter, Arial, sans-serif; white-space: nowrap; }
+.mpe-toggle { position: relative; width: 36px; height: 20px; padding: 0; border: 0; border-radius: 999px; background: #d9d4dc; cursor: pointer; transition: background .15s; }
+.mpe-toggle i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s; }
+.mpe-toggle[aria-checked="true"] { background: #5b3fa0; }
+.mpe-toggle[aria-checked="true"] i { transform: translateX(16px); }
+.mpe-toggle:focus-visible { outline: 2px solid #a58cc6; outline-offset: 2px; }
+.mpe-foot { justify-content: flex-end; }
+.mpe { grid-template-rows: auto auto 1fr auto !important; }

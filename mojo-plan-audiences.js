@@ -87,26 +87,30 @@
     drawer?.remove();
     drawer = document.createElement('div'); drawer.className = 'mpe-scrim';
     drawer.innerHTML = `<aside class="mpe" role="dialog" aria-modal="true" aria-labelledby="mpe-t">
-      <header class="mpe-head"><span>Edit or add channel</span><button type="button" class="mpe-x" data-mpe-close aria-label="Close">×</button></header>
+      <header class="mpe-head"><div class="mpe-title"><h2 id="mpe-t" data-mpe-title>${esc(r.audience)}</h2><button type="button" class="mpe-rename" data-mpe-rename aria-label="Rename audience" title="Rename">✎</button><input class="mpe-name-input" data-mpe-name value="${esc(r.audience)}" aria-label="Audience name" hidden></div><button type="button" class="mpe-x" data-mpe-close aria-label="Close">×</button></header>
+      <p class="mpe-from">From ${esc(r.campaign)}${r.did ? ` · ${esc(r.did[0])} ${esc(r.did[1])}` : ''}</p>
       <div class="mpe-body">
-        <label class="mpe-field"><span>Name</span><input id="mpe-t" data-mpe-name value="${esc(r.audience)}"></label>
-        <p class="mpe-from">From ${esc(r.campaign)} · ${esc(r.status)}${r.did ? ` · ${esc(r.did[0])} ${esc(r.did[1])}` : ''}</p>
-        ${r.drift ? `<p class="mpe-drift is-${r.drift.tone}">${fmt(r.drift.n)} ${esc(r.drift.what)}. ${r.drift.tone === 'excl' ? 'Mojo leaves them out.' : 'They’re still in. Leave them out?'}${r.drift.tone === 'quiet' ? ` <label><input type="checkbox" data-mpe-drop> Leave out</label>` : ''}</p>` : ''}
-        <div class="mpe-field"><span>Channels</span><ul class="mpe-chlist" data-mpe-chlist></ul></div>
-
-        <button type="button" class="mpa-link" data-mpe-view>View accounts</button>
+        <section class="mpe-sec"><h3>Who’s in it</h3>
+          <p class="mpe-who"><b data-mpe-count></b> accounts <button type="button" class="mpa-link" data-mpe-view>View</button></p>
+          ${r.drift ? `<p class="mpe-note">${r.drift.tone === 'excl' ? `${fmt(r.drift.n)} ${esc(r.drift.what)} are left out.` : `<label><input type="checkbox" data-mpe-drop> Leave out ${fmt(r.drift.n)} that ${esc(r.drift.what)}</label>`}</p>` : ''}
+        </section>
+        <section class="mpe-sec"><h3>Where it can run</h3>
+          <ul class="mpe-chlist" data-mpe-chlist></ul>
+          <p class="mpe-note">Adding a channel creates the audience there. Nothing runs until you use it in a campaign.</p>
+        </section>
       </div>
-      <footer class="mpe-foot"><button type="button" class="mpa-link" data-mpe-use>Use in new campaign</button><span></span><button type="button" class="mpe-btn" data-mpe-close>Cancel</button><button type="button" class="mpe-primary" data-mpe-save>Save</button></footer>
+      <footer class="mpe-foot"><button type="button" class="mpe-btn" data-mpe-close>Cancel</button><button type="button" class="mpe-primary" data-mpe-save>Done</button></footer>
     </aside>`;
     document.body.append(drawer);
     const paint = () => {
+      drawer.querySelector('[data-mpe-count]').textContent = fmt(accounts);
       drawer.querySelector('[data-mpe-chlist]').innerHTML = CHANNELS.map(ch => {
         const f = fit(ch, accounts), on = r.channels.includes(ch), add = adding.has(ch);
-        const state = on ? '<span class="mpe-on">Running</span>' : !f.ok ? '<span class="mpe-warn">Too small</span>' : `<button type="button" class="${add ? 'mpe-primary' : 'mpe-btn'} mpe-add" data-mpe-add="${esc(ch)}" aria-pressed="${add}">${add ? 'Adding ✓' : 'Add'}</button>`;
-        return `<li class="${add ? 'is-adding' : ''}">${logo(ch)}<span><strong>${esc(ch)}</strong><small>${esc(f.size)} · ${esc(f.how)}</small></span>${state}</li>`;
+        const state = on ? '<span class="mpe-on">✓ Running</span>' : !f.ok ? '<span class="mpe-warn" title="' + esc(f.how) + '">Too small</span>' : `<button type="button" class="mpe-toggle" role="switch" aria-checked="${add}" data-mpe-add="${esc(ch)}" aria-label="Add ${esc(ch)}"><i></i></button>`;
+        return `<li class="${add ? 'is-adding' : ''}">${logo(ch)}<span><strong>${esc(ch.replace(' Ads', ''))}</strong><small title="${esc(f.how)}">${esc(f.size)}</small></span>${state}</li>`;
       }).join('');
       const names = [...adding].map(c => c.replace(' Ads', ''));
-      drawer.querySelector('[data-mpe-save]').textContent = names.length ? `Save · add ${names.join(' and ')}` : 'Save';
+      drawer.querySelector('[data-mpe-save]').textContent = names.length ? `Add to ${names.join(' and ')}` : 'Done';
     };
     paint();
     const close = () => { drawer.remove(); drawer = null; document.querySelector(`[data-mpa-edit="${CSS.escape(campaign)}"]`)?.focus(); };
@@ -114,7 +118,8 @@
       if (e.target === drawer || e.target.closest('[data-mpe-close]')) { close(); return; }
       const ad = e.target.closest('[data-mpe-add]'); if (ad) { const c = ad.dataset.mpeAdd; adding.has(c) ? adding.delete(c) : adding.add(c); paint(); drawer.querySelector(`[data-mpe-add="${CSS.escape(c)}"]`)?.focus(); return; }
       const drop = e.target.closest('[data-mpe-drop]'); if (drop) { accounts = num(base.count) - (drop.checked ? r.drift.n : 0); paint(); return; }
-      if (e.target.closest('[data-mpe-view]')) { window.MojoAudiencePanel?.open({name: drawer.querySelector('[data-mpe-name]').value, count: base.count}); return; }
+      if (e.target.closest('[data-mpe-rename]')) { const t = drawer.querySelector('[data-mpe-title]'), inp = drawer.querySelector('[data-mpe-name]'); t.hidden = true; e.target.closest('[data-mpe-rename]').hidden = true; inp.hidden = false; inp.focus(); inp.select(); return; }
+      if (e.target.closest('[data-mpe-view]')) { window.MojoAudiencePanel?.open({name: drawer.querySelector('[data-mpe-name]').value, count: fmt(accounts)}); return; }
       if (e.target.closest('[data-mpe-use]')) { const name = drawer.querySelector('[data-mpe-name]').value; close(); window.MojoOpenCampaignCreator?.({id:'custom', type:'Edited audience', title:'New campaign', evidence:`Audience from ${r.campaign}: ${name}.`, name:'', goal:'', audience:name, creative:'', channels:[...r.channels, ...adding], budget:'', duration:14, success:'', stop:''}); return; }
       if (e.target.closest('[data-mpe-save]')) {
         const name = drawer.querySelector('[data-mpe-name]').value.trim() || base.audience;
@@ -124,8 +129,8 @@
         close(); render(document.querySelector('#mcp-audiences'));
       }
     });
-    drawer.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-    drawer.querySelector('[data-mpe-name]').focus();
+    drawer.addEventListener('keydown', e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.matches('[data-mpe-name]')) { const t = drawer.querySelector('[data-mpe-title]'); t.textContent = e.target.value || base.audience; t.hidden = false; e.target.hidden = true; drawer.querySelector('[data-mpe-rename]').hidden = false; } });
+    (drawer.querySelector('[data-mpe-add]') || drawer.querySelector('[data-mpe-save]')).focus();
   }
 
   document.addEventListener('click', e => {
