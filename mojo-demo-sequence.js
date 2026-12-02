@@ -192,6 +192,7 @@
         {id:'plan',area:'Optimize',title:'2 campaigns you could launch today',copy:'Mojo has the audience, creative, landing page and budget. Review their reach before launching.',action:'See the Plan',source:'Campaign planning',why:'These campaigns have the inputs needed to launch and reach the buyers named in the current plan.'},
         {id:'launched',area:'Optimize',title:'7 campaigns launched this weekend are showing data',copy:'Mojo is checking delivery and early performance across Demandbase, LinkedIn and Google Ads.',action:'Check performance',source:'Recent launches',why:'The first delivery data has arrived for seven campaigns launched this weekend.'}
       ];
+      (window.MojoPlanAudiences?.readyChannels?.()||[]).forEach(r=>{const short=r.ch.replace(' Ads','');cards.unshift({id:'aud-ready-'+r.draftId,area:'Optimize',title:`“${r.audience}” is ready on ${short}`,copy:`${r.size} matched from ${r.campaign}. A ${short} draft is waiting in Build with this audience filled in.`,action:'Open the draft',source:'Audiences',stats:[['Matched',r.size.replace(/^About /,'~')],['Channel',short]],href:'CampaignLifecycle.html?view=build',why:`You added ${short} to this audience in Plan › Audiences. ${short} has finished matching it.`})});
       section.querySelectorAll(':scope > article').forEach(card=>card.classList.add('seq-old-feed-card'));
       cards.forEach((item,index)=>{
         const card=(originals[item.id]||originals.plan).cloneNode(true);
@@ -219,6 +220,7 @@
         const primary=card.querySelector('.mfc-primary');
         if(primary&&item.creative){const fixed=!window.MojoCreatives?.issueOf(item.creative);primary.textContent=fixed?item.done:item.action+' →';primary.href='#';primary.removeAttribute('data-seq');primary.dataset.creativeFix=item.creative;card.dataset.creativeCard=item.creative;card.dataset.creativeDone=item.done}
         else if(primary){primary.textContent=item.action+' →';primary.href=item.id==='launched'?'Portfolio.html#campaigns':item.id==='creative'?'Portfolio.html#campaign=2026-Q4-HC-ICP-NA-Display&tab=creatives':'#';if(item.id==='creative')primary.removeAttribute('data-seq');else if(item.id!=='launched')primary.dataset.seq=item.id==='plan'?'idea':item.id==='pacing'?'budget':'approve-'+item.id;else primary.removeAttribute('data-seq')}
+        if(item.href&&primary){primary.href=item.href;primary.removeAttribute('data-seq');primary.removeAttribute('data-creative-fix')}
         const why=card.querySelector('.mojo-see-why');
         if(why){why.removeAttribute('data-mfc-action');why.dataset.seq='why-'+item.id}
         const discuss=card.querySelector('[data-mfc-action="discuss"]');

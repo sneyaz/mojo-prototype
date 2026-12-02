@@ -157,7 +157,11 @@
             }
           }
         }
-        if (added.length) msgs.push(`Matching on ${added.map(c => c.replace(' Ads', '')).join(' and ')}. Ready in about a day; this row updates when it’s done.`);
+        if (added.length) {
+          const target = mode === 'copy' ? edits.__copies[0] : view(rowOf(campaign));
+          makeDrafts(target, added, accounts);
+          msgs.push(`Matching on ${added.map(c => c.replace(' Ads', '')).join(' and ')} (about a day). ${added.length > 1 ? 'Drafts are' : 'A draft is'} waiting in <a href="CampaignLifecycle.html?view=build">Build › Draft</a>.`);
+        }
         saveEdits();
         close(); render(document.querySelector('#mcp-audiences'));
         if (msgs.length) toast(msgs.join(' '));
@@ -192,8 +196,22 @@
   });
   document.addEventListener('pointerdown', e => { document.querySelectorAll('.mpa-pick-menu:not([hidden])').forEach(m => { if (!m.parentElement.contains(e.target)) { m.hidden = true; m.previousElementSibling.setAttribute('aria-expanded', 'false'); } }); });
   document.addEventListener('keydown', e => { const m = e.target.closest?.('.mpa-pick'); if (!m) return; const menu = m.querySelector('.mpa-pick-menu'); if (e.key === 'Escape' && !menu.hidden) { menu.hidden = true; m.querySelector('.mpa-pick-trigger').focus(); } if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !menu.hidden) { e.preventDefault(); const opts = [...menu.children], i = opts.indexOf(document.activeElement); opts[(i + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length].focus(); } });
+  /* Adding a channel leaves a campaign draft in Build, so the work has a home until it's used. */
+  const DRAFT_KEY = 'mojo-created-campaign-drafts-v1';
+  function makeDrafts(r, chans, accounts) {
+    let drafts = []; try { drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || '[]'); } catch {}
+    if (!Array.isArray(drafts)) drafts = [];
+    chans.forEach(ch => {
+      const size = fit(ch, accounts).size, short = ch.replace(' Ads', ''), id = `aud-${r.campaign}-${short}`.replace(/[^a-z0-9-]+/gi, '-');
+      const target = `${r.audience} (${size.replace(/^About /, '~')})`;
+      const item = {id, source:'audiences', name:`${r.audience} · ${short}`, goal:'', audience:target, creative:'', channels:[ch], channelPlans:{[ch]:{target, message:'', budget:0, stop:''}}, budget:0, start:'', duration:0, success:'', stop:'', fromAudience:r.campaign, savedAt:new Date().toISOString()};
+      drafts = [item, ...drafts.filter(d => d.id !== id)];
+    });
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts.slice(0, 20))); } catch {}
+  }
+  const readyChannels = () => [...ROWS.current, ...ROWS.previous, ...copies()].flatMap(base => { const r = view(base); return matchState(r).filter(m => m.ready).map(m => ({campaign: r.copyOf || r.campaign, audience: r.audience, ch: m.ch, size: fit(m.ch, num(r.count) - (r.drift?.tone === 'excl' ? r.drift.n : 0)).size, draftId: `aud-${r.campaign}-${m.ch.replace(' Ads', '')}`.replace(/[^a-z0-9-]+/gi, '-')})); });
   let ticking = 0;
   function tick() { clearInterval(ticking); ticking = setInterval(() => { const host = document.querySelector('#mcp-audiences'); if (!host || host.hidden) return; const pending = [...ROWS.current, ...ROWS.previous, ...copies()].map(view).some(r => matchState(r).some(m => !m.ready)); render(host); if (!pending) clearInterval(ticking); }, 4000); }
   if ([...ROWS.current, ...ROWS.previous].some(r => Object.keys(edits[r.campaign]?.matching || {}).length) || copies().some(c => Object.keys(c.matching || {}).length)) tick();
-  window.MojoPlanAudiences = {render, ranked: () => [...ROWS.current, ...ROWS.previous].map(view).filter(r => num(r.count)).sort((a, b) => (/^\$/.test(b.did?.[0]) ? parseFloat(b.did[0].slice(1)) : 0) - (/^\$/.test(a.did?.[0]) ? parseFloat(a.did[0].slice(1)) : 0))};
+  window.MojoPlanAudiences = {render, readyChannels, ranked: () => [...ROWS.current, ...ROWS.previous].map(view).filter(r => num(r.count)).sort((a, b) => (/^\$/.test(b.did?.[0]) ? parseFloat(b.did[0].slice(1)) : 0) - (/^\$/.test(a.did?.[0]) ? parseFloat(a.did[0].slice(1)) : 0))};
 })();
