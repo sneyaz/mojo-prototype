@@ -58,6 +58,16 @@
   const resumeDraft = item => ({...blank, ...item, id:item.source || 'custom', draftId:item.id, type:'Saved draft', title:item.name, evidence:'Continue the draft you saved in this browser.'});
   let panel, selected = null, saved = null, briefFile = null, briefCounter = 0, reviewedExisting = false;
   const isPlanning = () => document.querySelector('.app')?.classList.contains('mcc-planning');
+  /* New-campaign work happens in the canvas; Chat opens beside it like everywhere else. */
+  const isCanvasMode = () => document.querySelector('.app')?.classList.contains('mcc-canvas');
+  const setToggle = (id, on) => { const box = document.getElementById(id); if (box && box.checked !== on) { box.checked = on; box.dispatchEvent(new Event('change', {bubbles: true})); } };
+  const canvasHost = () => {
+    const pane = document.querySelector('.app .canvaspane');
+    if (!pane) return null;
+    let host = pane.querySelector(':scope > .mcc-canvas-host');
+    if (!host) { host = document.createElement('div'); host.className = 'mcc-canvas-host'; pane.prepend(host); }
+    return host;
+  };
   /* Same pair as Build: quick edits in chat, in-depth edits in the campaign canvas. */
   const openInCanvas = id => {
     const onBuild = !!window.MojoCanvasEditor && new URLSearchParams(location.search).get('view') === 'build';
@@ -68,8 +78,9 @@
   };
   const closePanel = () => {
     panel?.remove(); panel = null;
-    document.querySelector('.app')?.classList.remove('mcc-planning','mcc-planning-split');
+    document.querySelector('.app')?.classList.remove('mcc-planning','mcc-planning-split','mcc-canvas');
     document.body.classList.remove('mcc-planning');
+    document.querySelector('.app .canvaspane > .mcc-canvas-host')?.remove();
     const canvas = document.getElementById('canvasOn');
     if (canvas && !canvas.checked) { canvas.checked = true; canvas.dispatchEvent(new Event('change', {bubbles:true})); }
     const title = document.querySelector('.wtitle');
@@ -185,7 +196,7 @@
   }
   function shell() {
     if (panel?.isConnected) return;
-    const body = document.querySelector('.app .chatpane .chatbody');
+    const body = isCanvasMode() ? canvasHost() : document.querySelector('.app .chatpane .chatbody');
     if (!body) return;
     panel = document.createElement('section');
     panel.className = 'mcc-chat-flow';
@@ -197,6 +208,7 @@
         const href = back.dataset.mccBack, chat = document.getElementById('chatOn');
         if (chat?.checked) { chat.checked = false; chat.dispatchEvent(new Event('change', {bubbles: true})); }
         document.body.classList.remove('mojo-chat-full');
+        if (isPlanning()) closePanel();
         const url = new URL(href, location.href);
         if (url.pathname === location.pathname) { location.hash = url.hash; window.dispatchEvent(new HashChangeEvent('hashchange')); } else location.href = href;
         return;
@@ -213,7 +225,7 @@
       if (action.dataset.mcc === 'resume') { const item = readDrafts().find(draft => draft.id === action.dataset.id); if (item) { selected = resumeDraft(item); saved = null; render(); } }
       if (action.dataset.mcc === 'canvas' && saved) { openInCanvas(saved.id); return; }
       if (action.dataset.mcc === 'edit') { selected = resumeDraft(saved); saved = null; render(); }
-      if (action.dataset.mcc === 'chat') { const prompt = `Help me plan a campaign for ${selected?.audience || 'my target accounts'}. `; closePanel(); window.MojoOpenChat?.(prompt, false); }
+      if (action.dataset.mcc === 'chat') { const prompt = `Help me plan a campaign for ${selected?.audience || 'my target accounts'}. `; if (!isCanvasMode()) closePanel(); window.MojoOpenChat?.(prompt, false); }
       if (action.dataset.mcc === 'new') { selected = null; saved = null; reviewedExisting = true; render(); }
       if (action.dataset.mcc === 'brief-toggle') { const block = action.closest('.mcc-brief'); const tray = block.querySelector('.mcc-brief-tray'); tray.hidden = !tray.hidden; action.setAttribute('aria-expanded', String(!tray.hidden)); if (!tray.hidden) block.scrollIntoView({block:'center',behavior:'smooth'}); }
       if (action.dataset.mcc === 'brief-remove') { briefFile = null; panel.querySelectorAll('.mcc-brief').forEach(updateBrief); }
@@ -313,26 +325,29 @@
     requestAnimationFrame(() => turn.scrollIntoView({block:'start'}));
   }
   document.getElementById('chatOn')?.addEventListener('change', event => {
-    if (!event.target.checked && isPlanning()) closePanel();
+    if (!event.target.checked && isPlanning() && !isCanvasMode()) closePanel();
   });
   document.getElementById('sidebarOn')?.addEventListener('change', () => {
     if (isPlanning()) closePanel();
   });
   document.querySelector('.paneToggles label:not([for])')?.addEventListener('click', () => {
-    if (!isPlanning()) return;
+    if (!isPlanning() || isCanvasMode()) return;
     closePanel();
     const chat = document.getElementById('chatOn');
     if (chat) { chat.checked = false; chat.dispatchEvent(new Event('change', {bubbles:true})); }
   });
   window.MojoOpenCampaignCreator = (prefill = null) => {
-    window.MojoOpenChat?.('', true); shell(); if (!panel) return;
+    const app = document.querySelector('.app');
+    if (panel?.isConnected && !panel.closest('.mcc-canvas-host')) { panel.remove(); panel = null; }
+    document.body.classList.remove('mojo-chat-full');
+    setToggle('sidebarOn', false); setToggle('canvasOn', true); setToggle('chatOn', false);
+    app?.classList.add('mcc-planning', 'mcc-canvas');
+    shell(); if (!panel) return;
     panel.replaceChildren(); selected = prefill === 'custom' || prefill === 'custom-brief' ? {...blank} : prefill ? {...ideas[0], ...prefill} : null; saved = null; reviewedExisting = true;
     document.querySelector('.app')?.classList.add('mcc-planning');
     document.querySelector('.app')?.classList.remove('mcc-planning-split');
-    const canvas = document.getElementById('canvasOn');
-    if (canvas) { canvas.checked = false; canvas.dispatchEvent(new Event('change', {bubbles:true})); }
     const title = document.querySelector('.wtitle');
     if (title && !prefill) { title.dataset.mccOriginal ||= title.textContent; title.textContent = 'Campaign plan development'; }
-    render(); if (prefill === 'custom-brief') panel.querySelector('.mcc-brief-link')?.click(); panel.scrollIntoView({block:'start'});
+    render(); if (prefill === 'custom-brief') panel.querySelector('.mcc-brief-link')?.click(); panel.closest('.canvaspane')?.scrollTo?.({top: 0}); window.scrollTo({top: 0});
   };
 })();

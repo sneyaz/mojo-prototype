@@ -92,15 +92,15 @@
 
 .mcc-fields textarea{box-sizing:border-box;width:100%;min-width:0;min-height:58px;padding:9px 10px;border:1px solid #ddd3e3;border-radius:8px;background:#fff;color:#352d3d;font:500 12px/1.4 Inter,Arial,sans-serif;resize:vertical}
 .mcc-fields textarea:focus-visible{outline:2px solid #7b56a0;outline-offset:2px}
-body:has(.app.mcc-planning) .app .work:has(> .panes > .chatpane){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;min-height:0;overflow:hidden}
-body:has(.app.mcc-planning:not(.mcc-planning-split)) .app .work:has(> .panes > .chatpane)>.topbar{display:flex!important;grid-column:1!important;grid-row:1!important}
-body:has(.app.mcc-planning) .app .work:has(> .panes > .chatpane)>.modulenav{display:none!important}
-body:has(.app.mcc-planning) .app .work:has(> .panes > .chatpane)>.panes{display:contents!important}
-body:has(.app.mcc-planning) .app .work:has(> .panes > .chatpane)>.panes>:is(.canvaspane,.sidebarpane,.aud-sidepane){display:none!important}
-body:has(.app.mcc-planning) .app .work:has(> .panes > .chatpane)>.panes>.chatpane{display:flex!important;grid-column:1!important;grid-row:2!important;width:auto!important;max-width:none!important;min-width:0!important;min-height:0!important;border-right:0!important}
-body:has(.app.mcc-planning) .chatpane .chatbody{align-items:center;padding:18px 24px!important}
-body:has(.app.mcc-planning) .chatpane .chatbody>:not(.mcc-chat-flow){display:none!important}
-body:has(.app.mcc-planning) .chatpane .chatfoot{width:min(620px,calc(100% - 48px));margin:0 auto}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .app .work:has(> .panes > .chatpane){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;min-height:0;overflow:hidden}
+body:has(.app.mcc-planning:not(.mcc-planning-split):not(.mcc-canvas)) .app .work:has(> .panes > .chatpane)>.topbar{display:flex!important;grid-column:1!important;grid-row:1!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .app .work:has(> .panes > .chatpane)>.modulenav{display:none!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .app .work:has(> .panes > .chatpane)>.panes{display:contents!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .app .work:has(> .panes > .chatpane)>.panes>:is(.canvaspane,.sidebarpane,.aud-sidepane){display:none!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .app .work:has(> .panes > .chatpane)>.panes>.chatpane{display:flex!important;grid-column:1!important;grid-row:2!important;width:auto!important;max-width:none!important;min-width:0!important;min-height:0!important;border-right:0!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .chatpane .chatbody{align-items:center;padding:18px 24px!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .chatpane .chatbody>:not(.mcc-chat-flow){display:none!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .chatpane .chatfoot{width:min(620px,calc(100% - 48px));margin:0 auto}
 body:has(.app.mcc-planning) .mcc-chat-flow{width:min(620px,100%);margin:0 auto;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
 body:has(.app.mcc-planning) .mcc-top{padding:5px 0 13px;border:0;background:transparent}
 body:has(.app.mcc-planning) .mcc-close{display:inline-flex;width:auto;height:auto;padding:6px 0;border:0;border-radius:0;background:none;color:#684391;font:650 12px Inter,Arial,sans-serif}
@@ -124,11 +124,11 @@ body:has(.app.mcc-planning) .mcc-turn{padding-top:18px;border-top:1px solid #e9e
 body:has(.app.mcc-planning) .mcc-turn:has(.mcc-saved){padding-top:0;border-top:0}
 body:has(.app.mcc-planning) .mcc-prior-note{margin:0 0 18px;color:#786b80;font:500 11px Inter,Arial,sans-serif}
 body:has(.app.mcc-planning) .paneToggles label:not([for]){opacity:1!important}
-#chatOn:checked ~ .app.mcc-planning:not(.mcc-planning-split) .topbar .paneToggles label[for="canvasOn"],
-#chatOn:checked ~ .app.mcc-planning:not(.mcc-planning-split) .topbar .paneToggles label:not([for]):not(.mojo-sidebar-inert){background:transparent!important;box-shadow:none!important;color:#77717b!important;font-weight:500!important}
-body:has(.app.mcc-planning) #chatOn:checked ~ .app .work:has(> .panes > .chatpane){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
-body:has(.app.mcc-planning) #chatOn:checked ~ .app .work:has(> .panes > .chatpane)>.topbar{grid-column:1!important;grid-row:1!important}
-body:has(.app.mcc-planning) #chatOn:checked ~ .app .work:has(> .panes > .chatpane)>.panes>.chatpane{grid-column:1!important;grid-row:2!important}
+#chatOn:checked ~ .app.mcc-planning:not(.mcc-planning-split):not(.mcc-canvas) .topbar .paneToggles label[for="canvasOn"],
+#chatOn:checked ~ .app.mcc-planning:not(.mcc-planning-split):not(.mcc-canvas) .topbar .paneToggles label:not([for]):not(.mojo-sidebar-inert){background:transparent!important;box-shadow:none!important;color:#77717b!important;font-weight:500!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) #chatOn:checked ~ .app .work:has(> .panes > .chatpane){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) #chatOn:checked ~ .app .work:has(> .panes > .chatpane)>.topbar{grid-column:1!important;grid-row:1!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) #chatOn:checked ~ .app .work:has(> .panes > .chatpane)>.panes>.chatpane{grid-column:1!important;grid-row:2!important}
 body:has(.app.mcc-planning) .mcc-turn{scroll-margin-top:18px}
 @media(max-width:700px){body:has(.app.mcc-planning) .mcc-idea{grid-template-columns:minmax(0,1fr)}body:has(.app.mcc-planning) .mcc-idea button{grid-column:1;justify-self:start}body:has(.app.mcc-planning) .chatpane .chatbody{padding:14px!important}body:has(.app.mcc-planning) .chatpane .chatfoot{width:calc(100% - 28px)}}
 
@@ -295,3 +295,12 @@ form.mcc-cv .mcc-chip img { width: 16px !important; height: 16px !important; obj
 form.mcc-cv .mcc-cv-select { width: 100%; height: 36px; padding: 0 32px 0 10px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center; color: #262626; font: 400 13px/1.4 Inter, Arial, sans-serif; appearance: none; cursor: pointer; }
 form.mcc-cv .mcc-cv-select:focus { outline: 2px solid #c9bcd6; border-color: #a58cc6; }
 .mcc-saved a { color: #5b3fa0; font-weight: 500; }
+
+/* New campaign lives in the canvas; Chat opens beside it */
+.app.mcc-canvas .canvaspane > :not(.mcc-canvas-host) { display: none !important; }
+.app.mcc-canvas .work > .modulenav { display: none !important; }
+.app.mcc-canvas .canvaspane > .mcc-canvas-host { display: block; min-height: 100%; padding: 8px 32px 64px; }
+body:has(.app.mcc-canvas) .mcc-canvas-host > .mcc-chat-flow { width: min(720px, 100%); margin: 0 auto; }
+html body .app.mcc-canvas .canvaspane > .mcc-canvas-host { display: block !important; grid-column: 1 / -1; width: 100%; align-self: start; overflow-y: auto; }
+html body .app.mcc-canvas .canvaspane { overflow-y: auto; }
+body:has(.app.mcc-canvas) .mcc-canvas-host .mcc-turn { border-top: 0; }
