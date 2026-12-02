@@ -47,7 +47,7 @@
     const rows = ROWS[when].map(view).sort((a, b) => money(b) - money(a)), top = rows[0] && money(rows[0]) > 0 ? rows[0].campaign : '';
     host.innerHTML = `<div class="mpa-head mpa-head-row"><div><h1>Audiences</h1><p>Build a new one, or start from an audience a campaign already used.</p></div><button type="button" class="mpa-btn mpa-create" data-mpa-create>+ New audience</button></div>
       <section class="mpa-section" id="mpa-list" aria-labelledby="mpa-list-h">
-        <div class="mpa-list-head"><div><h2 id="mpa-list-h" class="mpa-list-title">From your campaigns</h2><span class="mpa-sorted">Use one as is, or edit it and add a channel. Best results first.</span></div>
+        <div class="mpa-list-head"><div><h2 id="mpa-list-h" class="mpa-list-title">From your campaigns</h2><span class="mpa-sorted">Use one as is, or edit it and run it on another channel. Best results first.</span></div>
           <p class="mpa-from">From <span class="mpa-pick"><button type="button" class="mpa-pick-trigger" aria-haspopup="listbox" aria-expanded="false">${when === 'current' ? 'current campaigns' : 'previous campaigns'}</button><span class="mpa-pick-menu" role="listbox" aria-label="Show audiences from" hidden>${[['current','Current campaigns'],['previous','Previous campaigns']].map(([k, l]) => `<button type="button" role="option" data-mpa-when="${k}" aria-selected="${when === k}">${l}</button>`).join('')}</span></span></p></div>
         <div class="mpa-table-wrap"><table class="mpa-table mpa-table-v6"><thead><tr><th>Audience</th><th class="num">Accounts</th><th>Runs on</th><th>Result</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows.map(r => {
           const n = num(r.count);
@@ -57,7 +57,7 @@
             <td class="num">${n ? esc(r.count) : `<small>${esc(r.unit || '')}</small>`}</td>
             <td><span class="mpa-chs">${r.channels.map(logo).join('')}</span></td>
             <td>${r.did ? `<span class="mpa-did" title="${esc(r.did[2])}"><b>${esc(r.did[0])}</b> ${esc(r.did[1])}</span>` : '—'}</td>
-            <td><div class="mpa-row-actions"><button type="button" class="mpa-btn mpa-use" data-mpa-reuse="${esc(r.campaign)}">Use in campaign</button><button type="button" class="mpa-link is-quiet" data-mpa-edit="${esc(r.campaign)}">Edit</button></div></td></tr>`;
+            <td><div class="mpa-row-actions"><button type="button" class="mpa-btn mpa-use" data-mpa-reuse="${esc(r.campaign)}">Use in campaign</button><button type="button" class="mpa-link" data-mpa-edit="${esc(r.campaign)}">Edit or add channel</button></div></td></tr>`;
         }).join('')}</tbody></table></div>
       </section>`;
   }
@@ -87,7 +87,7 @@
     drawer?.remove();
     drawer = document.createElement('div'); drawer.className = 'mpe-scrim';
     drawer.innerHTML = `<aside class="mpe" role="dialog" aria-modal="true" aria-labelledby="mpe-t">
-      <header class="mpe-head"><span>Edit audience</span><button type="button" class="mpe-x" data-mpe-close aria-label="Close">×</button></header>
+      <header class="mpe-head"><span>Edit or add channel</span><button type="button" class="mpe-x" data-mpe-close aria-label="Close">×</button></header>
       <div class="mpe-body">
         <label class="mpe-field"><span>Name</span><input id="mpe-t" data-mpe-name value="${esc(r.audience)}"></label>
         <p class="mpe-from">From ${esc(r.campaign)} · ${esc(r.status)}${r.did ? ` · ${esc(r.did[0])} ${esc(r.did[1])}` : ''}</p>
