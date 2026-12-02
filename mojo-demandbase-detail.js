@@ -62,7 +62,7 @@
         host.querySelector('[data-dba-segs]').innerHTML = SEGS.map(([id, label]) => `<button type="button" class="${state.seg === id ? 'is-on' : ''}" data-dba-seg="${id}" aria-pressed="${state.seg === id}">${escape(label)}</button>`).join('');
         host.dispatchEvent(new CustomEvent('dba:seg', {detail: state.seg}));
         const segRows = display.filter(test);
-        host.querySelector('[data-dba-save]').innerHTML = '';
+        host.querySelector('[data-dba-save]').innerHTML = state.seg !== 'all' && segRows.length ? `<button type="button" class="dba-save-btn" data-dba-save-open>Create audience</button>` : '';
         if (state.saving && state.saving !== state.seg) { state.saving = null; host.querySelector('[data-dba-save-panel]').innerHTML = ''; }
         host.querySelector('[data-dba-rows]').innerHTML = list.length ? list.map(r => `<tr><th scope="row"><span class="acct-name">${(window.MojoAcctLogo?window.MojoAcctLogo(r.name):'')}${escape(r.name)}</span></th><td>${escape(r.stage)}</td><td class="num">${whole(r.impressions)}</td><td class="num">${r.clicks ? whole(r.clicks) : '<span class="dba-zero">0</span>'}</td><td class="num">${r.visits ? whole(r.visits) : '<span class="dba-zero">0</span>'}</td><td>${r.lifted ? '<span class="dba-lift">Lifted</span>' : '<span class="dba-zero">—</span>'}</td></tr>`).join('') : `<tr><td colspan="6" class="dba-empty">No accounts match.</td></tr>`;
         const nums = [...new Set([1, pages, state.page - 1, state.page, state.page + 1].filter(n => n >= 1 && n <= pages))].sort((x, y) => x - y);
