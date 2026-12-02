@@ -62,7 +62,7 @@
         host.querySelector('[data-dba-segs]').innerHTML = SEGS.map(([id, label]) => `<button type="button" class="${state.seg === id ? 'is-on' : ''}" data-dba-seg="${id}" aria-pressed="${state.seg === id}">${escape(label)}</button>`).join('');
         host.dispatchEvent(new CustomEvent('dba:seg', {detail: state.seg}));
         const segRows = display.filter(test);
-        host.querySelector('[data-dba-save]').innerHTML = state.seg !== 'all' && segRows.length ? `<button type="button" class="dba-save-btn" data-dba-save-open>Create audience</button>` : '';
+        host.querySelector('[data-dba-save]').innerHTML = state.seg === 'quiet' && segRows.length && !state.stopped ? `<button type="button" class="dba-save-btn" data-dba-stop="${segRows.length}">Stop spending on these ${whole(segRows.length)} →</button>` : state.seg === 'quiet' && state.stopped ? '<span class="dba-applied">✓ Excluded from this campaign</span>' : '';
         if (state.saving && state.saving !== state.seg) { state.saving = null; host.querySelector('[data-dba-save-panel]').innerHTML = ''; }
         host.querySelector('[data-dba-rows]').innerHTML = list.length ? list.map(r => `<tr><th scope="row"><span class="acct-name">${(window.MojoAcctLogo?window.MojoAcctLogo(r.name):'')}${escape(r.name)}</span></th><td>${escape(r.stage)}</td><td class="num">${whole(r.impressions)}</td><td class="num">${r.clicks ? whole(r.clicks) : '<span class="dba-zero">0</span>'}</td><td class="num">${r.visits ? whole(r.visits) : '<span class="dba-zero">0</span>'}</td><td>${r.lifted ? '<span class="dba-lift">Lifted</span>' : '<span class="dba-zero">—</span>'}</td></tr>`).join('') : `<tr><td colspan="6" class="dba-empty">No accounts match.</td></tr>`;
         const nums = [...new Set([1, pages, state.page - 1, state.page, state.page + 1].filter(n => n >= 1 && n <= pages))].sort((x, y) => x - y);
@@ -112,6 +112,7 @@
       });
       host.addEventListener('click', e => {
         if (e.target.closest('[data-dba-save-open]')) { openSave(); return; }
+        const stop = e.target.closest('[data-dba-stop]'); if (stop) { host.dbaPropose?.('quiet', Number(stop.dataset.dbaStop), () => { state.stopped = true; draw(); }); return; }
         if (e.target.closest('[data-dba-save-cancel]')) { state.saving = null; savePanel().innerHTML = ''; return; }
         if (e.target.closest('[data-dba-view]')) { const d = state.lastSaved; if (d) window.MojoAudiencePanel?.open({name: d.name, count: whole(d.accountNames.length), note: d.type.replace('Campaign segment · ', ''), why: `Made from ${name}. ${d.definition}.`, criteria: [['Source', name], ['Membership', d.type.replace('Campaign segment · ', '')], ['Status', 'Ready to use']], accounts: d.accountNames}); return; }
         const ex = e.target.closest('[data-dba-exclude]');
@@ -135,6 +136,14 @@
       const region = parts.map(p => REG[p]).find(Boolean);
       const v = t => `<b class="dbo-v">${escape(t)}</b>`;
       const clickedPct = reached ? Math.round(clicked / reached * 100) : 0, liftedPct = reached ? Math.round(lifted / reached * 100) : 0;
+      /* One proposed move per funnel stage: fixes to this campaign open as a change to review; new campaigns open a filled-in plan. */
+      const noClick = Math.max(0, reached - clicked), kUsd = n => `~$${Math.max(1, Math.round(n / 500) / 2)}K`;
+      const followBudget = Math.round(clicked * 9 / 500) * 500, groupBudget = Math.round(lifted * 27 / 500) * 500;
+      const props = {
+        all: noClick ? [`Try a new message on the ${whole(noClick)} that didn’t click`, 'Review change'] : null,
+        clicked: clicked ? [`Follow up with a demo offer · ${kUsd(followBudget)} · 3 weeks`, 'Review plan'] : null,
+        lifted: lifted ? [`Reach the rest of their buying group · ${kUsd(groupBudget)} · 4 weeks`, 'Review plan'] : null
+      };
       const key = `mojo-dbo-alerts-${name}`;
       let alerts = {pacing: true, rejected: true, digest: false};
       try { alerts = Object.assign(alerts, JSON.parse(localStorage.getItem(key)) || {}); } catch {}
@@ -159,7 +168,7 @@
           <div class="dbo-spend"><span>Spent</span><strong>${money(spend)}</strong><small>No budget set · <a href="#" data-dbo-ask="Set a budget for ${escape(name)} so you can track pacing">Add one</a></small>
             <dl class="dbo-mini"><div><dt>Impressions</dt><dd>${impressions ? new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(impressions) : '—'}</dd></div><div><dt>Ad clicks</dt><dd>${clicks ? whole(clicks) : '—'}</dd></div><div><dt>CTR</dt><dd>${escape(ctr)}</dd></div></dl></div>
           <div class="dbo-funnel" role="group" aria-label="Accounts funnel. Pick a step to filter the accounts list.">
-            ${[['all','Reached',reached,'Saw at least one ad',100,''],['clicked','Clicked',clicked,`${clickedPct}% of reached`,clickedPct,''],['lifted','Lifted',lifted,`${liftedPct}% of reached`,liftedPct,'Demandbase marks an account lifted when its engagement rose after seeing ads. It shows interest, not proof the ads caused it.']].map(([id,label,val,sub,pct,tip])=>`<div role="button" tabindex="0" class="dbo-step" data-dbo-step="${id}" aria-pressed="${id==='all'}" aria-label="Show ${label.toLowerCase()} accounts"><span${tip?` class="dbo-tip" title="${escape(tip)}"`:''}>${label}</span><strong>${val ? whole(val) : '—'}</strong><small>${escape(sub)}</small><i class="dbo-bar"><b style="width:${Math.max(2,Math.min(100,pct))}%"></b></i>${val ? `<button type="button" class="dbo-step-cta" data-dbo-cta="${id}" data-n="${val}">${({all:'Reach their other buyers',clicked:'Retarget these accounts',lifted:'Send to sales'})[id]} →</button>` : ''}</div>`).join('')}
+            ${[['all','Reached',reached,'Saw at least one ad',100,''],['clicked','Clicked',clicked,`${clickedPct}% of reached`,clickedPct,''],['lifted','Lifted',lifted,`${liftedPct}% of reached`,liftedPct,'Demandbase marks an account lifted when its engagement rose after seeing ads. It shows interest, not proof the ads caused it.']].map(([id,label,val,sub,pct,tip])=>`<div role="button" tabindex="0" class="dbo-step" data-dbo-step="${id}" aria-pressed="${id==='all'}" aria-label="Show ${label.toLowerCase()} accounts"><span${tip?` class="dbo-tip" title="${escape(tip)}"`:''}>${label}</span><strong>${val ? whole(val) : '—'}</strong><small>${escape(sub)}</small><i class="dbo-bar"><b style="width:${Math.max(2,Math.min(100,pct))}%"></b></i>${props[id] ? `<p class="dbo-prop" data-dbo-prop="${id}">${escape(props[id][0])}</p><button type="button" class="dbo-step-cta" data-dbo-cta="${id}">${props[id][1]} →</button>` : ''}</div>`).join('')}
           </div>
         </section>
         <div class="dbo-layout">
@@ -185,13 +194,45 @@
       document.addEventListener('mojo:change-log-updated', refreshRail);
       const steps = body.querySelectorAll('[data-dbo-step]');
       acctHost.addEventListener('dba:seg', e => steps.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dboStep === e.detail))));
+      const short = name.replace(/^\d{4}-Q\d-/, '');
+      const ads = window.MojoCampaignAds ? window.MojoCampaignAds(name, {spend, impressions, clicks}) : [];
+      const bestAd = (ads.find(a => a.status === 'Doing best') || ads[0])?.headline || 'Make the handoff the easy part';
+      const altAd = ads.find(a => a.headline !== bestAd)?.headline || 'Every buyer. One flow.';
+      const weekly = n => money(Math.round(spend / 4.4 * n / Math.max(1, reached) / 50) * 50);
+      const changes = {
+        all: n => ({kind: 'Ads', title: `Show a new message to the ${whole(n)} accounts that didn’t click`, from: `“${bestAd}”`, to: `“${altAd}”`, why: 'They’ve seen your ads but haven’t clicked. A different message is the cheapest thing to test.', watch: 'Clicks from these accounts over 2 weeks. Mojo switches back if they drop.', applied: 'New message running for accounts that didn’t click'}),
+        quiet: n => ({kind: 'Budget moves', title: `Stop spending on ${whole(n)} accounts with no response`, from: 'Included', to: 'Excluded from this campaign', why: 'They’ve seen ads for weeks with no clicks or site visits.', watch: `About ${weekly(n)} a week goes to accounts that are responding instead.`, applied: `Excluded ${whole(n)} accounts with no response`})
+      };
+      const propose = (key, n, done) => {
+        const c = changes[key](n);
+        const dlg = document.createElement('dialog'); dlg.className = 'dbp'; dlg.setAttribute('aria-labelledby', 'dbp-t');
+        dlg.innerHTML = `<form method="dialog"><p class="dbp-kicker">Change to this campaign</p><h2 id="dbp-t">${escape(c.title)}</h2>
+          <dl class="dbp-rows"><div><dt>Change</dt><dd>${escape(c.from)} <span aria-hidden="true">→</span><span class="sr-only">to</span> ${escape(c.to)}</dd></div><div><dt>Why</dt><dd>${escape(c.why)}</dd></div><div><dt>Watch</dt><dd>${escape(c.watch)}</dd></div></dl>
+          <p class="dbp-note">You can undo it in What Mojo changed.</p>
+          <div class="dbp-actions"><button value="cancel" class="dbp-btn">Cancel</button><button value="apply" class="dbp-primary">Apply change</button></div></form>`;
+        document.body.append(dlg); dlg.showModal(); dlg.querySelector('.dbp-primary').focus();
+        dlg.addEventListener('close', () => {
+          if (dlg.returnValue === 'apply') {
+            log.unshift({id: `p${Date.now()}`, date: 'Today', week: 'This week', type: c.kind, title: c.applied, from: c.from, to: c.to, why: c.why, undo: true});
+            document.dispatchEvent(new CustomEvent('mojo:change-log-updated', {detail: {name}}));
+            done?.(c);
+          }
+          dlg.remove();
+        });
+      };
+      acctHost.dbaPropose = propose;
+      const plan = key => {
+        const n = whole(key === 'clicked' ? clicked : lifted);
+        const p = key === 'clicked'
+          ? {title: 'Follow up with accounts that clicked', name: `${short} · Follow-up`, goal: 'Turn clicks into demo requests', audience: `${short} · Clicked (${n} accounts)`, creative: 'See it with your data: book a 20-minute demo', channels: ['Demandbase Ads', 'LinkedIn Ads'], budget: followBudget, duration: 21, success: `15 demo requests from these ${n} accounts`, stop: 'CTR under 0.1% after the first week', evidence: `${n} accounts clicked an ad in ${name}. A follow-up with one clear next step gives them somewhere to go.`}
+          : {title: 'Reach the rest of the buying group', name: `${short} · Buying group`, goal: 'Reach buyer roles these accounts haven’t seen yet', audience: `${short} · Lifted (${n} accounts) · roles not reached yet`, creative: 'How finance and security teams evaluate Acme', channels: ['LinkedIn Ads', 'Demandbase Ads'], budget: groupBudget, duration: 28, success: `35 of these ${n} accounts reach a third buyer role`, stop: 'No new roles reached after 2 weeks', evidence: `${n} accounts showed lift in ${name}. When you launch, Mojo also sends them to their Salesforce owners.`};
+        window.MojoOpenCampaignCreator?.({id: 'custom', type: `From ${short}`, ...p});
+      };
       body.querySelectorAll('[data-dbo-cta]').forEach(cta => cta.addEventListener('click', e => {
         e.stopPropagation();
-        const n = whole(Number(cta.dataset.n)), short = name.replace(/^\d{4}-Q\d-/, '');
-        const draft = (title, audience, goal) => window.MojoOpenCampaignCreator?.({id:'custom', type:'From ' + short, title, evidence:`${n} accounts from ${name}.`, name:'', goal, audience, creative:'', channels:['Demandbase Ads','LinkedIn Ads'], budget:'', duration:21, success:'', stop:''});
-        if (cta.dataset.dboCta === 'clicked') draft('Retarget clicked accounts', `${short} · Clicked (${n} accounts)`, 'Bring accounts that clicked back with a next-step offer');
-        else if (cta.dataset.dboCta === 'all') draft('Reach more of the buying group', `${short} · Reached (${n} accounts) · roles not reached yet`, 'Reach buyer roles these accounts haven’t seen yet');
-        else window.MojoOpenChat?.(`Send the ${n} lifted accounts from ${name} to their Salesforce owners, with what each one engaged with.`, true);
+        const key = cta.dataset.dboCta;
+        if (key === 'all') propose('all', noClick, c => { const prop = body.querySelector('[data-dbo-prop="all"]'); prop.textContent = `✓ ${c.applied}`; prop.classList.add('is-done'); cta.remove(); });
+        else plan(key);
       }));
       steps.forEach(b => b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); b.click(); } }));
       steps.forEach(b => b.addEventListener('click', () => { acctHost.dbaSetSeg?.(b.dataset.dboStep); acctHost.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); }));
