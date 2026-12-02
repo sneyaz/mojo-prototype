@@ -79,7 +79,7 @@
   /* 2. Reuse: a new campaign draft with this audience as Who, on its channel. */
   function reuse(campaign) {
     const r = view(rowOf(campaign)); if (!r) return;
-    window.MojoOpenCampaignCreator?.({id:'custom', type:'Reused audience', title:'New campaign', evidence:`Audience from ${r.campaign}: ${r.audience}${r.count ? ` (${r.count})` : ''}.${r.drift?.tone === 'excl' ? ` ${fmt(r.drift.n)} that ${r.drift.what.replace(/^now /, 'are now ')} are left out.` : ''} Fill in the rest, or ask Mojo.`, name:'', goal:'', audience:r.audience, creative:'', channels:[r.channels[r.channels.length - 1]], budget:'', duration:14, success:'', stop:''});
+    window.MojoOpenCampaignCreator?.({back:{label:'Audiences', href:'Strategy.html#audiences'}, id:'custom', type:'Reused audience', title:'New campaign', evidence:`Audience from ${r.campaign}: ${r.audience}${r.count ? ` (${r.count})` : ''}.${r.drift?.tone === 'excl' ? ` ${fmt(r.drift.n)} that ${r.drift.what.replace(/^now /, 'are now ')} are left out.` : ''} Fill in the rest, or ask Mojo.`, name:'', goal:'', audience:r.audience, creative:'', channels:[r.channels[r.channels.length - 1]], budget:'', duration:14, success:'', stop:''});
   }
 
   /* 3. Edit: side panel with the audience and the channel it runs on. */
@@ -132,7 +132,7 @@
       if (e.target.closest('input[name="mpe-apply"]')) { paint(); return; }
       if (e.target.closest('[data-mpe-rename]')) { const t = drawer.querySelector('[data-mpe-title]'), inp = drawer.querySelector('[data-mpe-name]'); t.hidden = true; e.target.closest('[data-mpe-rename]').hidden = true; inp.hidden = false; inp.focus(); inp.select(); return; }
       if (e.target.closest('[data-mpe-view]')) { window.MojoAudiencePanel?.open({name: drawer.querySelector('[data-mpe-name]').value, count: fmt(accounts)}); return; }
-      if (e.target.closest('[data-mpe-use]')) { const name = drawer.querySelector('[data-mpe-name]').value; close(); window.MojoOpenCampaignCreator?.({id:'custom', type:'Edited audience', title:'New campaign', evidence:`Audience from ${r.campaign}: ${name}.`, name:'', goal:'', audience:name, creative:'', channels:[...r.channels, ...adding], budget:'', duration:14, success:'', stop:''}); return; }
+      if (e.target.closest('[data-mpe-use]')) { const name = drawer.querySelector('[data-mpe-name]').value; close(); window.MojoOpenCampaignCreator?.({back:{label:'Audiences', href:'Strategy.html#audiences'}, id:'custom', type:'Edited audience', title:'New campaign', evidence:`Audience from ${r.campaign}: ${name}.`, name:'', goal:'', audience:name, creative:'', channels:[...r.channels, ...adding], budget:'', duration:14, success:'', stop:''}); return; }
       if (e.target.closest('[data-mpe-save]')) {
         const name = drawer.querySelector('[data-mpe-name]').value.trim() || r.audience;
         const dropped = !!drawer.querySelector('[data-mpe-drop]')?.checked, apply = drawer.querySelector('[data-mpe-apply]');

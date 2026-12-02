@@ -121,7 +121,7 @@
       budget: `<div class="mpc-pair">${field('Budget cap', `<span class="mcc-cv-money"><i>$</i><input name="budget" type="number" min="100" step="100" value="${escape(item.budget)}" placeholder="0"></span>`)}${field('Starts', `<input name="start" type="date" value="${escape(item.start || dateDefault)}">`)}</div><div class="mpc-pair">${field('Days', `<input name="duration" type="number" min="1" max="365" value="${escape(item.duration)}">`)}<span></span></div><p class="mcc-cv-sub">Split by platform</p>${perPlatform(item, 'budget', () => 'Budget')}`,
       measure: field('Success looks like', `<textarea name="success" rows="2" placeholder="How will you know this worked?">${escape(item.success)}</textarea>`) + perPlatform(item, 'stop', () => 'Pause or review if')
     };
-    return `<div class="mcc-flow-toolbar"><button type="button" data-mcc="new">← Campaign ideas</button></div>
+    return `<div class="mcc-flow-toolbar">${item.back ? `<button type="button" data-mcc-back="${escape(item.back.href)}">← ${escape(item.back.label)}</button>` : '<button type="button" data-mcc="new">← Campaign ideas</button>'}</div>
       <div class="mcc-draft-head"><span class="mcc-cv-kicker">${escape(item.type || 'Draft')}</span><h2>${escape(item.title)}</h2><p>${escape(item.evidence)}</p></div>
       <form class="mcc-form mcc-cv" novalidate>
         <p class="mpc-sentence mcc-cv-sentence" data-cv-sentence></p>
@@ -192,6 +192,15 @@
     panel.setAttribute('aria-label','Campaign planning with Mojo');
     body.append(panel);
     panel.addEventListener('click', event => {
+      const back = event.target.closest('[data-mcc-back]');
+      if (back) {
+        const href = back.dataset.mccBack, chat = document.getElementById('chatOn');
+        if (chat?.checked) { chat.checked = false; chat.dispatchEvent(new Event('change', {bubbles: true})); }
+        document.body.classList.remove('mojo-chat-full');
+        const url = new URL(href, location.href);
+        if (url.pathname === location.pathname) { location.hash = url.hash; window.dispatchEvent(new HashChangeEvent('hashchange')); } else location.href = href;
+        return;
+      }
       const cvForm = event.target.closest('form.mcc-cv');
       const cvToggle = event.target.closest('[data-cv-toggle]'), cvOpen = event.target.closest('[data-cv-open]');
       if (cvForm && (cvToggle || cvOpen)) { toggleCard(cvForm, (cvToggle || cvOpen).dataset.cvToggle || cvOpen.dataset.cvOpen, cvOpen ? true : undefined); return; }
