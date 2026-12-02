@@ -62,7 +62,7 @@
     if(channel==='Demandbase Ads')return {
       source:'Illustrative Demandbase example · Q4 2026',
       metrics:[['Spend',usd2(TOTALS['Demandbase Ads'].spend)],['Impressions',n0(TOTALS['Demandbase Ads'].impressions)],['Clicks',n0(TOTALS['Demandbase Ads'].clicks)],['CTR',pct(TOTALS['Demandbase Ads'].clicks/TOTALS['Demandbase Ads'].impressions)]],
-      results:`<div class="mrc-outcomes mrc-response"><h3>Account response</h3><dl class="mrc-metrics" style="--mrc-count:5">${[['Targeted accounts','6,400'],['Reached','5,312'],['New on site','867'],['Engaged','1,192'],['Lift','16%','Share of reached accounts whose engagement rose after seeing ads. Shows interest, not proof the ads caused it.']].map(([l,v,t])=>`<div class="mrc-metric"><dt>${esc(l)}${t?` ${info(t)}`:''}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`
+      results:`<div class="mrc-outcomes mrc-response"><h3>Results</h3><dl class="mrc-metrics" style="--mrc-count:5">${[['Targeted accounts','6,400'],['Reached','5,312'],['New on site','867'],['Engaged','1,192'],['Lift','16%','Share of reached accounts whose engagement rose after seeing ads. Shows interest, not proof the ads caused it.']].map(([l,v,t])=>`<div class="mrc-metric"><dt>${esc(l)}${t?` ${info(t)}`:''}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`
     };
     if(channel==='Google Ads'){
       const records=window.MojoCampaignRecords;
