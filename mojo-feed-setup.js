@@ -53,6 +53,12 @@
         <p class="mfd-setup-done" hidden><span aria-hidden="true">✓</span> Setup is done. Mojo is using your initiatives, ICP and rules. <a href="BestPractices.html">Edit in Best Practices</a></p>
         <div class="mfd-setup-cards"></div>`;
       controls.before(box);
+      const dock = document.createElement('div');
+      dock.className = 'mfd-setup-dock';
+      dock.innerHTML = `<div class="mfd-setup-dock-bar" role="region" aria-label="Getting started"><strong>Getting started</strong><span class="mfd-setup-dock-msg">Setup needs review</span><span class="mfd-setup-count"></span><span class="mfd-setup-bar" aria-hidden="true"><i></i></span><button type="button" class="mfd-setup-toggle" data-mfd-setup-review>Review</button></div>`;
+      controls.before(dock);
+      // Dock appears only once the panel has scrolled out of view.
+      new IntersectionObserver(([entry]) => { dock.classList.toggle('is-docked', !entry.isIntersecting && entry.boundingClientRect.top < 0); }).observe(box);
       const label = document.createElement('h2');
       label.className = 'mfd-tasks-heading';
       label.textContent = 'Campaign tasks';
@@ -79,20 +85,37 @@
     });
     const done = cards.filter(isDone).length, total = cards.length, all = total > 0 && done === total;
     hide(box, total === 0);
-    setText(box.querySelector('.mfd-setup-count'), `${done} of ${total} done`);
-    box.querySelector('.mfd-setup-bar i').style.width = total ? `${(done / total) * 100}%` : '0';
+    document.querySelectorAll('.mfd-setup .mfd-setup-count, .mfd-setup-dock .mfd-setup-count').forEach(el => setText(el, `${done} of ${total} done`));
+    document.querySelectorAll('.mfd-setup .mfd-setup-bar i, .mfd-setup-dock .mfd-setup-bar i').forEach(el => { el.style.width = total ? `${(done / total) * 100}%` : '0'; });
+    const dock = document.querySelector('.mfd-setup-dock');
+    if (dock && dock.classList.contains('is-off') !== all) dock.classList.toggle('is-off', all);
+    // Greeting: lead with setup while it's incomplete.
+    const summary = document.querySelector('.mfd-greeting-summary');
+    let note = summary?.querySelector('.mfd-greet-setup');
+    if (summary && !all && !note) { summary.insertAdjacentHTML('afterbegin', '<button type="button" class="mfd-greet-setup" data-mfd-setup-review>Setup needs review.</button> '); }
+    if (note && all) { note.nextSibling?.nodeType === 3 && note.nextSibling.remove(); note.remove(); }
     const pref = collapsedPref();
     const collapsed = pref ? pref === '1' : all;
     box.classList.toggle('is-collapsed', collapsed);
     box.classList.toggle('is-complete', all);
     hide(box.querySelector('.mfd-setup-done'), !(all && collapsed));
     const toggle = box.querySelector('[data-mfd-setup-toggle]');
-    setText(toggle, collapsed ? 'Show' : 'Hide');
+    setText(toggle, collapsed ? (all ? 'Show' : 'Review') : 'Hide');
     toggle.setAttribute('aria-expanded', String(!collapsed));
     busy = false;
   }
 
   document.addEventListener('click', e => {
+    const rv = e.target.closest('[data-mfd-setup-review]');
+    if (rv) {
+      try { sessionStorage.setItem(COLLAPSE_KEY, '0'); } catch (err) {}
+      sync();
+      const box = document.querySelector('.mfd-setup');
+      const firstOpen = box?.querySelector('.mfd-setup-item:not(.is-done)');
+      if (firstOpen && !open.size) { open.add(firstOpen.dataset.key); sync(); }
+      box?.scrollIntoView({block: 'start', behavior: 'smooth'});
+      return;
+    }
     const r = e.target.closest('[data-mfd-setup-row]');
     if (r) { const key = r.closest('.mfd-setup-item').dataset.key; open.has(key) ? open.delete(key) : open.add(key); sync(); return; }
     const t = e.target.closest('[data-mfd-setup-toggle]');
