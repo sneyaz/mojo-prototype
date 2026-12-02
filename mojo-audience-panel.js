@@ -56,7 +56,7 @@ window.MojoAudiencePanel = (() => {
         <header class="map-head"><span class="map-kicker">Audience</span><button type="button" class="map-x" data-map-close aria-label="Close">×</button></header>
         <div class="map-body">
           <div><h2 id="map-title">${esc(spec.name)}</h2>${total ? `<p class="map-count"><b>${esc(total)}</b> accounts${spec.note ? ` · ${esc(spec.note)}` : ''}<span class="map-info" tabindex="0" role="note" aria-label="${esc(spec.excl || 'Customers, open opportunities, competitors and do-not-contact accounts are always left out.')}" data-tip="${esc(spec.excl || 'Customers, open opportunities, competitors and do-not-contact accounts are always left out.')}">i</span></p>` : ''}${spec.why ? `<p class="map-why">${esc(spec.why)}</p>` : ''}</div>
-          <section class="map-sample"><div class="map-sample-head"><h3>Accounts</h3></div><div class="map-seg" data-map-seg hidden><label class="map-split-by"><span>Split by</span><select data-map-split-select>${Object.entries(SPLITS).filter(([k]) => !(k === 'stage' && spec.criteria?.some(c => /stage/i.test(c[0])))).map(([k, [label]]) => `<option value="${k}">${esc(label)}</option>`).join('')}</select></label><div data-map-split-body></div></div><ul class="map-accts" data-map-list></ul><nav class="map-pager" data-map-pager aria-label="Account pages"></nav></section>
+          <section class="map-sample"><div class="map-sample-head"><h3>Accounts</h3><button type="button" class="map-split-link" data-map-seg-toggle>Edit</button></div><div class="map-seg" data-map-seg hidden><label class="map-split-by"><span>Split by</span><select data-map-split-select>${Object.entries(SPLITS).filter(([k]) => !(k === 'stage' && spec.criteria?.some(c => /stage/i.test(c[0])))).map(([k, [label]]) => `<option value="${k}">${esc(label)}</option>`).join('')}</select></label><div data-map-split-body></div></div><ul class="map-accts" data-map-list></ul><nav class="map-pager" data-map-pager aria-label="Account pages"></nav></section>
         </div>
         <footer class="map-foot" data-map-foot></footer>
       </aside>`;
@@ -109,7 +109,7 @@ window.MojoAudiencePanel = (() => {
       if (e.target.closest('[data-map-ask]')) { close(); window.MojoOpenChat?.(`Adjust the audience “${spec.name}”`, true); return; }
       if (e.target.closest('[data-map-seg-toggle]')) {
         const box = panel.querySelector('[data-map-seg]'), btn = e.target.closest('[data-map-seg-toggle]');
-        box.hidden = !box.hidden; btn.textContent = box.hidden ? 'Split' : 'Done';
+        box.hidden = !box.hidden; btn.textContent = box.hidden ? 'Edit' : 'Done';
         seg.split = box.hidden ? null : panel.querySelector('[data-map-split-select]').value; seg.picked.clear(); seg.saved = null; seg.saving = false;
         seg.page = 1; drawSplit(); drawFoot(); drawList(); const cnt = panel.querySelector('.map-count b'); if (cnt) cnt.textContent = total; return;
       }
