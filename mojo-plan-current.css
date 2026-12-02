@@ -358,3 +358,10 @@ html body .mpa-list-title { margin: 0 0 2px !important; color: #262626; font: 40
 .mpa-toast.is-out { opacity: 0; }
 .mpa-toast a { color: #d9c9f2; font-weight: 500; }
 .mpa-sync { white-space: normal !important; max-width: 140px; } html body .mpa-table-v6:not(#t) th:nth-child(3), html body .mpa-table-v6:not(#t) td:nth-child(3) { width: 140px !important; max-width: 140px; }
+/* Pending channel: faded logo with a pulsing dot; details on hover */
+.mpa-ch-pending { position: relative; display: inline-flex; cursor: help; outline: none; }
+.mpa-ch-pending img { opacity: .35; filter: grayscale(1); }
+.mpa-ch-pending::before { content: ''; position: absolute; right: -2px; top: -2px; width: 7px; height: 7px; border: 1.5px solid #fff; border-radius: 50%; background: #d08a2a; animation: mpa-blink 1.2s ease-in-out infinite; }
+.mpa-ch-pending::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 20; padding: 6px 9px; border-radius: 7px; background: #262626; color: #fff; font: 400 12px/1.3 Inter, Arial, sans-serif; white-space: nowrap; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .12s; }
+.mpa-ch-pending:hover::after, .mpa-ch-pending:focus-visible::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .mpa-ch-pending::before { animation: none; } }
