@@ -278,3 +278,5 @@ html body .mbj-root .mbj-batch + .mbj-switch { margin-top: 18px; }
 /* Launch buttons: Lucide rocket */
 html body [data-review-launch] { display: inline-flex !important; align-items: center; gap: 8px; }
 html body [data-review-launch] .mbj-rocket { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html body .mg-campaign-open { color: inherit; text-decoration: none; }
+html body .mg-campaign-open:hover strong, html body .mg-campaign-open:focus-visible strong { color: #5b3fa0; text-decoration: underline; text-underline-offset: 3px; }
