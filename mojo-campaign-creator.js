@@ -142,11 +142,11 @@
       budget: `<div class="mpc-pair">${field('Budget cap', `<span class="mcc-cv-money"><i>$</i><input name="budget" type="number" min="100" step="100" value="${escape(item.budget)}" placeholder="0"></span>`)}${field('Starts', `<input name="start" type="date" value="${escape(item.start || dateDefault)}">`)}</div><div class="mpc-pair">${field('Days', `<input name="duration" type="number" min="1" max="365" value="${escape(item.duration)}">`)}<span></span></div><p class="mcc-cv-sub">Split by platform</p>${perPlatform(item, 'budget', () => 'Budget')}`,
       measure: field('Success looks like', `<textarea name="success" rows="2" placeholder="How will you know this worked?">${escape(item.success)}</textarea>`) + perPlatform(item, 'stop', () => 'Pause or review if')
     };
-    return `<div class="mcc-flow-toolbar">${item.back ? `<button type="button" data-mcc-back="${escape(item.back.href)}">← ${escape(item.back.label)}</button>` : '<button type="button" data-mcc="new">← Campaign ideas</button>'}</div>
+    return `<div class="mcc-flow-toolbar"><nav class="mcc-crumbs" aria-label="Breadcrumb">${item.back ? `<button type="button" data-mcc-back="${escape(item.back.href)}">${escape(item.back.label)}</button>` : '<button type="button" data-mcc="new">Campaign ideas</button>'}<span aria-hidden="true">/</span><span aria-current="page">${escape(item.title || 'New campaign')}</span></nav></div>
       <div class="mcc-draft-head"><span class="mcc-cv-kicker">${escape(item.type || 'Draft')}</span><h2>${escape(item.title)}</h2><p>${escape(item.evidence)}</p></div>
       <form class="mcc-form mcc-cv" novalidate>
         <p class="mpc-sentence mcc-cv-sentence" data-cv-sentence></p>
-        <p class="mpc-section">Plan</p>
+        <p class="mpc-section">Campaign setup</p>
         <div class="mpc-cards">${cardKeys.map(([k, title]) => `<section class="mpc-card" data-cv-card="${k}"><header><span class="mpc-check" data-cv-check="${k}">✓</span><div><h4>${title}</h4><div class="mpc-sum" data-cv-sum="${k}"></div></div><button type="button" class="mpc-edit" data-cv-toggle="${k}">Edit</button></header><div class="mpc-form mcc-cv-fields" data-cv-fields="${k}" hidden>${fields[k]}</div></section>`).join('')}</div>
         <div class="mcc-form-footer mcc-cv-foot"><output class="mcc-validation" role="status"></output><button type="button" class="mcc-cv-ghost mcc-cv-chat" data-mcc="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z"/></svg>Chat with Mojo</button><button type="submit" class="mcc-cv-ghost" data-mcc-then="canvas">Save and open in Build</button><button type="submit" class="mcc-save">Save campaign draft</button></div>
       </form>`;
@@ -358,7 +358,7 @@
     document.querySelector('.app')?.classList.add('mcc-planning');
     document.querySelector('.app')?.classList.remove('mcc-planning-split');
     const title = document.querySelector('.wtitle');
-    if (title && !prefill) { title.dataset.mccOriginal ||= title.textContent; title.textContent = 'Campaign plan development'; }
+    if (title && !prefill && !isCanvasMode()) { title.dataset.mccOriginal ||= title.textContent; title.textContent = 'Campaign plan development'; }
     render(); if (prefill === 'custom-brief') panel.querySelector('.mcc-brief-link')?.click(); panel.closest('.canvaspane')?.scrollTo?.({top: 0}); window.scrollTo({top: 0});
   };
 })();
