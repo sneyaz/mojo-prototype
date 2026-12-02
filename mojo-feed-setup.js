@@ -8,6 +8,29 @@
     ? !!card.querySelector('.mic-confirmation:not([hidden])')
     : card.classList.contains('seq-saved-receipt-card');
   const order = card => card.matches('.mojo-initiative-check') ? 0 : 1 + Number((card.dataset.seqCard || 'teach-9').slice(6));
+  const keyOf = card => card.matches('.mojo-initiative-check') ? 'initiatives' : card.dataset.seqCard;
+  const ROWS = {
+    initiatives: ['Confirm your initiatives', 'Mojo grouped your campaigns into 4 initiatives.'],
+    'teach-0': ['Pick your ICP', 'Mojo found 2 possible ICPs in your target account lists.'],
+    'teach-1': ['Set when Mojo asks about budget moves', 'Choose which changes need your team’s approval.'],
+    'teach-2': ['Campaign naming rule', 'Campaign names include their end date.']
+  };
+  const open = new Set();
+  const itemFor = (list, card) => {
+    const key = keyOf(card);
+    let item = list.querySelector(`.mfd-setup-item[data-key="${key}"]`);
+    if (!item) {
+      item = document.createElement('div');
+      item.className = 'mfd-setup-item';
+      item.dataset.key = key;
+      const [title, sub] = ROWS[key] || [card.querySelector('h2')?.textContent || 'Setup', ''];
+      item.innerHTML = `<button type="button" class="mfd-setup-row" data-mfd-setup-row aria-expanded="false"><span class="mfd-setup-check" aria-hidden="true"></span><span class="mfd-setup-text"><strong>${title}</strong><small>${sub}</small></span><span class="mfd-setup-cta"></span><svg class="mfd-setup-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="mfd-setup-body"></div>`;
+      list.append(item);
+    }
+    const body = item.querySelector('.mfd-setup-body');
+    if (card.parentElement !== body) { body.replaceChildren(card); }
+    return item;
+  };
   const collapsedPref = () => { try { return sessionStorage.getItem(COLLAPSE_KEY); } catch (e) { return null; } };
 
   const hide = (el, v) => { if (el.hidden !== v) el.hidden = v; };
@@ -24,7 +47,7 @@
       box.className = 'mfd-setup';
       box.setAttribute('aria-label', 'Getting started');
       box.innerHTML = `<header class="mfd-setup-head">
-          <div><h2>Getting started</h2><p>Confirm what Mojo learned about Acme. You only do these once, and Mojo uses them across Campaigns, Audiences and AEO.</p></div>
+          <div><h2>Getting started</h2><p>Confirm what Mojo learned about Acme. You only do these once.</p></div>
           <div class="mfd-setup-progress"><span class="mfd-setup-count"></span><span class="mfd-setup-bar" aria-hidden="true"><i></i></span><button type="button" class="mfd-setup-toggle" data-mfd-setup-toggle aria-expanded="true">Hide</button></div>
         </header>
         <p class="mfd-setup-done" hidden><span aria-hidden="true">✓</span> Setup is done. Mojo is using your initiatives, ICP and rules. <a href="BestPractices.html">Edit in Best Practices</a></p>
@@ -39,16 +62,20 @@
     // New or re-rendered setup cards land in the task stream; move them here, replacing older copies.
     section.querySelectorAll(`:scope > :is(${SETUP})`).forEach(card => {
       const id = card.dataset.seqCard;
-      if (id) list.querySelector(`[data-seq-card="${id}"]`)?.remove();
       card.classList.remove('mfd-filtered-out');
-      list.append(card);
+      itemFor(list, card);
     });
-    const cards = [...list.children].filter(c => c.matches(SETUP)).sort((a, b) => order(a) - order(b));
-    cards.forEach((card, i) => {
-      if (list.children[i] !== card) list.insertBefore(card, list.children[i] || null);
+    const items = [...list.querySelectorAll(':scope > .mfd-setup-item')].filter(item => item.querySelector(SETUP));
+    const cards = items.map(item => item.querySelector(SETUP));
+    items.sort((a, b) => order(a.querySelector(SETUP)) - order(b.querySelector(SETUP))).forEach((item, i) => {
+      if (list.children[i] !== item) list.insertBefore(item, list.children[i] || null);
+      const card = item.querySelector(SETUP), d = isDone(card), isOpen = open.has(item.dataset.key);
       if (!card.classList.contains('mfd-setup-card')) card.classList.add('mfd-setup-card');
-      const tag = card.querySelector('.mic-tag, .mfc-area-tag');
-      if (tag && tag.textContent !== 'Setup') { tag.textContent = 'Setup'; if (tag.tagName === 'A') tag.href = 'BestPractices.html'; }
+      if (item.classList.contains('is-done') !== d) item.classList.toggle('is-done', d);
+      if (item.classList.contains('is-open') !== isOpen) item.classList.toggle('is-open', isOpen);
+      const row = item.querySelector('.mfd-setup-row');
+      if (row.getAttribute('aria-expanded') !== String(isOpen)) row.setAttribute('aria-expanded', String(isOpen));
+      setText(item.querySelector('.mfd-setup-cta'), isOpen ? '' : d ? 'Saved' : 'Review');
     });
     const done = cards.filter(isDone).length, total = cards.length, all = total > 0 && done === total;
     hide(box, total === 0);
@@ -66,6 +93,8 @@
   }
 
   document.addEventListener('click', e => {
+    const r = e.target.closest('[data-mfd-setup-row]');
+    if (r) { const key = r.closest('.mfd-setup-item').dataset.key; open.has(key) ? open.delete(key) : open.add(key); sync(); return; }
     const t = e.target.closest('[data-mfd-setup-toggle]');
     if (!t) return;
     const box = t.closest('.mfd-setup');
