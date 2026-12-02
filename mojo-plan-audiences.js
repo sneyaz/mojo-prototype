@@ -61,7 +61,7 @@
             <td class="num">${n ? `<button type="button" class="mpa-count-link" data-mpa-accounts="${esc(r.campaign)}" aria-label="View ${esc(r.count)} accounts in ${esc(r.audience)}">${esc(r.count)}</button>` : `<small>${esc(r.unit || '')}</small>`}</td>
             <td><span class="mpa-chs">${r.channels.map(logo).join('')}${matchState(r).filter(m => !m.ready).map(m => `<span class="mpa-ch-pending" tabindex="0" role="img" aria-label="${esc(m.ch)}: matching, ready in about a day" data-tip="${esc(m.ch.replace(' Ads', ''))} is matching. Ready in about a day.">${logo(m.ch).replace(/ title="[^"]*"/, '')}</span>`).join('')}</span></td>
             <td>${r.did ? `<span class="mpa-did" title="${esc(r.did[2])}"><b>${esc(r.did[0])}</b> ${esc(r.did[1])}</span>` : '—'}</td>
-            <td><div class="mpa-row-actions"><button type="button" class="mpa-btn mpa-use" data-mpa-reuse="${esc(r.campaign)}">Use in campaign</button><button type="button" class="mpa-link" data-mpa-edit="${esc(r.campaign)}">Edit or add channel</button></div></td></tr>`;
+            <td><div class="mpa-row-actions"><button type="button" class="mpa-btn mpa-use" data-mpa-reuse="${esc(r.campaign)}">Use in new campaign</button><button type="button" class="mpa-link" data-mpa-edit="${esc(r.campaign)}">Edit or add channel</button></div></td></tr>`;
         }).join('')}</tbody></table></div>
       </section>`;
   }
