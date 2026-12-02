@@ -1,68 +1,148 @@
-/* Plan › Audiences: build an audience for a campaign, or reuse one from a current or previous campaign. */
+/* Plan › Audiences — campaign-centric (not a second Audiences app):
+   1. Create a new audience (chat asks which channel first)
+   2. Reuse an audience from a past campaign
+   3. Edit a current or past campaign audience, including taking it to another channel */
 (() => {
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const CHANNELS = ['Demandbase Ads', 'LinkedIn Ads', 'Google Ads'];
   const LOGO = {'Demandbase Ads':'assets/demandbase.png','Google Ads':'assets/google-ads.svg','LinkedIn Ads':'assets/linkedin.png'};
   const logo = ch => `<img src="${LOGO[ch]}" alt="${esc(ch)}" title="${esc(ch)}">`;
-  /* Sample data. In the product these come from connected campaigns and account data. */
-  const DATA = {
-    current: {
-      recs: [
-        {key:'buying_group', tag:'Buyer gap', chs:['Demandbase Ads'], from:['2026-Q4-ENT-TAL-NA-ABX','2026-Q4-EMEA-TAL-ABX'], why:'Engaged with this quarter’s ads, but only one buyer role has seen you.'},
-        {key:'buying_group_owner', tag:'Evaluating now', chs:['LinkedIn Ads'], from:['Q4 Enterprise Pipeline'], why:'Evaluating now, with finance or security still missing.'},
-        {key:'capture_search', tag:'Searching now', chs:['Google Ads'], from:['Q4 Pipeline Search'], why:'Searching comparisons now. Retarget them on Demandbase.'}
-      ],
-      rows: [
-        {campaign:'2026-Q4-ENT-TAL-NA-ABX', ch:'Demandbase Ads', audience:'Enterprise target accounts · NA', count:'1,240', status:'Live'},
-        {campaign:'2026-Q4-EMEA-TAL-ABX', ch:'Demandbase Ads', audience:'EMEA target accounts', count:'860', status:'Live'},
-        {campaign:'2026-Q4-MFG-TAL-NA-ABX', ch:'Demandbase Ads', audience:'Manufacturing target accounts · NA', count:'640', status:'Live'},
-        {campaign:'2026-Q4-Customer-TryIt-NA', ch:'Demandbase Ads', audience:'Customers trying new features', count:'612', status:'Live'},
-        {campaign:'Q4 Enterprise Pipeline', ch:'LinkedIn Ads', audience:'Enterprise finance and IT leaders', count:'412', unit:'companies', status:'Live'},
-        {campaign:'Q4 Pipeline Search', ch:'Google Ads', audience:'Comparison and pricing searches', count:'—', unit:'keyword-based', status:'Live'}
-      ]
-    },
-    previous: {
-      recs: [
-        {key:'regional', tag:'10× return', chs:['LinkedIn Ads'], from:['EMEA evaluation','Manufacturing buyers'], why:'Both cohorts returned about 10× pipeline per dollar. Worth repeating together.'},
-        {key:'regional_mfg', tag:'Still evaluating', chs:['LinkedIn Ads'], from:['Manufacturing buyers'], why:'Still in Evaluation after the campaign ended.'},
-        {key:'customer_growth_cross_sell', tag:'Expansion signal', chs:['Demandbase Ads'], from:['Enterprise ABX'], why:'Customers where a second team started researching.'}
-      ],
-      rows: [
-        {campaign:'Enterprise ABX', ch:'Demandbase Ads', audience:'Enterprise evaluation accounts', count:'980', status:'Ended Nov 15'},
-        {campaign:'EMEA evaluation', ch:'LinkedIn Ads', audience:'EMEA evaluation accounts', count:'312', status:'Ended Nov 8'},
-        {campaign:'Manufacturing buyers', ch:'LinkedIn Ads', audience:'Manufacturing evaluation accounts', count:'208', status:'Ended Oct 31'}
-      ]
-    }
-  };
-  let when = 'current';
-  const preset = key => window.MojoAudiencePanel?.presets?.[key] || {name:key};
-  const useInCampaign = (name, count) => window.MojoOpenCampaignCreator?.({id:'custom', type:'From Audiences', title:'New campaign', evidence:`Audience: ${name}${count ? ` (${count} accounts)` : ''}. Fill in the rest, or ask Mojo.`, name:'', goal:'', audience:name, creative:'', channels:['Demandbase Ads'], budget:'', duration:14, success:'', stop:''});
   const num = v => Number(String(v).replace(/[^0-9]/g, '')) || 0;
-  const roles = p => p.have ? `<div class="mpa-roles" aria-label="Buyer roles">${p.have.map(r => `<span class="is-have" title="${esc(r)} reached">${esc(r)}</span>`).join('')}${p.focus.map(r => `<span class="is-gap" title="${esc(r)} not reached yet">${esc(r)}</span>`).join('')}</div>` : `<div class="mpa-roles"><span class="is-crit">${esc(p.criteria?.[0]?.[1] || '')}</span></div>`;
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+
+  /* Sample data. In the product these come from connected campaigns and account data. */
+  const ROWS = {
+    current: [
+      {campaign:'2026-Q4-ENT-TAL-NA-ABX', ch:'Demandbase Ads', audience:'Enterprise target accounts · NA', count:'1,240', status:'Live'},
+      {campaign:'2026-Q4-EMEA-TAL-ABX', ch:'Demandbase Ads', audience:'EMEA target accounts', count:'860', status:'Live'},
+      {campaign:'2026-Q4-MFG-TAL-NA-ABX', ch:'Demandbase Ads', audience:'Manufacturing target accounts · NA', count:'640', status:'Live'},
+      {campaign:'2026-Q4-Customer-TryIt-NA', ch:'Demandbase Ads', audience:'Customers trying new features', count:'612', status:'Live'},
+      {campaign:'Q4 Enterprise Pipeline', ch:'LinkedIn Ads', audience:'Enterprise finance and IT leaders', count:'412', status:'Live'},
+      {campaign:'Q4 Pipeline Search', ch:'Google Ads', audience:'Comparison and pricing searches', count:'', unit:'Keyword-based', status:'Live'}
+    ],
+    previous: [
+      {campaign:'Enterprise ABX', ch:'Demandbase Ads', audience:'Enterprise evaluation accounts', count:'980', status:'Ended Nov 15'},
+      {campaign:'EMEA evaluation', ch:'LinkedIn Ads', audience:'EMEA evaluation accounts', count:'312', status:'Ended Nov 8'},
+      {campaign:'Manufacturing buyers', ch:'LinkedIn Ads', audience:'Manufacturing evaluation accounts', count:'208', status:'Ended Oct 31'}
+    ]
+  };
+  const KEY = 'mojo-plan-audience-edits-v1';
+  let edits = {}; try { edits = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  const saveEdits = () => { try { localStorage.setItem(KEY, JSON.stringify(edits)); } catch {} };
+  const rowOf = campaign => [...ROWS.current, ...ROWS.previous].find(r => r.campaign === campaign);
+  const view = r => ({...r, ...(edits[r.campaign] || {}), channels: edits[r.campaign]?.channels || [r.ch]});
+  let when = 'current';
+
+  /* How an account audience carries to each channel (match behaviour is real; the numbers are sample estimates). */
+  const fit = (ch, accounts) => {
+    if (!accounts) return {size:'Keyword-based', how:'Built from search terms, not an account list. Pick accounts first to take it to another channel.', ok:false};
+    if (ch === 'Demandbase Ads') return {size:`${fmt(accounts)} accounts`, how:'Matched by account. Everyone on the list is eligible.', ok:true};
+    if (ch === 'LinkedIn Ads') { const n = accounts * .78; return {size:`About ${fmt(n)} companies`, how:'LinkedIn matches company names, usually 70–85%. Needs at least 300.', ok:n >= 300}; }
+    const n = accounts * 3; return {size:`About ${fmt(n)} contacts`, how:'Google reaches people at these accounts through Customer Match. Needs 1,000+ contacts and Customer Match access.', ok:n >= 1000};
+  };
+
   function render(host) {
     if (!host) return;
-    const d = DATA[when], max = Math.max(...d.rows.map(r => num(r.count)));
-    host.innerHTML = `<div class="mpa-head"><div><h1>Audiences</h1><p>Build one for a campaign, or reuse one you’ve run.</p></div>
-        <button type="button" class="mpa-link mpa-create" data-mpa-create>+ Create new audience</button></div>
-      <p class="mpa-from">Showing audiences from <span class="mpa-pick"><button type="button" class="mpa-pick-trigger" aria-haspopup="listbox" aria-expanded="false">${when === 'current' ? 'current campaigns' : 'previous campaigns'}</button><span class="mpa-pick-menu" role="listbox" aria-label="Show audiences from" hidden>${[['current','Current campaigns'],['previous','Previous campaigns']].map(([k, l]) => `<button type="button" role="option" data-mpa-when="${k}" aria-selected="${when === k}">${l}</button>`).join('')}</span></span></p>
-      <section class="mpa-section" id="mpa-recs" aria-labelledby="mpa-recs-h"><h2 id="mpa-recs-h"><span class="mpa-spark" aria-hidden="true">✦</span> Recommended by Mojo</h2>
-        <ul class="mpa-recs">${d.recs.map(r => { const p = preset(r.key); return `<li class="mpa-rec" title="${esc(r.why)}">
-          <div class="mpa-rec-top"><span class="mpa-tag">${esc(r.tag)}</span><span class="mpa-src" title="From ${esc(r.from.join(' and '))}">${r.chs.map(logo).join('')}${r.from.length > 1 ? `${r.from.length} campaigns` : esc(r.from[0])}</span></div>
-          <b class="mpa-big">${esc(p.count || '')}</b><strong>${esc(p.name)}</strong>
-          ${roles(p)}
-          <div class="mpa-actions"><button type="button" class="mpa-link is-quiet" data-audience-open="${esc(r.key)}">View accounts</button><button type="button" class="mpa-link" data-mpa-use="${esc(p.name)}" data-mpa-count="${esc(p.count || '')}">Use in campaign →</button></div></li>`; }).join('')}</ul>
-      </section>
-      <section class="mpa-section" aria-labelledby="mpa-by-h"><h2 id="mpa-by-h">By campaign</h2>
-        <div class="mpa-table-wrap"><table class="mpa-table"><thead><tr><th>Campaign</th><th>Audience</th><th>Accounts</th><th></th></tr></thead><tbody>${d.rows.map(r => `<tr><td><span class="mpa-camp">${logo(r.ch)}<span>${when === 'current' ? `<a class="mpa-camp-link" href="Portfolio.html#campaign=${encodeURIComponent(r.campaign)}&tab=overview">${esc(r.campaign)}</a>` : `<button type="button" class="mpa-camp-link" data-mpa-ended="${esc(r.campaign)}" title="Ask Mojo how this campaign did">${esc(r.campaign)}</button>`}<small class="${/Live/.test(r.status) ? 'is-live' : ''}">${esc(r.status)}</small></span></span></td><td>${esc(r.audience)}</td><td class="mpa-size">${num(r.count) ? `<span class="mpa-bar"><i style="width:${Math.max(6, Math.round(num(r.count) / max * 100))}%"></i></span><span>${esc(r.count)}${r.unit ? ` <small>${esc(r.unit)}</small>` : ''}</span>` : `<small>${esc(r.unit || '')}</small>`}</td><td><div class="mpa-row-actions">${num(r.count) ? `<button type="button" class="mpa-link" data-audience-open='${esc(JSON.stringify({name:r.audience, count:r.count}))}'>View</button>` : ''}<button type="button" class="mpa-link" data-mpa-use="${esc(r.audience)}" data-mpa-count="${esc(num(r.count) ? r.count : '')}">Reuse</button></div></td></tr>`).join('')}</tbody></table></div>
+    const rows = ROWS[when].map(view), max = Math.max(...rows.map(r => num(r.count)), 1);
+    host.innerHTML = `<div class="mpa-head"><h1>Audiences</h1><p>Every audience here comes from a campaign. Start one, reuse one that ran, or take one to another channel.</p></div>
+      <div class="mpa-jobs">
+        <button type="button" class="mpa-job" data-mpa-create><span class="mpa-job-icon" aria-hidden="true">+</span><span><strong>Create new</strong><small>Mojo asks which channel, then builds it with you in chat.</small></span></button>
+        <button type="button" class="mpa-job" data-mpa-jump="previous"><span class="mpa-job-icon" aria-hidden="true">↻</span><span><strong>Reuse from a past campaign</strong><small>Start a new campaign with an audience that already ran.</small></span></button>
+        <button type="button" class="mpa-job" data-mpa-jump="current"><span class="mpa-job-icon" aria-hidden="true">⇄</span><span><strong>Edit or change channel</strong><small>Adjust a campaign’s audience, or take it to LinkedIn, Google or Demandbase.</small></span></button>
+      </div>
+      <section class="mpa-section" id="mpa-list" aria-labelledby="mpa-list-h">
+        <div class="mpa-list-head"><h2 id="mpa-list-h">Campaign audiences</h2>
+          <p class="mpa-from">From <span class="mpa-pick"><button type="button" class="mpa-pick-trigger" aria-haspopup="listbox" aria-expanded="false">${when === 'current' ? 'current campaigns' : 'previous campaigns'}</button><span class="mpa-pick-menu" role="listbox" aria-label="Show audiences from" hidden>${[['current','Current campaigns'],['previous','Previous campaigns']].map(([k, l]) => `<button type="button" role="option" data-mpa-when="${k}" aria-selected="${when === k}">${l}</button>`).join('')}</span></span></p></div>
+        <div class="mpa-table-wrap"><table class="mpa-table"><thead><tr><th>Campaign</th><th>Audience</th><th>Channels</th><th>Size</th><th></th></tr></thead><tbody>${rows.map(r => {
+          const n = num(r.count);
+          return `<tr${edits[r.campaign]?.justSaved ? ' class="is-saved"' : ''}><td><span class="mpa-camp"><span>${when === 'current' ? `<a class="mpa-camp-link" href="Portfolio.html#campaign=${encodeURIComponent(r.campaign)}&tab=overview">${esc(r.campaign)}</a>` : `<button type="button" class="mpa-camp-link" data-mpa-ended="${esc(r.campaign)}" title="Ask Mojo how this campaign did">${esc(r.campaign)}</button>`}<small class="${/Live/.test(r.status) ? 'is-live' : ''}">${esc(r.status)}</small></span></span></td>
+            <td>${esc(r.audience)}</td>
+            <td><span class="mpa-chs">${r.channels.map(logo).join('')}</span></td>
+            <td class="mpa-size">${n ? `<span class="mpa-bar"><i style="width:${Math.max(6, Math.round(n / max * 100))}%"></i></span><span>${esc(r.count)}</span>` : `<small>${esc(r.unit || '')}</small>`}</td>
+            <td><div class="mpa-row-actions"><button type="button" class="mpa-link" data-mpa-edit="${esc(r.campaign)}">Edit</button><button type="button" class="mpa-link" data-mpa-reuse="${esc(r.campaign)}">Reuse</button></div></td></tr>`;
+        }).join('')}</tbody></table></div>
       </section>`;
   }
+
+  /* 1. Create new: open chat, and Mojo's first question is the channel. */
+  function askChannel() {
+    window.MojoOpenChat?.('', false);
+    const body = document.querySelector('.chatpane .chatbody'); if (!body) return;
+    body.querySelector('.mpa-ask')?.remove();
+    const b = document.createElement('section'); b.className = 'mso-chat-flow mpa-ask';
+    b.innerHTML = `<div class="mso-chat-message"><p>Which channel is this audience for?</p><div class="mpa-ask-chips">${CHANNELS.map(ch => `<button type="button" data-mpa-ask-ch="${esc(ch)}">${logo(ch)}${esc(ch.replace(' Ads', ''))}</button>`).join('')}</div><p class="mpa-ask-note">Each one matches accounts differently, so I’ll build it to fit.</p></div>`;
+    body.append(b); b.scrollIntoView({block:'end'});
+  }
+
+  /* 2. Reuse: a new campaign draft with this audience as Who, on its channel. */
+  function reuse(campaign) {
+    const r = view(rowOf(campaign)); if (!r) return;
+    window.MojoOpenCampaignCreator?.({id:'custom', type:'Reused audience', title:'New campaign', evidence:`Audience from ${r.campaign}: ${r.audience}${r.count ? ` (${r.count})` : ''}. Fill in the rest, or ask Mojo.`, name:'', goal:'', audience:r.audience, creative:'', channels:[r.channels[r.channels.length - 1]], budget:'', duration:14, success:'', stop:''});
+  }
+
+  /* 3. Edit: side panel with the audience and the channel it runs on. */
+  let drawer;
+  function openEdit(campaign) {
+    const base = rowOf(campaign); if (!base) return;
+    const r = view(base), accounts = num(base.count);
+    let pick = r.channels[r.channels.length - 1];
+    drawer?.remove();
+    drawer = document.createElement('div'); drawer.className = 'mpe-scrim';
+    drawer.innerHTML = `<aside class="mpe" role="dialog" aria-modal="true" aria-labelledby="mpe-t">
+      <header class="mpe-head"><span>Edit audience</span><button type="button" class="mpe-x" data-mpe-close aria-label="Close">×</button></header>
+      <div class="mpe-body">
+        <label class="mpe-field"><span>Name</span><input id="mpe-t" data-mpe-name value="${esc(r.audience)}"></label>
+        <p class="mpe-from">From ${esc(r.campaign)} · ${esc(r.status)}</p>
+        <div class="mpe-field"><span>Run it on</span><div class="mrm-switch mpe-chs" role="group" aria-label="Channel">${CHANNELS.map(ch => `<button type="button" data-mpe-ch="${esc(ch)}" aria-pressed="${ch === pick}">${logo(ch)}${esc(ch.replace(' Ads', ''))}</button>`).join('')}</div></div>
+        <div class="mpe-fit" data-mpe-fit></div>
+        <button type="button" class="mpa-link" data-mpe-view>View accounts</button>
+      </div>
+      <footer class="mpe-foot"><button type="button" class="mpa-link" data-mpe-use>Use in new campaign</button><span></span><button type="button" class="mpe-btn" data-mpe-close>Cancel</button><button type="button" class="mpe-primary" data-mpe-save>Save</button></footer>
+    </aside>`;
+    document.body.append(drawer);
+    const paint = () => {
+      const f = fit(pick, accounts), moving = !r.channels.includes(pick);
+      drawer.querySelector('[data-mpe-fit]').innerHTML = `<div class="mpe-fit-top">${logo(pick)}<strong>${esc(f.size)}</strong>${f.ok ? '' : '<span class="mpe-warn">Too small to run</span>'}</div><p>${esc(f.how)}</p>${moving ? `<p class="mpe-move">Saving adds ${esc(pick.replace(' Ads', ''))} to this audience. ${esc(r.channels.map(c => c.replace(' Ads', '')).join(' and '))} keeps running as is.</p>` : ''}`;
+      drawer.querySelectorAll('[data-mpe-ch]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mpeCh === pick)));
+      drawer.querySelector('[data-mpe-save]').textContent = moving ? `Save for ${pick.replace(' Ads', '')}` : 'Save';
+      drawer.querySelector('[data-mpe-save]').disabled = !f.ok && moving;
+    };
+    paint();
+    const close = () => { drawer.remove(); drawer = null; document.querySelector(`[data-mpa-edit="${CSS.escape(campaign)}"]`)?.focus(); };
+    drawer.addEventListener('click', e => {
+      if (e.target === drawer || e.target.closest('[data-mpe-close]')) { close(); return; }
+      const ch = e.target.closest('[data-mpe-ch]'); if (ch) { pick = ch.dataset.mpeCh; paint(); return; }
+      if (e.target.closest('[data-mpe-view]')) { window.MojoAudiencePanel?.open({name: drawer.querySelector('[data-mpe-name]').value, count: base.count}); return; }
+      if (e.target.closest('[data-mpe-use]')) { const name = drawer.querySelector('[data-mpe-name]').value; close(); window.MojoOpenCampaignCreator?.({id:'custom', type:'Edited audience', title:'New campaign', evidence:`Audience from ${r.campaign}: ${name}.`, name:'', goal:'', audience:name, creative:'', channels:[pick], budget:'', duration:14, success:'', stop:''}); return; }
+      if (e.target.closest('[data-mpe-save]')) {
+        const name = drawer.querySelector('[data-mpe-name]').value.trim() || base.audience;
+        const channels = r.channels.includes(pick) ? r.channels : [...r.channels, pick];
+        Object.values(edits).forEach(x => delete x.justSaved);
+        edits[campaign] = {audience: name, channels, justSaved: true}; saveEdits();
+        close(); render(document.querySelector('#mcp-audiences'));
+      }
+    });
+    drawer.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    drawer.querySelector('[data-mpe-name]').focus();
+  }
+
   document.addEventListener('click', e => {
+    const chip = e.target.closest('[data-mpa-ask-ch]');
+    if (chip) {
+      chip.closest('.mpa-ask')?.querySelectorAll('[data-mpa-ask-ch]').forEach(b => b.classList.toggle('is-picked', b === chip));
+      const q = [...document.querySelectorAll('.chatpane textarea, .mc-trust-chat textarea')].find(el => el.offsetParent);
+      if (q) { q.value = `Build a ${chip.dataset.mpaAskCh} audience. I want to reach `; q.dispatchEvent(new Event('input', {bubbles:true})); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+      return;
+    }
     const host = e.target.closest('#mcp-audiences'); if (!host) return;
-    if (e.target.closest('[data-mpa-create]')) { window.MojoOpenChat?.('Help me build an audience for a campaign. I want to reach ', true); return; }
-    if (e.target.closest('[data-mpa-recs]')) { const s = host.querySelector('#mpa-recs'); s.scrollIntoView({behavior:'smooth', block:'start'}); s.classList.add('mpa-flash'); setTimeout(() => s.classList.remove('mpa-flash'), 1400); return; }
+    if (e.target.closest('[data-mpa-create]')) { askChannel(); return; }
+    const jump = e.target.closest('[data-mpa-jump]');
+    if (jump) { when = jump.dataset.mpaJump; render(host); const s = host.querySelector('#mpa-list'); s.scrollIntoView({behavior:'smooth', block:'start'}); s.classList.add('mpa-flash'); setTimeout(() => s.classList.remove('mpa-flash'), 1400); return; }
     const ended = e.target.closest('[data-mpa-ended]'); if (ended) { window.MojoOpenChat?.(`How did ${ended.dataset.mpaEnded} perform, and who did it reach?`, true); return; }
     const pt = e.target.closest('.mpa-pick-trigger'); if (pt) { const m = pt.nextElementSibling; m.hidden = !m.hidden; pt.setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) m.querySelector('[aria-selected="true"]')?.focus(); return; }
     const w = e.target.closest('[data-mpa-when]'); if (w) { when = w.dataset.mpaWhen; render(host); host.querySelector('.mpa-pick-trigger')?.focus(); return; }
-    const u = e.target.closest('[data-mpa-use]'); if (u) { useInCampaign(u.dataset.mpaUse, u.dataset.mpaCount); }
+    const ed = e.target.closest('[data-mpa-edit]'); if (ed) { openEdit(ed.dataset.mpaEdit); return; }
+    const ru = e.target.closest('[data-mpa-reuse]'); if (ru) { reuse(ru.dataset.mpaReuse); }
   });
   document.addEventListener('pointerdown', e => { document.querySelectorAll('.mpa-pick-menu:not([hidden])').forEach(m => { if (!m.parentElement.contains(e.target)) { m.hidden = true; m.previousElementSibling.setAttribute('aria-expanded', 'false'); } }); });
   document.addEventListener('keydown', e => { const m = e.target.closest?.('.mpa-pick'); if (!m) return; const menu = m.querySelector('.mpa-pick-menu'); if (e.key === 'Escape' && !menu.hidden) { menu.hidden = true; m.querySelector('.mpa-pick-trigger').focus(); } if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !menu.hidden) { e.preventDefault(); const opts = [...menu.children], i = opts.indexOf(document.activeElement); opts[(i + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length].focus(); } });
