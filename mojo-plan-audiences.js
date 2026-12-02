@@ -45,11 +45,11 @@
     if (!host) return;
     const money = r => /^\$/.test(r.did?.[0] || '') ? Number(r.did[0].replace(/[^0-9.]/g, '')) * (/M$/.test(r.did[0]) ? 1e6 : 1e3) : -1;
     const rows = ROWS[when].map(view).sort((a, b) => money(b) - money(a)), top = rows[0] && money(rows[0]) > 0 ? rows[0].campaign : '';
-    host.innerHTML = `<div class="mpa-head mpa-head-row"><div><h1>Audiences</h1><p>Three ways to get the audience for your next campaign.</p></div></div>
-      <div class="mpa-paths" role="list">
-        <button type="button" role="listitem" class="mpa-path" data-mpa-create><span class="mpa-path-n">1</span><span><strong>Start a new one</strong><small>Mojo asks which channel, then builds it in chat</small></span><span class="mpa-path-go" aria-hidden="true">+ New audience</span></button>
-        <button type="button" role="listitem" class="mpa-path" data-mpa-path="reuse"><span class="mpa-path-n">2</span><span><strong>Reuse one that worked</strong><small>Best results are at the top</small></span><span class="mpa-path-go is-chip" aria-hidden="true">Use in campaign</span></button>
-        <button type="button" role="listitem" class="mpa-path" data-mpa-path="channel"><span class="mpa-path-n">3</span><span><strong>Edit it or add a channel</strong><small>Change who’s in it, or run it on another channel</small></span><span class="mpa-path-go is-quiet" aria-hidden="true">Edit</span></button>
+    host.innerHTML = `<div class="mpa-head mpa-head-row"><div><h1>Audiences</h1><p>Start a new audience, reuse one that worked, or edit one.</p></div></div>
+      <div class="mpa-paths mpa-options" role="list">
+        <button type="button" role="listitem" class="mpa-path" data-mpa-create><span class="mpa-path-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><strong>New audience</strong><small>Mojo asks which channel, then builds it in chat</small></span></button>
+        <button type="button" role="listitem" class="mpa-path" data-mpa-path="reuse"><span class="mpa-path-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span><span><strong>Reuse one that worked</strong><small>Pick from the list below, best results first</small></span></button>
+        <button type="button" role="listitem" class="mpa-path" data-mpa-path="channel"><span class="mpa-path-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/></svg></span><span><strong>Edit or add a channel</strong><small>Change who’s in it, or run it somewhere new</small></span></button>
       </div>
       <section class="mpa-section" id="mpa-list" aria-labelledby="mpa-list-h">
         <div class="mpa-list-head"><h2 id="mpa-list-h" class="sr-only">Campaign audiences</h2><span class="mpa-sorted">Best results first</span>

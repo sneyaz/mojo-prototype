@@ -303,3 +303,10 @@ html body .mpa-table-v6:not(#t) td { padding-top: 14px !important; padding-botto
 .mpe-chlist small { display: block; margin-top: 2px; color: #6a6370; font: 400 12px/1.45 Inter, Arial, sans-serif; }
 .mpe-on { color: #2a7a51; font: 500 12px/1 Inter, Arial, sans-serif; }
 .mpe-add { height: 30px !important; }
+/* Options, not steps: icons instead of numbers, no fake buttons */
+.mpa-options { gap: 10px; border: 0; background: none; overflow: visible; }
+.mpa-options .mpa-path { grid-template-columns: auto 1fr; grid-template-rows: auto; align-items: center; row-gap: 0; padding: 14px 16px; border: 1px solid #ece7ef !important; border-radius: 12px; background: #fff; }
+.mpa-options .mpa-path:hover, .mpa-options .mpa-path:focus-visible { border-color: #d9cfe3 !important; background: #fff; box-shadow: 0 4px 14px rgba(40, 25, 60, .05); }
+.mpa-path-ic { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #f3f1f4; color: #514f58; }
+.mpa-options .mpa-path:hover .mpa-path-ic { background: #f1ecf8; color: #5b3fa0; }
+.mpa-path-ic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
