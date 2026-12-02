@@ -376,3 +376,7 @@ html body .mpa-list-title { margin: 0 0 2px !important; color: #262626; font: 40
 .mpa-fresh.is-fresh { color: #2a7a51; }
 .mpa-fresh.is-soon { color: #8a5a12; }
 .mpa-fresh.is-stale { color: #b3261e; }
+.mpa-fomo .mpa-fomo-x { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-left: -8px; border: 0; border-radius: 6px; background: transparent; color: #8a7357; font: 400 20px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.mpa-fomo .mpa-fomo-x:hover { background: #f5e9d8; color: #262626; }
+.mpa-fomo { transition: opacity .18s ease; }
+.mpa-fomo.is-leaving { opacity: 0; }
