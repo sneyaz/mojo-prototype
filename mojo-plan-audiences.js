@@ -29,8 +29,12 @@
   const KEY = 'mojo-plan-audience-edits-v1';
   let edits = {}; try { edits = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
   const saveEdits = () => { try { localStorage.setItem(KEY, JSON.stringify(edits)); } catch {} };
-  const rowOf = campaign => [...ROWS.current, ...ROWS.previous].find(r => r.campaign === campaign);
-  const view = r => ({...r, ...(edits[r.campaign] || {}), channels: edits[r.campaign]?.channels || [r.ch]});
+  const copies = () => (edits.__copies || []);
+  const rowOf = campaign => [...ROWS.current, ...ROWS.previous, ...copies()].find(r => r.campaign === campaign);
+  const MATCH_MS = 20000; /* prototype: platforms take about a day; here matching finishes after 20 seconds */
+  const matchState = r => Object.entries(r.matching || {}).map(([ch, t]) => ({ch, ready: Date.now() - t > MATCH_MS}));
+  const toast = (html) => { document.querySelector('.mpa-toast')?.remove(); const t = document.createElement('div'); t.className = 'mpa-toast'; t.setAttribute('role', 'status'); t.innerHTML = html; document.body.append(t); setTimeout(() => t.classList.add('is-out'), 6000); setTimeout(() => t.remove(), 6600); };
+  const view = r => { const v = {...r, ...(edits[r.campaign] || {})}; v.channels = edits[r.campaign]?.channels || r.channels || [r.ch]; matchState(v).forEach(m => { if (m.ready && !v.channels.includes(m.ch)) v.channels = [...v.channels, m.ch]; }); return v; };
   let when = 'current';
 
   /* How an account audience carries to each channel (match behaviour is real; the numbers are sample estimates). */
@@ -44,18 +48,18 @@
   function render(host) {
     if (!host) return;
     const money = r => /^\$/.test(r.did?.[0] || '') ? Number(r.did[0].replace(/[^0-9.]/g, '')) * (/M$/.test(r.did[0]) ? 1e6 : 1e3) : -1;
-    const rows = ROWS[when].map(view).sort((a, b) => money(b) - money(a)), top = rows[0] && money(rows[0]) > 0 ? rows[0].campaign : '';
+    const rows = [...copies().filter(c => c.when === when), ...ROWS[when].map(view).sort((a, b) => money(b) - money(a))].map(view), top = rows[0] && money(rows[0]) > 0 ? rows[0].campaign : '';
     host.innerHTML = `<div class="mpa-head mpa-head-row"><div><h1>Audiences</h1><p>Build a new one, or start from an audience a campaign already used.</p></div><button type="button" class="mpa-btn mpa-create" data-mpa-create>+ New audience</button></div>
       <section class="mpa-section" id="mpa-list" aria-labelledby="mpa-list-h">
         <div class="mpa-list-head"><div><h2 id="mpa-list-h" class="mpa-list-title">From your campaigns</h2><span class="mpa-sorted">Use one as is, or edit it and run it on another channel. Best results first.</span></div>
           <p class="mpa-from">From <span class="mpa-pick"><button type="button" class="mpa-pick-trigger" aria-haspopup="listbox" aria-expanded="false">${when === 'current' ? 'current campaigns' : 'previous campaigns'}</button><span class="mpa-pick-menu" role="listbox" aria-label="Show audiences from" hidden>${[['current','Current campaigns'],['previous','Previous campaigns']].map(([k, l]) => `<button type="button" role="option" data-mpa-when="${k}" aria-selected="${when === k}">${l}</button>`).join('')}</span></span></p></div>
         <div class="mpa-table-wrap"><table class="mpa-table mpa-table-v6"><thead><tr><th>Audience</th><th class="num">Accounts</th><th>Runs on</th><th>Result</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows.map(r => {
           const n = num(r.count);
-          const camp = when === 'current' ? `<a class="mpa-camp-link" href="Portfolio.html#campaign=${encodeURIComponent(r.campaign)}&tab=overview">${esc(r.campaign)}</a>` : `<button type="button" class="mpa-camp-link" data-mpa-ended="${esc(r.campaign)}" title="Ask Mojo how this campaign did">${esc(r.campaign)}</button>`;
-          return `<tr${edits[r.campaign]?.justSaved ? ' class="is-saved"' : ''}>
+          const camp = r.copyOf ? esc(r.copyOf) : when === 'current' ? `<a class="mpa-camp-link" href="Portfolio.html#campaign=${encodeURIComponent(r.campaign)}&tab=overview">${esc(r.campaign)}</a>` : `<button type="button" class="mpa-camp-link" data-mpa-ended="${esc(r.campaign)}" title="Ask Mojo how this campaign did">${esc(r.campaign)}</button>`;
+          return `<tr${r.justSaved ? ' class="is-saved"' : ''}>
             <td><span class="mpa-aud">${esc(r.audience)}</span><small class="mpa-from-camp">From ${camp} · ${esc(r.status)}</small>${r.drift ? `<span class="mpa-drift is-${r.drift.tone}" tabindex="0" data-tip="${r.drift.tone === 'excl' ? 'Mojo leaves them out when you reuse or edit this audience.' : 'Still in the audience. You can leave them out in Edit.'}">${fmt(r.drift.n)} ${esc(r.drift.what)}</span>` : ''}</td>
             <td class="num">${n ? esc(r.count) : `<small>${esc(r.unit || '')}</small>`}</td>
-            <td><span class="mpa-chs">${r.channels.map(logo).join('')}</span></td>
+            <td><span class="mpa-chs">${r.channels.map(logo).join('')}</span>${matchState(r).map(m => m.ready ? `<small class="mpa-sync is-ready">${esc(m.ch.replace(' Ads', ''))} ready · ${esc(fit(m.ch, num(r.count)).size.replace(/^About /, '~'))}</small>` : `<small class="mpa-sync"><span class="mpa-sync-dot"></span>${esc(m.ch.replace(' Ads', ''))} matching · about a day</small>`).join('')}</td>
             <td>${r.did ? `<span class="mpa-did" title="${esc(r.did[2])}"><b>${esc(r.did[0])}</b> ${esc(r.did[1])}</span>` : '—'}</td>
             <td><div class="mpa-row-actions"><button type="button" class="mpa-btn mpa-use" data-mpa-reuse="${esc(r.campaign)}">Use in campaign</button><button type="button" class="mpa-link" data-mpa-edit="${esc(r.campaign)}">Edit or add channel</button></div></td></tr>`;
         }).join('')}</tbody></table></div>
@@ -94,6 +98,10 @@
           <p class="mpe-who"><b data-mpe-count></b> accounts <button type="button" class="mpa-link" data-mpe-view>View</button></p>
           ${r.drift ? `<p class="mpe-note">${r.drift.tone === 'excl' ? `${fmt(r.drift.n)} ${esc(r.drift.what)} are left out.` : `<label><input type="checkbox" data-mpe-drop> Leave out ${fmt(r.drift.n)} that ${esc(r.drift.what)}</label>`}</p>` : ''}
         </section>
+        <section class="mpe-sec mpe-apply" data-mpe-apply hidden><h3>Apply this change to</h3>
+          <label class="mpe-radio"><input type="radio" name="mpe-apply" value="campaign" checked><span><strong>${esc(r.campaign)}</strong><small>Updates who the live campaign targets. Logged in What Mojo changed, with Undo.</small></span></label>
+          <label class="mpe-radio"><input type="radio" name="mpe-apply" value="copy"><span><strong>A new audience</strong><small>The campaign keeps running as is.</small></span></label>
+        </section>
         <section class="mpe-sec"><h3>Where it can run</h3>
           <ul class="mpe-chlist" data-mpe-chlist></ul>
           <p class="mpe-note">Adding a channel creates the audience there. Nothing runs until you use it in a campaign.</p>
@@ -105,12 +113,15 @@
     const paint = () => {
       drawer.querySelector('[data-mpe-count]').textContent = fmt(accounts);
       drawer.querySelector('[data-mpe-chlist]').innerHTML = CHANNELS.map(ch => {
-        const f = fit(ch, accounts), on = r.channels.includes(ch), add = adding.has(ch);
-        const state = on ? '<span class="mpe-on">✓ Running</span>' : !f.ok ? '<span class="mpe-warn" title="' + esc(f.how) + '">Too small</span>' : `<button type="button" class="mpe-toggle" role="switch" aria-checked="${add}" data-mpe-add="${esc(ch)}" aria-label="Add ${esc(ch)}"><i></i></button>`;
+        const f = fit(ch, accounts), on = r.channels.includes(ch), add = adding.has(ch), pending = matchState(r).find(m => m.ch === ch && !m.ready);
+        const state = on ? '<span class="mpe-on">✓ Running</span>' : pending ? '<span class="mpe-pending">Matching…</span>' : !f.ok ? '<span class="mpe-warn" title="' + esc(f.how) + '">Too small</span>' : `<button type="button" class="mpe-toggle" role="switch" aria-checked="${add}" data-mpe-add="${esc(ch)}" aria-label="Add ${esc(ch)}"><i></i></button>`;
         return `<li class="${add ? 'is-adding' : ''}">${logo(ch)}<span><strong>${esc(ch.replace(' Ads', ''))}</strong><small title="${esc(f.how)}">${esc(f.size)}</small></span>${state}</li>`;
       }).join('');
       const names = [...adding].map(c => c.replace(' Ads', ''));
-      drawer.querySelector('[data-mpe-save]').textContent = names.length ? `Add to ${names.join(' and ')}` : 'Done';
+      const dropped = !!drawer.querySelector('[data-mpe-drop]')?.checked, isLive = /Live/.test(r.status) && !r.copyOf;
+      const apply = drawer.querySelector('[data-mpe-apply]'); apply.hidden = !(isLive && dropped);
+      const mode = apply.hidden ? '' : drawer.querySelector('input[name="mpe-apply"]:checked').value;
+      drawer.querySelector('[data-mpe-save]').textContent = mode === 'campaign' ? 'Update campaign' : mode === 'copy' ? 'Save new audience' : names.length ? `Add to ${names.join(' and ')}` : dropped ? 'Save' : 'Done';
     };
     paint();
     const close = () => { drawer.remove(); drawer = null; document.querySelector(`[data-mpa-edit="${CSS.escape(campaign)}"]`)?.focus(); };
@@ -118,15 +129,39 @@
       if (e.target === drawer || e.target.closest('[data-mpe-close]')) { close(); return; }
       const ad = e.target.closest('[data-mpe-add]'); if (ad) { const c = ad.dataset.mpeAdd; adding.has(c) ? adding.delete(c) : adding.add(c); paint(); drawer.querySelector(`[data-mpe-add="${CSS.escape(c)}"]`)?.focus(); return; }
       const drop = e.target.closest('[data-mpe-drop]'); if (drop) { accounts = num(base.count) - (drop.checked ? r.drift.n : 0); paint(); return; }
+      if (e.target.closest('input[name="mpe-apply"]')) { paint(); return; }
       if (e.target.closest('[data-mpe-rename]')) { const t = drawer.querySelector('[data-mpe-title]'), inp = drawer.querySelector('[data-mpe-name]'); t.hidden = true; e.target.closest('[data-mpe-rename]').hidden = true; inp.hidden = false; inp.focus(); inp.select(); return; }
       if (e.target.closest('[data-mpe-view]')) { window.MojoAudiencePanel?.open({name: drawer.querySelector('[data-mpe-name]').value, count: fmt(accounts)}); return; }
       if (e.target.closest('[data-mpe-use]')) { const name = drawer.querySelector('[data-mpe-name]').value; close(); window.MojoOpenCampaignCreator?.({id:'custom', type:'Edited audience', title:'New campaign', evidence:`Audience from ${r.campaign}: ${name}.`, name:'', goal:'', audience:name, creative:'', channels:[...r.channels, ...adding], budget:'', duration:14, success:'', stop:''}); return; }
       if (e.target.closest('[data-mpe-save]')) {
-        const name = drawer.querySelector('[data-mpe-name]').value.trim() || base.audience;
-        const channels = [...r.channels, ...CHANNELS.filter(c => adding.has(c) && !r.channels.includes(c))];
-        Object.values(edits).forEach(x => delete x.justSaved);
-        edits[campaign] = {audience: name, channels, justSaved: true}; saveEdits();
+        const name = drawer.querySelector('[data-mpe-name]').value.trim() || r.audience;
+        const dropped = !!drawer.querySelector('[data-mpe-drop]')?.checked, apply = drawer.querySelector('[data-mpe-apply]');
+        const mode = apply.hidden ? '' : drawer.querySelector('input[name="mpe-apply"]:checked').value;
+        const added = CHANNELS.filter(c => adding.has(c) && !r.channels.includes(c)), now = Date.now();
+        const matching = Object.fromEntries(added.map(c => [c, now]));
+        const msgs = [];
+        Object.values(edits).forEach(x => { if (x && typeof x === 'object' && !Array.isArray(x)) delete x.justSaved; });
+        (edits.__copies || []).forEach(x => delete x.justSaved);
+        if (mode === 'copy') {
+          const id = `copy-${now}`;
+          edits.__copies = [{campaign:id, copyOf:r.campaign, when, audience: name === r.audience ? `${r.audience} · without quiet accounts` : name, count: fmt(accounts), status:'New · not in a campaign yet', ch:r.channels[0], channels:[...r.channels], matching, justSaved:true}, ...copies()];
+          msgs.push('Saved as a new audience. The campaign keeps running as is.');
+        } else {
+          const e0 = edits[campaign] || {};
+          edits[campaign] = {...e0, audience: name, channels: [...r.channels], matching: {...(e0.matching || {}), ...matching}, justSaved: true};
+          if (dropped) {
+            edits[campaign].count = fmt(accounts); edits[campaign].drift = null;
+            if (mode === 'campaign') {
+              try { const k = 'mojo-campaign-change-requests-v1', list = JSON.parse(localStorage.getItem(k) || '[]'); list.unshift({campaign, id:`a${now}`, date:'Today', week:'This week', type:'Audience', title:`Left out ${fmt(r.drift.n)} accounts that ${r.drift.what}`, from:`${base.count} accounts`, to:`${fmt(accounts)} accounts`, why:'They stopped engaging, so spend moves to accounts that still respond.', undo:true}); localStorage.setItem(k, JSON.stringify(list.slice(0, 20))); } catch {}
+              msgs.push(`Updated ${esc(campaign)}. <a href="Portfolio.html#campaign=${encodeURIComponent(campaign)}&tab=overview">See it in What Mojo changed →</a>`);
+            }
+          }
+        }
+        if (added.length) msgs.push(`Matching on ${added.map(c => c.replace(' Ads', '')).join(' and ')}. Ready in about a day; this row updates when it’s done.`);
+        saveEdits();
         close(); render(document.querySelector('#mcp-audiences'));
+        if (msgs.length) toast(msgs.join(' '));
+        if (added.length) tick();
       }
     });
     drawer.addEventListener('keydown', e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.matches('[data-mpe-name]')) { const t = drawer.querySelector('[data-mpe-title]'); t.textContent = e.target.value || base.audience; t.hidden = false; e.target.hidden = true; drawer.querySelector('[data-mpe-rename]').hidden = false; } });
@@ -156,5 +191,8 @@
   });
   document.addEventListener('pointerdown', e => { document.querySelectorAll('.mpa-pick-menu:not([hidden])').forEach(m => { if (!m.parentElement.contains(e.target)) { m.hidden = true; m.previousElementSibling.setAttribute('aria-expanded', 'false'); } }); });
   document.addEventListener('keydown', e => { const m = e.target.closest?.('.mpa-pick'); if (!m) return; const menu = m.querySelector('.mpa-pick-menu'); if (e.key === 'Escape' && !menu.hidden) { menu.hidden = true; m.querySelector('.mpa-pick-trigger').focus(); } if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !menu.hidden) { e.preventDefault(); const opts = [...menu.children], i = opts.indexOf(document.activeElement); opts[(i + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length].focus(); } });
-  window.MojoPlanAudiences = {render};
+  let ticking = 0;
+  function tick() { clearInterval(ticking); ticking = setInterval(() => { const host = document.querySelector('#mcp-audiences'); if (!host || host.hidden) return; const pending = [...ROWS.current, ...ROWS.previous, ...copies()].map(view).some(r => matchState(r).some(m => !m.ready)); render(host); if (!pending) clearInterval(ticking); }, 4000); }
+  if ([...ROWS.current, ...ROWS.previous].some(r => Object.keys(edits[r.campaign]?.matching || {}).length) || copies().some(c => Object.keys(c.matching || {}).length)) tick();
+  window.MojoPlanAudiences = {render, ranked: () => [...ROWS.current, ...ROWS.previous].map(view).filter(r => num(r.count)).sort((a, b) => (/^\$/.test(b.did?.[0]) ? parseFloat(b.did[0].slice(1)) : 0) - (/^\$/.test(a.did?.[0]) ? parseFloat(a.did[0].slice(1)) : 0))};
 })();

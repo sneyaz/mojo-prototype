@@ -160,6 +160,7 @@
         {id:'c2', date:'Oct 7', week:'Week of Oct 6', type:'Ads', title:'Paused a rejected 300×600 ad', why:'A publisher flagged its text-to-image ratio.', note:'Fix the file to resubmit'},
         {id:'c1', date:'Oct 2', week:'Week of Sep 29', title:'Launched', why:'3 ads across 14 publishers.'}
       ];
+      try { JSON.parse(localStorage.getItem('mojo-campaign-change-requests-v1') || '[]').filter(x => x.campaign === name).reverse().forEach(x => { if (!log.some(y => y.id === x.id)) log.unshift(x); }); } catch {}
       const toggle = (id, routine, slug, what) => `<label class="dbo-alert" title="${escape(what)}"><span><a href="Routines.html#${slug}">${escape(routine)}</a><small>${escape(what)}</small></span><input type="checkbox" role="switch" data-dbo-alert="${id}" aria-label="${escape(routine)} on this campaign" ${alerts[id] ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
       body.innerHTML = `<section class="dbcd-view dbo">
         <p class="dbo-sentence">Reaching ${v(`${seg} ${list}`)}${region ? ` in ${v(region)}` : ''} with display ads. It spent ${v(money(spend))} between ${v('Oct 2')} and ${v('Nov 2')}.</p>

@@ -115,7 +115,7 @@
   function canvasMarkup(item) {
     const fields = {
       direction: field('Campaign name', `<input name="name" value="${escape(item.name)}" placeholder="Name this campaign">`) + field('Goal', `<textarea name="goal" rows="2" placeholder="What should this campaign improve?">${escape(item.goal)}</textarea>`),
-      who: perPlatform(item, 'target', meta => meta.target),
+      who: (() => { const list = window.MojoPlanAudiences?.ranked?.() || []; return list.length ? field('Start from an audience that worked', `<select class="mcc-cv-select" data-cv-audience><option value="">Choose one, best results first</option>${list.map(a => `<option value="${escape(a.audience)}" data-count="${escape(a.count)}" data-ch="${escape(a.channels?.[0] || 'Demandbase Ads')}">${escape(a.audience)} · ${escape(a.count)} accounts${a.did ? ` · ${escape(a.did[0])} ${escape(a.did[1])}` : ''}</option>`).join('')}</select>`) : ''; })() + perPlatform(item, 'target', meta => meta.target),
       message: perPlatform(item, 'message', meta => meta.message),
       channels: `<div class="mcc-channel-chips">${Object.keys(icons).map(name => `<label class="mcc-chip"><input type="checkbox" name="channels" value="${escape(name)}" ${(item.channels || []).includes(name) ? 'checked' : ''}>${logo(name)}${escape(name)}</label>`).join('')}</div>`,
       budget: `<div class="mpc-pair">${field('Budget cap', `<span class="mcc-cv-money"><i>$</i><input name="budget" type="number" min="100" step="100" value="${escape(item.budget)}" placeholder="0"></span>`)}${field('Starts', `<input name="start" type="date" value="${escape(item.start || dateDefault)}">`)}</div><div class="mpc-pair">${field('Days', `<input name="duration" type="number" min="1" max="365" value="${escape(item.duration)}">`)}<span></span></div><p class="mcc-cv-sub">Split by platform</p>${perPlatform(item, 'budget', () => 'Budget')}`,
@@ -222,6 +222,13 @@
     panel.addEventListener('dragover', event => { const drop = event.target.closest('.mcc-brief-drop'); if (!drop) return; event.preventDefault(); drop.classList.add('mcc-dragging'); });
     panel.addEventListener('toggle',event=>{const card=event.target;if(!card.matches?.('.mcc-channel-card')||!card.open)return;panel.querySelectorAll('.mcc-channel-card').forEach(other=>{if(other!==card)other.open=false});},true);
     panel.addEventListener('input', event => { const cv = event.target.closest('form.mcc-cv'); if (cv) refreshCanvas(cv); });
+    panel.addEventListener('change', event => {
+      const sel = event.target.closest('[data-cv-audience]'); if (!sel || !sel.value) return;
+      const form = sel.closest('form'), count = sel.selectedOptions[0].dataset.count;
+      if (!form.querySelector('input[name="channels"]:checked')) { const box = form.querySelector(`input[name="channels"][value="${CSS.escape(sel.selectedOptions[0].dataset.ch)}"]`); if (box) { box.checked = true; box.dispatchEvent(new Event('change', {bubbles: true})); } }
+      form.querySelectorAll('.mcc-cv-plat:not([hidden]) textarea[name^="channel_target_"]').forEach(t => { t.value = `${sel.value} (${count} accounts)`; });
+      refreshCanvas(form);
+    });
     panel.addEventListener('keydown', event => {
       if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('[data-cv-open]')) { event.preventDefault(); event.target.click(); return; }
       if (event.key === 'Enter' && event.target.matches('form.mcc-cv input:not([type=checkbox])')) { event.preventDefault(); toggleCard(event.target.closest('form'), event.target.closest('[data-cv-card]').dataset.cvCard, false); }
@@ -281,7 +288,7 @@
     if (saved) {
       const turn = document.createElement('div');
       turn.className = 'mcc-turn';
-      turn.innerHTML = `<div class="mcc-saved" role="status"><p><strong>Saved ${escape(saved.name)} as a draft.</strong> Want to change anything before launch?</p><div class="mcc-saved-summary"><span>${escape(saved.audience)}</span><span class="mcc-saved-channels">${saved.channels.map(logo).join('')}</span><span>$${saved.budget.toLocaleString()} cap</span></div><p class="mcc-preview-note">Saved in this browser; no ad platform campaign was created.</p><div class="mcc-saved-actions"><button type="button" data-mcc="canvas">Edit in canvas</button><button type="button" data-mcc="edit">Preview in chat</button><button type="button" data-mcc="new">Explore another idea</button></div></div>`;
+      turn.innerHTML = `<div class="mcc-saved" role="status"><p><strong>Saved ${escape(saved.name)} to Build › Draft.</strong> <a href="CampaignLifecycle.html?view=build">Open in Build →</a></p><div class="mcc-saved-summary"><span>${escape(saved.audience)}</span><span class="mcc-saved-channels">${saved.channels.map(logo).join('')}</span><span>$${saved.budget.toLocaleString()} cap</span></div><p class="mcc-preview-note">Saved in this browser; no ad platform campaign was created.</p><div class="mcc-saved-actions"><button type="button" data-mcc="canvas">Edit in canvas</button><button type="button" data-mcc="edit">Preview in chat</button><button type="button" data-mcc="new">Explore another idea</button></div></div>`;
       panel.replaceChildren(turn);
       requestAnimationFrame(() => turn.scrollIntoView({block:'start'}));
       return;
