@@ -49,22 +49,19 @@
       <div class="mpa-paths" role="list">
         <button type="button" role="listitem" class="mpa-path" data-mpa-create><span class="mpa-path-n">1</span><span><strong>Start a new one</strong><small>Mojo asks which channel, then builds it in chat</small></span><span class="mpa-path-go" aria-hidden="true">+ New audience</span></button>
         <button type="button" role="listitem" class="mpa-path" data-mpa-path="reuse"><span class="mpa-path-n">2</span><span><strong>Reuse one that worked</strong><small>Best results are at the top</small></span><span class="mpa-path-go is-chip" aria-hidden="true">Use in campaign</span></button>
-        <button type="button" role="listitem" class="mpa-path" data-mpa-path="channel"><span class="mpa-path-n">3</span><span><strong>Edit it or add a channel</strong><small>Take a Demandbase audience to LinkedIn or Google</small></span><span class="mpa-path-go is-add" aria-hidden="true">+ Add</span></button>
+        <button type="button" role="listitem" class="mpa-path" data-mpa-path="channel"><span class="mpa-path-n">3</span><span><strong>Edit it or add a channel</strong><small>Change who’s in it, or run it on another channel</small></span><span class="mpa-path-go is-quiet" aria-hidden="true">Edit</span></button>
       </div>
       <section class="mpa-section" id="mpa-list" aria-labelledby="mpa-list-h">
         <div class="mpa-list-head"><h2 id="mpa-list-h" class="sr-only">Campaign audiences</h2><span class="mpa-sorted">Best results first</span>
           <p class="mpa-from">From <span class="mpa-pick"><button type="button" class="mpa-pick-trigger" aria-haspopup="listbox" aria-expanded="false">${when === 'current' ? 'current campaigns' : 'previous campaigns'}</button><span class="mpa-pick-menu" role="listbox" aria-label="Show audiences from" hidden>${[['current','Current campaigns'],['previous','Previous campaigns']].map(([k, l]) => `<button type="button" role="option" data-mpa-when="${k}" aria-selected="${when === k}">${l}</button>`).join('')}</span></span></p></div>
-        <div class="mpa-table-wrap"><table class="mpa-table"><thead><tr><th>Campaign</th><th>Audience</th>${CHANNELS.map(ch => `<th class="mpa-chcol">${logo(ch)}<span>${esc(ch.replace(' Ads', ''))}</span></th>`).join('')}<th>How it did</th><th></th></tr></thead><tbody>${rows.map(r => {
+        <div class="mpa-table-wrap"><table class="mpa-table mpa-table-v6"><thead><tr><th>Audience</th><th class="num">Accounts</th><th>Runs on</th><th>Result</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows.map(r => {
           const n = num(r.count);
-          return `<tr${edits[r.campaign]?.justSaved ? ' class="is-saved"' : ''}><td><span class="mpa-camp"><span>${when === 'current' ? `<a class="mpa-camp-link" href="Portfolio.html#campaign=${encodeURIComponent(r.campaign)}&tab=overview">${esc(r.campaign)}</a>` : `<button type="button" class="mpa-camp-link" data-mpa-ended="${esc(r.campaign)}" title="Ask Mojo how this campaign did">${esc(r.campaign)}</button>`}<small class="${/Live/.test(r.status) ? 'is-live' : ''}">${esc(r.status)}</small></span></span></td>
-            <td><span class="mpa-aud">${esc(r.audience)}</span><small class="mpa-aud-size">${n ? `${esc(r.count)} accounts` : esc(r.unit || '')}</small>${r.drift ? `<span class="mpa-drift is-${r.drift.tone}" tabindex="0" data-tip="${r.drift.tone === 'excl' ? 'Mojo leaves them out when you reuse or edit this audience.' : 'Still in the audience. Consider leaving them out or changing the message.'}">${fmt(r.drift.n)} ${esc(r.drift.what)}</span>` : ''}</td>
-            ${CHANNELS.map(ch => {
-              if (r.channels.includes(ch)) return `<td class="mpa-chcell"><span class="mpa-on" title="Running on ${esc(ch)}" aria-label="Running on ${esc(ch)}">✓</span></td>`;
-              if (!n) return `<td class="mpa-chcell"><span class="mpa-na" title="Keyword-based. Pick accounts first.">—</span></td>`;
-              const f = fit(ch, n - (r.drift?.tone === 'excl' ? r.drift.n : 0));
-              return `<td class="mpa-chcell"><button type="button" class="mpa-add" data-mpa-addch="${esc(r.campaign)}" data-ch="${esc(ch)}" data-tip="${esc(f.size)}${f.ok ? '' : ' · too small to run'}" aria-label="Add ${esc(r.audience)} to ${esc(ch)}: ${esc(f.size)}">+ Add</button></td>`;
-            }).join('')}
-            <td>${r.did ? `<span class="mpa-did"><span><b>${esc(r.did[0])}</b> ${esc(r.did[1])}${r.campaign === top ? ' <em class="mpa-top">Top performer</em>' : ''}</span><small>${esc(r.did[2])}</small></span>` : '—'}</td>
+          const camp = when === 'current' ? `<a class="mpa-camp-link" href="Portfolio.html#campaign=${encodeURIComponent(r.campaign)}&tab=overview">${esc(r.campaign)}</a>` : `<button type="button" class="mpa-camp-link" data-mpa-ended="${esc(r.campaign)}" title="Ask Mojo how this campaign did">${esc(r.campaign)}</button>`;
+          return `<tr${edits[r.campaign]?.justSaved ? ' class="is-saved"' : ''}>
+            <td><span class="mpa-aud">${esc(r.audience)}</span><small class="mpa-from-camp">From ${camp} · ${esc(r.status)}</small>${r.drift ? `<span class="mpa-drift is-${r.drift.tone}" tabindex="0" data-tip="${r.drift.tone === 'excl' ? 'Mojo leaves them out when you reuse or edit this audience.' : 'Still in the audience. You can leave them out in Edit.'}">${fmt(r.drift.n)} ${esc(r.drift.what)}</span>` : ''}</td>
+            <td class="num">${n ? esc(r.count) : `<small>${esc(r.unit || '')}</small>`}</td>
+            <td><span class="mpa-chs">${r.channels.map(logo).join('')}</span></td>
+            <td>${r.did ? `<span class="mpa-did" title="${esc(r.did[2])}"><b>${esc(r.did[0])}</b> ${esc(r.did[1])}</span>` : '—'}</td>
             <td><div class="mpa-row-actions"><button type="button" class="mpa-btn mpa-use" data-mpa-reuse="${esc(r.campaign)}">Use in campaign</button><button type="button" class="mpa-link is-quiet" data-mpa-edit="${esc(r.campaign)}">Edit</button></div></td></tr>`;
         }).join('')}</tbody></table></div>
       </section>`;
@@ -91,7 +88,7 @@
   function openEdit(campaign, addChannel = '') {
     const base = rowOf(campaign); if (!base) return;
     const r = view(base); let accounts = num(base.count) - (r.drift?.tone === 'excl' ? r.drift.n : 0);
-    let pick = addChannel || r.channels[r.channels.length - 1];
+    const adding = new Set(addChannel ? [addChannel] : []);
     drawer?.remove();
     drawer = document.createElement('div'); drawer.className = 'mpe-scrim';
     drawer.innerHTML = `<aside class="mpe" role="dialog" aria-modal="true" aria-labelledby="mpe-t">
@@ -100,38 +97,40 @@
         <label class="mpe-field"><span>Name</span><input id="mpe-t" data-mpe-name value="${esc(r.audience)}"></label>
         <p class="mpe-from">From ${esc(r.campaign)} · ${esc(r.status)}${r.did ? ` · ${esc(r.did[0])} ${esc(r.did[1])}` : ''}</p>
         ${r.drift ? `<p class="mpe-drift is-${r.drift.tone}">${fmt(r.drift.n)} ${esc(r.drift.what)}. ${r.drift.tone === 'excl' ? 'Mojo leaves them out.' : 'They’re still in. Leave them out?'}${r.drift.tone === 'quiet' ? ` <label><input type="checkbox" data-mpe-drop> Leave out</label>` : ''}</p>` : ''}
-        <div class="mpe-field"><span>Run it on</span><div class="mrm-switch mpe-chs" role="group" aria-label="Channel">${CHANNELS.map(ch => `<button type="button" data-mpe-ch="${esc(ch)}" aria-pressed="${ch === pick}">${logo(ch)}${esc(ch.replace(' Ads', ''))}</button>`).join('')}</div></div>
-        <div class="mpe-fit" data-mpe-fit></div>
+        <div class="mpe-field"><span>Channels</span><ul class="mpe-chlist" data-mpe-chlist></ul></div>
+
         <button type="button" class="mpa-link" data-mpe-view>View accounts</button>
       </div>
       <footer class="mpe-foot"><button type="button" class="mpa-link" data-mpe-use>Use in new campaign</button><span></span><button type="button" class="mpe-btn" data-mpe-close>Cancel</button><button type="button" class="mpe-primary" data-mpe-save>Save</button></footer>
     </aside>`;
     document.body.append(drawer);
     const paint = () => {
-      const f = fit(pick, accounts), moving = !r.channels.includes(pick);
-      drawer.querySelector('[data-mpe-fit]').innerHTML = `<div class="mpe-fit-top">${logo(pick)}<strong>${esc(f.size)}</strong>${f.ok ? '' : '<span class="mpe-warn">Too small to run</span>'}</div><p>${esc(f.how)}</p>${moving ? `<p class="mpe-move">Saving adds ${esc(pick.replace(' Ads', ''))} to this audience. ${esc(r.channels.map(c => c.replace(' Ads', '')).join(' and '))} keeps running as is.</p>` : ''}`;
-      drawer.querySelectorAll('[data-mpe-ch]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mpeCh === pick)));
-      drawer.querySelector('[data-mpe-save]').textContent = moving ? `Save for ${pick.replace(' Ads', '')}` : 'Save';
-      drawer.querySelector('[data-mpe-save]').disabled = !f.ok && moving;
+      drawer.querySelector('[data-mpe-chlist]').innerHTML = CHANNELS.map(ch => {
+        const f = fit(ch, accounts), on = r.channels.includes(ch), add = adding.has(ch);
+        const state = on ? '<span class="mpe-on">Running</span>' : !f.ok ? '<span class="mpe-warn">Too small</span>' : `<button type="button" class="${add ? 'mpe-primary' : 'mpe-btn'} mpe-add" data-mpe-add="${esc(ch)}" aria-pressed="${add}">${add ? 'Adding ✓' : 'Add'}</button>`;
+        return `<li class="${add ? 'is-adding' : ''}">${logo(ch)}<span><strong>${esc(ch)}</strong><small>${esc(f.size)} · ${esc(f.how)}</small></span>${state}</li>`;
+      }).join('');
+      const names = [...adding].map(c => c.replace(' Ads', ''));
+      drawer.querySelector('[data-mpe-save]').textContent = names.length ? `Save · add ${names.join(' and ')}` : 'Save';
     };
     paint();
     const close = () => { drawer.remove(); drawer = null; document.querySelector(`[data-mpa-edit="${CSS.escape(campaign)}"]`)?.focus(); };
     drawer.addEventListener('click', e => {
       if (e.target === drawer || e.target.closest('[data-mpe-close]')) { close(); return; }
-      const ch = e.target.closest('[data-mpe-ch]'); if (ch) { pick = ch.dataset.mpeCh; paint(); return; }
+      const ad = e.target.closest('[data-mpe-add]'); if (ad) { const c = ad.dataset.mpeAdd; adding.has(c) ? adding.delete(c) : adding.add(c); paint(); drawer.querySelector(`[data-mpe-add="${CSS.escape(c)}"]`)?.focus(); return; }
       const drop = e.target.closest('[data-mpe-drop]'); if (drop) { accounts = num(base.count) - (drop.checked ? r.drift.n : 0); paint(); return; }
       if (e.target.closest('[data-mpe-view]')) { window.MojoAudiencePanel?.open({name: drawer.querySelector('[data-mpe-name]').value, count: base.count}); return; }
-      if (e.target.closest('[data-mpe-use]')) { const name = drawer.querySelector('[data-mpe-name]').value; close(); window.MojoOpenCampaignCreator?.({id:'custom', type:'Edited audience', title:'New campaign', evidence:`Audience from ${r.campaign}: ${name}.`, name:'', goal:'', audience:name, creative:'', channels:[pick], budget:'', duration:14, success:'', stop:''}); return; }
+      if (e.target.closest('[data-mpe-use]')) { const name = drawer.querySelector('[data-mpe-name]').value; close(); window.MojoOpenCampaignCreator?.({id:'custom', type:'Edited audience', title:'New campaign', evidence:`Audience from ${r.campaign}: ${name}.`, name:'', goal:'', audience:name, creative:'', channels:[...r.channels, ...adding], budget:'', duration:14, success:'', stop:''}); return; }
       if (e.target.closest('[data-mpe-save]')) {
         const name = drawer.querySelector('[data-mpe-name]').value.trim() || base.audience;
-        const channels = r.channels.includes(pick) ? r.channels : [...r.channels, pick];
+        const channels = [...r.channels, ...CHANNELS.filter(c => adding.has(c) && !r.channels.includes(c))];
         Object.values(edits).forEach(x => delete x.justSaved);
         edits[campaign] = {audience: name, channels, justSaved: true}; saveEdits();
         close(); render(document.querySelector('#mcp-audiences'));
       }
     });
     drawer.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-    (addChannel ? drawer.querySelector(`[data-mpe-ch="${CSS.escape(pick)}"]`) : drawer.querySelector('[data-mpe-name]')).focus();
+    drawer.querySelector('[data-mpe-name]').focus();
   }
 
   document.addEventListener('click', e => {

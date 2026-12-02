@@ -282,3 +282,24 @@ html body .mpa-table:not(#t) th, html body .mpa-table:not(#t) td { padding-left:
 @media (prefers-reduced-motion: reduce) { .mpa-show-reuse .mpa-use, .mpa-show-channel .mpa-add, .mpa-show-channel [data-mpa-edit] { animation: none; box-shadow: 0 0 0 3px rgba(91, 63, 160, .25); } }
 @media (max-width: 900px) { .mpa-paths { grid-template-columns: 1fr; } .mpa-path { border-left: 0; border-top: 1px solid #f0ecf2; } .mpa-path:first-child { border-top: 0; } }
 .mpa-path:first-child .mpa-path-go { border: 1px solid #e8e5e1 !important; background: #fff !important; color: #5b3fa0 !important; }
+/* Audiences v6: fewer columns; channels managed in Edit (scales to any number) */
+html body .mpa-table-v6:not(#t) th:first-child, html body .mpa-table-v6:not(#t) td:first-child { width: auto; min-width: 300px; }
+html body .mpa-table-v6:not(#t) th:nth-child(2), html body .mpa-table-v6:not(#t) td:nth-child(2) { width: 90px; min-width: 0; }
+html body .mpa-table-v6:not(#t) th:nth-child(3), html body .mpa-table-v6:not(#t) td:nth-child(3) { width: 110px; }
+html body .mpa-table-v6:not(#t) th:nth-child(4), html body .mpa-table-v6:not(#t) td:nth-child(4) { width: 150px; }
+html body .mpa-table-v6:not(#t) td { padding-top: 14px !important; padding-bottom: 14px !important; }
+.mpa-table-v6 .mpa-aud { color: #262626; font: 500 14px/1.35 Inter, Arial, sans-serif; }
+.mpa-from-camp { display: block; margin-top: 2px; color: #8a818d; font: 400 12px/1.4 Inter, Arial, sans-serif; }
+.mpa-from-camp .mpa-camp-link { display: inline; color: #6a6370; font: inherit; }
+.mpa-table-v6 .mpa-did { display: inline; color: #6a6370; font: 400 13px/1.3 Inter, Arial, sans-serif; cursor: help; }
+.mpa-table-v6 .mpa-did b { color: #262626; font-weight: 600; }
+.mpa-path-go.is-quiet { border: 0; padding: 0; height: auto; color: #514f58; font-weight: 400; }
+.mpe-chlist { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border: 1px solid #ece7ef; border-radius: 12px; }
+.mpe-chlist li { display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-top: 1px solid #f2eff4; }
+.mpe-chlist li:first-child { border-top: 0; }
+.mpe-chlist li.is-adding { background: #faf7fd; }
+.mpe-chlist img { width: 18px; height: 18px; object-fit: contain; }
+.mpe-chlist strong { display: block; color: #262626; font: 500 13px/1.3 Inter, Arial, sans-serif; }
+.mpe-chlist small { display: block; margin-top: 2px; color: #6a6370; font: 400 12px/1.45 Inter, Arial, sans-serif; }
+.mpe-on { color: #2a7a51; font: 500 12px/1 Inter, Arial, sans-serif; }
+.mpe-add { height: 30px !important; }
