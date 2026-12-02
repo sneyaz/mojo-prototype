@@ -247,3 +247,12 @@ html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(5) { width:
 html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(6) { width: 90px !important; }
 html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(7) { width: auto !important; min-width: 300px; padding-left: 32px !important; }
 html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(n+3):nth-child(-n+6) { text-align: right !important; }
+
+/* Channel cards: Delivery and Account response use the same tiles as the Performance strip */
+html body .mrc-card .mrc-metrics { border: 1px solid #ece7ef !important; border-radius: 14px !important; background: #fff !important; overflow: visible !important; }
+html body .mrc-card .mrc-metric { padding: 16px 18px !important; border-right: 1px solid #f0ecf2 !important; border-bottom: 0 !important; }
+html body .mrc-card .mrc-metric:last-child { border-right: 0 !important; }
+html body .mrc-card .mrc-metric dt { display: inline-flex; align-items: center; gap: 6px; color: #6a6a6a !important; font: 500 13px/1.2 Inter, Arial, sans-serif !important; }
+html body .mrc-card .mrc-metric dd { margin: 6px 0 0 !important; color: #262626 !important; font: 600 22px/1.15 Inter, Arial, sans-serif !important; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+html body .mrc-card .mrc-response { margin-top: 18px; }
+html body .mrc-card .mrc-response h3 { margin: 0 0 10px; }
