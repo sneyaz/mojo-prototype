@@ -240,8 +240,8 @@ html body .mf-strategy .mcp-tabs [role="tab"][aria-selected="true"] { border-col
 /* Campaigns across platforms: metrics every platform reports; channel icon sits next to the name */
 html body .ia-portfolio.md-clean .md-omni-table { width: 100% !important; min-width: 1120px !important; }
 html body .ia-portfolio.md-clean .md-omni-table :is(th,td):first-child { width: 300px !important; min-width: 300px !important; max-width: 300px !important; }
-html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(2) { width: 92px !important; padding-left: 14px !important; text-align: left !important; }
-html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(3) { width: 130px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(2) { width: 72px !important; padding-left: 14px !important; padding-right: 4px !important; text-align: left !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(3) { width: 108px !important; padding-left: 4px !important; }
 html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(4) { width: 130px !important; }
 html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(5) { width: 100px !important; }
 html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(6) { width: 90px !important; }
