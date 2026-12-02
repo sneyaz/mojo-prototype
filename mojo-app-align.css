@@ -256,3 +256,9 @@ html body .mrc-card .mrc-metric dt { display: inline-flex; align-items: center; 
 html body .mrc-card .mrc-metric dd { margin: 6px 0 0 !important; color: #262626 !important; font: 600 22px/1.15 Inter, Arial, sans-serif !important; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 html body .mrc-card .mrc-response { margin-top: 18px; }
 html body .mrc-card .mrc-response h3 { margin: 0 0 10px; }
+
+/* One pill toggle everywhere (Report view tabs are the reference): no outer border */
+html body .ia-tabs.ia-campaign-tabs, html body .mrm-switch, html body .mf-strategy .mcp-tabs { display: inline-flex !important; align-items: center; gap: 2px !important; height: auto !important; padding: 4px !important; border: 0 !important; border-radius: 999px !important; background: #f9f7f5 !important; box-shadow: none !important; }
+html body .ia-tabs.ia-campaign-tabs > a, html body .mrm-switch > button { display: inline-flex; align-items: center; height: 31px !important; box-sizing: border-box; padding: 7px 14px !important; border: 1px solid transparent !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important; color: #796f72 !important; font: 600 12px/12px Inter, Arial, sans-serif !important; text-decoration: none !important; }
+html body .ia-tabs.ia-campaign-tabs > a:hover, html body .mrm-switch > button:hover { color: #4a3a51 !important; }
+html body .ia-tabs.ia-campaign-tabs > a.on, html body .ia-tabs.ia-campaign-tabs > a[aria-current="page"], html body .mrm-switch > button[aria-pressed="true"] { border-color: #ebe6e1 !important; background: #fff !important; color: #4a3a51 !important; box-shadow: 0 1px 3px rgba(53, 42, 30, .06) !important; }
