@@ -47,8 +47,8 @@
 
   function html(m) {
     const plats = Object.entries(m.byPlatform).sort((a, b) => b[1] - a[1]);
-    const bar = plats.map(([p, v]) => `<i style="flex:${v};background:${(PLATFORMS[p] || {}).color || '#8a818d'}" title="${esc(p)} ${usd(v)}"></i>`).join('');
-    const legend = plats.map(([p, v]) => `<li>${PLATFORMS[p] ? `<img src="${PLATFORMS[p].logo}" alt="">` : ''}<span>${esc(p.replace(/ Ads$/, ''))}</span><b>${usd(v)}</b><small>${Math.round(v / m.total * 100)}%</small></li>`).join('');
+    const bar = plats.map(([p, v]) => `<i style="flex:${v};--c:${(PLATFORMS[p] || {}).color || '#8a818d'}" tabindex="0" data-tip="${esc(p)} · ${usd(v)} · ${Math.round(v / m.total * 100)}%" aria-label="${esc(p)}: ${usd(v)}, ${Math.round(v / m.total * 100)}% of budget"></i>`).join('');
+    const legend = plats.map(([p, v]) => `<li><span class="mbv-dot" style="--c:${(PLATFORMS[p] || {}).color || '#8a818d'}" aria-hidden="true"></span>${PLATFORMS[p] ? `<img src="${PLATFORMS[p].logo}" alt="">` : '<span></span>'}<span>${esc(p.replace(/ Ads$/, ''))}</span><b>${usd(v)}</b><small>${Math.round(v / m.total * 100)}%</small></li>`).join('');
     const start = new Date(Math.min(+today, ...m.groups.map(g => +g.start)));
     const end = new Date(Math.max(+HOLIDAY.end + 2 * DAY, ...m.groups.map(g => +g.end)));
     const span = (end - start) / DAY;

@@ -61,3 +61,13 @@
 .mbv-toggle svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
 .mbv-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 html body .mbj-batch button.mbv-toggle { height: 32px !important; min-height: 32px !important; padding: 0 6px !important; border: 0 !important; background: none !important; color: #5b3fa0 !important; font: 500 13px/1 Inter, Arial, sans-serif !important; box-shadow: none !important; }
+/* Budget bar: each segment names its platform on hover/focus; legend dots match the bar */
+.mbv-stack { overflow: visible !important; border-radius: 0; }
+.mbv-stack i { position: relative; display: block; background: var(--c); cursor: help; outline: none; transition: transform .12s; }
+.mbv-stack i:first-child { border-radius: 99px 0 0 99px; }
+.mbv-stack i:last-child { border-radius: 0 99px 99px 0; }
+.mbv-stack i:hover, .mbv-stack i:focus-visible { transform: scaleY(1.4); }
+.mbv-stack i::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 20; padding: 6px 9px; border-radius: 7px; background: #262626; color: #fff; font: 500 12px/1.2 Inter, Arial, sans-serif; white-space: nowrap; transform: translateX(-50%) scaleY(.72); transform-origin: bottom; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.mbv-stack i:hover::after, .mbv-stack i:focus-visible::after { opacity: 1; }
+.mbv-legend li { grid-template-columns: 8px 16px 1fr auto 34px !important; }
+.mbv-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
