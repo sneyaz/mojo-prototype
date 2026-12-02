@@ -304,3 +304,8 @@ body:has(.app.mcc-canvas) .mcc-canvas-host > .mcc-chat-flow { width: min(720px, 
 html body .app.mcc-canvas .canvaspane > .mcc-canvas-host { display: block !important; grid-column: 1 / -1; width: 100%; align-self: start; overflow-y: auto; }
 html body .app.mcc-canvas .canvaspane { overflow-y: auto; }
 body:has(.app.mcc-canvas) .mcc-canvas-host .mcc-turn { border-top: 0; }
+.mcc-cv-chat { display: inline-flex; align-items: center; gap: 6px; }
+.mcc-cv-chat svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+html body .chatpane .chatbody > .mcc-chat-hello { display: block !important; }
+/* One button size in the draft footer */
+html body .mcc-cv-foot :is(.mcc-cv-ghost, .mcc-save) { height: 36px !important; min-height: 36px !important; padding: 0 14px !important; font-size: 13px !important; font-weight: 600 !important; line-height: 1 !important; border-radius: 8px !important; }

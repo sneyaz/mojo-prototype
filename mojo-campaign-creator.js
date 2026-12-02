@@ -61,6 +61,15 @@
   /* New-campaign work happens in the canvas; Chat opens beside it like everywhere else. */
   const isCanvasMode = () => document.querySelector('.app')?.classList.contains('mcc-canvas');
   const setToggle = (id, on) => { const box = document.getElementById(id); if (box && box.checked !== on) { box.checked = on; box.dispatchEvent(new Event('change', {bubbles: true})); } };
+  /* When chat opens beside a canvas draft, Mojo says what it can help with. */
+  const greetInChat = () => {
+    const body = document.querySelector('.app .chatpane .chatbody');
+    if (!body || !isCanvasMode()) return;
+    const name = selected?.title && selected.id !== 'custom' ? `<strong>${escape(selected.title)}</strong>` : 'this draft';
+    let hello = body.querySelector('.mcc-chat-hello');
+    if (!hello) { hello = document.createElement('div'); hello.className = 'bubble mcc-chat-hello'; body.append(hello); }
+    hello.innerHTML = `I’m looking at ${name}. Ask me to change the audience, message, budget or timing, and I’ll update the draft.`;
+  };
   const canvasHost = () => {
     const pane = document.querySelector('.app .canvaspane');
     if (!pane) return null;
@@ -81,6 +90,7 @@
     document.querySelector('.app')?.classList.remove('mcc-planning','mcc-planning-split','mcc-canvas');
     document.body.classList.remove('mcc-planning');
     document.querySelector('.app .canvaspane > .mcc-canvas-host')?.remove();
+    document.querySelector('.app .chatpane .mcc-chat-hello')?.remove();
     const canvas = document.getElementById('canvasOn');
     if (canvas && !canvas.checked) { canvas.checked = true; canvas.dispatchEvent(new Event('change', {bubbles:true})); }
     const title = document.querySelector('.wtitle');
@@ -138,7 +148,7 @@
         <p class="mpc-sentence mcc-cv-sentence" data-cv-sentence></p>
         <p class="mpc-section">Plan</p>
         <div class="mpc-cards">${cardKeys.map(([k, title]) => `<section class="mpc-card" data-cv-card="${k}"><header><span class="mpc-check" data-cv-check="${k}">✓</span><div><h4>${title}</h4><div class="mpc-sum" data-cv-sum="${k}"></div></div><button type="button" class="mpc-edit" data-cv-toggle="${k}">Edit ▾</button></header><div class="mpc-form mcc-cv-fields" data-cv-fields="${k}" hidden>${fields[k]}</div></section>`).join('')}</div>
-        <div class="mcc-form-footer mcc-cv-foot"><output class="mcc-validation" role="status"></output><button type="button" class="mcc-cv-ghost" data-mcc="chat">Plan with Mojo</button><button type="submit" class="mcc-cv-ghost" data-mcc-then="canvas">Save and open in Build</button><button type="submit" class="mcc-save">Save campaign draft</button></div>
+        <div class="mcc-form-footer mcc-cv-foot"><output class="mcc-validation" role="status"></output><button type="button" class="mcc-cv-ghost mcc-cv-chat" data-mcc="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z"/></svg>Chat with Mojo</button><button type="submit" class="mcc-cv-ghost" data-mcc-then="canvas">Save and open in Build</button><button type="submit" class="mcc-save">Save campaign draft</button></div>
       </form>`;
   }
   function readCanvas(form) {
@@ -225,7 +235,7 @@
       if (action.dataset.mcc === 'resume') { const item = readDrafts().find(draft => draft.id === action.dataset.id); if (item) { selected = resumeDraft(item); saved = null; render(); } }
       if (action.dataset.mcc === 'canvas' && saved) { openInCanvas(saved.id); return; }
       if (action.dataset.mcc === 'edit') { selected = resumeDraft(saved); saved = null; render(); }
-      if (action.dataset.mcc === 'chat') { const prompt = `Help me plan a campaign for ${selected?.audience || 'my target accounts'}. `; if (!isCanvasMode()) closePanel(); window.MojoOpenChat?.(prompt, false); }
+      if (action.dataset.mcc === 'chat') { if (isCanvasMode()) { window.MojoOpenChat?.('', false); greetInChat(); } else { closePanel(); window.MojoOpenChat?.(`Help me plan a campaign for ${selected?.audience || 'my target accounts'}. `, false); } }
       if (action.dataset.mcc === 'new') { selected = null; saved = null; reviewedExisting = true; render(); }
       if (action.dataset.mcc === 'brief-toggle') { const block = action.closest('.mcc-brief'); const tray = block.querySelector('.mcc-brief-tray'); tray.hidden = !tray.hidden; action.setAttribute('aria-expanded', String(!tray.hidden)); if (!tray.hidden) block.scrollIntoView({block:'center',behavior:'smooth'}); }
       if (action.dataset.mcc === 'brief-remove') { briefFile = null; panel.querySelectorAll('.mcc-brief').forEach(updateBrief); }
@@ -325,6 +335,7 @@
     requestAnimationFrame(() => turn.scrollIntoView({block:'start'}));
   }
   document.getElementById('chatOn')?.addEventListener('change', event => {
+    if (event.target.checked && isCanvasMode()) greetInChat();
     if (!event.target.checked && isPlanning() && !isCanvasMode()) closePanel();
   });
   document.getElementById('sidebarOn')?.addEventListener('change', () => {
