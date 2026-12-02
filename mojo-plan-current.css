@@ -367,3 +367,12 @@ html body .mpa-list-title { margin: 0 0 2px !important; color: #262626; font: 40
 @media (prefers-reduced-motion: reduce) { .mpa-ch-pending::before { animation: none; } }
 .mpa-count-link { padding: 0; border: 0; background: none; color: #262626; font: inherit; font-variant-numeric: tabular-nums; text-decoration: underline; text-decoration-color: #d3c7e0; text-underline-offset: 3px; cursor: pointer; }
 .mpa-count-link:hover, .mpa-count-link:focus-visible { color: #5b3fa0; text-decoration-color: currentColor; outline: none; }
+/* Ended campaigns: reuse-while-fresh nudge */
+.mpa-fomo { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 12px; padding: 14px 16px; border: 1px solid #f1dcc0; border-radius: 12px; background: #fdf8f1; }
+.mpa-fomo strong { display: block; color: #262626; font: 600 14px/1.35 Inter, Arial, sans-serif; }
+.mpa-fomo span { display: block; margin-top: 2px; color: #6b5537; font: 400 13px/1.45 Inter, Arial, sans-serif; }
+.mpa-fomo .mpa-btn { flex: none; }
+.mpa-fresh { display: block; margin-top: 3px; font: 500 12px/1.3 Inter, Arial, sans-serif; }
+.mpa-fresh.is-fresh { color: #2a7a51; }
+.mpa-fresh.is-soon { color: #8a5a12; }
+.mpa-fresh.is-stale { color: #b3261e; }
