@@ -167,14 +167,14 @@ document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => 
   const channelTabs={};
   const channelNames=[['all','All platforms',null],['demandbase','Demandbase Ads','assets/demandbase.png'],['google','Google Ads','assets/google-ads.svg'],['linkedin','LinkedIn Ads','assets/linkedin.png']];
   const channelRows=[
-    ...['GO Prep','Q4 Pipeline Search','Enterprise Retargeting'].map(name=>({name,channel:name==='Q4 Pipeline Search'?'Paid search':name==='Enterprise Retargeting'?'Retargeting':'Format unknown',platform:'Google Ads',spend:records.get(name)?.spent||'—',pace:records.get(name)?.pacing||'—',accounts:'',engaged:'',read:`Check ${records.get(name)?.remaining||'remaining budget'} before moving budget`,window:'Oct 30 snapshot'})),
-    {name:'Q4 Enterprise Pipeline',channel:'Paid social',platform:'LinkedIn Ads',spend:'',pace:records.get('Q4 Enterprise Pipeline')?.pacing||'—',accounts:'',engaged:'',read:'Add LinkedIn campaign results',window:'Window unavailable'},
-    ...reported.map(([name,type,spend,,,,reached,clicked])=>({name,channel:type==='ctv'?'CTV':'Display',platform:'Demandbase Ads',spend,pace:'',accounts:reached,engaged:clicked,read:'',window:'Oct 2–Nov 2'}))
+    ...['GO Prep','Q4 Pipeline Search','Enterprise Retargeting'].map(name=>({name,channel:name==='Q4 Pipeline Search'?'Paid search':name==='Enterprise Retargeting'?'Retargeting':'Format unknown',platform:'Google Ads',spend:records.get(name)?.spent||'—',impressions:window.MojoCampaignSamples?.[name]?.impressions||'',clicks:window.MojoCampaignSamples?.[name]?.clicks||'',pace:records.get(name)?.pacing||'—',accounts:'',engaged:'',read:`Check ${records.get(name)?.remaining||'remaining budget'} before moving budget`,window:'Oct 30 snapshot'})),
+    {name:'Q4 Enterprise Pipeline',channel:'Paid social',platform:'LinkedIn Ads',spend:'$28,013',impressions:179960,clicks:1718,pace:records.get('Q4 Enterprise Pipeline')?.pacing||'—',accounts:'',engaged:'',read:'Review delivery',window:'Window unavailable'},
+    ...reported.map(([name,type,spend,impressions,clicks,,reached,clicked])=>({name,channel:type==='ctv'?'CTV':'Display',platform:'Demandbase Ads',spend,impressions,clicks,pace:'',accounts:reached,engaged:clicked,read:'',window:'Oct 2–Nov 2'}))
   ];
   const directoryTable=(rows,label)=>{
     const wrap=node('div','md-table-wrap md-omni-wrap');
     const t=node('table','md-table md-omni-table');t.setAttribute('aria-label',label);
-    t.innerHTML='<thead><tr><th scope="col">Campaign</th><th scope="col">Channels</th><th scope="col">Spend</th><th scope="col">Reached</th><th scope="col">Accounts clicked</th><th scope="col">Cost per account click</th><th scope="col">Next step</th></tr></thead>';
+    t.innerHTML='<thead><tr><th scope="col">Campaign</th><th scope="col">Channel</th><th scope="col">Spend</th><th scope="col">Impressions</th><th scope="col">Clicks</th><th scope="col">CTR</th><th scope="col">Next step</th></tr></thead>';
     const body=node('tbody');
     const platformIcons={'Google Ads':'assets/google-ads.svg','LinkedIn Ads':'assets/linkedin.png','Demandbase Ads':'assets/demandbase.png'};
     rows.forEach(row=>{
@@ -186,7 +186,8 @@ document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => 
       const move=row.read||(number(row.engaged)&&number(row.accounts)?(number(row.engaged)/number(row.accounts)<.65?'Check audience and ads':'Test a wider audience'):'Review delivery');
       const action=node('td','md-next-move');action.append(node('span','',move));
       if(row.pace)action.append(node('small','md-next-move-context',`${row.pace} budget spent so far`));
-      tr.append(name,platformCell,node('td','',row.spend||'—'),node('td','',row.accounts||'—'),node('td','',row.engaged||'—'),node('td','',cost),action);body.append(tr);
+      const imp=number(row.impressions),clk=number(row.clicks);
+      tr.append(name,platformCell,node('td','md-num',row.spend||'—'),node('td','md-num',imp?imp.toLocaleString('en-US'):'—'),node('td','md-num',clk?clk.toLocaleString('en-US'):'—'),node('td','md-num',imp&&clk?`${(clk/imp*100).toFixed(2)}%`:'—'),action);body.append(tr);
     });
     t.append(body);wrap.append(t);return wrap;
   };
@@ -195,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => 
   omniHeader.querySelector('span')?.remove();
   omniView.append(omniHeader,
     directoryTable(channelRows,'Campaigns across platforms'),
-    node('p','md-footnote','A dash means that platform has not shared this result. Account totals can overlap across campaigns.'));
+    node('p','md-footnote','A dash means that platform has not shared this result. Account results are on each campaign’s page.'));
   // Use the same campaign picker pattern above the cross-platform directory.
   const omniScope=node('div','mojo-scope-control md-scope-control md-omni-scope');
   const omniTrigger=node('button','mojo-scope-chip mojo-scope-editable md-scope-trigger');

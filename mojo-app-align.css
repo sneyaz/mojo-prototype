@@ -236,3 +236,14 @@ html body .mf-strategy .mcp-tabs { display: inline-flex !important; align-items:
 html body .mf-strategy .mcp-tabs [role="tab"] { height: 31px !important; padding: 7px 14px !important; border: 1px solid transparent !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important; color: #796f72 !important; font: 600 12px/12px Inter, Arial, sans-serif !important; letter-spacing: 0 !important; }
 html body .mf-strategy .mcp-tabs [role="tab"]:hover { color: #4a3a51 !important; }
 html body .mf-strategy .mcp-tabs [role="tab"][aria-selected="true"] { border-color: #ebe6e1 !important; background: #fff !important; color: #4a3a51 !important; box-shadow: 0 1px 3px rgba(53, 42, 30, .06) !important; }
+
+/* Campaigns across platforms: metrics every platform reports; channel icon sits next to the name */
+html body .ia-portfolio.md-clean .md-omni-table { width: 100% !important; min-width: 1120px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):first-child { width: 300px !important; min-width: 300px !important; max-width: 300px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(2) { width: 92px !important; padding-left: 14px !important; text-align: left !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(3) { width: 130px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(4) { width: 130px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(5) { width: 100px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(6) { width: 90px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(7) { width: auto !important; min-width: 300px; padding-left: 32px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(n+3):nth-child(-n+6) { text-align: right !important; }
