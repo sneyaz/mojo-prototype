@@ -45,14 +45,9 @@
     if (!host) return;
     const money = r => /^\$/.test(r.did?.[0] || '') ? Number(r.did[0].replace(/[^0-9.]/g, '')) * (/M$/.test(r.did[0]) ? 1e6 : 1e3) : -1;
     const rows = ROWS[when].map(view).sort((a, b) => money(b) - money(a)), top = rows[0] && money(rows[0]) > 0 ? rows[0].campaign : '';
-    host.innerHTML = `<div class="mpa-head mpa-head-row"><div><h1>Audiences</h1><p>Start a new audience, reuse one that worked, or edit one.</p></div></div>
-      <div class="mpa-paths mpa-options" role="list">
-        <button type="button" role="listitem" class="mpa-path" data-mpa-create><span class="mpa-path-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><strong>New audience</strong><small>Mojo asks which channel, then builds it in chat</small></span></button>
-        <button type="button" role="listitem" class="mpa-path" data-mpa-path="reuse"><span class="mpa-path-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span><span><strong>Reuse one that worked</strong><small>Pick from the list below, best results first</small></span></button>
-        <button type="button" role="listitem" class="mpa-path" data-mpa-path="channel"><span class="mpa-path-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/></svg></span><span><strong>Edit or add a channel</strong><small>Change who’s in it, or run it somewhere new</small></span></button>
-      </div>
+    host.innerHTML = `<div class="mpa-head mpa-head-row"><div><h1>Audiences</h1><p>Build a new one, or start from an audience a campaign already used.</p></div><button type="button" class="mpa-btn mpa-create" data-mpa-create>+ New audience</button></div>
       <section class="mpa-section" id="mpa-list" aria-labelledby="mpa-list-h">
-        <div class="mpa-list-head"><h2 id="mpa-list-h" class="sr-only">Campaign audiences</h2><span class="mpa-sorted">Best results first</span>
+        <div class="mpa-list-head"><div><h2 id="mpa-list-h" class="mpa-list-title">From your campaigns</h2><span class="mpa-sorted">Use one as is, or edit it and add a channel. Best results first.</span></div>
           <p class="mpa-from">From <span class="mpa-pick"><button type="button" class="mpa-pick-trigger" aria-haspopup="listbox" aria-expanded="false">${when === 'current' ? 'current campaigns' : 'previous campaigns'}</button><span class="mpa-pick-menu" role="listbox" aria-label="Show audiences from" hidden>${[['current','Current campaigns'],['previous','Previous campaigns']].map(([k, l]) => `<button type="button" role="option" data-mpa-when="${k}" aria-selected="${when === k}">${l}</button>`).join('')}</span></span></p></div>
         <div class="mpa-table-wrap"><table class="mpa-table mpa-table-v6"><thead><tr><th>Audience</th><th class="num">Accounts</th><th>Runs on</th><th>Result</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows.map(r => {
           const n = num(r.count);

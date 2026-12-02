@@ -310,3 +310,8 @@ html body .mpa-table-v6:not(#t) td { padding-top: 14px !important; padding-botto
 .mpa-path-ic { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #f3f1f4; color: #514f58; }
 .mpa-options .mpa-path:hover .mpa-path-ic { background: #f1ecf8; color: #5b3fa0; }
 .mpa-path-ic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Audiences v7: one action up top, one list */
+.mpa-head-row .mpa-create { height: 34px; margin-bottom: 2px; }
+.mpa-list-head { align-items: flex-end; margin-top: 8px; }
+html body .mpa-list-title { margin: 0 0 2px !important; color: #262626; font: 400 20px/1.3 Lora, Georgia, serif !important; }
+.mpa-list-head .mpa-sorted { display: block; color: #6a6370; font-size: 13px; }
