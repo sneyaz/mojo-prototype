@@ -43,24 +43,20 @@
 
   function render(host) {
     if (!host) return;
-    const rows = ROWS[when].map(view);
-    host.innerHTML = `<div class="mpa-head"><h1>Audiences</h1><p>Every audience here comes from a campaign. Start one, reuse one that ran, or take one to another channel.</p></div>
-      <div class="mpa-jobs">
-        <button type="button" class="mpa-job" data-mpa-create><span class="mpa-job-icon" aria-hidden="true">+</span><span><strong>Create new</strong><small>Mojo asks which channel, then builds it with you in chat.</small></span></button>
-        <button type="button" class="mpa-job" data-mpa-jump="previous"><span class="mpa-job-icon" aria-hidden="true">↻</span><span><strong>Reuse from a past campaign</strong><small>Start a new campaign with an audience that already ran.</small></span></button>
-        <button type="button" class="mpa-job" data-mpa-jump="current"><span class="mpa-job-icon" aria-hidden="true">⇄</span><span><strong>Edit or change channel</strong><small>Adjust a campaign’s audience, or take it to LinkedIn, Google or Demandbase.</small></span></button>
-      </div>
+    const money = r => /^\$/.test(r.did?.[0] || '') ? Number(r.did[0].replace(/[^0-9.]/g, '')) * (/M$/.test(r.did[0]) ? 1e6 : 1e3) : -1;
+    const rows = ROWS[when].map(view).sort((a, b) => money(b) - money(a)), top = rows[0] && money(rows[0]) > 0 ? rows[0].campaign : '';
+    host.innerHTML = `<div class="mpa-head mpa-head-row"><div><h1>Audiences</h1><p>Every audience here comes from a campaign. Reuse one that worked, change it, or take it to another channel.</p></div><button type="button" class="mpa-link mpa-create" data-mpa-create>+ Create new audience</button></div>
       <section class="mpa-section" id="mpa-list" aria-labelledby="mpa-list-h">
-        <div class="mpa-list-head"><h2 id="mpa-list-h">Campaign audiences</h2>
+        <div class="mpa-list-head"><h2 id="mpa-list-h" class="sr-only">Campaign audiences</h2><span class="mpa-sorted">Best results first</span>
           <p class="mpa-from">From <span class="mpa-pick"><button type="button" class="mpa-pick-trigger" aria-haspopup="listbox" aria-expanded="false">${when === 'current' ? 'current campaigns' : 'previous campaigns'}</button><span class="mpa-pick-menu" role="listbox" aria-label="Show audiences from" hidden>${[['current','Current campaigns'],['previous','Previous campaigns']].map(([k, l]) => `<button type="button" role="option" data-mpa-when="${k}" aria-selected="${when === k}">${l}</button>`).join('')}</span></span></p></div>
         <div class="mpa-table-wrap"><table class="mpa-table"><thead><tr><th>Campaign</th><th>Audience</th><th>Channels</th><th class="num">Size</th><th>How it did</th><th></th></tr></thead><tbody>${rows.map(r => {
           const n = num(r.count);
           return `<tr${edits[r.campaign]?.justSaved ? ' class="is-saved"' : ''}><td><span class="mpa-camp"><span>${when === 'current' ? `<a class="mpa-camp-link" href="Portfolio.html#campaign=${encodeURIComponent(r.campaign)}&tab=overview">${esc(r.campaign)}</a>` : `<button type="button" class="mpa-camp-link" data-mpa-ended="${esc(r.campaign)}" title="Ask Mojo how this campaign did">${esc(r.campaign)}</button>`}<small class="${/Live/.test(r.status) ? 'is-live' : ''}">${esc(r.status)}</small></span></span></td>
             <td><span class="mpa-aud">${esc(r.audience)}</span>${r.drift ? `<span class="mpa-drift is-${r.drift.tone}" tabindex="0" data-tip="${r.drift.tone === 'excl' ? 'Mojo leaves them out when you reuse or edit this audience.' : 'Still in the audience. Consider leaving them out or changing the message.'}">${fmt(r.drift.n)} ${esc(r.drift.what)}</span>` : ''}</td>
-            <td><span class="mpa-chs">${r.channels.map(logo).join('')}</span></td>
+            <td><span class="mpa-chs">${r.channels.map(logo).join('')}${r.channels.length < CHANNELS.length ? `<button type="button" class="mpa-addch" data-mpa-addch="${esc(r.campaign)}" aria-label="Take ${esc(r.audience)} to another channel" title="Take it to another channel">+</button>` : ''}</span></td>
             <td class="num">${n ? esc(r.count) : `<small>${esc(r.unit || '')}</small>`}</td>
-            <td>${r.did ? `<span class="mpa-did"><span><b>${esc(r.did[0])}</b> ${esc(r.did[1])}</span><small>${esc(r.did[2])}</small></span>` : '—'}</td>
-            <td><div class="mpa-row-actions"><button type="button" class="mpa-link" data-mpa-edit="${esc(r.campaign)}">Edit</button><button type="button" class="mpa-link" data-mpa-reuse="${esc(r.campaign)}">Reuse</button></div></td></tr>`;
+            <td>${r.did ? `<span class="mpa-did"><span><b>${esc(r.did[0])}</b> ${esc(r.did[1])}${r.campaign === top ? ' <em class="mpa-top">Top performer</em>' : ''}</span><small>${esc(r.did[2])}</small></span>` : '—'}</td>
+            <td><div class="mpa-row-actions"><button type="button" class="mpa-link" data-mpa-reuse="${esc(r.campaign)}">Use in new campaign</button><button type="button" class="mpa-link is-quiet" data-mpa-edit="${esc(r.campaign)}">Edit</button></div></td></tr>`;
         }).join('')}</tbody></table></div>
       </section>`;
   }
@@ -83,10 +79,10 @@
 
   /* 3. Edit: side panel with the audience and the channel it runs on. */
   let drawer;
-  function openEdit(campaign) {
+  function openEdit(campaign, addChannel = false) {
     const base = rowOf(campaign); if (!base) return;
     const r = view(base); let accounts = num(base.count) - (r.drift?.tone === 'excl' ? r.drift.n : 0);
-    let pick = r.channels[r.channels.length - 1];
+    let pick = addChannel ? (CHANNELS.find(c => !r.channels.includes(c)) || r.channels[0]) : r.channels[r.channels.length - 1];
     drawer?.remove();
     drawer = document.createElement('div'); drawer.className = 'mpe-scrim';
     drawer.innerHTML = `<aside class="mpe" role="dialog" aria-modal="true" aria-labelledby="mpe-t">
@@ -126,7 +122,7 @@
       }
     });
     drawer.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-    drawer.querySelector('[data-mpe-name]').focus();
+    (addChannel ? drawer.querySelector(`[data-mpe-ch="${CSS.escape(pick)}"]`) : drawer.querySelector('[data-mpe-name]')).focus();
   }
 
   document.addEventListener('click', e => {
@@ -145,6 +141,7 @@
     const pt = e.target.closest('.mpa-pick-trigger'); if (pt) { const m = pt.nextElementSibling; m.hidden = !m.hidden; pt.setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) m.querySelector('[aria-selected="true"]')?.focus(); return; }
     const w = e.target.closest('[data-mpa-when]'); if (w) { when = w.dataset.mpaWhen; render(host); host.querySelector('.mpa-pick-trigger')?.focus(); return; }
     const ed = e.target.closest('[data-mpa-edit]'); if (ed) { openEdit(ed.dataset.mpaEdit); return; }
+    const ac = e.target.closest('[data-mpa-addch]'); if (ac) { openEdit(ac.dataset.mpaAddch, true); return; }
     const ru = e.target.closest('[data-mpa-reuse]'); if (ru) { reuse(ru.dataset.mpaReuse); }
   });
   document.addEventListener('pointerdown', e => { document.querySelectorAll('.mpa-pick-menu:not([hidden])').forEach(m => { if (!m.parentElement.contains(e.target)) { m.hidden = true; m.previousElementSibling.setAttribute('aria-expanded', 'false'); } }); });

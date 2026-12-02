@@ -232,3 +232,16 @@ html body .mpa-table-wrap { overflow: visible; }
 .mpe-drift.is-quiet { background: #f6f4f7; color: #514f58; }
 .mpe-drift label { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font-weight: 500; cursor: pointer; }
 .mpe-drift input { accent-color: #5b3fa0; appearance: auto !important; }
+/* Audiences v4: one list, actions on each row */
+.mpa > .mpa-head.mpa-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.mpa-head-row .mpa-create { flex: none; margin-bottom: 2px; font-size: 14px; }
+.mpa-list-head { align-items: center; }
+.mpa-sorted { color: #8a818d; font: 400 12px/1 Inter, Arial, sans-serif; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mpa-chs { align-items: center; }
+.mpa-addch { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px dashed #c9bcd6; border-radius: 50%; background: #fff; color: #5b3fa0; font: 500 13px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.mpa-addch:hover, .mpa-addch:focus-visible { border-style: solid; background: #f8f5fb; outline: none; }
+.mpa-top { margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #e9f5ee; color: #2a7a51; font: 500 11px/1.2 Inter, Arial, sans-serif; font-style: normal; }
+.mpa-row-actions .mpa-link.is-quiet { color: #514f58; font-weight: 400; }
+.mpa-row-actions .mpa-link.is-quiet:hover { color: #262626; }
+.mpa-top { display: inline-block; white-space: nowrap; }
