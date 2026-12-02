@@ -275,3 +275,6 @@ html body .mbj-root .mbj-section-recent .mbj-recent-chevron { display: none; }
 html body .mbj-root .mbj-section-recent summary { pointer-events: none; }
 html body .mbj-root .mbj-section > .mbj-section-head, html body .mbj-root .mbj-section-recent summary.mbj-section-head { display: none !important; }
 html body .mbj-root .mbj-batch + .mbj-switch { margin-top: 18px; }
+/* Launch buttons: Lucide rocket */
+html body [data-review-launch] { display: inline-flex !important; align-items: center; gap: 8px; }
+html body [data-review-launch] .mbj-rocket { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

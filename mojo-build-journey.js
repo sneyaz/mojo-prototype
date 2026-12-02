@@ -167,7 +167,8 @@
     return `${drafts ? `<span class="mbj-batch-needs"><strong>${drafts}</strong> ${drafts === 1 ? 'needs' : 'need'} you</span> · ` : ''}<strong>${readyGroups.length} ready to launch</strong> · ${usd(total)} ready to spend`;
   }
   const selectedGroupCount = () => groupsOf(read()).filter(group => group.stage === 'ready' && group.readyIndices.some(i => selectedReady.has(i))).length;
-  const batchButton = () => { if (selectedReady.size) return `Launch ${selectedGroupCount()} selected →`; const n = groupsOf(read()).filter(group => group.stage === 'ready').length; return n === 1 ? 'Launch campaign →' : `Launch all ${n} →`; };
+  const ROCKET = '<svg class="mbj-rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>';
+  const batchButton = () => { if (selectedReady.size) return `${ROCKET}Launch ${selectedGroupCount()} selected`; const n = groupsOf(read()).filter(group => group.stage === 'ready').length; return n === 1 ? `${ROCKET}Launch campaign` : `${ROCKET}Launch all ${n}`; };
   /* Fix on the card: when a draft is missing only its landing page or tracking, ask for it right here. */
   const inlineFixes = {landing: {label: 'Landing page URL', placeholder: 'https://acme.com/…', type: 'url'}, tracking: {label: 'Campaign tracking', placeholder: 'utm_campaign=…', type: 'text'}};
   function inlineFix(draft) {
@@ -510,7 +511,7 @@
   /* Keep the summary bar and the floating bar in step with the selection. */
   function syncSelection(){
     root.querySelectorAll('[data-selected-count],[data-float-label]').forEach(node=>{node.innerHTML=batchLabel();});
-    root.querySelectorAll('[data-review-launch]').forEach(button=>{button.textContent=batchButton();});
+    root.querySelectorAll('[data-review-launch]').forEach(button=>{button.innerHTML=batchButton();});
     const float=root.querySelector('[data-float]');if(float)float.hidden=!selectedReady.size;
     root.querySelectorAll('.mbj-card[data-stage="ready"]').forEach(card=>{const input=card.querySelector('[data-select-ready]');card.classList.toggle('is-selected',!!input?.checked);});
   }
