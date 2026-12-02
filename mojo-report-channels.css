@@ -146,3 +146,11 @@
 .ia-portfolio.mf-dashboard-lens #ia-panel-campaigns .md-dashboard-summary { display: none !important; }
 #ia-panel-campaigns .md-platform-icon[data-mrm-jump] { border-radius: 50%; cursor: pointer; transition: box-shadow .15s; }
 #ia-panel-campaigns .md-platform-icon[data-mrm-jump]:hover, #ia-panel-campaigns .md-platform-icon[data-mrm-jump]:focus-visible { outline: none; box-shadow: 0 0 0 3px #e9e1f3; }
+/* Spend split: each segment names its channel on hover/focus */
+.mrc-share { overflow: visible !important; height: 6px; border-radius: 0; }
+.mrc-share i { position: relative; display: block; min-width: 4px; background: var(--c); cursor: help; transition: transform .12s; outline: none; }
+.mrc-share i:first-child { border-radius: 99px 0 0 99px; }
+.mrc-share i:last-child { border-radius: 0 99px 99px 0; }
+.mrc-share i:hover, .mrc-share i:focus-visible { transform: scaleY(1.7); }
+.mrc-share i::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 20; padding: 6px 9px; border-radius: 7px; background: #262626; color: #fff; font: 500 12px/1.2 Inter, Arial, sans-serif; white-space: nowrap; transform: translateX(-50%) scaleY(.59); transform-origin: bottom; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.mrc-share i:hover::after, .mrc-share i:focus-visible::after { opacity: 1; }

@@ -39,7 +39,7 @@
     const sum=k=>order.reduce((t,c)=>t+TOTALS[c][k],0);
     const spend=sum('spend'),impr=sum('impressions'),clicks=sum('clicks');
     const tiles=[
-      ['Spend',usd2(spend),`Sum of ${order.length} channels`,'Total media spend across every connected ad platform for the same days.',`<div class="mrc-share">${order.map(c=>`<i style="flex:${TOTALS[c].spend};background:${TOTALS[c].color}" title="${esc(TOTALS[c].short)} ${pct(TOTALS[c].spend/spend,0)}"></i>`).join('')}</div>`],
+      ['Spend',usd2(spend),`Sum of ${order.length} channels`,'Total media spend across every connected ad platform for the same days.',`<div class="mrc-share">${order.map(c=>`<i style="flex:${TOTALS[c].spend};--c:${TOTALS[c].color}" tabindex="0" data-tip="${esc(c)} · ${usd2(TOTALS[c].spend).replace(/\.\d\d$/,'')} · ${pct(TOTALS[c].spend/spend,0)}" aria-label="${esc(c)}: ${pct(TOTALS[c].spend/spend,0)} of spend"></i>`).join('')}</div>`],
       ['Impressions',n0(impr),`Sum of ${order.length} channels`,'How many times your ads were shown. Display and DSP channels show far more ads than search or social.'],
       ['Clicks',n0(clicks),`Sum of ${order.length} channels`,'Clicks reported by each platform, added together.'],
       ['CTR',pct(clicks/impr),'Mojo calc','Clicks ÷ impressions across all channels. Mojo calculates this, so it’s comparable to each channel’s own CTR below.']
