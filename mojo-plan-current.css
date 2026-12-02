@@ -245,3 +245,24 @@ html body .mpa-table-wrap { overflow: visible; }
 .mpa-row-actions .mpa-link.is-quiet { color: #514f58; font-weight: 400; }
 .mpa-row-actions .mpa-link.is-quiet:hover { color: #262626; }
 .mpa-top { display: inline-block; white-space: nowrap; }
+/* Audiences v5: a column per channel */
+.mpa-head-row .mpa-create { height: 34px; margin-bottom: 0; }
+.mpa-aud-size { display: block; margin-top: 2px; color: #8a818d; font-size: 12px; }
+html body .mpa-table:not(#t) th.mpa-chcol { width: 84px; text-align: center; white-space: nowrap; }
+.mpa-chcol img { width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; object-fit: contain; }
+html body .mpa-table:not(#t) td.mpa-chcell { text-align: center; }
+.mpa-on { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #e9f5ee; color: #2a7a51; font: 700 12px/1 Inter, Arial, sans-serif; }
+.mpa-na { color: #c3bcc7; }
+.mpa-add { position: relative; height: 26px; padding: 0 9px; border: 1px dashed #c9bcd6; border-radius: 999px; background: #fff; color: #5b3fa0; font: 500 12px/1 Inter, Arial, sans-serif; white-space: nowrap; cursor: pointer; }
+.mpa-add:hover, .mpa-add:focus-visible { border-style: solid; background: #f8f5fb; outline: none; }
+.mpa-add::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); z-index: 20; padding: 6px 9px; border-radius: 7px; background: #262626; color: #fff; font: 400 12px/1.2 Inter, Arial, sans-serif; white-space: nowrap; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .12s; }
+.mpa-add:hover::after, .mpa-add:focus-visible::after { opacity: 1; }
+.mpa-row-actions .mpa-use { height: 30px; }
+.mpa { max-width: 1000px !important; }
+html body .mpa-table:not(#t) { table-layout: auto; }
+html body .mpa-table:not(#t) th:first-child, html body .mpa-table:not(#t) td:first-child { width: 170px; }
+html body .mpa-table:not(#t) th:nth-child(2), html body .mpa-table:not(#t) td:nth-child(2) { min-width: 230px; }
+html body .mpa-table:not(#t) th.mpa-chcol, html body .mpa-table:not(#t) td.mpa-chcell { width: 78px; padding-left: 6px !important; padding-right: 6px !important; }
+html body .mpa-table:not(#t) th:nth-child(6), html body .mpa-table:not(#t) td:nth-child(6) { width: 180px; }
+.mpa-row-actions { white-space: nowrap; }
+html body .mpa-table:not(#t) th, html body .mpa-table:not(#t) td { padding-left: 12px !important; padding-right: 12px !important; } html body .mpa-table:not(#t) th:first-child, html body .mpa-table:not(#t) td:first-child { padding-left: 16px !important; }
