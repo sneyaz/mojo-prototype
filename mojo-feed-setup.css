@@ -1,0 +1,26 @@
+/* Feed › Getting started */
+.mfd-setup { margin: 4px 0 28px; }
+.mfd-setup-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 14px; }
+.mfd-setup-head h2, .mfd-tasks-heading { margin: 0; color: #262626; font: 400 22px/1.25 Lora, Georgia, serif; }
+.mfd-setup-head p { margin: 4px 0 0; max-width: 560px; color: #6b6b6b; font: 400 13px/1.45 Inter, Arial, sans-serif; }
+.mfd-setup-progress { display: flex; align-items: center; gap: 10px; flex: none; padding-top: 4px; }
+.mfd-setup-count { color: #525252; font: 500 12px/1 Inter, Arial, sans-serif; white-space: nowrap; }
+.mfd-setup-bar { position: relative; width: 72px; height: 6px; border-radius: 99px; background: #ebe6e1; overflow: hidden; }
+.mfd-setup-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: #5b3fa0; transition: width .3s ease; }
+.mfd-setup.is-complete .mfd-setup-bar i { background: #2a7a51; }
+.mfd-setup-toggle { border: 0; padding: 4px 6px; border-radius: 6px; background: transparent; color: #5b3fa0; font: 500 12px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.mfd-setup-toggle:hover { background: #f4f0fa; }
+.mfd-setup-cards { display: grid; gap: 16px; }
+.mfd-setup.is-collapsed .mfd-setup-cards { display: none; }
+.mfd-setup.is-collapsed .mfd-setup-head { margin-bottom: 6px; }
+.mfd-setup.is-complete.is-collapsed .mfd-setup-head p { display: none; }
+.mfd-setup-done { margin: 0; color: #525252; font: 400 13px/1.45 Inter, Arial, sans-serif; }
+.mfd-setup-done span { color: #2a7a51; font-weight: 700; margin-right: 4px; }
+.mfd-setup-done a { color: #5b3fa0; text-decoration: none; }
+.mfd-setup-done a:hover { text-decoration: underline; }
+/* Setup cards keep their content but read as setup: neutral tag */
+html body .mfd-setup-card :is(.mic-tag, .mfc-area-tag) { background: #f1efec !important; color: #525252 !important; }
+.mfd-tasks-heading { margin: 0 0 12px; padding-top: 24px; border-top: 1px solid #ebe6e1; }
+.mfd-setup[hidden] + .mfd-tasks-heading { padding-top: 0; border-top: 0; }
+.mfd-setup { margin-top: 28px; }
+.mfd-setup-cards > * { margin: 0 !important; }
