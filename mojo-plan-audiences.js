@@ -37,7 +37,9 @@
   const view = r => { const v = {...r, ...(edits[r.campaign] || {})}; v.channels = edits[r.campaign]?.channels || r.channels || [r.ch]; matchState(v).forEach(m => { if (m.ready && !v.channels.includes(m.ch)) v.channels = [...v.channels, m.ch]; }); return v; };
   let when = 'current';
   const FOMO_KEY = 'mojo-plan-audiences-fomo-dismissed-v1';
-  const fomoHidden = () => { try { return localStorage.getItem(FOMO_KEY) === '1'; } catch (e) { return false; } };
+  let fomoDismissed = false; /* Prototype: dismissal lasts until the page reloads, so demos always show it. */
+  try { localStorage.removeItem(FOMO_KEY); } catch (e) {}
+  const fomoHidden = () => fomoDismissed;
   /* Ended audiences go stale: intent and engagement fade in the weeks after a campaign stops. */
   const TODAY = new Date('2026-12-02T12:00:00');
   const daysSince = status => { const m = /Ended (\w+ \d+)/.exec(status || ''); if (!m) return null; const d = new Date(`${m[1]}, 2026 12:00`); return Math.round((TODAY - d) / 864e5); };
@@ -199,7 +201,7 @@
     const ac2 = e.target.closest('[data-mpa-accounts]'); if (ac2) { const r = view(rowOf(ac2.dataset.mpaAccounts)); window.MojoAudiencePanel?.open({name: r.audience, count: r.count, note: `From ${r.copyOf || r.campaign}`, excl: r.drift?.tone === 'excl' ? `${fmt(r.drift.n)} ${r.drift.what} are left out when you reuse it. Customers, competitors and do-not-contact accounts are always left out.` : undefined}); return; }
     const ed = e.target.closest('[data-mpa-edit]'); if (ed) { openEdit(ed.dataset.mpaEdit); return; }
     const ac = e.target.closest('[data-mpa-addch]'); if (ac) { openEdit(ac.dataset.mpaAddch, ac.dataset.ch); return; }
-    const fx = e.target.closest('[data-mpa-fomo-x]'); if (fx) { try { localStorage.setItem(FOMO_KEY, '1'); } catch (err) {} const b = fx.closest('.mpa-fomo'); b.classList.add('is-leaving'); setTimeout(() => b.remove(), 180); return; }
+    const fx = e.target.closest('[data-mpa-fomo-x]'); if (fx) { fomoDismissed = true; const b = fx.closest('.mpa-fomo'); b.classList.add('is-leaving'); setTimeout(() => b.remove(), 180); return; }
     const ru = e.target.closest('[data-mpa-reuse]'); if (ru) { reuse(ru.dataset.mpaReuse); }
   });
   document.addEventListener('pointerdown', e => { document.querySelectorAll('.mpa-pick-menu:not([hidden])').forEach(m => { if (!m.parentElement.contains(e.target)) { m.hidden = true; m.previousElementSibling.setAttribute('aria-expanded', 'false'); } }); });
