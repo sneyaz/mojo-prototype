@@ -274,3 +274,4 @@ html body .mbj-root .mbj-section[hidden], html body .mbj-root .mbj-batch[hidden]
 html body .mbj-root .mbj-section-recent .mbj-recent-chevron { display: none; }
 html body .mbj-root .mbj-section-recent summary { pointer-events: none; }
 html body .mbj-root .mbj-section > .mbj-section-head, html body .mbj-root .mbj-section-recent summary.mbj-section-head { display: none !important; }
+html body .mbj-root .mbj-batch + .mbj-switch { margin-top: 18px; }
