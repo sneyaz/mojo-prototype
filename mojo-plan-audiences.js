@@ -45,7 +45,12 @@
     if (!host) return;
     const money = r => /^\$/.test(r.did?.[0] || '') ? Number(r.did[0].replace(/[^0-9.]/g, '')) * (/M$/.test(r.did[0]) ? 1e6 : 1e3) : -1;
     const rows = ROWS[when].map(view).sort((a, b) => money(b) - money(a)), top = rows[0] && money(rows[0]) > 0 ? rows[0].campaign : '';
-    host.innerHTML = `<div class="mpa-head mpa-head-row"><div><h1>Audiences</h1><p>Reuse an audience that worked, edit it, or add it to another channel.</p></div><button type="button" class="mpa-btn mpa-create" data-mpa-create>+ New audience</button></div>
+    host.innerHTML = `<div class="mpa-head mpa-head-row"><div><h1>Audiences</h1><p>Three ways to get the audience for your next campaign.</p></div></div>
+      <div class="mpa-paths" role="list">
+        <button type="button" role="listitem" class="mpa-path" data-mpa-create><span class="mpa-path-n">1</span><span><strong>Start a new one</strong><small>Mojo asks which channel, then builds it in chat</small></span><span class="mpa-path-go" aria-hidden="true">+ New audience</span></button>
+        <button type="button" role="listitem" class="mpa-path" data-mpa-path="reuse"><span class="mpa-path-n">2</span><span><strong>Reuse one that worked</strong><small>Best results are at the top</small></span><span class="mpa-path-go is-chip" aria-hidden="true">Use in campaign</span></button>
+        <button type="button" role="listitem" class="mpa-path" data-mpa-path="channel"><span class="mpa-path-n">3</span><span><strong>Edit it or add a channel</strong><small>Take a Demandbase audience to LinkedIn or Google</small></span><span class="mpa-path-go is-add" aria-hidden="true">+ Add</span></button>
+      </div>
       <section class="mpa-section" id="mpa-list" aria-labelledby="mpa-list-h">
         <div class="mpa-list-head"><h2 id="mpa-list-h" class="sr-only">Campaign audiences</h2><span class="mpa-sorted">Best results first</span>
           <p class="mpa-from">From <span class="mpa-pick"><button type="button" class="mpa-pick-trigger" aria-haspopup="listbox" aria-expanded="false">${when === 'current' ? 'current campaigns' : 'previous campaigns'}</button><span class="mpa-pick-menu" role="listbox" aria-label="Show audiences from" hidden>${[['current','Current campaigns'],['previous','Previous campaigns']].map(([k, l]) => `<button type="button" role="option" data-mpa-when="${k}" aria-selected="${when === k}">${l}</button>`).join('')}</span></span></p></div>
@@ -144,6 +149,8 @@
     const ended = e.target.closest('[data-mpa-ended]'); if (ended) { window.MojoOpenChat?.(`How did ${ended.dataset.mpaEnded} perform, and who did it reach?`, true); return; }
     const pt = e.target.closest('.mpa-pick-trigger'); if (pt) { const m = pt.nextElementSibling; m.hidden = !m.hidden; pt.setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) m.querySelector('[aria-selected="true"]')?.focus(); return; }
     const w = e.target.closest('[data-mpa-when]'); if (w) { when = w.dataset.mpaWhen; render(host); host.querySelector('.mpa-pick-trigger')?.focus(); return; }
+    const path = e.target.closest('[data-mpa-path]');
+    if (path) { const t = host.querySelector('.mpa-table'); t.classList.remove('mpa-show-reuse', 'mpa-show-channel'); void t.offsetWidth; t.classList.add(`mpa-show-${path.dataset.mpaPath}`); host.querySelector('#mpa-list').scrollIntoView({behavior:'smooth', block:'start'}); setTimeout(() => t.classList.remove(`mpa-show-${path.dataset.mpaPath}`), 2200); return; }
     const ed = e.target.closest('[data-mpa-edit]'); if (ed) { openEdit(ed.dataset.mpaEdit); return; }
     const ac = e.target.closest('[data-mpa-addch]'); if (ac) { openEdit(ac.dataset.mpaAddch, ac.dataset.ch); return; }
     const ru = e.target.closest('[data-mpa-reuse]'); if (ru) { reuse(ru.dataset.mpaReuse); }
