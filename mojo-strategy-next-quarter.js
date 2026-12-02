@@ -226,7 +226,7 @@ const field=(k,label,val,type='input')=>`<label class="mpc-field"><span>${label}
     <div class="mpc-main">
      <p class="mpc-sentence">Reach ${v('who',p.audience)} with ${v('message',`“${message}”`)} on ${v('channels',(p.draft?.channels||[]).join(' and '))}. Spend ${v('budget',money(p.budget))} over ${v('budget',`${p.duration} days`)}. It worked if ${v('measure',p.success)}.</p>
      <h3 class="mpc-section">Plan</h3>
-     <div class="mpc-cards">${cards.map(([k,label,summary,extra,fields])=>`<article class="mpc-card${open===k?' is-open':''}" data-mpc-card="${k}"><header><span class="mpc-check" aria-hidden="true">✓</span><div><h4>${label}</h4><div class="mpc-sum">${summary}</div></div><button type="button" class="mpc-edit" data-mpc-toggle="${k}" aria-expanded="${open===k}">${open===k?'Done ▴':'Edit ▾'}</button></header>${open===k?`<form class="mpc-form" data-mpc-form="${k}">${fields}</form>`:`<div class="mpc-extra">${extra}</div>`}</article>`).join('')}</div>
+     <div class="mpc-cards">${cards.map(([k,label,summary,extra,fields])=>`<article class="mpc-card${open===k?' is-open':''}" data-mpc-card="${k}"><header><span class="mpc-check" aria-hidden="true">✓</span><div><h4>${label}</h4><div class="mpc-sum">${summary}</div></div><button type="button" class="mpc-edit" data-mpc-toggle="${k}" aria-expanded="${open===k}">${open===k?'Done':'Edit'}</button></header>${open===k?`<form class="mpc-form" data-mpc-form="${k}">${fields}</form>`:`<div class="mpc-extra">${extra}</div>`}</article>`).join('')}</div>
     </div>
     <aside class="mpc-side">
      <div class="mpc-expect"><span class="mpc-side-label">What Mojo expects</span>

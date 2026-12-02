@@ -147,7 +147,7 @@
       <form class="mcc-form mcc-cv" novalidate>
         <p class="mpc-sentence mcc-cv-sentence" data-cv-sentence></p>
         <p class="mpc-section">Plan</p>
-        <div class="mpc-cards">${cardKeys.map(([k, title]) => `<section class="mpc-card" data-cv-card="${k}"><header><span class="mpc-check" data-cv-check="${k}">✓</span><div><h4>${title}</h4><div class="mpc-sum" data-cv-sum="${k}"></div></div><button type="button" class="mpc-edit" data-cv-toggle="${k}">Edit ▾</button></header><div class="mpc-form mcc-cv-fields" data-cv-fields="${k}" hidden>${fields[k]}</div></section>`).join('')}</div>
+        <div class="mpc-cards">${cardKeys.map(([k, title]) => `<section class="mpc-card" data-cv-card="${k}"><header><span class="mpc-check" data-cv-check="${k}">✓</span><div><h4>${title}</h4><div class="mpc-sum" data-cv-sum="${k}"></div></div><button type="button" class="mpc-edit" data-cv-toggle="${k}">Edit</button></header><div class="mpc-form mcc-cv-fields" data-cv-fields="${k}" hidden>${fields[k]}</div></section>`).join('')}</div>
         <div class="mcc-form-footer mcc-cv-foot"><output class="mcc-validation" role="status"></output><button type="button" class="mcc-cv-ghost mcc-cv-chat" data-mcc="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z"/></svg>Chat with Mojo</button><button type="submit" class="mcc-cv-ghost" data-mcc-then="canvas">Save and open in Build</button><button type="submit" class="mcc-save">Save campaign draft</button></div>
       </form>`;
   }
@@ -182,9 +182,9 @@
   function toggleCard(form, key, open) {
     const card = form.querySelector(`[data-cv-card="${key}"]`); if (!card) return;
     const fields = card.querySelector('[data-cv-fields]'), willOpen = open ?? fields.hidden;
-    form.querySelectorAll('[data-cv-card]').forEach(other => { const f = other.querySelector('[data-cv-fields]'); f.hidden = true; other.classList.remove('is-open'); other.querySelector('[data-cv-toggle]').textContent = 'Edit ▾'; });
+    form.querySelectorAll('[data-cv-card]').forEach(other => { const f = other.querySelector('[data-cv-fields]'); f.hidden = true; other.classList.remove('is-open'); other.querySelector('[data-cv-toggle]').textContent = 'Edit'; });
     if (!willOpen) { refreshCanvas(form); return; }
-    fields.hidden = false; card.classList.add('is-open'); card.querySelector('[data-cv-toggle]').textContent = 'Done ▴';
+    fields.hidden = false; card.classList.add('is-open'); card.querySelector('[data-cv-toggle]').textContent = 'Done';
     card.scrollIntoView({block: 'nearest', behavior: 'smooth'});
     fields.querySelector('input:not([type=checkbox]),textarea')?.focus({preventScroll: true});
   }
