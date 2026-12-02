@@ -194,7 +194,15 @@ function refineInCanvas(id=selected()){
  let open=null;
  const base=optionPlans[id]||{};
  const meta=optionMeta[id]||{};
- const field=(k,label,val,type='input')=>`<label class="mpc-field"><span>${label}</span>${type==='textarea'?`<textarea name="${k}" rows="2">${esc(val)}</textarea>`:`<input name="${k}" ${type==='number'?'type="number" min="0"':''} value="${esc(val)}">`}</label>`;
+ const audienceField=current=>{
+  const presets=Object.entries(window.MojoAudiencePanel?.presets||{}),seen=new Set(),recs=[];
+  presets.forEach(([key,a])=>{if(a.count&&!seen.has(a.name)){seen.add(a.name);recs.push([key,a.name,a.count])}});
+  let saved=[];try{saved=JSON.parse(localStorage.getItem('mojo-selected-audience-drafts-v1')||'[]').filter(d=>d?.name&&!seen.has(d.name)).map(d=>{seen.add(d.name);return [d.id,d.name,(d.accountNames?.length||'').toLocaleString?.('en-US')||'']})}catch{}
+  const opt=([key,name,count])=>`<option value="${esc(name)}" data-key="${esc(key)}"${name===current?' selected':''}>${esc(name)}${count?` · ${esc(count)}`:''}</option>`;
+  const custom=current&&!seen.has(current)?`<optgroup label="This plan"><option value="${esc(current)}" selected>${esc(current)}</option></optgroup>`:'';
+  return `<label class="mpc-field"><span>Audience</span><select name="audience" class="mpc-select" data-mpc-audience>${custom}<optgroup label="Recommended by Mojo">${recs.map(opt).join('')}</optgroup>${saved.length?`<optgroup label="Your audiences">${saved.map(opt).join('')}</optgroup>`:''}<option value="__new">+ Add your own audience</option></select></label><button type="button" class="mpc-link" data-mpc-view-audience>View accounts</button>`;
+};
+const field=(k,label,val,type='input')=>`<label class="mpc-field"><span>${label}</span>${type==='textarea'?`<textarea name="${k}" rows="2">${esc(val)}</textarea>`:`<input name="${k}" ${type==='number'?'type="number" min="0"':''} value="${esc(val)}">`}</label>`;
  const draw=()=>{
   const p=planFor(id),e=state.edits[id]||{};
   const title=e.title||optionDisplayTitles[id]||p.title;
@@ -206,7 +214,7 @@ function refineInCanvas(id=selected()){
   const v=(key,text,miss)=>`<span role="button" tabindex="0" class="mpc-adlib${miss?' is-missing':''}" data-mpc-open="${key}" title="${esc(text||'')}">${esc(short(text)||miss||'')}</span>`;
   const cards=[
    ['why','Direction',`${esc(title)}`,`<p class="mpc-sum-sub">${esc(p.goal)}</p>`,field('title','Name',title)+field('goal','Goal',p.goal,'textarea')],
-   ['who','Who',esc(p.audience),`<button type="button" class="mpc-link" data-audience-open="${esc(id)}"${state.edits[id]?.audience?` data-audience-name="${esc(state.edits[id].audience)}"`:''}>View audience →</button>`,field('audience','Audience',p.audience)],
+   ['who','Who',esc(p.audience),`<button type="button" class="mpc-link" data-audience-open="${esc(id)}"${state.edits[id]?.audience?` data-audience-name="${esc(state.edits[id].audience)}"`:''}>View audience →</button>`,audienceField(p.audience)],
    ['message','Message',`“${esc(message)}”`,optionCreativeThumbs(id),field('message','Message',message)],
    ['channels','Channels',`${(p.draft?.channels||[]).map(c=>`<span class="mpc-ch">${channelLogo(c)}${esc(c)}</span>`).join('')}`,`<p class="mpc-sum-sub">${esc(p.channels)}</p>`,field('channels','What each channel does',p.channels,'textarea')],
    ['budget','Budget and timing',`${money(p.budget)} over ${esc(p.duration)} days`,`<p class="mpc-sum-sub">About ${money(Math.round((p.budget||0)/Math.max(1,p.duration||1)))} a day</p>`,`<div class="mpc-pair">${field('budget','Budget cap ($)',p.budget,'number')}${field('duration','Duration (days)',p.duration,'number')}</div>`],
@@ -239,6 +247,8 @@ function refineInCanvas(id=selected()){
   changes.changedAt=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
   state.edits[id]=changes;save();
  };
+ host.addEventListener('change',e=>{const sel=e.target.closest('[data-mpc-audience]');if(!sel)return;if(sel.value==='__new'){sel.value=sel.dataset.prev||sel.options[0].value;window.MojoOpenChat?.(`Help me build an audience for “${state.edits[id]?.title||optionDisplayTitles[id]||planFor(id).title}”. I want to reach `,true);return}sel.dataset.prev=sel.value});
+ host.addEventListener('click',e=>{const va=e.target.closest('[data-mpc-view-audience]');if(va){const sel=host.querySelector('[data-mpc-audience]'),key=sel?.selectedOptions[0]?.dataset.key;window.MojoAudiencePanel?.open(key&&window.MojoAudiencePanel.presets?.[key]?key:{name:sel?.value||''});return}});
  host.addEventListener('click',e=>{
   const t=e.target;
   if(t.closest('[data-mpc-close]')){if(open)commit(open);closeCanvas();return}
