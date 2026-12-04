@@ -75,3 +75,6 @@
 .aud-feed-scope .mojo-owner-trigger:hover{background:#f6f3fa;color:#63429a}
 .aud-feed-scope .mojo-owner-trigger:focus-visible,.aud-feed-scope .mojo-owner-control.is-open .mojo-owner-trigger{border-color:transparent;box-shadow:0 0 0 2px #7147b833}
 .mfc-feed .mf-feed-toolbar .mf-topline>.mf-source-context{order:-1;flex:0 0 100%;width:100%;max-width:none;margin:0;color:#3b333e;font:500 clamp(15px,1.4vw,17px)/1.48 Lora,Georgia,serif;letter-spacing:-.01em}
+/* Owner filter is out of scope for now (single signed-in user). Hidden everywhere; feeds keep showing the user's own work.
+   To bring it back, delete this rule. */
+html body .mojo-owner-control { display: none !important; }
