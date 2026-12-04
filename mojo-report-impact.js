@@ -79,20 +79,12 @@
       </section>
 
       <section class="mri-card">
-        <div class="mri-card-head"><h2>What to do next</h2></div>
-        <div class="mri-dos">
-          <article><span class="mri-do-n">1</span><div><h3>Prove the lift</h3><p>Hold out a slice of Enterprise Intent on every channel. Next quarter you can show what the ads changed, not just what happened after them.</p><a href="AppWorkspace.html?app=audience-builder#dashboards:enterprise-intent">Set up a holdout →</a></div></article>
-          <article><span class="mri-do-n">2</span><div><h3>Reach the people who decide</h3><p>61% of stalled Evaluation accounts have fewer than three buyer roles engaged. Add the budget owner and evaluator to your LinkedIn targeting.</p><a href="AppWorkspace.html?app=audience-builder#strategy">See buying group gaps →</a></div></article>
-          <article><span class="mri-do-n">3</span><div><h3>Move budget toward what converts</h3><p>${esc(best.name.replace(/ Ads$/, ''))} costs ${k1(best.spend / best.opps)} per opportunity; ${esc(worst.name.replace(/ Ads$/, ''))} costs ${k1(worst.spend / worst.opps)}, mostly because CTV took a third of spend for 5% of pipeline.</p><a href="#channels">Compare channels →</a></div></article>
+        <div class="mri-card-head"><h2>What we found</h2><p>Each finding says how it’s known, so you can tell observed facts from associations.</p></div>
+        <div class="mri-dos mri-findings-grid">
+          ${FINDINGS.map(([text, kind, label, href], i) => `<article${i >= 3 ? ' class="mri-finding-more" hidden' : ''}><div>${known(kind)}<p>${esc(text)}</p><a href="${esc(href)}">See ${esc(label)} →</a></div></article>`).join('')}
         </div>
+        ${FINDINGS.length > 3 ? `<button type="button" class="mri-view-more" data-mri-more aria-expanded="false">View ${FINDINGS.length - 3} more</button>` : ''}
       </section>
-
-      <details class="mri-more">
-        <summary>See all ${FINDINGS.length} findings and how each is known</summary>
-        <div class="mri-table-wrap"><table class="mri-table mri-findings" data-pagination-managed="true"><thead><tr><th>Finding</th><th>How it’s known</th><th>See</th></tr></thead><tbody>
-          ${FINDINGS.map(([text, kind, label, href]) => `<tr><td>${esc(text)}</td><td>${known(kind)}</td><td><a href="${esc(href)}">${esc(label)} →</a></td></tr>`).join('')}
-        </tbody></table></div>
-      </details>
       <p class="mri-foot">Opportunities and pipeline come from matching ad exposure to Salesforce accounts. An ad seen before an opportunity opened is useful context, not proof the ad caused it.</p>
     </div>`;
   }
@@ -145,6 +137,13 @@
   }
   const start = () => { render(); new MutationObserver(render).observe(document.body, {childList: true, subtree: true}); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-mri-more]'); if (!btn) return;
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.closest('.mri-card').querySelectorAll('.mri-finding-more').forEach(el => { el.hidden = !open; });
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'View less' : `View ${btn.closest('.mri-card').querySelectorAll('.mri-finding-more').length} more`;
+  });
 })();
 /* Impact › By channel: channel names open that channel's card on the Channels tab. */
 document.addEventListener('click', e => {

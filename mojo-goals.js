@@ -173,6 +173,36 @@ document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => 
     goal.initiative=String(data.get('initiative')).trim();goal.title=String(data.get('title')).trim();goal.metric=String(data.get('metric')).trim();goal.period=String(data.get('period')).trim()||'Time frame not set';
     save();render();form.closest('.mg-chat-flow').innerHTML=`<p class="mg-chat-intro">${esc(goal.title)} is now in Your initiatives. You can assign campaigns to it on the canvas.</p>`;
   });
+  /* Executive Review: one row per initiative (no campaign rows), from the same data as the Initiatives tab. */
+  const money=value=>{const n=Number(String(value??'').replace(/[^\d.]/g,''));return Number.isFinite(n)&&String(value??'').trim()?n:null;};
+  const fmtMoney=n=>n>=1e6?`$${(n/1e6).toFixed(1)}M`:n>=1e3?`$${Math.round(n/1e3)}K`:`$${Math.round(n)}`;
+  const fillReview=()=>{
+    const host=document.querySelector('[data-lb-initiatives]');
+    if(!host)return;
+    const body=state.goals.map(goal=>{
+      const assigned=scopedRows().filter(row=>state.assignments[row.name]===goal.id);
+      const campaignMetric=Object.hasOwn(metricKeys,goal.id);
+      const measured=assigned.map(row=>metricFor(row,goal)).filter(Number.isFinite);
+      const current=campaignMetric?(measured.length?measured.reduce((t,v)=>t+v,0):null):goal.current;
+      const hasProgress=Number.isFinite(current)&&Number.isFinite(goal.target)&&goal.target>0;
+      const pct=hasProgress?Math.min(100,Math.round(current/goal.target*100)):0;
+      const spends=assigned.map(row=>sourceReady(row)?money(window.MojoCampaignRecords?.get(row.name)?.spent):null).filter(Number.isFinite);
+      const spend=spends.length?fmtMoney(spends.reduce((t,v)=>t+v,0)):'—';
+      const platforms=[...new Set(assigned.map(row=>row.platform).filter(Boolean))];
+      const progress=hasProgress?`<div class="mlb-init-progress"><span>${Number(current).toLocaleString()} <small>of ${Number(goal.target).toLocaleString()}</small></span><b>${pct}%</b><i role="progressbar" aria-label="${esc(goal.metric)}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><em style="width:${pct}%"></em></i></div>`:`<span class="mlb-init-empty">${Number.isFinite(current)?Number(current).toLocaleString():'Awaiting data'}</span>`;
+      return `<tr><th scope="row"><button type="button" class="mlb-init-name" data-lb-initiative="${esc(goal.id)}">${esc(goal.initiative)}</button><small>${esc(goal.title)}</small></th><td><small class="mlb-init-metric">${esc(goal.metric)}</small>${progress}</td><td class="mlb-init-num">${assigned.length}</td><td class="mlb-init-num">${spend}</td><td><span class="mlb-init-logos">${platforms.map(p=>`<img src="${icons[p]||'assets/demandbase.png'}" alt="${esc(p)}" title="${esc(p)}">`).join('')}</span></td></tr>`;
+    }).join('');
+    const html=`<table class="mlb-init-table" data-pagination-managed="true"><thead><tr><th scope="col">Initiative</th><th scope="col">Progress to goal</th><th scope="col" class="mlb-init-num">Campaigns</th><th scope="col" class="mlb-init-num">Spend</th><th scope="col">Platforms</th></tr></thead><tbody>${body}</tbody></table>`;
+    if(host.dataset.html!==html){host.dataset.html=html;host.innerHTML=html;}
+  };
+  document.addEventListener('click',event=>{
+    const open=event.target.closest('[data-lb-initiative]');if(!open)return;
+    const tab=[...document.querySelectorAll('.ia-portfolio button')].find(b=>b.textContent.trim()===groupingLabel()||b.textContent.trim()==='Initiatives');
+    tab?.click();
+    requestAnimationFrame(()=>document.querySelector(`.mg-card[data-goal-id="${CSS.escape(open.dataset.lbInitiative)}"]`)?.scrollIntoView({block:'start',behavior:'smooth'}));
+  });
+  document.addEventListener('mojo:goals-rendered',fillReview);
+  new MutationObserver(()=>{const host=document.querySelector('[data-lb-initiatives]');if(host&&!host.firstChild)fillReview();}).observe(document.body,{childList:true,subtree:true});
   render();
   window.addEventListener('mojo:campaign-scope',event=>{scopedNames=new Set(event.detail.names);render();});
   document.addEventListener('mojo:board-source-connected',()=>render());

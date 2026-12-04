@@ -35,7 +35,7 @@
     const decisions=[...review.querySelectorAll('#lookbook-next .mso-lb-decision-list article')];
     decisions.forEach((node,index)=>tag(node.querySelector('h4'),['Demand','Brand','Land'][index]));
     const winsEmpty=el('p','mqr-empty','No reviewed campaigns match this selection.');winsEmpty.hidden=true;review.querySelector('#lookbook-wins .mso-lb-findings').after(winsEmpty);
-    const rowsEmpty=el('p','mqr-empty','No spend rows match this selection.');rowsEmpty.hidden=true;review.querySelector('#lookbook-money .mso-lb-table-wrap').after(rowsEmpty);
+    const rowsEmpty=el('p','mqr-empty','No spend rows match this selection.');rowsEmpty.hidden=true;review.querySelector('#lookbook-money .mso-lb-table-wrap')?.after(rowsEmpty);
     const applyFocus=()=>{
       const filtered=active.size>0;
       trigger.querySelector('strong').textContent=!filtered?'All campaigns':active.size===1?[...active][0]:`${active.size} campaigns`;

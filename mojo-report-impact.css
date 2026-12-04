@@ -259,3 +259,10 @@ html body a.mri-ch-link:hover { color: #5b3fa0; text-decoration: underline; text
 @keyframes mri-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .mri-refresh.is-busy svg { animation: none; } }
 .mri-period-note { margin: -8px 0 0; color: #8a818d; font: 400 12px/1.4 Inter, Arial, sans-serif; }
+/* What we found: finding boxes with how each is known; extra findings behind View more */
+.mri-findings-grid article { grid-template-columns: minmax(0, 1fr); }
+.mri-findings-grid article[hidden] { display: none; }
+.mri-findings-grid .mri-known { display: inline-block; margin-bottom: 8px; }
+.mri-findings-grid p { color: #3a3340; }
+.mri-view-more { margin-top: 14px; padding: 0; border: 0; background: none; color: #5b3fa0; font: 500 13px/1.3 Inter, Arial, sans-serif; cursor: pointer; }
+.mri-view-more:hover { text-decoration: underline; text-underline-offset: 3px; }

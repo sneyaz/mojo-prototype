@@ -1270,3 +1270,24 @@ main.canvaspane.mf-strategy-page{padding-left:16px!important;padding-right:16px!
 .mso-brief-actions [data-brief-build]{flex-basis:100%;max-width:max-content;border:1px solid #613d9d!important;background:#613d9d!important;color:#fff!important}
 .mso-brief-actions [data-brief-refine],.mso-brief-actions [data-brief-refine-canvas]{border:1px solid #dcd2e6!important;background:#fff!important;color:#4e3590!important}
 .mso-brief-actions [data-brief-refine]:hover,.mso-brief-actions [data-brief-refine-canvas]:hover{border-color:#c7b6d9!important;background:#f8f5fb!important}
+/* Executive Review › Initiatives (top-level rows only) */
+.mlb-init-table { width: 100%; border-collapse: collapse; }
+.mlb-init-table th, .mlb-init-table td { padding: 14px 12px; border-bottom: 1px solid #ece7ef; text-align: left; vertical-align: middle; font: 400 13px/1.4 Inter, Arial, sans-serif; color: #3a3340; }
+.mlb-init-table thead th { padding-top: 10px; padding-bottom: 10px; color: #6a6370; font: 600 12px/1.3 Inter, Arial, sans-serif; }
+.mlb-init-table tbody th { width: 34%; }
+.mlb-init-table .mlb-init-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mlb-init-name { display: block; padding: 0; border: 0; background: none; color: #322936; font: 500 14px/1.35 Inter, Arial, sans-serif; text-align: left; cursor: pointer; }
+.mlb-init-name:hover { color: #5b3fa0; text-decoration: underline; text-underline-offset: 3px; }
+.mlb-init-table tbody th small { display: block; margin-top: 2px; color: #6a6370; font: 400 12px/1.4 Inter, Arial, sans-serif; }
+.mlb-init-metric { display: block; margin-bottom: 4px; color: #6a6370; font: 400 12px/1.3 Inter, Arial, sans-serif; }
+.mlb-init-progress { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: baseline; max-width: 260px; }
+.mlb-init-progress span { color: #322936; font: 600 13px/1.3 Inter, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.mlb-init-progress small { color: #6a6370; font-weight: 400; }
+.mlb-init-progress b { color: #5b3fa0; font: 600 12px/1 Inter, Arial, sans-serif; }
+.mlb-init-progress i { grid-column: 1 / -1; display: block; height: 6px; border-radius: 99px; background: #ece7ef; overflow: hidden; }
+.mlb-init-progress em { display: block; height: 100%; border-radius: inherit; background: #5b3fa0; }
+.mlb-init-empty { color: #8a8290; }
+.mlb-init-logos { display: inline-flex; gap: 6px; }
+.mlb-init-logos img { width: 18px; height: 18px; object-fit: contain; }
+html body .mlb-init-table :is(th, td) { border-bottom: 1px solid #ece7ef !important; }
+html body .mlb-init-table tbody tr:last-child :is(th, td) { border-bottom: 0 !important; }
