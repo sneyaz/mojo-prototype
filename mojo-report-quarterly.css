@@ -100,3 +100,4 @@ button.mqr-compare-opt:hover,button.mqr-compare-opt:focus-visible{background:#f6
 .mqr-compare-opt[aria-selected="true"] span{color:#4e3590;font-weight:600}
 .mqr-compare-opt.is-disabled{margin-top:4px;border-top:1px solid #f0ecf2;border-radius:0;cursor:not-allowed}
 .mqr-compare-opt.is-disabled span,.mqr-compare-opt.is-disabled small{color:#a59eab}
+.mqr-compare-none{margin:0;padding:8px 10px;color:#7a7180;font:400 12px/1.45 Inter,Arial,sans-serif}
