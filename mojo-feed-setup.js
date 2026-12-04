@@ -101,7 +101,7 @@
       box.className = 'mfd-setup';
       box.setAttribute('aria-label', 'Getting started');
       box.innerHTML = `<header class="mfd-setup-head">
-          <div><h2>Getting started</h2><p>Mojo uses these three answers in every recommendation, plan and report. Confirm them once so Campaign Hub reflects how your team actually goes to market.</p></div>
+          <div><h2>Getting started</h2><p>These shape every recommendation, plan and report.</p></div>
           <div class="mfd-setup-progress"><span class="mfd-setup-count"></span><span class="mfd-setup-bar" aria-hidden="true"><i></i></span><button type="button" class="mfd-setup-toggle" data-mfd-setup-toggle aria-expanded="true">Hide</button></div>
         </header>
         <p class="mfd-setup-done" hidden><span aria-hidden="true">✓</span> Setup is done. Mojo is using your initiatives, ICP and rules. <a href="BestPractices.html">Edit in Best Practices</a></p>
