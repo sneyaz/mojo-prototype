@@ -1291,3 +1291,7 @@ main.canvaspane.mf-strategy-page{padding-left:16px!important;padding-right:16px!
 .mlb-init-logos img { width: 18px; height: 18px; object-fit: contain; }
 html body .mlb-init-table :is(th, td) { border-bottom: 1px solid #ece7ef !important; }
 html body .mlb-init-table tbody tr:last-child :is(th, td) { border-bottom: 0 !important; }
+/* One way forward: build (edit everything in the Build canvas); refine in chat is the quiet alternative */
+html body .mso-brief-actions [data-brief-build] { flex-basis: auto; }
+html body .mso-brief-actions [data-brief-refine] { border: 0 !important; background: none !important; padding: 0 6px !important; color: #5b3fa0 !important; }
+html body .mso-brief-actions [data-brief-refine]:hover { background: none !important; text-decoration: underline; text-underline-offset: 3px; }

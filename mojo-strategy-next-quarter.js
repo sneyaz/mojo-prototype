@@ -281,11 +281,11 @@ function openPlanBrief(immediate=false){
     <div class="mso-brief-block"><strong>What and why</strong><p>${esc(p.goal)}. ${esc(areaRecommendations[state.area].reason)} This supports “${esc(goal)}.”</p></div>
     <div class="mso-brief-block"><strong>How to run it</strong><dl><div><dt>Audience</dt><dd>${esc(p.audience)}</dd></div><div><dt>Message</dt><dd>${esc(meta.creative)}</dd></div><div><dt>Channels</dt><dd>${esc(p.channels)}</dd></div><div><dt>Spend</dt><dd>${money(p.budget)} over ${esc(p.duration)} days</dd></div></dl>${optionCreativeThumbs(id)}</div>
     <div class="mso-brief-block"><strong>How to know it worked</strong><p>${esc(p.success)}</p><dl><div><dt>Track</dt><dd>Campaign IDs on creative and links; verify conversion events in QA.</dd></div><div><dt>Validate</dt><dd>${esc(p.outcome)}</dd></div><div><dt>Compare</dt><dd>${esc(p.holdout)}</dd></div></dl></div>
-    <div class="mso-brief-actions"><button type="button" data-brief-build>Start Building this Campaign →</button><button type="button" data-brief-refine>Refine in chat</button><button type="button" data-brief-refine-canvas>Refine in canvas</button></div>`;
+    <div class="mso-brief-actions"><button type="button" data-brief-build>Build this campaign →</button><button type="button" data-brief-refine>Refine in chat</button></div>`;
   wait.replaceWith(brief);brief.scrollIntoView({block:'nearest',behavior:'smooth'});
   brief.querySelector('[data-brief-build]').addEventListener('click',savePlanToBuild);
   brief.querySelector('[data-brief-refine]').addEventListener('click',()=>{brief.remove();refine(id)});
-  brief.querySelector('[data-brief-refine-canvas]').addEventListener('click',()=>refineInCanvas(id));
+
  };
  if(immediate)show();else setTimeout(show,480);
 }
