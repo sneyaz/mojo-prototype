@@ -525,3 +525,4 @@ dialog.dbp::backdrop { background: rgba(38, 30, 45, .28); }
 .dbp-btn { height: 34px; padding: 0 14px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff; color: #514f58; font: 500 13px/1 Inter, Arial, sans-serif; cursor: pointer; }
 .dbp-primary { height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: #5b3fa0; color: #fff; font: 500 13px/1 Inter, Arial, sans-serif; cursor: pointer; }
 .dbp-primary:hover { background: #4e3590; }
+.dbo-layout.dbo-layout-single { grid-template-columns: minmax(0, 1fr); }

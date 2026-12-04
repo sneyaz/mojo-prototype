@@ -51,7 +51,10 @@
       const warmth = r => (r.lifted && r.clicked ? 0 : r.clicked ? 1 : r.lifted ? 2 : 3);
       const display = [...rows].sort((x, y) => warmth(x) - warmth(y) || y.clicks - x.clicks || y.visits - x.visits || y.impressions - x.impressions);
       const state = {seg: 'all', q: '', page: 1, all: false};
-      const SEGS = [['all','All reached',() => true],['clicked','Clicked',r => r.clicked],['lifted','Lifted',r => r.lifted],['quiet','No response',r => !r.clicked && !r.visits]];
+      // New onsite: a visiting account Demandbase hadn't seen on the site before this campaign (sample: stable per account name).
+      const seen = n => [...String(n)].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 997, 7);
+      rows.forEach(r => { r.newOnsite = r.visits > 0 && seen(r.name) % 5 < 2; });
+      const SEGS = [['all','Reached',() => true],['visited','Visited',r => r.visits > 0],['clicked','Clicked',r => r.clicked],['lifted','Lifted',r => r.lifted],['newonsite','New Onsite',r => r.newOnsite]];
       const draw = () => {
         const test = SEGS.find(x => x[0] === state.seg)[2];
         const q = state.q.toLowerCase();
@@ -79,7 +82,7 @@
         <nav class="dba-pager" data-dba-pager aria-label="Account pages"></nav>
         <p class="dbcd-footnote">Sample accounts.</p>
       </section>`;
-      const SEG_LABEL = {clicked: 'Clicked', lifted: 'Lifted', quiet: 'No response'};
+      const SEG_LABEL = {visited: 'Visited', clicked: 'Clicked', lifted: 'Lifted', newonsite: 'New onsite', quiet: 'No response'};
       const shortName = String(name).replace(/^2026-Q4-/, '');
       const savePanel = () => host.querySelector('[data-dba-save-panel]');
       const openSave = () => {
@@ -89,7 +92,7 @@
           <div class="dba-save-top"><strong>Create an audience from ${whole(segRows.length)} ${escape(SEG_LABEL[state.seg].toLowerCase())} accounts</strong><button type="button" class="dba-save-x" data-dba-save-cancel aria-label="Cancel">×</button></div>
           <label class="dba-save-field"><span>Name</span><input name="name" value="${escape(shortName)} · ${escape(SEG_LABEL[state.seg])}"></label>
           <fieldset class="dba-save-mode"><legend>Membership</legend>
-            <label><input type="radio" name="mode" value="live" checked><span><b>Keep updated</b><small>${({clicked:'Adds accounts as they click an ad in this campaign.',lifted:'Adds accounts as they show lift from this campaign.',quiet:'Adds accounts that see ads but don’t respond. Removes them once they do.'})[state.seg]}</small></span></label>
+            <label><input type="radio" name="mode" value="live" checked><span><b>Keep updated</b><small>${({visited:'Adds accounts as they visit your site after seeing this campaign.',newonsite:'Adds accounts the first time they visit your site after seeing this campaign.',clicked:'Adds accounts as they click an ad in this campaign.',lifted:'Adds accounts as they show lift from this campaign.',quiet:'Adds accounts that see ads but don’t respond. Removes them once they do.'})[state.seg]}</small></span></label>
             <label><input type="radio" name="mode" value="snapshot"><span><b>Snapshot</b><small>Only these ${whole(segRows.length)} accounts. It won’t change.</small></span></label>
           </fieldset>
           <p class="dba-save-note">Customers, open opportunities and do-not-contact accounts are left out automatically.</p>
@@ -172,19 +175,13 @@
             ${[['all','Reached',reached,'Saw at least one ad',100,''],['clicked','Clicked',clicked,`${clickedPct}% of reached`,clickedPct,''],['lifted','Lifted',lifted,`${liftedPct}% of reached`,liftedPct,'Demandbase marks an account lifted when its engagement rose after seeing ads. It shows interest, not proof the ads caused it.']].map(([id,label,val,sub,pct,tip])=>`<div role="button" tabindex="0" class="dbo-step" data-dbo-step="${id}" aria-pressed="${id==='all'}" aria-label="Show ${label.toLowerCase()} accounts"><span${tip?` class="dbo-tip" title="${escape(tip)}"`:''}>${label}</span><strong>${val ? whole(val) : '—'}</strong><small>${escape(sub)}</small><i class="dbo-bar"><b style="width:${Math.max(2,Math.min(100,pct))}%"></b></i></div>`).join('')}
           </div>
         </section>
-        <div class="dbo-layout">
+        <div class="dbo-layout dbo-layout-single">
           <div class="dbo-main">
             <div class="dbo-card dbo-accounts" data-dbo-accounts></div>
             <div class="dbo-card"><div class="dbo-card-head"><h3>Delivery by week</h3><div class="dbcd-segment dbo-seg" role="group" aria-label="Chart metric">${[['impressions','Impressions',impressions],['spend','Spend',spend],['clicks','Clicks',clicks]].map(([id,label,total],i)=>`<button type="button" data-dbo-trend="${id}" aria-pressed="${i===0}" ${total?'':'disabled'}>${label}</button>`).join('')}</div></div>
               <div data-dbo-chart>${impressions ? chart(impressions, 'Impressions') : empty('No delivery yet', 'Impressions show here once the campaign serves.')}</div>
               <p class="dbcd-footnote">Illustrative weekly shape.</p></div>
           </div>
-          <aside class="dbo-rail">
-            <div class="dbo-card"><h3>What Mojo changed</h3><div data-mcl-rail>${window.MojoChangeLog ? window.MojoChangeLog.rail(name, log) : ''}</div>
-              <p class="dbo-foot">Mojo asks before changing audience, budget or dates.</p></div>
-            <div class="dbo-card dbo-routines"><div class="dbo-card-head"><h3>Routines</h3><a href="Routines.html">All routines →</a></div>
-              <div class="dbo-alerts dbo-alerts-compact">${toggle('pacing', 'Pacing watch', 'pacing-watch', 'Tells you if spend falls 15% behind plan.')}${toggle('rejected', 'Creative fatigue watch', 'creative-fatigue-watch', 'Tells you if an ad is rejected or stops working.')}${toggle('digest', 'Weekly report writer', 'weekly-report-writer', 'Drafts a Monday summary for Slack. Nothing is sent without you.')}</div></div>
-          </aside>
         </div>
       </section>`;
       const acctHost = body.querySelector('[data-dbo-accounts]');
@@ -209,7 +206,6 @@
         const dlg = document.createElement('dialog'); dlg.className = 'dbp'; dlg.setAttribute('aria-labelledby', 'dbp-t');
         dlg.innerHTML = `<form method="dialog"><p class="dbp-kicker">Change to this campaign</p><h2 id="dbp-t">${escape(c.title)}</h2>
           <dl class="dbp-rows"><div><dt>Change</dt><dd>${escape(c.from)} <span aria-hidden="true">→</span><span class="sr-only">to</span> ${escape(c.to)}</dd></div><div><dt>Why</dt><dd>${escape(c.why)}</dd></div><div><dt>Watch</dt><dd>${escape(c.watch)}</dd></div></dl>
-          <p class="dbp-note">You can undo it in What Mojo changed.</p>
           <div class="dbp-actions"><button value="cancel" class="dbp-btn">Cancel</button><button value="apply" class="dbp-primary">Apply change</button></div></form>`;
         document.body.append(dlg); dlg.showModal(); dlg.querySelector('.dbp-primary').focus();
         dlg.addEventListener('close', () => {

@@ -107,8 +107,6 @@
           <div class="dbo-card"><h3>Mojo’s read</h3><p class="pd-read">${esc(record.group === 'Three ending flights' ? `Only ${used}% of budget spent before the flight ended. Check results before moving the rest.` : (x.finding || record.finding || 'Nothing needs attention.'))}</p>
             <div class="pd-decision"><span>${record.group === 'Three ending flights' ? 'Decision waiting' : 'Decision'}</span>${decision}</div>
             <button type="button" class="pd-ask" data-pd-ask>Ask Mojo</button></div>
-          <div class="dbo-card dbo-routines"><div class="dbo-card-head"><h3>Routines</h3><a href="Routines.html">All routines →</a></div>
-            <div class="dbo-alerts dbo-alerts-compact">${toggle('pacing', 'Pacing watch', 'pacing-watch', 'Tells you if spend falls 15% behind plan.')}${toggle('rejected', 'Creative fatigue watch', 'creative-fatigue-watch', 'Tells you if an ad is rejected or stops working.')}${toggle('digest', 'Weekly report writer', 'weekly-report-writer', 'Drafts a Monday summary for Slack. Nothing is sent without you.')}</div></div>
         </aside>
       </div>
     </section>`;
