@@ -7,9 +7,9 @@
   /* Team terms: what this company calls the things Mojo plans around. */
   const TERMS_KEY = 'mojo-team-terms-v1';
   const TERMS = [
-    {id: 'initiative', mojo: 'Initiatives', hint: 'The big goals you plan around, like net-new pipeline', options: ['Initiatives', 'Programs', 'Pillars', 'Objectives', 'Priorities']},
-    {id: 'motion', mojo: 'Motions', hint: 'How you go to market, like land or expand', options: ['Motions', 'Plays', 'Strategies', 'Go-to-market motions']},
-    {id: 'group', mojo: 'Buying groups', hint: 'The people at an account who decide together', options: ['Buying groups', 'Buying committees', 'Decision-making units', 'Account teams']}
+    {id: 'initiative', mojo: 'Initiatives', hint: 'Strategic priorities your plans and budgets roll up to, e.g. net-new pipeline', options: ['Initiatives', 'Strategic pillars', 'Programs', 'OKRs', 'Priorities']},
+    {id: 'motion', mojo: 'Motions', hint: 'GTM motions such as land, expand and retain', options: ['Motions', 'GTM motions', 'Plays', 'Strategies']},
+    {id: 'group', mojo: 'Buying groups', hint: 'Stakeholders who evaluate and approve a purchase at an account', options: ['Buying groups', 'Buying committees', 'Decision-making units (DMUs)', 'Account teams']}
   ];
   const readTerms = () => { try { return JSON.parse(localStorage.getItem(TERMS_KEY) || 'null'); } catch (e) { return null; } };
   const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -17,9 +17,9 @@
     const saved = readTerms();
     if (saved) {
       const summary = TERMS.map(t => `${escHtml(t.mojo)} → <b>${escHtml(saved[t.id] || t.mojo)}</b>`).join(' · ');
-      return `<div class="mfd-terms-receipt" role="status"><strong>Saved to Best Practices</strong><p>${summary}</p><small>Mojo uses your words in plans, briefs and reports.</small><button type="button" data-mfd-terms-undo>Undo</button></div>`;
+      return `<div class="mfd-terms-receipt" role="status"><strong>Saved to Best Practices</strong><p>${summary}</p><small>Mojo applies these labels across plans, briefs and executive reporting.</small><button type="button" data-mfd-terms-undo>Undo</button></div>`;
     }
-    return `<form class="mfd-terms-form" data-mfd-terms-form><p class="mfd-terms-intro">Mojo will use your words in plans, briefs and reports.</p>${TERMS.map(t => `<div class="mfd-terms-row"><div><strong>${escHtml(t.mojo)}</strong><small>${escHtml(t.hint)}</small></div><label><span class="mfd-terms-label">Your team says</span><select name="${t.id}">${t.options.map(o => `<option>${escHtml(o)}</option>`).join('')}<option value="__other">Something else…</option></select><input name="${t.id}-other" placeholder="Type your term" hidden></label></div>`).join('')}<div class="mfd-terms-actions"><button type="submit" class="mfd-terms-save">Save terms</button></div></form>`;
+    return `<form class="mfd-terms-form" data-mfd-terms-form><p class="mfd-terms-intro">Mojo applies these labels across plans, briefs and executive reporting.</p>${TERMS.map(t => `<div class="mfd-terms-row"><div><strong>${escHtml(t.mojo)}</strong><small>${escHtml(t.hint)}</small></div><label><span class="mfd-terms-label">Your label</span><select name="${t.id}">${t.options.map(o => `<option>${escHtml(o)}</option>`).join('')}<option value="__other">Custom label…</option></select><input name="${t.id}-other" placeholder="Enter your label" hidden></label></div>`).join('')}<div class="mfd-terms-actions"><button type="submit" class="mfd-terms-save">Save terminology</button></div></form>`;
   };
   const termsCard = () => {
     const card = document.createElement('article');
@@ -35,7 +35,7 @@
   const ROWS = {
     initiatives: ['Confirm your initiatives', 'Mojo grouped your campaigns into 4 initiatives.'],
     'teach-0': ['Pick your ICP', 'Mojo found 2 possible ICPs in your target account lists.'],
-    terms: ['Use your team’s words', 'Tell Mojo what you call initiatives, motions and buying groups.'],
+    terms: ['Align Mojo to your GTM terminology', 'Map how your team labels strategic initiatives, GTM motions and buying groups.'],
     'teach-2': ['Campaign naming rule', 'Campaign names include their end date.']
   };
   const open = new Set();
@@ -56,6 +56,37 @@
   };
   const collapsedPref = () => { try { return sessionStorage.getItem(COLLAPSE_KEY); } catch (e) { return null; } };
 
+  /* Completed setup is recorded once, then shown in Recently Completed and in Best Practices. */
+  const DONE_KEY = 'mojo-setup-completed-v1';
+  const readDone = () => { try { return JSON.parse(localStorage.getItem(DONE_KEY) || '{}') || {}; } catch (e) { return {}; } };
+  const DONE_META = {
+    initiatives: {title: 'Confirmed your initiatives', area: 'reporting', applies: 'Plans, Build and Report', link: 'Portfolio.html#goals', label: 'View initiatives'},
+    'teach-0': {title: 'Confirmed your ICP', area: 'accounts', applies: 'Campaigns, Audiences and AEO', link: 'BestPractices.html', label: 'View in Best Practices'},
+    terms: {title: 'Set your GTM terminology', area: 'other', applies: 'Plans, briefs and executive reporting', link: 'BestPractices.html', label: 'View in Best Practices'}
+  };
+  const summaryFor = (key, card) => {
+    if (key === 'initiatives') { const names = [...card.querySelectorAll('.mic-preview-item')].map(e => e.textContent.trim()).filter(Boolean); return names.length ? names.join(' · ') : 'Initiatives confirmed.'; }
+    if (key === 'terms') { const t = readTerms() || {}; return TERMS.map(x => `${x.mojo} → ${t[x.id] || x.mojo}`).join(' · '); }
+    return card.querySelector('.seq-receipt-decision p')?.textContent.trim() || 'Confirmed.';
+  };
+  const recordDone = (key, card, done) => {
+    if (!DONE_META[key]) return;
+    const data = readDone();
+    if (done) { const summary = summaryFor(key, card); if (data[key]?.summary === summary) return; data[key] = {...DONE_META[key], summary, at: data[key]?.at || Date.now()}; }
+    else { if (!data[key]) return; delete data[key]; }
+    try { localStorage.setItem(DONE_KEY, JSON.stringify(data)); } catch (e) {}
+  };
+  const renderReceipts = () => {
+    const list = document.querySelector('#mf-receipts .brief-done-list'); if (!list) return;
+    const data = readDone();
+    list.querySelectorAll(':scope > li.mfd-setup-receipt').forEach(li => { if (!data[li.dataset.setupKey]) li.remove(); });
+    Object.entries(data).sort((a, b) => a[1].at - b[1].at).forEach(([key, d]) => {
+      let li = list.querySelector(`:scope > li.mfd-setup-receipt[data-setup-key="${key}"]`);
+      const html = `<div class="mfr-body"><small>Setup</small><strong>${escHtml(d.title)}.</strong><p>${escHtml(d.summary)}</p></div><div class="mfr-actions"><a href="${d.link}">${escHtml(d.label)} →</a></div>`;
+      if (!li) { li = document.createElement('li'); li.className = 'mfr-card mfd-setup-receipt'; li.dataset.setupKey = key; list.prepend(li); }
+      if (li.dataset.html !== html) { li.dataset.html = html; li.innerHTML = html; }
+    });
+  };
   const hide = (el, v) => { if (el.hidden !== v) el.hidden = v; };
   const setText = (el, v) => { if (el.textContent !== v) el.textContent = v; };
   let busy = false;
@@ -104,6 +135,7 @@
       const card = item.querySelector(SETUP), d = isDone(card), isOpen = open.has(item.dataset.key);
       if (!card.classList.contains('mfd-setup-card')) card.classList.add('mfd-setup-card');
       if (item.classList.contains('is-done') !== d) item.classList.toggle('is-done', d);
+      recordDone(item.dataset.key, card, d);
       if (item.classList.contains('is-open') !== isOpen) item.classList.toggle('is-open', isOpen);
       const row = item.querySelector('.mfd-setup-row');
       if (row.getAttribute('aria-expanded') !== String(isOpen)) row.setAttribute('aria-expanded', String(isOpen));
@@ -111,6 +143,7 @@
     });
     const done = cards.filter(isDone).length, total = cards.length, all = total > 0 && done === total;
     hide(box, total === 0 || all);
+    renderReceipts();
     // Setup is a one-time job: once everything is saved, the section goes away.
     document.querySelectorAll('.mfd-setup .mfd-setup-count, .mfd-setup-dock .mfd-setup-count').forEach(el => setText(el, `${done} of ${total} done`));
     document.querySelectorAll('.mfd-setup .mfd-setup-bar i, .mfd-setup-dock .mfd-setup-bar i').forEach(el => { el.style.width = total ? `${(done / total) * 100}%` : '0'; });

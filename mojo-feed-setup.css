@@ -74,3 +74,4 @@ html body #mf-insights .mfd-setup .mfd-setup-body > article.mfd-setup-card:not(.
 .mfd-terms-receipt small { display: block; color: #737373; font: 400 12px/1.4 Inter, Arial, sans-serif; }
 .mfd-terms-receipt button { margin-top: 8px; padding: 0; border: 0; background: none; color: #5b3fa0; font: 500 13px/1.3 Inter, Arial, sans-serif; cursor: pointer; }
 html body #mf-insights .mfd-setup .mfd-terms-receipt p { display: block !important; }
+.mfd-setup-receipt .mfr-body small { color: #6b6b6b; }

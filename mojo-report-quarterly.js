@@ -39,7 +39,12 @@
     ];
     const toolbar = document.createElement('div');
     toolbar.className = 'mqr-compare-toolbar';
-    toolbar.innerHTML = '<span class="mqr-review-period">Q4 2026 review</span><label class="mqr-quarter-picker">Compare to <select aria-label="Compare Q4 2026 to quarter"><option value="q3-2026">Q3 2026</option><option value="q2-2026">Q2 2026</option><option value="q1-2026">Q1 2026</option><option value="q4-2025">Q4 2025</option></select></label><button type="button" class="mqr-compare-toggle" aria-expanded="false" aria-controls="mqr-quarter-comparison">Show comparison <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>';
+    toolbar.innerHTML = '<span class="mqr-review-period">Q4 2026 review</span>'
+      + '<div class="mqr-compare"><button type="button" class="mqr-compare-btn" aria-haspopup="listbox" aria-expanded="false"><span class="mqr-compare-btn-label">Compare with a completed quarter</span><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></button>'
+      + '<button type="button" class="mqr-compare-clear" aria-label="Stop comparing" data-tip="Stop comparing" hidden><svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>'
+      + '<div class="mqr-compare-menu" role="listbox" aria-label="Completed periods" hidden></div></div>'
+      + '<label class="mqr-quarter-picker" hidden>Compare to <select aria-label="Compare Q4 2026 to quarter" data-unit="quarter" data-progress="Q4 2026|Ends Dec 31"><option value="q3-2026">Q3 2026</option><option value="q2-2026">Q2 2026</option><option value="q1-2026">Q1 2026</option><option value="q4-2025">Q4 2025</option></select></label>'
+      + '<button type="button" class="mqr-compare-toggle" aria-expanded="false" aria-controls="mqr-quarter-comparison" hidden>Show comparison </button>';
     scorecard.prepend(toolbar);
     const cardNodes = [...cards.querySelectorAll('article')];
     cardNodes.forEach((card, index) => {
@@ -90,7 +95,41 @@
       toggle.classList.toggle('is-open', open);
       toggle.firstChild.textContent = open ? 'Hide comparison ' : 'Show comparison ';
     });
+    /* Compare only with completed periods: the menu lists finished periods and shows the in-progress one as unavailable. */
+    const RANGES = {'q3-2026':'Jul 1 – Sep 30','q2-2026':'Apr 1 – Jun 30','q1-2026':'Jan 1 – Mar 31','q4-2025':'Oct 1 – Dec 31, 2025','oct-2026':'Oct 1 – Oct 31','sep-2026':'Sep 1 – Sep 30','nov-2025':'Nov 1 – Nov 30, 2025','ytd-2025':'Jan 1 – Dec 4, 2025'};
+    const btn = toolbar.querySelector('.mqr-compare-btn'), btnLabel = btn.querySelector('.mqr-compare-btn-label'), clear = toolbar.querySelector('.mqr-compare-clear'), menu = toolbar.querySelector('.mqr-compare-menu');
+    let compared = null;
+    const unitName = () => ({quarter: 'quarter', month: 'month', ytd: 'year'}[picker.dataset.unit] || 'period');
+    const setMenu = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+    const buildMenu = () => {
+      const [progressLabel, progressNote] = (picker.dataset.progress || '').split('|');
+      menu.innerHTML = `<div class="mqr-compare-menu-head"><strong>Compare with a completed ${unitName()}</strong><small>Only finished periods have final numbers, so the comparison is fair.</small></div>`
+        + [...picker.options].map(o => `<button type="button" role="option" class="mqr-compare-opt" data-compare="${o.value}" aria-selected="${compared === o.value}"><span>${o.textContent}</span><small>${RANGES[o.value] || ''} · Completed</small></button>`).join('')
+        + (progressLabel ? `<div class="mqr-compare-opt is-disabled" role="option" aria-disabled="true"><span>${progressLabel}</span><small>In progress · ${progressNote}</small></div>` : '');
+    };
+    const showLabel = () => {
+      const opt = compared && [...picker.options].find(o => o.value === compared);
+      btnLabel.textContent = opt ? `Compared with ${opt.textContent}` : `Compare with a completed ${unitName()}`;
+      btn.classList.toggle('is-active', !!opt); clear.hidden = !opt;
+    };
+    btn.addEventListener('click', () => { buildMenu(); setMenu(menu.hidden); });
+    menu.addEventListener('click', e => {
+      const opt = e.target.closest('[data-compare]'); if (!opt) return;
+      compared = opt.dataset.compare; picker.value = compared; setMenu(false); showLabel();
+      picker.dispatchEvent(new Event('change'));
+    });
+    clear.addEventListener('click', () => {
+      compared = null; showLabel();
+      comparison.hidden = true; report.classList.remove('mqr-comparison-open');
+      toggle.setAttribute('aria-expanded', 'false'); toggle.classList.remove('is-open'); toggle.firstChild.textContent = 'Show comparison ';
+      cardNodes.forEach(card => { const t = card.querySelector('.mqr-card-trend'); if (t) t.innerHTML = ''; });
+      btn.focus();
+    });
+    picker.addEventListener('mqr-refresh', () => { if (compared && ![...picker.options].some(o => o.value === compared)) clear.click(); else showLabel(); });
+    document.addEventListener('pointerdown', e => { if (!toolbar.contains(e.target)) setMenu(false); });
+    toolbar.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); btn.focus(); } });
     render();
+    cardNodes.forEach(card => { const t = card.querySelector('.mqr-card-trend'); if (t) t.innerHTML = ''; });
   }
 
   function bind(panel) {
@@ -121,9 +160,9 @@
 
   /* Executive Review period: the sample holds Q4 2026 figures, so other periods relabel the review and its comparison choices. */
   const PERIODS = [
-    {id:'quarter', label:'Quarter', title:'Q4 2026 review', compare:[['q3-2026','Q3 2026'],['q2-2026','Q2 2026'],['q1-2026','Q1 2026'],['q4-2025','Q4 2025']]},
-    {id:'month', label:'Month', title:'November 2026 review', note:'Figures shown are Q4 to date in this sample.', compare:[['oct-2026','October 2026'],['sep-2026','September 2026'],['nov-2025','November 2025']]},
-    {id:'ytd', label:'Year to date', title:'2026 year to date', note:'Figures shown are Q4 in this sample.', compare:[['ytd-2025','2025 year to date']]}
+    {id:'quarter', label:'Quarter', title:'Q4 2026 review', unit:'quarter', progress:'Q4 2026|Ends Dec 31', compare:[['q3-2026','Q3 2026'],['q2-2026','Q2 2026'],['q1-2026','Q1 2026'],['q4-2025','Q4 2025']]},
+    {id:'month', label:'Month', title:'November 2026 review', unit:'month', progress:'December 2026|Ends Dec 31', note:'Figures shown are Q4 to date in this sample.', compare:[['oct-2026','October 2026'],['sep-2026','September 2026'],['nov-2025','November 2025']]},
+    {id:'ytd', label:'Year to date', title:'2026 year to date', unit:'ytd', progress:'2026|Ends Dec 31', note:'Figures shown are Q4 in this sample.', compare:[['ytd-2025','2025 year to date']]}
   ];
   function bindPeriod(heading, report) {
     const trigger = heading.querySelector('.mqr-period-trigger'), menu = heading.querySelector('.mqr-period-menu');
@@ -139,7 +178,7 @@
       const label = report.querySelector('.mqr-review-period');
       if (label) label.innerHTML = `${period.title}${period.note ? `<small class="mqr-period-note">${period.note}</small>` : ''}`;
       const picker = report.querySelector('.mqr-quarter-picker select');
-      if (picker) { picker.innerHTML = period.compare.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); picker.setAttribute('aria-label', `Compare ${period.title} to`); picker.dispatchEvent(new Event('mqr-refresh')); }
+      if (picker) { picker.dataset.unit = period.unit; picker.dataset.progress = period.progress; picker.innerHTML = period.compare.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); picker.setAttribute('aria-label', `Compare ${period.title} to`); picker.dispatchEvent(new Event('mqr-refresh')); }
     });
   }
 
