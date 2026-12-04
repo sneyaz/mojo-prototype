@@ -19,7 +19,7 @@
       const summary = TERMS.map(t => `${escHtml(t.mojo)} → <b>${escHtml(saved[t.id] || t.mojo)}</b>`).join(' · ');
       return `<div class="mfd-terms-receipt" role="status"><strong>Saved to Best Practices</strong><p>${summary}</p><small>Mojo applies these labels across plans, briefs and executive reporting.</small><button type="button" data-mfd-terms-undo>Undo</button></div>`;
     }
-    return `<form class="mfd-terms-form" data-mfd-terms-form><p class="mfd-terms-intro">Mojo applies these labels across plans, briefs and executive reporting.</p>${TERMS.map(t => `<div class="mfd-terms-row"><div><strong>${escHtml(t.mojo)}</strong><small>${escHtml(t.hint)}</small></div><label><span class="mfd-terms-label">Your label</span><select name="${t.id}">${t.options.map(o => `<option>${escHtml(o)}</option>`).join('')}<option value="__other">Custom label…</option></select><input name="${t.id}-other" placeholder="Enter your label" hidden></label></div>`).join('')}<div class="mfd-terms-actions"><button type="submit" class="mfd-terms-save">Save terminology</button></div></form>`;
+    return `<form class="mfd-terms-form" data-mfd-terms-form><p class="mfd-terms-intro">Mojo applies these labels across plans, briefs and executive reporting.</p>${TERMS.map(t => `<div class="mfd-terms-row"><div><strong>${escHtml(t.mojo)}</strong><small>${escHtml(t.hint)}</small></div><label><span class="mfd-terms-label">Your label</span><select name="${t.id}">${t.options.map(o => `<option>${escHtml(o)}</option>`).join('')}<option value="__other">Custom label…</option></select><input name="${t.id}-other" placeholder="Enter your label" hidden></label></div>`).join('')}<div class="mfd-terms-actions"><button type="submit" class="mfd-terms-save">Save terminology →</button></div></form>`;
   };
   const termsCard = () => {
     const card = document.createElement('article');
@@ -124,6 +124,16 @@
     section.querySelectorAll(':scope > [data-seq-card="teach-1"]').forEach(card => { if (!card.hidden) card.hidden = true; });
     list.querySelector('.mfd-setup-item[data-key="teach-1"]')?.remove();
     if (!list.querySelector('.mfd-terms-card')) itemFor(list, termsCard());
+    // Same card tools as the other setup cards: Discuss, Share, More.
+    const terms = list.querySelector('.mfd-terms-card'), tools = document.querySelector('.seq-teach-feed-card .mfc-utility-group');
+    if (terms && tools && !terms.querySelector('.mfc-utility-group')) {
+      const copy = tools.cloneNode(true);
+      copy.querySelectorAll('[data-mfc-action="snooze"], [data-mfd-action="snooze"]').forEach(b => b.remove());
+      copy.querySelector('[data-seq^="discuss"]')?.setAttribute('data-mfd-terms-discuss', '');
+      copy.querySelector('[data-seq^="discuss"]')?.removeAttribute('data-seq');
+      const formActions = terms.querySelector('.mfd-terms-actions');
+      if (formActions) formActions.append(copy); else { const foot = document.createElement('div'); foot.className = 'mfc-actions mfd-terms-tools'; foot.append(copy); terms.append(foot); }
+    }
     section.querySelectorAll(`:scope > :is(${SETUP}):not([data-seq-card="teach-1"])`).forEach(card => {
       card.classList.remove('mfd-filtered-out');
       itemFor(list, card);
@@ -180,6 +190,7 @@
     sync();
   });
   document.addEventListener('click', e => {
+    if (e.target.closest('[data-mfd-terms-discuss]')) { window.MojoOpenChat?.('Help me map our GTM terminology for initiatives, motions and buying groups. ', false); return; }
     const undo = e.target.closest('[data-mfd-terms-undo]');
     if (undo) { try { localStorage.removeItem(TERMS_KEY); } catch (err) {} undo.closest('.mfd-terms-card').innerHTML = termsMarkup(); sync(); return; }
     const rv = e.target.closest('[data-mfd-setup-review]');
