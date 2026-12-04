@@ -162,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <a href="Creatives.html#library"${page === 'Creatives' ? ' aria-current="page"' : ''}>${svg('image')}<span>Creatives</span></a>
       <a href="BestPractices.html"${page === 'BestPractices' ? ' aria-current="page"' : ''}>${svg('library')}<span>Library</span></a>
       <a href="Strategy.html"${page === 'Strategy' ? ' aria-current="page"' : ''}>${svg('brain')}<span>Brain</span></a>
-      <a href="Connections.html"${page === 'Connections' ? ' aria-current="page"' : ''}>${svg('integrations')}<span>Integrations</span></a>
+      <a href="Connections.html"${page === 'Connections' ? ' aria-current="page"' : ''}>${svg('integrations')}<span>Connections</span></a>
     </nav>`;
   document.body.append(moreMenu);
   const accountButton = rail.querySelector('.mojo-nav-account');
