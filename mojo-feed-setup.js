@@ -3,16 +3,39 @@
 (() => {
   if (location.pathname.split('/').pop() !== 'HomeSystem.html') return;
   const COLLAPSE_KEY = 'mojo-feed-setup-collapsed-v1';
-  const SETUP = '.mojo-initiative-check, .seq-teach-feed-card';
-  const isDone = card => card.matches('.mojo-initiative-check')
+  const SETUP = '.mojo-initiative-check, .seq-teach-feed-card, .mfd-terms-card';
+  /* Team terms: what this company calls the things Mojo plans around. */
+  const TERMS_KEY = 'mojo-team-terms-v1';
+  const TERMS = [
+    {id: 'initiative', mojo: 'Initiatives', hint: 'The big goals you plan around, like net-new pipeline', options: ['Initiatives', 'Programs', 'Pillars', 'Objectives', 'Priorities']},
+    {id: 'motion', mojo: 'Motions', hint: 'How you go to market, like land or expand', options: ['Motions', 'Plays', 'Strategies', 'Go-to-market motions']},
+    {id: 'group', mojo: 'Buying groups', hint: 'The people at an account who decide together', options: ['Buying groups', 'Buying committees', 'Decision-making units', 'Account teams']}
+  ];
+  const readTerms = () => { try { return JSON.parse(localStorage.getItem(TERMS_KEY) || 'null'); } catch (e) { return null; } };
+  const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const termsMarkup = () => {
+    const saved = readTerms();
+    if (saved) {
+      const summary = TERMS.map(t => `${escHtml(t.mojo)} → <b>${escHtml(saved[t.id] || t.mojo)}</b>`).join(' · ');
+      return `<div class="mfd-terms-receipt" role="status"><strong>Saved to Best Practices</strong><p>${summary}</p><small>Mojo uses your words in plans, briefs and reports.</small><button type="button" data-mfd-terms-undo>Undo</button></div>`;
+    }
+    return `<form class="mfd-terms-form" data-mfd-terms-form><p class="mfd-terms-intro">Mojo will use your words in plans, briefs and reports.</p>${TERMS.map(t => `<div class="mfd-terms-row"><div><strong>${escHtml(t.mojo)}</strong><small>${escHtml(t.hint)}</small></div><label><span class="mfd-terms-label">Your team says</span><select name="${t.id}">${t.options.map(o => `<option>${escHtml(o)}</option>`).join('')}<option value="__other">Something else…</option></select><input name="${t.id}-other" placeholder="Type your term" hidden></label></div>`).join('')}<div class="mfd-terms-actions"><button type="submit" class="mfd-terms-save">Save terms</button></div></form>`;
+  };
+  const termsCard = () => {
+    const card = document.createElement('article');
+    card.className = 'mfd-terms-card';
+    card.innerHTML = termsMarkup();
+    return card;
+  };
+  const isDone = card => card.matches('.mfd-terms-card') ? !!readTerms() : card.matches('.mojo-initiative-check')
     ? !!card.querySelector('.mic-confirmation:not([hidden])')
     : card.classList.contains('seq-saved-receipt-card');
-  const order = card => card.matches('.mojo-initiative-check') ? 0 : 1 + Number((card.dataset.seqCard || 'teach-9').slice(6));
-  const keyOf = card => card.matches('.mojo-initiative-check') ? 'initiatives' : card.dataset.seqCard;
+  const order = card => card.matches('.mfd-terms-card') ? 2 : card.matches('.mojo-initiative-check') ? 0 : 1 + Number((card.dataset.seqCard || 'teach-9').slice(6));
+  const keyOf = card => card.matches('.mfd-terms-card') ? 'terms' : card.matches('.mojo-initiative-check') ? 'initiatives' : card.dataset.seqCard;
   const ROWS = {
     initiatives: ['Confirm your initiatives', 'Mojo grouped your campaigns into 4 initiatives.'],
     'teach-0': ['Pick your ICP', 'Mojo found 2 possible ICPs in your target account lists.'],
-    'teach-1': ['Set when Mojo asks about budget moves', 'Choose which changes need your team’s approval.'],
+    terms: ['Use your team’s words', 'Tell Mojo what you call initiatives, motions and buying groups.'],
     'teach-2': ['Campaign naming rule', 'Campaign names include their end date.']
   };
   const open = new Set();
@@ -66,8 +89,11 @@
     }
     const list = box.querySelector('.mfd-setup-cards');
     // New or re-rendered setup cards land in the task stream; move them here, replacing older copies.
-    section.querySelectorAll(`:scope > :is(${SETUP})`).forEach(card => {
-      const id = card.dataset.seqCard;
+    // The budget-approval question isn't part of setup any more; keep it out of the Feed.
+    section.querySelectorAll(':scope > [data-seq-card="teach-1"]').forEach(card => { if (!card.hidden) card.hidden = true; });
+    list.querySelector('.mfd-setup-item[data-key="teach-1"]')?.remove();
+    if (!list.querySelector('.mfd-terms-card')) itemFor(list, termsCard());
+    section.querySelectorAll(`:scope > :is(${SETUP}):not([data-seq-card="teach-1"])`).forEach(card => {
       card.classList.remove('mfd-filtered-out');
       itemFor(list, card);
     });
@@ -106,7 +132,23 @@
     busy = false;
   }
 
+  document.addEventListener('change', e => {
+    const sel = e.target.closest('.mfd-terms-form select'); if (!sel) return;
+    const other = sel.form.querySelector(`[name="${sel.name}-other"]`);
+    other.hidden = sel.value !== '__other'; if (!other.hidden) other.focus();
+  });
+  document.addEventListener('submit', e => {
+    const form = e.target.closest('[data-mfd-terms-form]'); if (!form) return;
+    e.preventDefault();
+    const data = {};
+    TERMS.forEach(t => { const v = form.elements[t.id].value; data[t.id] = v === '__other' ? (form.elements[`${t.id}-other`].value.trim() || t.mojo) : v; });
+    try { localStorage.setItem(TERMS_KEY, JSON.stringify(data)); } catch (err) {}
+    form.closest('.mfd-terms-card').innerHTML = termsMarkup();
+    sync();
+  });
   document.addEventListener('click', e => {
+    const undo = e.target.closest('[data-mfd-terms-undo]');
+    if (undo) { try { localStorage.removeItem(TERMS_KEY); } catch (err) {} undo.closest('.mfd-terms-card').innerHTML = termsMarkup(); sync(); return; }
     const rv = e.target.closest('[data-mfd-setup-review]');
     if (rv) {
       try { sessionStorage.setItem(COLLAPSE_KEY, '0'); } catch (err) {}
