@@ -125,15 +125,24 @@
     list.querySelector('.mfd-setup-item[data-key="teach-1"]')?.remove();
     if (!list.querySelector('.mfd-terms-card')) itemFor(list, termsCard());
     // Same card tools as the other setup cards: Discuss, Share, More.
-    const terms = list.querySelector('.mfd-terms-card'), tools = document.querySelector('.seq-teach-feed-card .mfc-utility-group');
-    if (terms && tools && !terms.querySelector('.mfc-utility-group')) {
+    const tools = document.querySelector('.seq-teach-feed-card .mfc-utility-group');
+    const addTools = (host, prompt) => {
+      if (!tools || !host || host.querySelector(':scope > .mfc-utility-group')) return;
       const copy = tools.cloneNode(true);
+      copy.classList.add('mfd-setup-tools');
       copy.querySelectorAll('[data-mfc-action="snooze"], [data-mfd-action="snooze"]').forEach(b => b.remove());
-      copy.querySelector('[data-seq^="discuss"]')?.setAttribute('data-mfd-terms-discuss', '');
-      copy.querySelector('[data-seq^="discuss"]')?.removeAttribute('data-seq');
+      const discuss = copy.querySelector('[data-seq^="discuss"]');
+      if (discuss) { discuss.removeAttribute('data-seq'); discuss.setAttribute('data-mfd-setup-discuss', prompt); }
+      host.append(copy);
+    };
+    const terms = list.querySelector('.mfd-terms-card');
+    if (terms) {
       const formActions = terms.querySelector('.mfd-terms-actions');
-      if (formActions) formActions.append(copy); else { const foot = document.createElement('div'); foot.className = 'mfc-actions mfd-terms-tools'; foot.append(copy); terms.append(foot); }
+      if (formActions) addTools(formActions, 'Help me map our GTM terminology for initiatives, motions and buying groups. ');
+      else { let foot = terms.querySelector(':scope > .mfd-terms-tools'); if (!foot) { foot = document.createElement('div'); foot.className = 'mfc-actions mfd-terms-tools'; terms.append(foot); } addTools(foot, 'Help me map our GTM terminology for initiatives, motions and buying groups. '); }
     }
+    const initiatives = list.querySelector('.mojo-initiative-check');
+    if (initiatives) initiatives.querySelectorAll('.mic-card-actions, .mic-saved-actions').forEach(host => addTools(host, 'Help me review how my campaigns are grouped into initiatives. '));
     section.querySelectorAll(`:scope > :is(${SETUP}):not([data-seq-card="teach-1"])`).forEach(card => {
       card.classList.remove('mfd-filtered-out');
       itemFor(list, card);
@@ -190,7 +199,7 @@
     sync();
   });
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-mfd-terms-discuss]')) { window.MojoOpenChat?.('Help me map our GTM terminology for initiatives, motions and buying groups. ', false); return; }
+    const sd = e.target.closest('[data-mfd-setup-discuss]'); if (sd) { window.MojoOpenChat?.(sd.dataset.mfdSetupDiscuss, false); return; }
     const undo = e.target.closest('[data-mfd-terms-undo]');
     if (undo) { try { localStorage.removeItem(TERMS_KEY); } catch (err) {} undo.closest('.mfd-terms-card').innerHTML = termsMarkup(); sync(); return; }
     const rv = e.target.closest('[data-mfd-setup-review]');
