@@ -33,9 +33,9 @@
   const order = card => card.matches('.mfd-terms-card') ? 2 : card.matches('.mojo-initiative-check') ? 0 : 1 + Number((card.dataset.seqCard || 'teach-9').slice(6));
   const keyOf = card => card.matches('.mfd-terms-card') ? 'terms' : card.matches('.mojo-initiative-check') ? 'initiatives' : card.dataset.seqCard;
   const ROWS = {
-    initiatives: ['Confirm your initiatives', 'Mojo grouped your campaigns into 4 initiatives.'],
-    'teach-0': ['Pick your ICP', 'Mojo found 2 possible ICPs in your target account lists.'],
-    terms: ['Align Mojo to your GTM terminology', 'Map how your team labels strategic initiatives, GTM motions and buying groups.'],
+    initiatives: ['Confirm your initiatives', 'Plans, budgets and reports roll up to these. Mojo found 4 in your campaigns.'],
+    'teach-0': ['Confirm your ICP', 'Mojo prioritizes accounts and audiences against it. It found 2 candidates in your target account lists.'],
+    terms: ['Align Mojo to your GTM terminology', 'So plans and reports use your team’s labels for initiatives, motions and buying groups.'],
     'teach-2': ['Campaign naming rule', 'Campaign names include their end date.']
   };
   const open = new Set();
@@ -101,7 +101,7 @@
       box.className = 'mfd-setup';
       box.setAttribute('aria-label', 'Getting started');
       box.innerHTML = `<header class="mfd-setup-head">
-          <div><h2>Getting started</h2><p>Confirm what Mojo learned about Acme. You only do these once.</p></div>
+          <div><h2>Getting started</h2><p>Mojo uses these three answers in every recommendation, plan and report. Confirm them once so Campaign Hub reflects how your team actually goes to market.</p></div>
           <div class="mfd-setup-progress"><span class="mfd-setup-count"></span><span class="mfd-setup-bar" aria-hidden="true"><i></i></span><button type="button" class="mfd-setup-toggle" data-mfd-setup-toggle aria-expanded="true">Hide</button></div>
         </header>
         <p class="mfd-setup-done" hidden><span aria-hidden="true">✓</span> Setup is done. Mojo is using your initiatives, ICP and rules. <a href="BestPractices.html">Edit in Best Practices</a></p>
@@ -109,7 +109,7 @@
       controls.before(box);
       const dock = document.createElement('div');
       dock.className = 'mfd-setup-dock';
-      dock.innerHTML = `<div class="mfd-setup-dock-bar" role="region" aria-label="Getting started"><strong>Getting started</strong><span class="mfd-setup-dock-msg">Setup needs review</span><span class="mfd-setup-count"></span><span class="mfd-setup-bar" aria-hidden="true"><i></i></span><button type="button" class="mfd-setup-toggle" data-mfd-setup-review>Review</button></div>`;
+      dock.innerHTML = `<div class="mfd-setup-dock-bar" role="region" aria-label="Getting started"><strong>Getting started</strong><span class="mfd-setup-dock-msg">Finish setup so every recommendation fits your business</span><span class="mfd-setup-count"></span><span class="mfd-setup-bar" aria-hidden="true"><i></i></span><button type="button" class="mfd-setup-toggle" data-mfd-setup-review>Review</button></div>`;
       controls.before(dock);
       // Dock appears only once the panel has scrolled out of view.
       new IntersectionObserver(([entry]) => { dock.classList.toggle('is-docked', !entry.isIntersecting && entry.boundingClientRect.top < 0); }).observe(box);
@@ -171,7 +171,7 @@
     // Greeting: lead with setup while it's incomplete.
     const summary = document.querySelector('.mfd-greeting-summary');
     let note = summary?.querySelector('.mfd-greet-setup');
-    if (summary && !all && !note) { summary.insertAdjacentHTML('afterbegin', '<button type="button" class="mfd-greet-setup" data-mfd-setup-review>Setup needs review.</button> '); }
+    if (summary && !all && !note) { summary.insertAdjacentHTML('afterbegin', '<button type="button" class="mfd-greet-setup" data-mfd-setup-review>Finish setup so recommendations fit your business.</button> '); }
     if (note && all) { note.nextSibling?.nodeType === 3 && note.nextSibling.remove(); note.remove(); }
     const pref = collapsedPref();
     const collapsed = pref ? pref === '1' : all;
