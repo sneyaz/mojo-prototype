@@ -40,7 +40,7 @@
     shell.className = 'mf-shell';
     const sourcesRail=`<aside class="mf-rail mf-sources-rail" aria-label="Connected sources"><div class="mf-sources"><span>CONNECTIONS</span><div class="mf-source-icons"><a href="Connections.html" title="Google Ads" aria-label="Google Ads connection"><img src="assets/google-ads.svg" alt=""></a><a href="Connections.html" title="Demandbase Ads" aria-label="Demandbase Ads connection"><img src="assets/demandbase.png" alt=""></a><a href="Connections.html" title="LinkedIn Ads" aria-label="LinkedIn Ads connection"><img src="assets/linkedin.png" alt=""></a><a href="Connections.html" title="Salesforce" aria-label="Salesforce connection"><img src="assets/salesforce.png" alt=""></a><a class="mf-connect-more" href="Connections.html" title="Connect more" aria-label="Connect more sources">+</a></div></div></aside>`;
     shell.innerHTML = `
-      <div class="mf-feed-toolbar"><div class="mf-tabs" role="tablist" aria-label="Feed sections"><button type="button" role="tab" data-mf-tab="insights" aria-controls="mf-insights">Tasks</button><button type="button" role="tab" data-mf-tab="receipts" aria-controls="mf-receipts">Recently Completed</button></div><div class="mf-topline"><div class="mf-scope-slot"></div><a href="Routines.html">How Mojo checks ↗</a></div></div>
+      <div class="mf-feed-toolbar"><div class="mf-tabs" role="tablist" aria-label="Feed sections"><button type="button" role="tab" data-mf-tab="insights" aria-controls="mf-insights">Tasks</button><button type="button" role="tab" data-mf-tab="snoozed" aria-controls="mf-insights">Snoozed<span class="mf-tab-count" data-mf-snooze-count hidden></span></button><button type="button" role="tab" data-mf-tab="receipts" aria-controls="mf-receipts">Recently Completed</button></div><div class="mf-topline"><div class="mf-scope-slot"></div><a href="Routines.html">How Mojo checks ↗</a></div></div>
       <section class="mf-panel" id="mf-insights" role="tabpanel"><div class="mf-scope-results" hidden></div>
         <div class="mf-feed-grid"><div class="mf-stream">
           <article class="mf-lead mf-story" data-finding-id="flight-allocation">
@@ -117,11 +117,13 @@
     const receiptGroup = queue.querySelector('[data-queue-group="receipts"]');
     if (receiptGroup) shell.querySelector('.mf-receipt-mount').append(receiptGroup);
     const tabs = [...shell.querySelectorAll('[data-mf-tab]')];
-    const panels = ['insights','receipts'];
+    const panels = ['insights','snoozed','receipts'];
+    const panelFor = name => name==='snoozed' ? 'insights' : name;
     const select = (name, updateHash=false) => {
       if (!panels.includes(name)) name='insights';
       tabs.forEach(button => {const on=button.dataset.mfTab===name;button.setAttribute('aria-selected',String(on));button.tabIndex=on?0:-1;});
-      panels.forEach(key => shell.querySelector('#mf-'+key).hidden=key!==name);
+      ['insights','receipts'].forEach(key => shell.querySelector('#mf-'+key).hidden=key!==panelFor(name));
+      shell.classList.toggle('is-snoozed-view', name==='snoozed');
       syncScope();
       if (name==='insights') queue.querySelectorAll('[data-queue-group]').forEach(group=>group.hidden=false);
       if (receiptGroup && name==='receipts') receiptGroup.hidden=false;
@@ -142,7 +144,7 @@
     });
     tabs.forEach(button=>button.addEventListener('click',()=>select(button.dataset.mfTab,true)));
     shell.querySelector('.mf-tabs').addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const at=panels.findIndex(name=>shell.querySelector('[data-mf-tab="'+name+'"]').getAttribute('aria-selected')==='true');const next=event.key==='Home'?0:event.key==='End'?panels.length-1:(at+(event.key==='ArrowRight'?1:panels.length-1))%panels.length;select(panels[next],true);tabs[next].focus();});
-    const fromHash=()=>{const hash=location.hash.slice(1);const done=hash==='feed-receipts'||hash==='queue-receipts';select(done?'receipts':'insights');if(hash==='feed-decisions'||/^(queue-|finding-|budget-planner|weekly-report)/.test(hash)&&!done){if(hash==='budget-planner'&&plannerDisclosure)plannerDisclosure.open=true;requestAnimationFrame(()=>shell.querySelector(hash==='budget-planner'?'#budget-planner':'#mf-decisions')?.scrollIntoView({block:'start'}));}};
+    const fromHash=()=>{const hash=location.hash.slice(1);const done=hash==='feed-receipts'||hash==='queue-receipts';select(done?'receipts':hash==='feed-snoozed'?'snoozed':'insights');if(hash==='feed-decisions'||/^(queue-|finding-|budget-planner|weekly-report)/.test(hash)&&!done){if(hash==='budget-planner'&&plannerDisclosure)plannerDisclosure.open=true;requestAnimationFrame(()=>shell.querySelector(hash==='budget-planner'?'#budget-planner':'#mf-decisions')?.scrollIntoView({block:'start'}));}};
     window.addEventListener('hashchange',fromHash);fromHash();
     shell.querySelectorAll('a[href^="#feed-"]').forEach(link=>link.addEventListener('click',event=>{if(link.hash==='#feed-decisions'){event.preventDefault();select('insights');history.replaceState(null,'','#feed-decisions');shell.querySelector('#mf-decisions')?.scrollIntoView({block:'start'});}else select(link.hash.slice(6),true);}));
   }

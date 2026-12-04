@@ -84,7 +84,8 @@
       setText(item.querySelector('.mfd-setup-cta'), isOpen ? '' : d ? 'Saved' : 'Review');
     });
     const done = cards.filter(isDone).length, total = cards.length, all = total > 0 && done === total;
-    hide(box, total === 0);
+    hide(box, total === 0 || all);
+    // Setup is a one-time job: once everything is saved, the section goes away.
     document.querySelectorAll('.mfd-setup .mfd-setup-count, .mfd-setup-dock .mfd-setup-count').forEach(el => setText(el, `${done} of ${total} done`));
     document.querySelectorAll('.mfd-setup .mfd-setup-bar i, .mfd-setup-dock .mfd-setup-bar i').forEach(el => { el.style.width = total ? `${(done / total) * 100}%` : '0'; });
     const dock = document.querySelector('.mfd-setup-dock');
