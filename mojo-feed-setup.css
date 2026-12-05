@@ -92,3 +92,4 @@ html body .mfd-setup :is(.mic-card-actions, .mic-saved-actions) > .mfd-setup-too
 .mfd-setup-dock-title .mfd-setup-dock-msg { display: block !important; flex: none; color: #6b6b6b; font: 400 12.5px/1.35 Inter, Arial, sans-serif; white-space: normal; overflow: visible; }
 html body .mfd-setup-bar { width: 44px; height: 5px; }
 html body .mfd-setup-progress { gap: 8px; }
+html body .mfd-setup-count { color: #8a8290; font-weight: 400; }
