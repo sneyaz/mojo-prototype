@@ -90,3 +90,5 @@ html body .mfd-setup :is(.mic-card-actions, .mic-saved-actions) > .mfd-setup-too
 /* Docked bar: title with a line of subtext underneath */
 .mfd-setup-dock-title { display: grid; gap: 1px; flex: 1; min-width: 0; }
 .mfd-setup-dock-title .mfd-setup-dock-msg { display: block !important; flex: none; color: #6b6b6b; font: 400 12.5px/1.35 Inter, Arial, sans-serif; white-space: normal; overflow: visible; }
+html body .mfd-setup-bar { width: 44px; height: 5px; }
+html body .mfd-setup-progress { gap: 8px; }
