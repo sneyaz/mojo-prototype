@@ -109,7 +109,7 @@
       controls.before(box);
       const dock = document.createElement('div');
       dock.className = 'mfd-setup-dock';
-      dock.innerHTML = `<div class="mfd-setup-dock-bar" role="region" aria-label="Getting started"><strong>Getting started</strong><span class="mfd-setup-dock-msg">Powers every recommendation</span><span class="mfd-setup-count"></span><span class="mfd-setup-bar" aria-hidden="true"><i></i></span><button type="button" class="mfd-setup-toggle" data-mfd-setup-review>Review</button></div>`;
+      dock.innerHTML = `<div class="mfd-setup-dock-bar" role="region" aria-label="Getting started"><span class="mfd-setup-dock-title"><strong>Getting started</strong><span class="mfd-setup-dock-msg">Confirm 3 answers so Mojo’s recommendations fit your business.</span></span><span class="mfd-setup-count"></span><span class="mfd-setup-bar" aria-hidden="true"><i></i></span><button type="button" class="mfd-setup-toggle" data-mfd-setup-review>Review</button></div>`;
       controls.before(dock);
       // Dock appears only once the panel has scrolled out of view.
       new IntersectionObserver(([entry]) => { dock.classList.toggle('is-docked', !entry.isIntersecting && entry.boundingClientRect.top < 0); }).observe(box);

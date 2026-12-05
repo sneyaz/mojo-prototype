@@ -87,3 +87,6 @@ html body .mfd-setup :is(.mic-card-actions, .mic-saved-actions) > .mfd-setup-too
 .mfd-setup-dock-bar strong, .mfd-setup-count { white-space: nowrap; }
 .mfd-setup-dock { container-type: inline-size; }
 @container (max-width: 620px) { .mfd-setup-dock-msg { display: none; } .mfd-setup-dock-bar { justify-content: flex-start; } .mfd-setup-dock-bar .mfd-setup-count { margin-left: auto; } }
+/* Docked bar: title with a line of subtext underneath */
+.mfd-setup-dock-title { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.mfd-setup-dock-title .mfd-setup-dock-msg { display: block !important; flex: none; color: #6b6b6b; font: 400 12.5px/1.35 Inter, Arial, sans-serif; white-space: normal; overflow: visible; }
