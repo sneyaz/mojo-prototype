@@ -14,13 +14,12 @@
       Object.defineProperty(proto, '__v2', {value: true});
     }
   } catch (e) {}
+  // Discreet marker for demos: tiny muted 'v2' in the bottom-left corner (not in the title or the tab name).
   const label = () => {
-    if (!/^V2 · /.test(document.title)) document.title = `V2 · ${document.title}`;
-    document.querySelectorAll('.wtitle').forEach(t => { if (!t.querySelector('.v2-badge')) t.insertAdjacentHTML('beforeend', ' <span class="v2-badge" title="Prototype V2">V2</span>'); });
+    if (document.body && !document.querySelector('.v2-mark')) document.body.insertAdjacentHTML('beforeend', '<span class="v2-mark" aria-hidden="true" title="Prototype V2">v2</span>');
   };
   const style = document.createElement('style');
-  style.textContent = '.v2-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#efe9f8;color:#5b3fa0;font:600 11px/1.6 Inter,Arial,sans-serif;vertical-align:1px}';
+  style.textContent = '.v2-mark{position:fixed;left:10px;bottom:6px;z-index:9999;color:rgba(38,38,38,.28);font:500 10px/1 Inter,Arial,sans-serif;letter-spacing:.02em;pointer-events:none;user-select:none}';
   document.head.append(style);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', label); else label();
-  new MutationObserver(label).observe(document.documentElement, {childList: true, subtree: true});
 })();
