@@ -1,0 +1,287 @@
+/* Aligns the prototype's shared chrome with app.trymojo.ai (measured Nov 24).
+   Live values: nav 14px/400 #514f58, active nav white pill r12 purple 500; tabs 14px/500;
+   buttons 14px/500 r8 (primary 36px #5b3fa0, secondary 32px white #e8e5e1 border);
+   tables th 12px/500 #6a6a6a, td 14px; search 32px r8 14px. Loaded last. */
+:root { --mojo-purple: #5b3fa0; --mojo-purple-hover: #4e3590; --mf-purple: #5b3fa0; --aud-purple: #5b3fa0; }
+
+/* Left nav */
+.rail .mojo-nav-label { font-size: 14px !important; font-weight: 400 !important; color: #514f58 !important; letter-spacing: 0 !important; }
+.rail a.mojo-nav-active, .rail a[aria-current="page"] { background: #fff !important; border-radius: 12px !important; box-shadow: none !important; }
+.rail a.mojo-nav-active .mojo-nav-label, .rail a[aria-current="page"] .mojo-nav-label { color: #5b3fa0 !important; font-weight: 500 !important; }
+
+/* Page tabs */
+html body .modulenav a:not(.mojo-practices-nav):not(.aud-practices-link), html body .modulenav.mojo-ia-nav > a:not(.mojo-practices-nav), html body .home-tabs a { font-size: 14px !important; font-weight: 500 !important; }
+
+/* Header buttons: secondary (Best Practices) and primary (Create new …) */
+html body .modulenav.mojo-ia-nav a.mojo-practices-nav, html body .modulenav a.mojo-practices-nav, .mojo-practices-nav, .aud-practices-link {
+  height: 32px !important; min-height: 32px !important; padding: 0 10px !important; border: 1px solid #e8e5e1 !important; border-radius: 8px !important;
+  background: #fff !important; color: #514f58 !important; font: 500 14px/1 Inter, Arial, sans-serif !important; box-shadow: none !important; }
+html body .modulenav.mojo-ia-nav a.mojo-practices-nav:hover, html body .modulenav.mojo-ia-nav a.mojo-practices-nav.on, html body .modulenav a.mojo-practices-nav:hover, .mojo-practices-nav:hover, .aud-practices-link:hover { border-color: #d8d4ce !important; color: #262626 !important; }
+.mojo-create-cta {
+  height: 36px !important; min-height: 36px !important; padding: 0 12px !important; border: 1px solid #5b3fa0 !important; border-radius: 8px !important;
+  background: #5b3fa0 !important; color: #fff !important; font: 500 14px/1 Inter, Arial, sans-serif !important; box-shadow: none !important; }
+.mojo-create-cta:hover { background: #4e3590 !important; border-color: #4e3590 !important; }
+.mojo-create-cta svg, .mojo-create-cta * { color: #fff !important; stroke: currentColor; }
+
+/* Shared buttons */
+.mp-btn { height: 36px; padding: 0 12px; border-radius: 8px; border-color: #5b3fa0; background: #5b3fa0; font: 500 14px/1.2 Inter, Arial, sans-serif; }
+.mp-btn:hover { background: #4e3590; border-color: #4e3590; }
+.mp-btn-secondary { height: 32px; padding: 0 10px; border-color: #e8e5e1; background: #fff; color: #514f58; }
+.mp-btn-secondary:hover { border-color: #d8d4ce; background: #fff; color: #262626; }
+.mp-btn:disabled { border-color: #e8e5e1; background: #fff; color: #a39ea6; }
+.mp-link { color: #5b3fa0; }
+
+/* Simple tables (5–7 columns) use the live 14px rows. Dense performance tables stay at 13px. */
+.aud-table, .aac-table { font-size: 14px !important; }
+.aud-table tbody th a, .aac-name { font-size: 14px !important; }
+.aud-table thead th, .aac-table thead th { color: #6a6a6a !important; font: 500 12px/1.3 Inter, Arial, sans-serif !important; }
+.aac-table td, .aac-table tbody th { padding-top: 14px; padding-bottom: 14px; }
+
+/* Search fields */
+.aac-search { height: 32px; border-radius: 8px; border-color: #e8e5e1; }
+.aac-search input { font-size: 14px; }
+
+/* Page tabs: one style everywhere, like the live app (2px purple line, dark active text). */
+html body .modulenav a:not(.mojo-practices-nav):not(.aud-practices-link), html body .home-tabs a { color: #6a6a6a !important; }
+html body .modulenav a[aria-current="page"]:not(.mojo-practices-nav), html body .modulenav a.on:not(.mojo-practices-nav), html body .home-tabs a[aria-current="page"], html body .home-tabs a.is-active { color: #262626 !important; }
+html body .aud-app-body .modulenav a { border-bottom-width: 2px !important; }
+html body .aud-app-body .modulenav a[aria-current="page"] { border-bottom-color: #5b3fa0 !important; }
+html body .modulenav.board-nav-motion::after, html body .home-tabs::after, html body .home-tabs a::after { height: 2px !important; background: #5b3fa0 !important; }
+
+/* Audiences feed: filter sits to the right of the page title, with the shared funnel icon. */
+.aud-feed-head { display: flex !important; align-items: flex-start !important; justify-content: space-between !important; gap: 16px; }
+.aud-feed-head > .aud-feed-scope { flex: none; margin: 2px 0 0 !important; gap: 10px; }
+.aud-feed-scope-trigger { min-height: 32px !important; padding: 0 10px !important; border-color: #e8e5e1 !important; gap: 7px !important; }
+.aud-feed-scope-trigger strong { font: 500 14px/1.2 Inter, Arial, sans-serif !important; color: #262626; }
+.aud-feed-scope-icon { display: inline-flex; color: #6a6a6a; }
+.aud-feed-scope-icon svg { width: 13px !important; height: 13px !important; }
+.aud-feed-head > .aud-feed-scope .aud-feed-scope-menu { right: 0; left: auto; }
+
+/* Filled buttons: 8px corners and 14px/500 text, like the live app. */
+html body .aud-feed-actions .aud-feed-primary { height: 34px !important; min-height: 34px !important; padding: 0 12px !important; border-radius: 8px !important; background: #5b3fa0 !important; border-color: #5b3fa0 !important; font: 500 14px/1 Inter, Arial, sans-serif !important; }
+html body .aud-feed-actions .aud-feed-primary:hover { background: #4e3590 !important; }
+html body .mbj-launch, html body .mbj-batch button:not(.mbv-toggle), html body .mbj-actions button { border-radius: 8px !important; font-size: 14px !important; font-weight: 500 !important; min-height: 32px; }
+html body .home-actions .home-approve { border-radius: 8px !important; font-size: 13px !important; font-weight: 500 !important; }
+
+/* ---------- Buttons: the three live-app styles, everywhere ----------
+   Primary   36px · 14px/500 · r8 · #5b3fa0 fill · #fafafa text
+   Secondary 32px · 14px/500 · r8 · white · 1px #e8e5e1 · #514f58 text
+   Small     28px · 12px/500 · r8 (filled or outline), for buttons inside rows and tables */
+html body .mojo-create-cta,
+html body .mbj-batch button:not(.mbv-toggle),
+html body .mbj-card .mbj-actions button:not(.mbj-delete-icon),
+html body .mbj-launch,
+html body .aud-feed-actions .aud-feed-primary,
+html body .aud-detail .mp-btn,
+html body .aud-callout .mp-btn,
+html body .mp-btn:not(.mp-btn-secondary),
+html body .home-actions .home-approve,
+html body .mr-setup-trigger,
+html body .aac-open-actions .mp-btn:not(.mp-btn-secondary),
+html body .aac-wwd .mp-btn,
+html body .mce-fix-button,
+html body .mcc-form2 button[type="submit"] {
+  display: inline-flex !important; align-items: center !important; justify-content: center; gap: 6px !important;
+  height: 36px !important; min-height: 36px !important; padding: 0 12px !important;
+  border: 1px solid #5b3fa0 !important; border-radius: 8px !important; background: #5b3fa0 !important; color: #fafafa !important;
+  font: 500 14px/1 Inter, Arial, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important; white-space: nowrap;
+}
+html body .mojo-create-cta:hover, html body .mbj-batch button:not(.mbv-toggle):hover, html body .mbj-card .mbj-actions button:not(.mbj-delete-icon):hover, html body .mbj-launch:hover,
+html body .aud-feed-actions .aud-feed-primary:hover, html body .mp-btn:not(.mp-btn-secondary):hover, html body .home-actions .home-approve:hover,
+html body .mr-setup-trigger:hover, html body .mce-fix-button:hover { background: #4e3590 !important; border-color: #4e3590 !important; }
+html body .mp-btn:disabled, html body .aud-detail .mp-btn:disabled, html body .aud-feed-actions .aud-feed-primary:disabled { background: #fff !important; border-color: #e8e5e1 !important; color: #a39ea6 !important; }
+
+html body .mojo-practices-nav, html body .aud-practices-link,
+html body .mp-btn-secondary,
+html body .mso-lb-share button, html body .mps-button, html body .mr-edit-with-mojo, html body .mn-tool button,
+html body .aac-pager button[data-aac-page] {
+  height: 32px !important; min-height: 32px !important; padding: 0 10px !important;
+  border: 1px solid #e8e5e1 !important; border-radius: 8px !important; background: #fff !important; color: #514f58 !important;
+  font: 500 14px/1 Inter, Arial, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important;
+}
+html body .aac-pager button[data-aac-page] { min-width: 32px; justify-content: center; }
+html body .aac-pager button.is-on { border-color: #5b3fa0 !important; color: #5b3fa0 !important; }
+html body .aac-pager button:disabled { color: #c9c4cc !important; }
+html body .mojo-scope-chip.mqr-trigger:hover, html body .mf-dashboard-range-trigger:hover, html body .mso-lb-share button:hover, html body .mps-button:hover,
+html body .mr-edit-with-mojo:hover, html body .mn-tool button:hover, html body .aud-feed-scope-trigger:hover, html body .mp-btn-secondary:hover { border-color: #d8d4ce !important; color: #262626 !important; }
+
+html body .mbj-inline-fix button, html body .aeo-content .aud-feed-actions button:not(.aud-feed-primary):not(.mojo-see-why):not([class*="mojo-card"]),
+html body .mojo-app-action {
+  height: 28px !important; min-height: 28px !important; padding: 0 10px !important; border-radius: 8px !important;
+  font: 500 12px/1 Inter, Arial, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+html body .mbj-inline-fix button { border: 1px solid #5b3fa0 !important; background: #5b3fa0 !important; color: #fafafa !important; }
+html body .mojo-app-action { border: 1px solid #e8e5e1 !important; background: #fff !important; color: #514f58 !important; }
+
+/* ---------- Filter dropdowns: same text everywhere (matches the Campaigns feed) ----------
+   12px/600 #262626 label, 32px bordered trigger, 8px corners. */
+html body .aud-feed-scope-trigger, html body .mojo-scope-chip.mqr-trigger, html body .mf-dashboard-range-trigger, html body .aud-select-trigger, html body .mg-picker-trigger {
+  height: 32px !important; min-height: 32px !important; padding: 0 10px !important; border: 1px solid #e8e5e1 !important; border-radius: 8px !important;
+  background: #fff !important; color: #262626 !important; font: 600 12px/1 Inter, Arial, sans-serif !important; box-shadow: none !important; }
+html body .aud-feed-scope-trigger strong, html body .aud-feed-scope-trigger span:not(.mojo-filter-icon),
+html body .mojo-scope-chip strong, html body .mojo-scope-chip span:not(.mojo-filter-icon),
+html body .mf-dashboard-range-trigger span, html body .aud-select-trigger span, html body .mg-picker-trigger span,
+html body .mojo-select-trigger, html body .mojo-select-trigger .mojo-select-value,
+html body .mojo-owner-trigger, html body .mojo-owner-trigger span { font: 600 12px/1.2 Inter, Arial, sans-serif !important; letter-spacing: 0 !important; }
+html body .aud-feed-scope-trigger:hover, html body .mojo-scope-chip.mqr-trigger:hover, html body .mf-dashboard-range-trigger:hover, html body .aud-select-trigger:hover, html body .mg-picker-trigger:hover { border-color: #d8d4ce !important; }
+html body [data-aeo-cohort-action] { height: 28px !important; min-height: 28px !important; padding: 0 10px !important; border: 1px solid #5b3fa0 !important; border-radius: 8px !important; background: #5b3fa0 !important; color: #fafafa !important; font: 500 12px/1 Inter, Arial, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .mso-lb-decision-list article button { height: 32px !important; min-height: 32px !important; padding: 0 10px !important; border: 1px solid #e8e5e1 !important; border-radius: 8px !important; background: #fff !important; color: #514f58 !important; font: 500 14px/1 Inter, Arial, sans-serif !important; }
+
+/* More menu: narrower, and Apps shows a › because it opens a second menu. */
+html body .mojo-rail-flyout.mojo-more-menu { width: 200px !important; }
+html body .mojo-more-menu .mojo-flyout-list a { display: flex; align-items: center; }
+html body .mojo-more-menu .mojo-flyout-chev { width: 14px !important; height: 14px !important; margin-left: auto; fill: none; stroke: #8a818d; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Header buttons (Best Practices + Create new …): one compact size on every tab and app. */
+html body .modulenav.mojo-ia-nav a.mojo-practices-nav, html body .modulenav a.mojo-practices-nav, html body .mojo-practices-nav, html body .aud-practices-link,
+html body .mojo-create-cta, html body .modulenav .mojo-create-cta {
+  height: 32px !important; min-height: 32px !important; padding: 0 11px !important; gap: 5px !important;
+  font: 500 13px/1 Inter, Arial, sans-serif !important; letter-spacing: 0 !important; }
+html body .mojo-create-cta svg { width: 13px !important; height: 13px !important; }
+/* Fix-to-launch is a primary button: keep its text readable over the canvas editor's older purple-text rule */
+html body .mce .mce-fix-button, html body .mce-fix-button { color: #fff !important; font: 500 14px/1 Inter, Arial, sans-serif !important; }
+html body .mce-fix-button .mce-fix-dot { background: #f2b35c !important; }
+/* App feeds (Audiences, AEO): Tasks / Recently Completed rail lines up with the Campaigns feed */
+@media (min-width: 1051px) {
+  html body.aud-app-body .canvaspane > .aud-content:has(> .mojo-feed-rail) { margin-left: -1px !important; margin-right: 0 !important; grid-template-columns: 168px minmax(0, 700px) minmax(146px, 1fr) !important; column-gap: 18px !important; }
+}
+html body.aud-app-body .mojo-feed-rail .aud-feed-tabs { width: 157px !important; box-sizing: border-box; }
+html body.aud-app-body .mojo-feed-rail .aud-feed-tabs a { width: 100%; box-sizing: border-box; }
+/* Campaign picker › Initiatives pills (were unstyled browser buttons) */
+html body .mojo-scope-initiative-options { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+html body .mojo-scope-initiative-pill { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border: 1px solid #e8e5e1; border-radius: 99px; background: #fff; color: #514f58; font: 500 12px/1 Inter, Arial, sans-serif; white-space: nowrap; cursor: pointer; transition: background .12s, border-color .12s; }
+html body .mojo-scope-initiative-pill:hover { background: #faf8fb; border-color: #d9cfe3; }
+html body .mojo-scope-initiative-pill[aria-pressed="true"] { border-color: #5b3fa0; background: #f1ecf9; color: #5b3fa0; }
+html body .mojo-scope-initiative-pill:focus-visible { outline: 2px solid #a58cc6; outline-offset: 2px; }
+/* Plan › Refine in canvas: Save/Cancel stay visible; saved edits get a brief confirmation */
+html body .mso-canvas-brief-form .mso-canvas-brief-actions { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; gap: 8px; margin: 8px -18px -18px; padding: 12px 18px; border-top: 1px solid #ece7ef; background: #fff; border-radius: 0 0 14px 14px; }
+html body .mso-canvas-brief-form .mso-canvas-brief-actions button { height: 32px !important; padding: 0 14px !important; border-radius: 8px !important; font: 500 13px/1 Inter, Arial, sans-serif !important; }
+html body .mso-canvas-brief-form .mso-canvas-brief-actions [type="submit"] { order: 2; border: 0 !important; background: #5b3fa0 !important; color: #fff !important; }
+html body .mso-canvas-brief-form .mso-canvas-brief-actions [data-cancel-canvas-brief] { order: 1; border: 1px solid #e8e5e1 !important; background: #fff !important; color: #514f58 !important; }
+html body .mso-preview-label .mso-edited { color: #2a7a51; font-style: normal; text-transform: none; letter-spacing: 0; }
+html body [data-plan-preview].mso-just-saved { box-shadow: 0 0 0 2px #cfe9da; transition: box-shadow .3s; }
+
+/* ===== Plan canvas (Refine in canvas) — same metaphor as the Build canvas ===== */
+html body .mso-view.mso-canvas-open > :not(.mpc) { display: none !important; }
+.mpc { display: grid; gap: 18px; padding: 8px 0 48px; font-family: Inter, Arial, sans-serif; }
+.mpc-crumb { display: flex; align-items: center; gap: 8px; color: #514f58; font: 500 13px/1.3 Inter, Arial, sans-serif; }
+.mpc-crumb button { padding: 0; border: 0; background: none; color: #5b3fa0; font: inherit; cursor: pointer; }
+.mpc-crumb button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mpc-crumb span { color: #b9b1bd; }
+.mpc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid #ece7ef; }
+.mpc-kicker { color: #514f58; font: 600 12px/1.3 Inter, Arial, sans-serif; }
+.mpc-head h2 { margin: 4px 0 0; color: #262626; font: 400 30px/1.2 Lora, Georgia, serif; }
+.mpc-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.mpc-saved { margin-right: 6px; color: #2a7a51; font: 500 12px/1 Inter, Arial, sans-serif; }
+.mpc-btn { height: 32px; padding: 0 12px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff; color: #514f58; font: 500 13px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.mpc-btn:hover { background: #faf8fb; }
+.mpc-primary { height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #5b3fa0; color: #fff; font: 500 14px/1 Inter, Arial, sans-serif; cursor: pointer; }
+.mpc-primary:hover { background: #4e3590; }
+.mpc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
+.mpc-main { display: grid; gap: 14px; min-width: 0; }
+.mpc-sentence { margin: 0; color: #262626; font: 400 23px/1.6 Lora, Georgia, serif; }
+.mpc-adlib { display: inline; padding: 0; border: 0; border-bottom: 1px dotted #c9bcd6; background: none; color: #5e3d9c; font: inherit; text-align: left; cursor: pointer; }
+.mpc-adlib:hover { border-bottom-color: #5e3d9c; background: #f8f5fb; }
+.mpc-adlib:focus-visible { outline: 2px solid #a58cc6; outline-offset: 2px; border-radius: 3px; }
+.mpc-section { margin: 10px 0 0; color: #514f58; font: 600 12px/1 Inter, Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.mpc-cards { display: grid; gap: 10px; }
+.mpc-card { padding: 16px 18px; border: 1px solid #ece7ef; border-radius: 14px; background: #fff; }
+.mpc-card.is-open { border-color: #d9cfe3; box-shadow: 0 4px 14px rgba(40, 25, 60, .05); }
+.mpc-card > header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.mpc-check { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-top: 2px; border: 1.5px solid #8fc2a5; border-radius: 50%; color: #2a7a51; font: 700 11px/1 Inter, Arial, sans-serif; }
+.mpc-card h4 { margin: 0; color: #262626; font: 400 20px/1.3 Lora, Georgia, serif; }
+.mpc-sum { margin-top: 2px; color: #3a3340; font: 400 13px/1.5 Inter, Arial, sans-serif; }
+.mpc-ch { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
+.mpc-ch svg, .mpc-ch img { width: 16px; height: 16px; }
+.mpc-edit { padding: 0; border: 0; background: none; color: #5b3fa0; font: 500 13px/1.3 Inter, Arial, sans-serif; white-space: nowrap; cursor: pointer; }
+.mpc-edit:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mpc-extra { margin: 6px 0 0 36px; }
+.mpc-extra:empty { display: none; }
+.mpc-sum-sub { margin: 0; color: #6a6370; font: 400 12px/1.5 Inter, Arial, sans-serif; }
+.mpc-link { padding: 0; border: 0; background: none; color: #5b3fa0; font: 500 12px/1.3 Inter, Arial, sans-serif; cursor: pointer; }
+.mpc-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mpc-form { display: grid; gap: 12px; margin: 14px 0 0 36px; }
+.mpc-field { display: grid; gap: 5px; }
+.mpc-field span { color: #514f58; font: 600 12px/1 Inter, Arial, sans-serif; }
+.mpc-field input, .mpc-field textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff; color: #262626; font: 400 13px/1.45 Inter, Arial, sans-serif; resize: vertical; }
+.mpc-field input { height: 36px; padding: 0 10px; }
+.mpc-field input:focus, .mpc-field textarea:focus { outline: 2px solid #c9bcd6; border-color: #a58cc6; }
+.mpc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mpc-side { position: sticky; top: 16px; }
+.mpc-expect { display: grid; gap: 8px; padding: 18px 20px; border: 1px solid #ece7ef; border-radius: 14px; background: #fff; }
+.mpc-side-label { color: #514f58; font: 600 12px/1 Inter, Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.mpc-reach { margin: 4px 0 0; color: #3a3340; font: 400 14px/1.4 Inter, Arial, sans-serif; }
+.mpc-reach b { color: #262626; font: 400 28px/1.1 Lora, Georgia, serif; }
+.mpc-bar { display: block; height: 6px; border-radius: 99px; background: #f1edf4; overflow: hidden; }
+.mpc-bar b { display: block; height: 100%; border-radius: 99px; background: #5b3fa0; transition: width .3s; }
+.mpc-note { margin: 0; color: #8a818d; font: 400 12px/1.4 Inter, Arial, sans-serif; }
+.mpc-expect dl { display: grid; gap: 0; margin: 6px 0 0; }
+.mpc-expect dl div { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid #f2eff4; }
+.mpc-expect dt { color: #8a818d; font: 400 12px/1.3 Inter, Arial, sans-serif; }
+.mpc-expect dd { margin: 0; color: #262626; font: 400 13px/1.45 Inter, Arial, sans-serif; }
+@media (max-width: 1100px) { .mpc-grid { grid-template-columns: 1fr; } .mpc-side { position: static; } .mpc-head { flex-wrap: wrap; } }
+html body .mpc-adlib { display: inline !important; cursor: pointer; }
+/* Open card: the editable fields replace the read-only summary (no repeat). */
+html body .mpc-card.is-open .mpc-sum, html body .mpc-card.is-open .mpc-extra { display: none !important; }
+html body .mpc-card.is-open > header { align-items: center; }
+
+/* Report view headers: one style and position for Executive Review, Initiatives, Impact, Measurement */
+html body #ia-panel-quarterly .mso-lookbook { margin-left: 0 !important; margin-right: 0 !important; }
+html body .mqr-page-heading h1, html body .mg-head-title h1, html body .mri-head h1, html body .mrm .mrc-head h1 { margin: 0 !important; color: #262626 !important; font: 500 25px/1.2 Lora, Georgia, serif !important; letter-spacing: -.02em !important; }
+html body .mqr-page-heading { padding-top: 22px !important; }
+html body .ia-portfolio .mrm { padding-top: 23px !important; }
+
+/* Plan section tabs use the same pill component as Report's view tabs */
+html body .mf-strategy .mcp-tabs { display: inline-flex !important; align-items: center; gap: 2px !important; height: auto !important; padding: 4px !important; border: 0 !important; border-radius: 999px !important; background: #f9f7f5 !important; box-shadow: none !important; }
+html body .mf-strategy .mcp-tabs [role="tab"] { height: 31px !important; padding: 7px 14px !important; border: 1px solid transparent !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important; color: #796f72 !important; font: 600 12px/12px Inter, Arial, sans-serif !important; letter-spacing: 0 !important; }
+html body .mf-strategy .mcp-tabs [role="tab"]:hover { color: #4a3a51 !important; }
+html body .mf-strategy .mcp-tabs [role="tab"][aria-selected="true"] { border-color: #ebe6e1 !important; background: #fff !important; color: #4a3a51 !important; box-shadow: 0 1px 3px rgba(53, 42, 30, .06) !important; }
+
+/* Campaigns across platforms: metrics every platform reports; channel icon sits next to the name */
+html body .ia-portfolio.md-clean .md-omni-table { width: 100% !important; min-width: 1120px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):first-child { width: 300px !important; min-width: 300px !important; max-width: 300px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(2) { width: 72px !important; padding-left: 14px !important; padding-right: 4px !important; text-align: left !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(3) { width: 108px !important; padding-left: 4px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(4) { width: 130px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(5) { width: 100px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(6) { width: 90px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(7) { width: auto !important; min-width: 300px; padding-left: 32px !important; }
+html body .ia-portfolio.md-clean .md-omni-table :is(th,td):nth-child(n+3):nth-child(-n+6) { text-align: right !important; }
+
+/* Channel cards: Delivery and Account response use the same tiles as the Performance strip */
+html body .mrc-card .mrc-metrics { border: 1px solid #ece7ef !important; border-radius: 14px !important; background: #fff !important; overflow: visible !important; }
+html body .mrc-card .mrc-metric { padding: 16px 18px !important; border-right: 1px solid #f0ecf2 !important; border-bottom: 0 !important; }
+html body .mrc-card .mrc-metric:last-child { border-right: 0 !important; }
+html body .mrc-card .mrc-metric dt { display: inline-flex; align-items: center; gap: 6px; color: #6a6a6a !important; font: 500 13px/1.2 Inter, Arial, sans-serif !important; }
+html body .mrc-card .mrc-metric dd { margin: 6px 0 0 !important; color: #262626 !important; font: 600 22px/1.15 Inter, Arial, sans-serif !important; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+html body .mrc-card .mrc-response { margin-top: 18px; }
+html body .mrc-card .mrc-response h3 { margin: 0 0 10px; }
+
+/* One pill toggle everywhere (Report view tabs are the reference): no outer border */
+html body .ia-tabs.ia-campaign-tabs, html body .mrm-switch, html body .mf-strategy .mcp-tabs { display: inline-flex !important; align-items: center; gap: 2px !important; height: auto !important; padding: 4px !important; border: 0 !important; border-radius: 999px !important; background: #f9f7f5 !important; box-shadow: none !important; }
+html body .ia-tabs.ia-campaign-tabs > a, html body .mrm-switch > button { display: inline-flex; align-items: center; height: 31px !important; box-sizing: border-box; padding: 7px 14px !important; border: 1px solid transparent !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important; color: #796f72 !important; font: 600 12px/12px Inter, Arial, sans-serif !important; text-decoration: none !important; }
+html body .ia-tabs.ia-campaign-tabs > a:hover, html body .mrm-switch > button:hover { color: #4a3a51 !important; }
+html body .ia-tabs.ia-campaign-tabs > a.on, html body .ia-tabs.ia-campaign-tabs > a[aria-current="page"], html body .mrm-switch > button[aria-pressed="true"] { border-color: #ebe6e1 !important; background: #fff !important; color: #4a3a51 !important; box-shadow: 0 1px 3px rgba(53, 42, 30, .06) !important; }
+/* Canvas Who: audience picker */
+html body .mpc-field select.mpc-select { width: 100%; height: 36px; padding: 0 32px 0 10px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center; color: #262626; font: 400 13px/1.4 Inter, Arial, sans-serif; appearance: none; cursor: pointer; }
+html body .mpc-field select.mpc-select:focus { outline: 2px solid #c9bcd6; border-color: #a58cc6; }
+html body .mpc-form [data-mpc-view-audience] { justify-self: start; margin-top: -4px; }
+/* Build: one list at a time */
+html body .mbj-switch { margin: 4px 0 14px; }
+html body .mbj-switch .mbj-switch-n { margin-left: 6px; color: #a39aa8; font-weight: 500; }
+html body .mbj-switch button[aria-pressed="true"] .mbj-switch-n { color: #796f72; }
+html body .mbj-root .mbj-section[hidden], html body .mbj-root .mbj-batch[hidden] { display: none !important; }
+html body .mbj-root .mbj-section-recent .mbj-recent-chevron { display: none; }
+html body .mbj-root .mbj-section-recent summary { pointer-events: none; }
+html body .mbj-root .mbj-section > .mbj-section-head, html body .mbj-root .mbj-section-recent summary.mbj-section-head { display: none !important; }
+html body .mbj-root .mbj-batch + .mbj-switch { margin-top: 18px; }
+/* Launch buttons: Lucide rocket */
+html body [data-review-launch] { display: inline-flex !important; align-items: center; gap: 8px; }
+html body [data-review-launch] .mbj-rocket { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html body .mg-campaign-open { color: inherit; text-decoration: none; }
+html body .mg-campaign-open:hover strong, html body .mg-campaign-open:focus-visible strong { color: #5b3fa0; text-decoration: underline; text-underline-offset: 3px; }
+/* Plan-card Edit/Done: Lucide chevron-down, flips when the card is open */
+.mpc-edit { display: inline-flex; align-items: center; gap: 4px; }
+.mpc-edit::after { content: ""; width: 13px; height: 13px; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E") center/contain no-repeat; transition: transform .15s ease; }
+.mpc-card.is-open .mpc-edit::after { transform: rotate(180deg); }
+html body .mpc-edit { font: 600 12px/1.2 Inter, Arial, sans-serif; margin-top: 3px; }

@@ -1,0 +1,328 @@
+.mcc-chat-flow{box-sizing:border-box;flex:none;width:100%;margin:0;padding:0;border:1px solid #e4dbe9;border-radius:16px;background:#fff;color:#302838;box-shadow:0 5px 20px #2416320d;font-family:Inter,Arial,sans-serif;overflow:hidden}
+
+.mcc-chat-flow *{box-sizing:border-box}
+.mcc-flow-toolbar{display:flex;align-items:center;gap:12px;min-height:34px;margin:0 0 5px;color:#7c7180;font:650 10px/1.3 Inter,Arial,sans-serif;letter-spacing:.04em}
+.mcc-flow-toolbar span{margin:0 auto;text-align:center}
+.mcc-flow-toolbar button{padding:6px 0;border:0;background:none;color:#614184;font:650 11px/1.3 Inter,Arial,sans-serif;cursor:pointer}
+.mcc-flow-toolbar button:hover{text-decoration:underline}
+.mcc-review-list{display:grid;gap:0;margin:0 17px;border-top:1px solid #e9e3e6}
+.mcc-review-row{border-bottom:1px solid #e9e3e6}
+.mcc-review-row summary{display:flex;align-items:center;gap:11px;min-height:62px;cursor:pointer;list-style:none}
+.mcc-review-row summary::-webkit-details-marker{display:none}
+.mcc-review-row summary img{width:20px;height:20px;object-fit:contain}
+.mcc-review-row summary strong{flex:1;color:#342e39;font:650 14px/1.3 Inter,Arial,sans-serif}
+.mcc-review-row summary span{color:#817883;font:550 11px/1.3 Inter,Arial,sans-serif}
+.mcc-review-row summary svg{width:14px;height:14px;fill:none;stroke:#817883;stroke-width:1.7;transition:transform .18s}
+.mcc-review-row[open] summary svg{transform:rotate(180deg)}
+.mcc-review-row>div{padding:0 0 14px 31px}
+.mcc-review-row>div small{color:#76538e;font:700 10px/1.2 Inter,Arial,sans-serif}
+.mcc-review-row>div p{margin:5px 0 0;color:#655b68;font:450 12px/1.45 Inter,Arial,sans-serif}
+.mcc-review-finding{margin:18px 17px 16px;padding:17px 18px;border-radius:12px;background:#f5f2eb}
+.mcc-review-finding span{display:block;margin-bottom:7px;color:#735d43;font:700 10px/1.2 Inter,Arial,sans-serif}
+.mcc-review-finding strong{display:block;color:#352f37;font:400 18px/1.35 Lora,Georgia,serif}
+.mcc-review-finding p{margin:6px 0 0;color:#5e5760;font:450 12px/1.45 Inter,Arial,sans-serif}
+.mcc-review-actions{display:flex;justify-content:flex-end;padding:0 17px 22px}
+.mcc-review-actions button{padding:10px 15px;border:0;border-radius:999px;background:#654098;color:#fff;font:650 12px/1.3 Inter,Arial,sans-serif;cursor:pointer}
+.mcc-review-actions button:hover{background:#51317f}
+.mcc-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid #ece6ef;background:#fff}
+.mcc-kicker,.mcc-type{color:#785397;font:750 10px/1.3 Inter,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.mcc-close{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:#f7f4f8;color:#73677a;font:400 24px/1 Inter, Arial, sans-serif;cursor:pointer}
+.mcc-close:hover{background:#ece5f2;color:#3d2b4c}
+.mcc-intro{padding:16px 17px 13px}
+.mcc-intro h2,.mcc-draft-head h2{margin:0 0 7px;color:#302839;font:400 clamp(30px,4vw,43px)/1.12 Lora,Georgia,serif;letter-spacing:-.025em}
+.mcc-intro p,.mcc-draft-head p{max-width:700px;margin:0;color:#6b626e;font:400 13px/1.55 Inter,Arial,sans-serif}
+.mcc-ideas{display:grid;gap:8px;padding:0 13px 12px}
+.mcc-idea{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:start;gap:8px;padding:12px;border:1px solid #e7e0e9;border-radius:13px;background:#fff;transition:border-color .18s,box-shadow .18s,transform .18s}
+.mcc-idea:hover{border-color:#bca6cf;box-shadow:0 8px 22px #37274413;transform:translateY(-2px)}
+.mcc-number{align-self:start;color:#a28cab;font:700 12px/1.3 Inter,Arial,sans-serif}
+.mcc-idea h3{margin:3px 0;color:#342c3c;font:650 16px/1.25 Inter,Arial,sans-serif}
+.mcc-idea p{max-width:590px;margin:0;color:#655c69;font:400 12px/1.45 Inter,Arial,sans-serif}
+.mcc-idea-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:7px;color:#735b82;font:650 10px/1.3 Inter,Arial,sans-serif}
+.mcc-logos{display:inline-flex;align-items:center;gap:6px}
+.mcc-logos img,.mcc-channel-list img,.mcc-saved-summary img{width:16px;height:16px;object-fit:contain}
+.mcc-idea button,.mcc-own button,.mcc-saved-actions button,.mcc-back,.mcc-chat,.mcc-save{border:0;background:none;color:#604086;font:700 12px/1.3 Inter,Arial,sans-serif;cursor:pointer}
+.mcc-idea button{grid-column:2;justify-self:start;align-self:center;white-space:nowrap;padding:7px 0;border-radius:7px}
+.mcc-idea button:hover,.mcc-own button:hover,.mcc-back:hover,.mcc-chat:hover{text-decoration:underline}
+.mcc-own{display:flex;align-items:center;gap:13px;flex-wrap:wrap;padding:13px 17px 16px;border-top:1px solid #eee8f0;color:#6e6472;font:500 12px Inter,Arial,sans-serif}
+.mcc-own button{padding:0}
+.mcc-existing{display:grid;gap:7px;padding:14px 17px 18px;border-top:1px solid #eee8f0}
+.mcc-existing>strong{color:#6e4a92;font:750 10px/1.2 Inter,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.mcc-existing button{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border:0;border-bottom:1px solid #f0ecf1;background:none;color:#39303f;text-align:left;font:600 12px Inter,Arial,sans-serif;cursor:pointer}
+.mcc-existing button span{color:#604086}
+.mcc-existing button:hover span{text-decoration:underline}
+.mcc-draft-head{padding:17px 17px 14px}
+.mcc-back{display:block;margin-bottom:15px;padding:0}
+.mcc-draft-head h2{margin:5px 0 7px;font-size:35px}
+.mcc-form{padding:0 17px 20px}
+.mcc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.mcc-fields>label{display:grid;gap:6px;min-width:0;color:#645a68;font:700 11px/1.25 Inter,Arial,sans-serif}
+.mcc-fields>label span{font-weight:500;color:#8c8090}
+.mcc-fields input:not([type=checkbox]){width:100%;min-width:0;min-height:39px;padding:9px 10px;border:1px solid #ddd3e3;border-radius:8px;background:#fff;color:#352d3d;font:500 12px/1.35 Inter,Arial,sans-serif}
+.mcc-fields input:focus-visible,.mcc-chat-flow button:focus-visible{outline:2px solid #7b56a0;outline-offset:2px}
+.mcc-span{grid-column:1/-1}
+.mcc-fields fieldset{min-width:0;margin:0;padding:8px 11px 11px;border:1px solid #e5dce9;border-radius:9px}
+.mcc-fields legend{padding:0 4px;color:#645a68;font:700 11px Inter,Arial,sans-serif}
+.mcc-channel-list{display:flex;flex-wrap:wrap;gap:9px}
+.mcc-channel-list label{display:inline-flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #e8e1ea;border-radius:8px;color:#43384b;font:600 11px Inter,Arial,sans-serif;cursor:pointer}
+.mcc-channel-list input{appearance:none;-webkit-appearance:none;border:1.5px solid #cabdd4;border-radius:4px;background:#fff;position:relative}
+.mcc-channel-list input:checked{border-color:#65418c;background:#65418c}
+.mcc-channel-list input:checked::after{content:'';position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mcc-field-note{align-self:end;padding-bottom:5px;color:#887e8d;font:500 10px/1.4 Inter,Arial,sans-serif}
+.mcc-form-footer{display:flex;align-items:center;justify-content:flex-end;gap:13px;flex-wrap:wrap;margin-top:19px;padding-top:16px;border-top:1px solid #eee8f0}
+.mcc-form-footer p{margin:0 auto 0 0;color:#655b69;font:500 11px/1.45 Inter,Arial,sans-serif}
+.mcc-form-footer small{color:#8c8290}
+.mcc-validation{color:#a44735;font:650 11px Inter,Arial,sans-serif}
+.mcc-chat{min-height:36px;padding:8px 10px}
+.mcc-save{min-height:37px;padding:9px 15px;border:1px solid #604086;border-radius:8px;background:#604086;color:#fff}
+.mcc-save:hover{background:#4e3172}
+.mcc-user-message{width:fit-content;max-width:82%;margin:14px 0 18px auto;padding:9px 13px;border-radius:13px;background:#f2efea;color:#3c3540;font:500 13px/1.45 Inter,Arial,sans-serif}
+.mcc-saved{max-width:570px;padding:0;color:#514957;text-align:left}
+.mcc-saved p{margin:0;color:#514957;font:400 13px/1.55 Inter,Arial,sans-serif}
+.mcc-saved p strong{color:#342e3b;font-weight:650}
+.mcc-saved-summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:11px 0 7px;color:#6c6170;font:500 12px/1.45 Inter,Arial,sans-serif}
+.mcc-saved-summary>span:first-child{flex-basis:100%}
+.mcc-saved-summary>span:not(:first-child){display:inline-flex;align-items:center;gap:5px}
+.mcc-saved-channels{padding-right:9px;border-right:1px solid #ddd4e2}
+.mcc-saved .mcc-preview-note{color:#8a808d;font-size:11px}
+.mcc-saved-actions{display:flex;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:15px}
+.mcc-saved-actions button{padding:7px 12px;border:1px solid #ded5e5;border-radius:999px;background:#fff;color:#5e407b;font:600 11px/1.3 Inter,Arial,sans-serif}
+.mcc-saved-actions button:hover{border-color:#a88cbd;background:#faf7fc}
+@media(max-width:600px){.mcc-fields{grid-template-columns:1fr}.mcc-field-note{display:none}.mcc-form-footer{justify-content:flex-start}.mcc-form-footer p{width:100%}}
+@media(prefers-reduced-motion:reduce){.mcc-idea{transition:none}.mcc-idea:hover{transform:none}}
+
+.mcc-fields textarea{box-sizing:border-box;width:100%;min-width:0;min-height:58px;padding:9px 10px;border:1px solid #ddd3e3;border-radius:8px;background:#fff;color:#352d3d;font:500 12px/1.4 Inter,Arial,sans-serif;resize:vertical}
+.mcc-fields textarea:focus-visible{outline:2px solid #7b56a0;outline-offset:2px}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .app .work:has(> .panes > .chatpane){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;min-height:0;overflow:hidden}
+body:has(.app.mcc-planning:not(.mcc-planning-split):not(.mcc-canvas)) .app .work:has(> .panes > .chatpane)>.topbar{display:flex!important;grid-column:1!important;grid-row:1!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .app .work:has(> .panes > .chatpane)>.modulenav{display:none!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .app .work:has(> .panes > .chatpane)>.panes{display:contents!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .app .work:has(> .panes > .chatpane)>.panes>:is(.canvaspane,.sidebarpane,.aud-sidepane){display:none!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .app .work:has(> .panes > .chatpane)>.panes>.chatpane{display:flex!important;grid-column:1!important;grid-row:2!important;width:auto!important;max-width:none!important;min-width:0!important;min-height:0!important;border-right:0!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .chatpane .chatbody{align-items:center;padding:18px 24px!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .chatpane .chatbody>:not(.mcc-chat-flow){display:none!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) .chatpane .chatfoot{width:min(620px,calc(100% - 48px));margin:0 auto}
+body:has(.app.mcc-planning) .mcc-chat-flow{width:min(620px,100%);margin:0 auto;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+body:has(.app.mcc-planning) .mcc-top{padding:5px 0 13px;border:0;background:transparent}
+body:has(.app.mcc-planning) .mcc-close{display:inline-flex;width:auto;height:auto;padding:6px 0;border:0;border-radius:0;background:none;color:#684391;font:650 12px Inter,Arial,sans-serif}
+body:has(.app.mcc-planning) .mcc-close:hover{background:none;color:#4d3171}
+body:has(.app.mcc-planning) .mcc-intro,body:has(.app.mcc-planning) .mcc-draft-head{padding:13px 0 19px}
+body:has(.app.mcc-planning) .mcc-review-list{margin-left:0;margin-right:0}
+body:has(.app.mcc-planning) .mcc-review-finding{margin-left:0;margin-right:0}
+body:has(.app.mcc-planning) .mcc-review-actions{padding-left:0;padding-right:0}
+body:has(.app.mcc-planning) .mcc-ideas,body:has(.app.mcc-planning) .mcc-form{padding-left:0;padding-right:0}
+body:has(.app.mcc-planning) .mcc-own,body:has(.app.mcc-planning) .mcc-existing{padding-left:0;padding-right:0}
+body:has(.app.mcc-planning) .mcc-idea{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 17px}
+body:has(.app.mcc-planning) .mcc-intro h2{font-size:clamp(23px,2.4vw,27px)}
+body:has(.app.mcc-planning) .mcc-draft-head h2{font-size:27px}
+body:has(.app.mcc-planning) .mcc-ideas{gap:6px}
+body:has(.app.mcc-planning) .mcc-idea{gap:10px;padding:10px 14px;border-radius:11px}
+body:has(.app.mcc-planning) .mcc-idea h3{font-size:14px}
+body:has(.app.mcc-planning) .mcc-idea p{font-size:11px}
+body:has(.app.mcc-planning) .mcc-idea button{grid-column:2;padding:8px 4px}
+body:has(.app.mcc-planning) .mcc-saved{padding:0 0 24px}
+body:has(.app.mcc-planning) .mcc-turn{padding-top:18px;border-top:1px solid #e9e3ee}
+body:has(.app.mcc-planning) .mcc-turn:has(.mcc-saved){padding-top:0;border-top:0}
+body:has(.app.mcc-planning) .mcc-prior-note{margin:0 0 18px;color:#786b80;font:500 11px Inter,Arial,sans-serif}
+body:has(.app.mcc-planning) .paneToggles label:not([for]){opacity:1!important}
+#chatOn:checked ~ .app.mcc-planning:not(.mcc-planning-split):not(.mcc-canvas) .topbar .paneToggles label[for="canvasOn"],
+#chatOn:checked ~ .app.mcc-planning:not(.mcc-planning-split):not(.mcc-canvas) .topbar .paneToggles label:not([for]):not(.mojo-sidebar-inert){background:transparent!important;box-shadow:none!important;color:#77717b!important;font-weight:500!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) #chatOn:checked ~ .app .work:has(> .panes > .chatpane){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) #chatOn:checked ~ .app .work:has(> .panes > .chatpane)>.topbar{grid-column:1!important;grid-row:1!important}
+body:has(.app.mcc-planning:not(.mcc-canvas)) #chatOn:checked ~ .app .work:has(> .panes > .chatpane)>.panes>.chatpane{grid-column:1!important;grid-row:2!important}
+body:has(.app.mcc-planning) .mcc-turn{scroll-margin-top:18px}
+@media(max-width:700px){body:has(.app.mcc-planning) .mcc-idea{grid-template-columns:minmax(0,1fr)}body:has(.app.mcc-planning) .mcc-idea button{grid-column:1;justify-self:start}body:has(.app.mcc-planning) .chatpane .chatbody{padding:14px!important}body:has(.app.mcc-planning) .chatpane .chatfoot{width:calc(100% - 28px)}}
+
+/* A Strategy draft stays in chat beside its source canvas. */
+@media(min-width:701px){
+  body:has(.app.mcc-planning-split) #chatOn:checked ~ .app .work:has(> .panes > .chatpane){grid-template-columns:clamp(340px,34vw,440px) minmax(0,1fr) 0!important;grid-template-rows:auto auto minmax(0,1fr)!important}
+  body:has(.app.mcc-planning-split) #chatOn:checked ~ .app .work:has(> .panes > .chatpane)>.topbar{grid-column:2 / 4!important;grid-row:1!important}
+  body:has(.app.mcc-planning-split) #chatOn:checked ~ .app .work:has(> .panes > .chatpane)>.modulenav{display:flex!important;grid-column:2 / 4!important;grid-row:2!important}
+  body:has(.app.mcc-planning-split) #chatOn:checked ~ .app .work:has(> .panes > .chatpane)>.panes>.chatpane{grid-column:1!important;grid-row:1 / 4!important;border-right:1px solid #e7e3e6!important;box-shadow:7px 0 18px #2f25400d}
+  body:has(.app.mcc-planning-split) #chatOn:checked ~ .app .work:has(> .panes > .chatpane)>.panes>.canvaspane{display:block!important;grid-column:2!important;grid-row:3!important;min-width:0;min-height:0}
+  body:has(.app.mcc-planning-split) .chatpane .chatbody{display:block!important;padding:14px 18px!important}
+  body:has(.app.mcc-planning-split) .chatpane .chatfoot{width:auto;margin:0 15px}
+  body:has(.app.mcc-planning-split) .mcc-chat-flow{width:100%;max-width:none}
+  body:has(.app.mcc-planning-split) .mcc-draft-head h2{font-size:23px;line-height:1.18}
+  body:has(.app.mcc-planning-split) .mcc-fields{grid-template-columns:1fr;gap:12px}
+  body:has(.app.mcc-planning-split) .mcc-form-footer{justify-content:flex-start}
+  body:has(.app.mcc-planning-split) .mcc-form-footer p{width:100%}
+  body:has(.app.mcc-planning-split) .mcc-field-note{display:none}
+}
+
+/* Brief attachment is part of the conversation, not a separate modal. */
+.mcc-brief{margin:0 17px 17px}
+.mcc-brief-link{padding:4px 0;border:0;background:none;color:#5b3fa0;font:700 12px Inter,Arial,sans-serif;cursor:pointer}
+.mcc-brief-link:hover{text-decoration:underline}
+.mcc-brief-tray{max-width:520px;margin-top:10px;padding:16px;border:1px solid #e5dbe9;border-radius:13px;background:#fcfafd;box-shadow:0 6px 20px #3522400b}
+.mcc-brief-tray[hidden],.mcc-brief-picked[hidden]{display:none!important}
+.mcc-brief-tray>p{margin:0 0 12px;color:#4d4055;font:600 12px/1.4 Inter,Arial,sans-serif}
+.mcc-brief-drop{display:grid;justify-items:center;gap:5px;padding:20px 16px;border:1.5px dashed #bfa8d2;border-radius:11px;background:#fff;text-align:center;transition:border-color .16s,background .16s}
+.mcc-brief-drop.mcc-dragging{border-color:#6d4494;background:#f5effa}
+.mcc-brief-drop svg{width:24px;height:24px;margin-bottom:2px;fill:none;stroke:#7853a0;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mcc-brief-drop strong{color:#3c3048;font:700 12px Inter,Arial,sans-serif}
+.mcc-brief-drop span,.mcc-brief-tray>small{color:#8a7d90;font:500 10px/1.4 Inter,Arial,sans-serif}
+.mcc-brief-drop label{margin-top:9px;padding:8px 12px;border:1px solid #d9cbe2;border-radius:8px;background:#fff;color:#604080;font:700 11px Inter,Arial,sans-serif;cursor:pointer}
+.mcc-brief-drop label:hover{background:#f6f1fa}
+.mcc-brief-drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.mcc-brief-tray>small{display:block;margin-top:10px}
+.mcc-brief-picked{display:flex;align-items:center;gap:8px;min-width:0;margin-top:10px;padding:8px 10px;border:1px solid #d9e9dc;border-radius:8px;background:#f2faf4;color:#2d6d42;font:600 11px Inter,Arial,sans-serif}
+.mcc-brief-picked strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcc-brief-picked small{margin-left:auto;white-space:nowrap}.mcc-brief-picked button{border:0;background:none;color:#396b47;font:700 10px Inter,Arial,sans-serif;cursor:pointer}
+body:has(.app.mcc-planning) .mcc-brief{margin-left:0;margin-right:0}
+body:has(.app.mcc-planning-split) .mcc-brief-tray{padding:12px}
+
+/* Campaign-wide intent stays above platform-specific execution. */
+.mcc-channel-section{display:grid;gap:9px;margin-top:3px}
+.mcc-channel-section-title{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding-top:7px;border-top:1px solid #eee8f0}
+.mcc-channel-section-title strong{color:#3a3041;font:700 12px Inter,Arial,sans-serif}
+.mcc-channel-section-title span{color:#857a89;font:500 10px/1.4 Inter,Arial,sans-serif}
+.mcc-channel-card{padding:12px;border:1px solid #e3d9e8;border-radius:11px;background:#fff}
+.mcc-channel-card[hidden]{display:none!important}
+.mcc-channel-card-head{display:flex;align-items:center;gap:8px;margin:-12px;padding:12px;cursor:pointer;list-style:none}
+.mcc-channel-card-head::-webkit-details-marker{display:none}
+.mcc-channel-card[open] .mcc-channel-card-head{margin-bottom:11px;border-bottom:1px solid #eee8f0}
+.mcc-channel-card-head img{width:19px;height:19px;object-fit:contain}
+.mcc-channel-card-head div{display:grid;gap:2px;min-width:0}
+.mcc-channel-card-head strong{color:#342b3b;font:700 12px Inter,Arial,sans-serif}
+.mcc-channel-card-head small{overflow:hidden;max-width:36ch;color:#827687;font:500 10px/1.35 Inter,Arial,sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.mcc-channel-card-head>span{margin-left:auto;color:#674389;font:700 10px Inter,Arial,sans-serif;white-space:nowrap}
+.mcc-channel-card-head>svg{width:15px;height:15px;flex:none;fill:none;stroke:#806d8b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.mcc-channel-card[open] .mcc-channel-card-head>svg{transform:rotate(180deg)}
+.mcc-channel-card-head:focus-visible{outline:2px solid #7b56a0;outline-offset:3px;border-radius:8px}
+.mcc-channel-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mcc-channel-fields label{display:grid;align-content:start;gap:5px;min-width:0;color:#5d5263;font:700 10px/1.3 Inter,Arial,sans-serif}
+.mcc-channel-fields label span{font-weight:500;color:#8c8090}
+.mcc-channel-fields :is(textarea,input){width:100%;min-width:0;min-height:38px;padding:8px 9px;border:1px solid #ddd3e3;border-radius:8px;background:#fff;color:#352d3d;font:500 11px/1.4 Inter,Arial,sans-serif}
+.mcc-channel-fields textarea{min-height:61px;resize:vertical}
+.mcc-channel-fields :is(textarea,input):focus-visible{outline:2px solid #7b56a0;outline-offset:2px}
+@media(max-width:700px){.mcc-channel-fields{grid-template-columns:1fr}}
+.mcc-own .mcc-brief{display:contents}
+.mcc-own .mcc-brief-link{padding-left:13px;border-left:1px solid #ded3e5}
+.mcc-own .mcc-brief-tray{flex:0 0 100%;margin-top:3px}
+
+/* ───── Aligned with the campaign canvas: calm rows, quiet inputs, one-line choices ───── */
+/* Ways to build on them */
+.mcc-ideas2 { display: grid; gap: 0; margin: 18px 0 8px; border-top: 1px solid #ece7ef; }
+.mcc-idea2 { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto 16px; gap: 14px; align-items: center; width: 100%; padding: 14px 4px; border: 0; border-bottom: 1px solid #ece7ef; border-radius: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; transition: background-color .15s ease; }
+.mcc-idea2:hover, .mcc-idea2:focus-visible { background: #fcfbfd; }
+.mcc-idea2:focus-visible { outline: 2px solid #7655b8; outline-offset: -2px; }
+.mcc-idea2 .mcc-logos { display: inline-flex; gap: 4px; justify-content: flex-start; }
+.mcc-idea2 .mcc-logos img { width: 18px; height: 18px; object-fit: contain; }
+.mcc-idea2-copy { display: grid; gap: 3px; min-width: 0; }
+.mcc-idea2-copy strong { display: flex; align-items: center; gap: 8px; color: #2f2733; font: 500 16px/1.3 Lora, Georgia, serif; }
+.mcc-idea2-copy strong em { padding: 2px 7px; border: 1px solid #cfe4d6; border-radius: 99px; color: #28774a; font: 600 10px/1.3 Inter, Arial, sans-serif; font-style: normal; }
+.mcc-idea2-copy small { overflow: hidden; color: #776e7b; font: 400 12px/1.4 Inter, Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.mcc-idea2-meta { color: #4a414e; font: 600 12px/1 Inter, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.mcc-idea2-go { width: 14px; height: 14px; fill: none; stroke: #9b90a3; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease, stroke .15s ease; }
+.mcc-idea2:hover .mcc-idea2-go { transform: translateX(2px); stroke: #5e3d9c; }
+.mcc-own2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 14px; color: #8a8090; font: 400 12px/1.4 Inter, Arial, sans-serif; }
+.mcc-own2 > button, .mcc-own2 .mcc-brief-link { padding: 0; border: 0; background: none; color: #5e3d9c; font: 600 12px/1.4 Inter, Arial, sans-serif; cursor: pointer; }
+.mcc-own2 > button:hover, .mcc-own2 .mcc-brief-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mcc-own2 .mcc-brief { display: contents; }
+.mcc-own2 .mcc-brief-tray { flex-basis: 100%; order: 9; }
+/* Draft form: property rows like the canvas */
+.mcc-form2 .mcc-rows { display: grid; gap: 2px; }
+.mcc-form2 .mcc-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); column-gap: 16px; align-items: start; margin: 0; padding: 0; border: 0; min-width: 0; }
+.mcc-form2 .mcc-row-label { padding: 10px 0 0; float: none; color: #5d5463; font: 500 12px/1.3 Inter, Arial, sans-serif; }
+.mcc-form2 .mcc-row > input, .mcc-form2 .mcc-row > textarea, .mcc-form2 .mcc-affix input, .mcc-form2 .mcc-when > input {
+  box-sizing: border-box; width: calc(100% + 11px); margin: 0 0 0 -11px; padding: 9px 11px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #2f2733; font: 400 13px/1.4 Inter, Arial, sans-serif; box-shadow: none; resize: none; field-sizing: content; transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease; }
+.mcc-form2 .mcc-row > input:hover, .mcc-form2 .mcc-row > textarea:hover, .mcc-form2 .mcc-affix input:hover, .mcc-form2 .mcc-when > input:hover { border-color: #ded9e2; background: #fff; }
+.mcc-form2 .mcc-row > input:focus, .mcc-form2 .mcc-row > textarea:focus, .mcc-form2 .mcc-affix input:focus, .mcc-form2 .mcc-when > input:focus { border-color: #a98bd1; background: #fff; outline: 0; box-shadow: 0 0 0 3px rgba(111, 78, 179, .12); }
+.mcc-form2 .mcc-row > input::placeholder, .mcc-form2 .mcc-row > textarea::placeholder { color: #a79fad; }
+.mcc-form2 .mcc-affix { position: relative; display: flex; align-items: center; }
+.mcc-form2 .mcc-affix i { position: absolute; left: 0; color: #8a8090; font: 400 13px/1 Inter, Arial, sans-serif; font-style: normal; pointer-events: none; }
+.mcc-form2 .mcc-affix input { padding-left: 22px; width: 160px; -moz-appearance: textfield; }
+.mcc-form2 .mcc-affix input::-webkit-inner-spin-button, .mcc-form2 .mcc-affix input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.mcc-form2 .mcc-affix-end i { position: static; margin-left: 6px; }
+.mcc-form2 .mcc-affix-end input { width: 64px; margin: 0; padding-left: 11px; text-align: right; }
+.mcc-form2 .mcc-when { display: flex; align-items: center; gap: 8px; color: #8a8090; font: 400 13px/1 Inter, Arial, sans-serif; }
+.mcc-form2 .mcc-when > input { width: 160px; }
+.mcc-form2 .mcc-channel-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.mcc-form2 .mcc-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid #ded9e2; border-radius: 999px; background: #fff; color: #5d5463; font: 500 12px/1.2 Inter, Arial, sans-serif; cursor: pointer; }
+.mcc-form2 .mcc-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.mcc-form2 .mcc-chip img { width: 14px; height: 14px; object-fit: contain; }
+.mcc-form2 .mcc-chip:has(input:checked) { border-color: #5e3d9c; color: #5e3d9c; font-weight: 650; }
+.mcc-form2 .mcc-chip:has(input:focus-visible) { outline: 2px solid #7655b8; outline-offset: 2px; }
+.mcc-form2 .mcc-channel-section { margin-top: 22px; }
+.mcc-form2 .mcc-rows-title { margin: 0 0 8px; color: #8a8090; font: 700 10px/1.2 Inter, Arial, sans-serif; letter-spacing: .07em; text-transform: uppercase; }
+.mcc-form2 .mcc-channel-fields { padding: 4px 14px 12px 14px; }
+.mcc-form2 .mcc-channel-fields .mcc-row { grid-template-columns: 126px minmax(0, 1fr); }
+.mcc-form2 .mcc-form-footer p { color: #8a8090; font: 400 12px/1.4 Inter, Arial, sans-serif; }
+.mcc-form2 .mcc-form-footer button { border-radius: 7px !important; }
+.mcc-form2 .mcc-form-footer .mcc-chat { border: 1px solid #dcd2e6 !important; background: #fff !important; color: #4e3590 !important; }
+@container (max-width: 520px) { .mcc-form2 .mcc-row { grid-template-columns: minmax(0, 1fr); } .mcc-form2 .mcc-row-label { padding-top: 6px; } }
+.mcc-form2 .mcc-channel-fields.mcc-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.mcc-form2 .mcc-channel-fields .mcc-row > textarea { width: calc(100% + 11px); }
+.mcc-form2 .mcc-channel-chips .mcc-chip { white-space: nowrap; }
+.mcc-form2 .mcc-form-footer .mcc-link { padding: 0 !important; border: 0 !important; background: none !important; color: #5e3d9c !important; font: 600 12px/1.4 Inter, Arial, sans-serif !important; box-shadow: none !important; cursor: pointer; }
+.mcc-form2 .mcc-form-footer .mcc-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mcc-form2 .mcc-form-footer { gap: 16px; }
+.mcc-form2 .mcc-form-footer { flex-wrap: nowrap; }
+.mcc-form2 .mcc-form-footer p { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; }
+.mcc-form2 .mcc-form-footer button { flex: none; white-space: nowrap; }
+@container (max-width: 520px) { .mcc-form2 .mcc-form-footer { flex-wrap: wrap; } .mcc-form2 .mcc-form-footer p { flex-basis: 100%; } }
+
+/* ===== Draft canvas: same metaphor as Plan / Build canvas (uses shared .mpc-* card styles) ===== */
+.mcc-cv-kicker { display: block; color: #514f58; font: 600 12px/1.3 Inter, Arial, sans-serif; }
+form.mcc-cv { display: grid; gap: 12px; margin-top: 4px; }
+form.mcc-cv .mcc-cv-sentence { margin: 2px 0 6px; font-size: 22px; }
+form.mcc-cv .mpc-adlib.is-missing { color: #a3611a; border-bottom-color: #e6c08f; }
+form.mcc-cv .mpc-check.is-missing { border-color: #e6c08f; border-style: dashed; }
+form.mcc-cv .mpc-card h4 { font-size: 18px; }
+form.mcc-cv .mpc-form { margin-left: 36px; }
+.mcc-cv-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 4px; }
+.mcc-cv-row img, form.mcc-cv .mpc-ch img, form.mcc-cv .mpc-field img { width: 16px; height: 16px; margin-top: 1px; object-fit: contain; vertical-align: -3px; }
+.mcc-cv-empty { color: #a3611a; }
+form.mcc-cv .mpc-sum-sub.is-over { color: #b3261e; }
+.mcc-cv-sub { margin: 4px 0 -4px; color: #514f58; font: 600 12px/1 Inter, Arial, sans-serif; }
+.mcc-cv-plat[hidden] { display: none !important; }
+form.mcc-cv .mpc-field input, form.mcc-cv .mpc-field textarea { width: 100% !important; box-sizing: border-box !important; min-height: 36px; padding: 8px 10px !important; border: 1px solid #e8e5e1 !important; border-radius: 8px !important; background: #fff !important; color: #262626 !important; font: 400 13px/1.45 Inter, Arial, sans-serif !important; box-shadow: none !important; }
+form.mcc-cv .mpc-field input:focus, form.mcc-cv .mpc-field textarea:focus { outline: 2px solid #c9bcd6 !important; border-color: #a58cc6 !important; }
+.mcc-cv-money { position: relative; display: block; }
+.mcc-cv-money i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #8a818d; font: 400 13px/1 Inter, Arial, sans-serif; font-style: normal; pointer-events: none; }
+form.mcc-cv .mcc-cv-money input { padding-left: 22px !important; }
+form.mcc-cv .mcc-channel-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+form.mcc-cv .mcc-cv-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 6px 0 0; padding: 12px 0; border-top: 0; background: none; }
+form.mcc-cv .mcc-cv-foot .mcc-validation { margin-right: auto; color: #b3261e; font: 500 12px/1.4 Inter, Arial, sans-serif; }
+form.mcc-cv .mcc-cv-ghost { height: 32px; padding: 0 12px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff; color: #514f58; font: 500 13px/1 Inter, Arial, sans-serif; white-space: nowrap; cursor: pointer; }
+form.mcc-cv .mcc-cv-ghost:hover { background: #faf8fb; }
+form.mcc-cv .mcc-save { height: 36px; min-height: 0; padding: 0 14px; border: 0; border-radius: 8px; background: #5b3fa0; color: #fff; font: 500 14px/1 Inter, Arial, sans-serif; white-space: nowrap; }
+form.mcc-cv .mcc-save:hover { background: #4e3590; }
+html body form.mcc-cv .mcc-cv-fields[hidden] { display: none !important; }
+form.mcc-cv .mcc-chip { display: inline-flex !important; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 1px solid #e8e5e1; border-radius: 999px; background: #fff; color: #3a3340; font: 500 13px/1 Inter, Arial, sans-serif; cursor: pointer; }
+form.mcc-cv .mcc-chip:has(input:checked) { border-color: #5b3fa0; background: #f8f5fb; color: #262626; }
+form.mcc-cv .mcc-chip input { width: 14px; height: 14px; margin: 0; accent-color: #5b3fa0; appearance: auto !important; }
+form.mcc-cv .mcc-chip img { width: 16px !important; height: 16px !important; object-fit: contain; }
+form.mcc-cv .mcc-cv-select { width: 100%; height: 36px; padding: 0 32px 0 10px; border: 1px solid #e8e5e1; border-radius: 8px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center; color: #262626; font: 400 13px/1.4 Inter, Arial, sans-serif; appearance: none; cursor: pointer; }
+form.mcc-cv .mcc-cv-select:focus { outline: 2px solid #c9bcd6; border-color: #a58cc6; }
+.mcc-saved a { color: #5b3fa0; font-weight: 500; }
+
+/* New campaign lives in the canvas; Chat opens beside it */
+.app.mcc-canvas .canvaspane > :not(.mcc-canvas-host) { display: none !important; }
+.app.mcc-canvas .canvaspane > .mcc-canvas-host { display: block; min-height: 100%; padding: 8px 32px 64px; }
+body:has(.app.mcc-canvas) .mcc-canvas-host > .mcc-chat-flow { width: min(720px, 100%); margin: 0 auto; }
+html body .app.mcc-canvas .canvaspane > .mcc-canvas-host { display: block !important; grid-column: 1 / -1; width: 100%; align-self: start; overflow-y: auto; }
+html body .app.mcc-canvas .canvaspane { overflow-y: auto; }
+body:has(.app.mcc-canvas) .mcc-canvas-host .mcc-turn { border-top: 0; }
+.mcc-cv-chat { display: inline-flex; align-items: center; gap: 6px; }
+.mcc-cv-chat svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+html body .chatpane .chatbody > .mcc-chat-hello { display: block !important; }
+/* One button size in the draft footer */
+html body .mcc-cv-foot :is(.mcc-cv-ghost, .mcc-save) { height: 36px !important; min-height: 36px !important; padding: 0 14px !important; font-size: 13px !important; font-weight: 600 !important; line-height: 1 !important; border-radius: 8px !important; }
+
+/* Canvas draft matches the Build canvas editor (mce): crumbs, type scale, labels, cards */
+body:has(.app.mcc-canvas) .mcc-canvas-host { padding-top: 26px; }
+body:has(.app.mcc-canvas) .mcc-canvas-host > .mcc-chat-flow { width: min(730px, 100%); }
+body:has(.app.mcc-canvas) .mcc-canvas-host .mcc-top, body:has(.app.mcc-canvas) .mcc-canvas-host .mcc-flow-toolbar { padding: 0 !important; border: 0 !important; }
+.mcc-crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; color: #817883; font: 500 12px/1.3 Inter, Arial, sans-serif; }
+html body .mcc-crumbs button { padding: 0 !important; border: 0 !important; background: none !important; color: #5b3fa0 !important; font: 600 12px/1.3 Inter, Arial, sans-serif !important; cursor: pointer; }
+html body .mcc-crumbs button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mcc-crumbs [aria-current] { overflow: hidden; color: #625a65; text-overflow: ellipsis; white-space: nowrap; }
+body:has(.app.mcc-canvas) .mcc-canvas-host .mcc-turn { padding-top: 22px !important; }
+body:has(.app.mcc-canvas) .mcc-canvas-host .mcc-draft-head { padding: 0 0 6px !important; }
+body:has(.app.mcc-canvas) .mcc-canvas-host .mcc-cv-kicker { color: #817883; font: 650 11px/1.3 Inter, Arial, sans-serif; }
+html body .app.mcc-canvas .mcc-canvas-host .mcc-draft-head h2 { margin: 6px 0 4px; color: #322936; font: 500 28px/1.2 Lora, Georgia, serif; letter-spacing: 0; }
+body:has(.app.mcc-canvas) .mcc-canvas-host .mcc-draft-head p { color: #625a65; font: 400 13px/1.5 Inter, Arial, sans-serif; }
+html body .app.mcc-canvas .mcc-canvas-host .mpc-section { margin: 18px 0 2px; padding-top: 20px; border-top: 1px solid #e7e1e6; color: #817883; font: 700 10px/1.2 Inter, Arial, sans-serif; letter-spacing: .07em; }
+html body .app.mcc-canvas .mcc-canvas-host .mpc-card { border-color: #e7e1e6; }
+html body .app.mcc-canvas .mcc-canvas-host .mpc-card h4 { color: #322936; font: 500 18px/1.3 Lora, Georgia, serif; }
+html body .app.mcc-canvas .mcc-canvas-host .mpc-check:not(.is-missing) { border-color: #9fcdb0; color: #28774a; }
