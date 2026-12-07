@@ -62,7 +62,7 @@
         <div class="mic-actions"><button type="submit">Save groupings and goals →</button><a href="Portfolio.html#goals">View configuration</a></div>
       </form>
       </details>
-      <div class="mic-confirmation" role="status" ${state.confirmed ? '' : 'hidden'}><span class="mfd-quick-check" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"></path></svg></span><div class="mic-saved-content"><strong>Saved as ${escape(state.label)}</strong><p class="mic-saved-names">${state.goals.map(goal=>escape(goal.initiative)).join(' · ')}</p><small>Used in plans and reports</small><div class="mic-saved-actions"><button type="button" data-mic-edit>Edit in Chat</button><button type="button" class="mojo-see-why" data-mic-saved-why>See why</button><button type="button" data-mic-undo>Undo</button></div></div></div>`;
+      <div class="mic-confirmation" role="status" ${state.confirmed ? '' : 'hidden'}><span class="mfd-quick-check" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"></path></svg></span><div class="mic-saved-content"><strong>Saved to Best Practices</strong><p class="mic-saved-names">${state.goals.map(goal=>escape(goal.initiative)).join(' · ')}</p><small>Used in plans and reports</small><div class="mic-saved-actions"><button type="button" data-mic-edit>Edit in chat</button><button type="button" class="mojo-see-why" data-mic-saved-why>See why</button><button type="button" data-mic-undo>Undo</button></div></div></div>`;
     section.prepend(card);
     const review=card.querySelector('.mic-review');
     const openReview=()=>{
@@ -137,7 +137,7 @@
       card.querySelector('.mic-confirmation').hidden = !restored.confirmed;
       card.querySelector('.mic-preview').innerHTML = preview(restored.goals);
       card.querySelector('.mic-saved-names').textContent = restored.goals.map(goal => goal.initiative).join(' · ');
-      card.querySelector('.mic-saved-content>strong').textContent = `Saved as ${restored.label}`;
+      card.querySelector('.mic-saved-content>strong').textContent = 'Saved to Best Practices';
       const form = card.querySelector('.mic-form');
       form.querySelectorAll('[name="groupLabelChoice"]').forEach(input => { input.checked = input.value === restored.label || input.value === 'Other' && !['Initiatives','Programs'].includes(restored.label); });
       const other = form.querySelector('.mic-other');
@@ -186,7 +186,7 @@
       card.querySelector('.mic-preview').innerHTML = preview(goals);
       card.querySelector('.mic-question-view').hidden = true;
       card.querySelector('.mic-saved-names').textContent = goals.map(goal=>goal.initiative).join(' · ');
-      card.querySelector('.mic-saved-content>strong').textContent = `Saved as ${label}`;
+      card.querySelector('.mic-saved-content>strong').textContent = 'Saved to Best Practices';
       review.open = false;
       review.hidden = true;
       card.append(review);
@@ -198,7 +198,7 @@
         const receipt = document.createElement('section');
         receipt.className = 'mic-chat-saved';
         receipt.setAttribute('role', 'status');
-        receipt.innerHTML = `<span class="mic-chat-saved-check" aria-hidden="true">✓</span><div><strong>Saved as ${escape(label)}</strong><p>${goals.map(goal=>escape(goal.initiative)).join(' · ')} will appear in Plan and Report.</p><button type="button">Edit groups</button></div>`;
+        receipt.innerHTML = `<span class="mic-chat-saved-check" aria-hidden="true">✓</span><div><strong>Saved to Best Practices</strong><p>${goals.map(goal=>escape(goal.initiative)).join(' · ')} will appear in Plan and Report.</p><button type="button">Edit groups</button></div>`;
         receipt.querySelector('button').addEventListener('click', openReview);
         body.append(receipt);
         receipt.scrollIntoView({block:'nearest',behavior:'smooth'});

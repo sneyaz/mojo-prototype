@@ -139,7 +139,7 @@
   const savedRuleReceipt=i=>{
     const scope=i===2?'Campaigns':'Company',applies=i===2?'Campaigns':'Campaigns, Audiences, AEO';
     const decision=i===1?budgetRuleText():i===0?icpDecisionSummary():teachQuestions[i].message;
-    return `<div class="mfd-quick-receipt" role="status"><span class="mfd-quick-check" aria-hidden="true">${receiptCheck}</span><div class="seq-receipt-content"><strong>Saved to Best Practices</strong><div class="seq-receipt-decision"><p>${esc(decision)}</p></div><div class="seq-receipt-meta"><span class="seq-receipt-applies">Applies to ${applies}</span></div><div class="mfd-quick-links"><button type="button" data-seq="review-saved-rule-${i}">Review in chat</button><button type="button" data-seq="undo-rule-${i}">Undo</button></div></div></div>`;
+    return `<div class="mfd-quick-receipt" role="status"><span class="mfd-quick-check" aria-hidden="true">${receiptCheck}</span><div class="seq-receipt-content"><strong>Saved to Best Practices</strong><div class="seq-receipt-decision"><p>${esc(decision)}</p></div><div class="seq-receipt-meta"><span class="seq-receipt-applies">Applies to ${applies}</span></div><div class="mfd-quick-links"><button type="button" data-seq="review-saved-rule-${i}">Edit in chat</button><button type="button" data-seq="undo-rule-${i}">Undo</button></div></div></div>`;
   };
   const reviewSavedRule=i=>{
     if(!Number.isInteger(i)||i<0||i>=teachQuestions.length||!isRuleSaved(i))return;

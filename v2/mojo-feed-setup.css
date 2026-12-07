@@ -93,3 +93,15 @@ html body .mfd-setup :is(.mic-card-actions, .mic-saved-actions) > .mfd-setup-too
 html body .mfd-setup-bar { width: 44px; height: 5px; }
 html body .mfd-setup-progress { gap: 8px; }
 html body .mfd-setup-count { color: #8a8290; font-weight: 400; }
+/* Getting started confirmations: one compact pattern — Saved to Best Practices, one-line summary, Edit in chat · Undo */
+html body #mf-insights .mfd-setup :is(.mic-saved-content > small, .seq-receipt-meta, [data-mic-saved-why]) { display: none !important; }
+html body #mf-insights .mfd-setup :is(.mic-saved-names, .seq-receipt-decision p, .mfd-terms-receipt p) { display: -webkit-box !important; margin: 2px 0 0 !important; overflow: hidden; -webkit-line-clamp: 1; -webkit-box-orient: vertical; color: #5c5660 !important; font: 400 13px/1.45 Inter, Arial, sans-serif !important; }
+html body #mf-insights .mfd-setup :is(.mic-saved-content > strong, .seq-receipt-content > strong, .mfd-terms-receipt strong) { color: #262626; font: 600 14px/1.35 Inter, Arial, sans-serif !important; }
+html body #mf-insights .mfd-setup :is(.mic-saved-content > strong, .seq-receipt-content > strong, .mfd-terms-receipt strong) a { color: #5b3fa0; text-decoration: none; font: inherit !important; color: #5b3fa0 !important; }
+html body #mf-insights .mfd-setup :is(.mic-saved-content > strong, .seq-receipt-content > strong, .mfd-terms-receipt strong) a:hover { text-decoration: underline; text-underline-offset: 3px; }
+html body #mf-insights .mfd-setup .mfd-terms-receipt { display: flex; gap: 10px; align-items: flex-start; }
+html body #mf-insights .mfd-setup .mfd-terms-receipt > div { flex: 1; min-width: 0; }
+html body .mfd-setup .mfd-terms-links { display: flex; gap: 16px; margin-top: 8px; }
+html body .mfd-setup .mfd-terms-links button { margin: 0 !important; padding: 0; border: 0; background: none; font: 500 13px/1.3 Inter, Arial, sans-serif; cursor: pointer; }
+html body .mfd-setup .mfd-terms-links [data-mfd-setup-discuss] { color: #5b3fa0; }
+html body .mfd-setup .mfd-terms-links [data-mfd-terms-undo] { color: #6b6b6b; }

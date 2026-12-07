@@ -17,7 +17,7 @@
     const saved = readTerms();
     if (saved) {
       const summary = TERMS.map(t => `${escHtml(t.mojo)} → <b>${escHtml(saved[t.id] || t.mojo)}</b>`).join(' · ');
-      return `<div class="mfd-terms-receipt" role="status"><strong>Saved to Best Practices</strong><p>${summary}</p><small>Mojo applies these labels across plans, briefs and executive reporting.</small><button type="button" data-mfd-terms-undo>Undo</button></div>`;
+      return `<div class="mfd-terms-receipt mfd-quick-receipt" role="status"><span class="mfd-quick-check" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"></path></svg></span><div><strong>Saved to Best Practices</strong><p>${summary}</p><div class="mfd-terms-links"><button type="button" data-mfd-setup-discuss="Help me change our GTM terminology. ">Edit in chat</button><button type="button" data-mfd-terms-undo>Undo</button></div></div></div>`;
     }
     return `<form class="mfd-terms-form" data-mfd-terms-form>${TERMS.map(t => `<div class="mfd-terms-row"><div><strong>${escHtml(t.mojo)}</strong><small>${escHtml(t.hint)}</small></div><label><span class="mfd-terms-label">Your label</span><select name="${t.id}">${t.options.map(o => `<option>${escHtml(o)}</option>`).join('')}<option value="__other">Custom label…</option></select><input name="${t.id}-other" placeholder="Enter your label" hidden></label></div>`).join('')}<div class="mfd-terms-actions"><button type="submit" class="mfd-terms-save">Save terminology →</button></div></form>`;
   };
@@ -163,6 +163,10 @@
       setText(item.querySelector('.mfd-setup-cta'), isOpen ? '' : d ? 'Saved' : 'Review');
     });
     const done = cards.filter(isDone).length, total = cards.length, all = total > 0 && done === total;
+    // Confirmations say where the answer lives: link 'Best Practices' in each receipt title.
+    box.querySelectorAll('.mic-saved-content > strong, .seq-receipt-content > strong, .mfd-terms-receipt strong').forEach(t => {
+      if (t.textContent.trim() === 'Saved to Best Practices' && !t.querySelector('a')) t.innerHTML = 'Saved to <a href="BestPractices.html">Best Practices</a>';
+    });
     hide(box, total === 0 || all);
     renderReceipts();
     // Setup is a one-time job: once everything is saved, the section goes away.
