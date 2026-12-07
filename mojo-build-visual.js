@@ -67,8 +67,8 @@
     return `<section class="mbv" aria-label="Launch plan at a glance">
       <div class="mbv-budget"><h3>Where the ${usd(m.total)} goes</h3><div class="mbv-stack">${bar}</div><ul class="mbv-legend">${legend}</ul><h3 class="mbv-sub">By initiative</h3><ul class="mbv-ini">${Object.entries(m.byInitiative).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<li><span>${esc(k)}</span><i><b style="width:${Math.round(v / Math.max(...Object.values(m.byInitiative)) * 100)}%"></b></i><em>${usd(v)}</em></li>`).join('')}</ul></div>
       <div class="mbv-schedule"><h3>When it runs if you launch today</h3>
-        <div class="mbv-chart" style="--rows:${m.groups.length}"><div class="mbv-axis"><span class="mbv-name"></span><span class="mbv-track">${ticks.map(d => `<em style="left:${pct(d)}%">${fmt(d)}</em>`).join('')}<i class="mbv-holiday" style="left:${pct(HOLIDAY.start)}%;width:${pct(HOLIDAY.end) - pct(HOLIDAY.start)}%"><span>Holidays</span></i><i class="mbv-today" style="left:${pct(today)}%"><span>Today</span></i></span><span class="mbv-meta"></span></div><ul class="mbv-rows">${rows}</ul></div>
-        <div class="mbv-key"><span><i class="k-ready"></i>Ready</span><span><i class="k-draft"></i>Draft</span></div>
+        <div class="mbv-chart" style="--rows:${m.groups.length}"><div class="mbv-axis"><span class="mbv-name"></span><span class="mbv-track">${ticks.map(d => `<em style="left:${pct(d)}%">${fmt(d)}</em>`).join('')}<i class="mbv-holiday" style="left:${pct(HOLIDAY.start)}%;width:${pct(HOLIDAY.end) - pct(HOLIDAY.start)}%"></i><i class="mbv-today" style="left:${pct(today)}%"></i></span><span class="mbv-meta"></span></div><ul class="mbv-rows">${rows}</ul></div>
+        <div class="mbv-key"><span><i class="k-ready"></i>Ready</span><span><i class="k-draft"></i>Draft</span><span><i class="k-today"></i>Today</span><span><i class="k-holiday"></i>Holiday slowdown</span></div>
       </div>
       ${notes ? `<ul class="mbv-notes">${notes}</ul>` : ''}
     </section>`;

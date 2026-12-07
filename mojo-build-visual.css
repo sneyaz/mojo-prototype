@@ -71,3 +71,31 @@ html body .mbj-batch button.mbv-toggle { height: 32px !important; min-height: 32
 .mbv-stack i:hover::after, .mbv-stack i:focus-visible::after { opacity: 1; }
 .mbv-legend li { grid-template-columns: 8px 16px 1fr auto 34px !important; }
 .mbv-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+
+/* Layout v2: spend summary on top (two columns), schedule full width below; nothing truncated */
+html body .mbv { display: grid; grid-template-columns: 1fr !important; container-type: inline-size; }
+html body .mbv-budget { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; border-right: 0 !important; border-bottom: 1px solid #f0ecee; }
+html body .mbv-budget > h3:first-child, html body .mbv-budget > .mbv-stack, html body .mbv-budget > .mbv-legend { grid-column: 1; }
+html body .mbv-budget > h3.mbv-sub, html body .mbv-budget > .mbv-ini { grid-column: 2; }
+html body .mbv-budget > h3.mbv-sub { grid-row: 1; margin: 0 0 10px; }
+html body .mbv-budget > .mbv-ini { grid-row: 2 / span 2; align-self: start; }
+html body .mbv-ini li { grid-template-columns: minmax(0, 1fr) 80px 44px; }
+html body .mbv-ini span { white-space: normal; overflow: visible; }
+html body .mbv-chart { --name: 260px; --meta: 96px; }
+html body .mbv-rows button { height: 36px; }
+html body .mbv-rows .mbv-track { height: 36px; }
+html body .mbv-bar { top: 13px; }
+html body .mbv-past { top: 17px; }
+html body .mbv-rows .mbv-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+html body .mbv-holiday, html body .mbv-today { height: calc(var(--rows, 6) * 36px + 10px); }
+html body .mbv-key { flex-wrap: wrap; margin-top: 14px; }
+html body .mbv-key i.k-today { width: 0; height: 12px; border-radius: 0; background: none; border-left: 1.5px solid #5b3fa0; }
+html body .mbv-key i.k-holiday { width: 14px; height: 10px; border-radius: 2px; background: repeating-linear-gradient(135deg, #fbf3e6 0 4px, #f3e2c4 4px 6px); box-shadow: inset 0 0 0 1px #ecd3a8; }
+@container (max-width: 760px) {
+  html body .mbv-budget { grid-template-columns: 1fr; }
+  html body .mbv-budget > h3.mbv-sub, html body .mbv-budget > .mbv-ini { grid-column: 1; grid-row: auto; }
+  html body .mbv-budget > h3.mbv-sub { margin-top: 18px; }
+  html body .mbv-chart { --name: 150px; --meta: 74px; }
+  html body .mbv-axis .mbv-track em:nth-of-type(even) { display: none; }
+  html body .mbv-meta img { display: none; }
+}
