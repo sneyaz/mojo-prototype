@@ -1294,3 +1294,18 @@ html body .mlb-init-table tbody tr:last-child :is(th, td) { border-bottom: 0 !im
 /* Brief: the primary action opens the Plan canvas (which has Start building →) */
 html body .mso-brief-actions [data-brief-canvas] { height: 32px; padding: 0 13px !important; border: 1px solid #613d9d !important; border-radius: 7px !important; background: #613d9d !important; color: #fff !important; font: 650 12px/1 Inter, Arial, sans-serif !important; cursor: pointer; }
 html body .mso-brief-actions [data-brief-canvas]:hover { background: #4e3590 !important; border-color: #4e3590 !important; }
+/* Next quarter's decisions v2: text left, one action right; details inline under the text */
+html body .mso-lb-decision-list article{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"tag act" "main act" "meta act";column-gap:24px!important;row-gap:4px!important;align-items:center!important;padding:18px 0!important}
+html body .mso-lb-decision-list article>span{grid-area:tag;justify-self:start;padding:2px 8px;border-radius:99px;background:#f4f0fa;color:#5b3fa0;font:600 11px/1.5 Inter,Arial,sans-serif;letter-spacing:.01em}
+html body .mso-lb-decision-list article>div{grid-area:main;min-width:0}
+html body .mso-lb-decision-list h4{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+html body .mso-lb-decision-list article>div p{margin:4px 0 0;max-width:72ch}
+html body .mso-lb-decision-list article>div button{height:auto!important;min-height:0!important;margin-top:6px;padding:0!important;border:0!important;background:none!important;color:#5b3fa0!important;font:600 12px/1.4 Inter,Arial,sans-serif!important;box-shadow:none!important}
+html body .mso-lb-decision-list article>div button::after{content:" →"}
+html body .mso-lb-decision-list article>div button:hover{text-decoration:underline;text-underline-offset:3px}
+html body .mso-lb-decision-list dl{grid-area:meta;display:flex!important;flex-wrap:wrap;gap:4px 18px!important;margin:6px 0 0!important}
+html body .mso-lb-decision-list dl>div{display:flex;gap:5px;align-items:baseline}
+html body .mso-lb-decision-list dt{color:#867a8a;font:400 12px/1.4 Inter,Arial,sans-serif}
+html body .mso-lb-decision-list dd{margin:0!important;color:#3a3340;font:600 12px/1.4 Inter,Arial,sans-serif;white-space:nowrap}
+html body .mso-lb-decision-list article>button{grid-area:act;align-self:center;justify-self:end;min-width:150px;justify-content:center;white-space:nowrap}
+@media (max-width:720px){html body .mso-lb-decision-list article{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"tag" "main" "meta" "act"}html body .mso-lb-decision-list article>button{justify-self:start;margin-top:10px}}
