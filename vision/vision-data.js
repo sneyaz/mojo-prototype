@@ -321,6 +321,33 @@
     }
   };
 
+  /* Team thread per initiative: people and Mojo in one conversation. */
+  var threads = {
+    healthcare: [
+      ['cmo', 'Set the goal: $4.2M from mid-market healthcare by end of Q1.', 'Nov 18'],
+      ['mojo', 'Planned it across audiences, message, programs, channels and AI answers. 212 accounts to start.', 'Nov 18'],
+      ['demand', 'Journey is live for the first 38 surging accounts.', 'Mon'],
+      ['mojo', '11 more accounts started surging overnight. Three ads are fatigued, so I drafted new angles from 14 won-deal calls.', '8:15'],
+      ['paid', 'LinkedIn is doing the work here. Show me the numbers on Google?', '9:02'],
+      ['mojo', 'LinkedIn: $2,950 per opportunity. Google: $7,100. I drafted an $18k shift for you.', '9:03']
+    ],
+    winback: [
+      ['cmo', 'Set the goal: re-engage 40 stalled Tier 1 opportunities before renewals.', 'Nov 30'],
+      ['mojo', '9 of the 40 have a new executive. Starting there.', 'Dec 1'],
+      ['mojo', 'Win-back is 18% behind pace. Suggest executive dinners for the 10 largest.', 'Mon']
+    ],
+    answers: [
+      ['cmo', 'Set the goal: be the brand AI answers recommend for healthcare ABM.', 'Oct 28'],
+      ['web', 'Healthcare FAQ is live. Watch Perplexity.', 'Nov 20'],
+      ['mojo', 'Share of answers is up to 22%. Perplexity moved most.', '6:02']
+    ],
+    launch: [
+      ['cmo', 'Set the goal: 25% of customers on Insights in 60 days.', 'Nov 10'],
+      ['content', 'Launch kit is approved and live.', 'Nov 17'],
+      ['mojo', 'In-app tour drives 64% of activations so far. Email 2 goes out Thursday.', 'Mon']
+    ]
+  };
+
   root.MojoVisionData = { workstreams: workstreams, seats: seats, seatOrder: seatOrder, orgs: orgs,
-    initiatives: initiatives, goal: goal, decisions: decisions, receipts: receipts, timeline: timeline, assets: assets };
+    initiatives: initiatives, goal: goal, decisions: decisions, receipts: receipts, timeline: timeline, assets: assets, threads: threads };
 })(window);
