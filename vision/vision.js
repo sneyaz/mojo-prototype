@@ -305,8 +305,8 @@
     { id: 'audiences', key: 'audiences', label: 'Audience', sub: 'Accounts, buying groups, intent', icon: 'audiences' },
     { id: 'content', key: 'content', label: 'Message', sub: 'What we say, and every asset', icon: 'content' },
     { id: 'campaigns', key: 'journey', label: 'Programs', sub: 'Nurture, events, plays, handoffs', icon: 'campaigns' },
-    { id: 'paid', key: 'media', label: 'Channels', sub: 'Paid media and budget', icon: 'paid', compact: true },
-    { id: 'aeo', key: 'aeo', label: 'AI answers', sub: 'Search and AI answer engines', icon: 'aeo', compact: true },
+    { id: 'paid', key: 'media', label: 'Channels', sub: 'Paid media and budget', icon: 'paid' },
+    { id: 'aeo', key: 'aeo', label: 'AI answers', sub: 'Search and AI answer engines', icon: 'aeo' },
     { id: 'pipeline', key: 'results', label: 'Pipeline', sub: 'Engagement to revenue', icon: 'pipeline' }
   ];
   function nodeStatus(i, id) {
@@ -386,9 +386,14 @@
     wireGantt($('#v-root'));
   }
   function canvas(i, A, building) {
-    var col = function (nodes) { return '<div class="v-col">' + nodes.map(function (n) { return nodeHtml(i, n, A, building && building[n.id]); }).join('') + '</div>'; };
-    var link = '<span class="v-link" aria-hidden="true"></span>';
-    var h = '<div class="v-canvas-wrap"><div class="v-flow">' + col([NODES[0]]) + link + col([NODES[1]]) + link + col([NODES[2]]) + link + col([NODES[3], NODES[4]]) + link + col([NODES[5]]) + '</div></div>';
+    var node = function (k) { return nodeHtml(i, NODES[k], A, building && building[NODES[k].id]); };
+    var arrow = '<span class="v-link" aria-hidden="true"></span>', plus = '<span class="v-link v-plus" aria-hidden="true">+</span>';
+    var h = '<div class="v-flow2">';
+    h += '<span class="v-row-k">What we’re doing</span>';
+    h += '<div class="v-row">' + node(0) + arrow + node(1) + arrow + node(2) + '</div>';
+    h += '<div class="v-turn" aria-hidden="true"><svg viewBox="0 0 100 24" preserveAspectRatio="none"><path d="M83.3 0 V8 Q83.3 12 79.3 12 H20.7 Q16.7 12 16.7 16 V24" fill="none" stroke="#d4c8ea" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span>reaches buyers through</span></div>';
+    h += '<span class="v-row-k">Where it reaches them, and what it produces</span>';
+    h += '<div class="v-row">' + node(3) + plus + node(4) + arrow + node(5) + '</div></div>';
     h += '<div class="v-learnbar"><span class="v-loop-ic" aria-hidden="true">↺</span><b>Every campaign makes the next one smarter</b>' + ((i.learned || []).length ? '<em>' + esc(i.learned[0]) + '</em>' : '<em>Learnings show up here as results come in.</em>') + '</div>';
     return h;
   }
