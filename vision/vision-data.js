@@ -1,471 +1,326 @@
 /*
- * Mojo Vision: the data contract for the prototype.
+ * Mojo Vision data. Every count, date and status here stands in for live data
+ * (CRM, ad platforms, intent, call notes, AI answer samples). The shapes matter:
  *
- * Everything on screen renders from these objects. In the real product each
- * one comes from live data (CRM, ad platforms, intent, call notes, AEO samples),
- * never from fixed copy. The shapes are the point:
- *
- *   Station  one of the six questions every marketing team has to answer
- *   Seat     a role on the team (CMO, Demand Gen ...). Seats, not people.
- *   Org      who holds which seats. 2 people or 30, same seats. Mojo covers
- *            any seat nobody holds.
- *   Outcome  what the marketer wants to achieve, planned across all six stations
- *   Ask      a decision Mojo needs from a seat (the handoff between people)
- *   Receipt  something Mojo did on its own, with proof
- *   Learning what a finished loop taught Mojo, fed back into the next one
+ *   Workstream  the marketing functions every initiative runs through
+ *   Seat        a role on the team. People hold seats; 2 people or 30, same seats.
+ *   Initiative  what the team is driving, with a metric and a plan of workstream bars
+ *   Decision    a feed card for one seat. Approving it can hand the next card to another seat.
+ *   Receipt     something Mojo did on its own
  */
 (function (root) {
   'use strict';
 
-  var stations = [
-    {
-      id: 'who', w: 'Who', name: 'Audience & Buyer Intelligence',
-      q: 'Who should I market to, and why now?',
-      does: 'Finds target accounts, buying groups, intent, competitive signals and purchase readiness.',
-      skills: ['Intent and surge detection', 'Buying-group mapping from CRM and engagement', 'Fit scoring against closed-won accounts', 'Competitive signal watch'],
-      routines: ['Audience signal watch · daily', 'Audience freshness watch · daily', 'ICP fit review · monthly'],
-      app: { label: 'Audiences', href: '../v2/AppWorkspace.html?app=audience-builder' }
-    },
-    {
-      id: 'say', w: 'What', name: 'Content & Creative Studio',
-      q: 'What should I say to them?',
-      does: 'Drafts concepts, messaging, content, ad creative and channel-ready assets inside your brand rules.',
-      skills: ['Message angles from won-deal calls', 'Ad and asset generation in brand', 'Resizing for every channel', 'Brand and claim checks'],
-      routines: ['Creative fatigue watch · daily', 'Brand check on new assets · on upload'],
-      app: { label: 'Creatives', href: '../v2/Creatives.html#library' }
-    },
-    {
-      id: 'engage', w: 'How & when', name: 'Campaign Orchestration',
-      q: 'How and when should I engage them?',
-      does: 'Plans and runs coordinated buyer journeys across email, web, ads and sales outreach.',
-      skills: ['Journey design by buying stage', 'Sales handoffs in Salesforce and Slack', 'Send-time and sequence tuning', 'Suppression and conflict checks'],
-      routines: ['Journey progression watch · daily', 'Open-deal conflict check · before every send'],
-      app: { label: 'Campaign Hub · Build', href: '../v2/CampaignLifecycle.html?view=build' }
-    },
-    {
-      id: 'invest', w: 'Where', name: 'Advertising & Media',
-      q: 'Where should I invest my media dollars?',
-      does: 'Plans, launches and optimizes paid media across programmatic, CTV, paid social, search and new channels.',
-      skills: ['Budget shifts by cost per opportunity', 'Pacing and frequency control', 'UTM and tracking checks', 'Cross-platform launch'],
-      routines: ['Pacing watch · hourly', 'UTM checker · on launch', 'Wasted spend watch · daily'],
-      app: { label: 'Campaign Hub', href: '../v2/HomeSystem.html#feed-insights' }
-    },
-    {
-      id: 'seen', w: 'Seen', name: 'Brand & Organic Discovery',
-      q: 'Am I being discovered and considered by buyers?',
-      does: 'Watches how search, AI answer engines and review sites describe you, and fixes what they get wrong.',
-      skills: ['AI answer sampling (ChatGPT, Gemini, Perplexity, Copilot)', 'Citation tracking', 'Page fixes for wrong or missing facts', 'Competitor share of answers'],
-      routines: ['Answer watch · daily', 'Citation watch · daily', 'Claim review · weekly'],
-      app: { label: 'AEO', href: '../v2/AppWorkspace.html?app=aeo' }
-    },
-    {
-      id: 'proof', w: 'Proof', name: 'Revenue Intelligence & Measurement',
-      q: 'What is working, and where should I invest next?',
-      does: 'Measures engagement, buyer progression, pipeline, incrementality and revenue, then feeds it back into the loop.',
-      skills: ['Pipeline and revenue attribution from CRM', 'Incrementality tests', 'Exec readouts', 'Learnings fed back to Who, What and How'],
-      routines: ['Pipeline pace check · daily', 'Exec readout · Mondays'],
-      app: { label: 'Strategy', href: '../v2/Strategy.html' }
-    }
+  var workstreams = [
+    { id: 'audiences', label: 'Audiences',  href: 'AppWorkspace.html?app=audience-builder' },
+    { id: 'content',   label: 'Content',    href: 'Creatives.html#library' },
+    { id: 'campaigns', label: 'Campaigns',  href: 'CampaignLifecycle.html?view=build' },
+    { id: 'paid',      label: 'Paid Media', href: 'HomeSystem.html#feed-insights' },
+    { id: 'aeo',       label: 'AEO',        href: 'AppWorkspace.html?app=aeo' },
+    { id: 'pipeline',  label: 'Pipeline',   href: 'Strategy.html' }
   ];
 
   var seats = {
-    cmo:     { id: 'cmo',     name: 'CMO',                 focus: ['proof'],          job: 'Sets outcomes and budget. Signs off on the big moves.' },
-    demand:  { id: 'demand',  name: 'Demand Gen',          focus: ['who', 'engage'],  job: 'Owns the plays: who to go after and how the journey runs.' },
-    paid:    { id: 'paid',    name: 'Paid Media',          focus: ['invest'],         job: 'Runs the media: channels, budget, pacing.' },
-    content: { id: 'content', name: 'Content & Creative',  focus: ['say'],            job: 'Owns the message and every asset that carries it.' },
-    web:     { id: 'web',     name: 'Web & Organic',       focus: ['seen'],           job: 'Owns the site, search and how AI answers describe you.' }
+    cmo:     { name: 'CMO' },
+    demand:  { name: 'Demand Gen' },
+    paid:    { name: 'Paid Media' },
+    content: { name: 'Content' },
+    web:     { name: 'Web & AEO' }
   };
   var seatOrder = ['cmo', 'demand', 'paid', 'content', 'web'];
 
-  /* Same seats, three very different teams. Seat holders route the asks.
-     A seat nobody holds is covered by Mojo: it acts inside the rules and
-     sends anything outside them to the org lead. */
   var orgs = {
-    small: {
-      id: 'small', label: '2 people', size: 2, lead: 'dana',
-      blurb: 'Two people cover five seats. Mojo covers Web & Organic.',
+    small: { id: 'small', label: '2 people', size: 2, lead: 'dana', first: 'dana',
       people: [
-        { id: 'dana', name: 'Dana Kim', title: 'Head of Marketing', initials: 'DK', seats: ['cmo', 'demand', 'paid'] },
-        { id: 'leo',  name: 'Leo Park', title: 'Marketing Manager', initials: 'LP', seats: ['content'] }
-      ],
-      counts: { cmo: 1, demand: 1, paid: 1, content: 1, web: 0 }
-    },
-    team: {
-      id: 'team', label: '5 people', size: 5, lead: 'maya',
-      blurb: 'One person per seat.',
+        { id: 'dana', name: 'Dana Kim', title: 'Head of Marketing', seats: ['cmo', 'demand', 'paid'] },
+        { id: 'leo',  name: 'Leo Park', title: 'Marketing Manager', seats: ['content'] }
+      ] },
+    team: { id: 'team', label: '5 people', size: 5, lead: 'maya', first: 'jordan',
       people: [
-        { id: 'maya',   name: 'Maya Chen',     title: 'CMO',                          initials: 'MC', seats: ['cmo'] },
-        { id: 'jordan', name: 'Jordan Reyes',  title: 'Demand Gen Lead',              initials: 'JR', seats: ['demand'] },
-        { id: 'priya',  name: 'Priya Nair',    title: 'Digital & Paid Media',         initials: 'PN', seats: ['paid'] },
-        { id: 'sam',    name: 'Sam Okafor',    title: 'Content & Creative',           initials: 'SO', seats: ['content'] },
-        { id: 'ava',    name: 'Ava Lindqvist', title: 'Web & Organic',                initials: 'AL', seats: ['web'] }
-      ],
-      counts: { cmo: 1, demand: 1, paid: 1, content: 1, web: 1 }
-    },
-    large: {
-      id: 'large', label: '30 people', size: 30, lead: 'maya',
-      blurb: 'Pods by segment. Several people per seat; asks go to the pod that owns the outcome.',
+        { id: 'maya',   name: 'Maya Chen',     title: 'CMO',             seats: ['cmo'] },
+        { id: 'jordan', name: 'Jordan Reyes',  title: 'Demand Gen',      seats: ['demand'] },
+        { id: 'priya',  name: 'Priya Nair',    title: 'Paid Media',      seats: ['paid'] },
+        { id: 'sam',    name: 'Sam Okafor',    title: 'Content',         seats: ['content'] },
+        { id: 'ava',    name: 'Ava Lindqvist', title: 'Web & AEO',       seats: ['web'] }
+      ] },
+    large: { id: 'large', label: '30 people', size: 30, lead: 'maya', first: 'jordan',
       people: [
-        { id: 'maya',   name: 'Maya Chen',     title: 'CMO',                                initials: 'MC', seats: ['cmo'] },
-        { id: 'jordan', name: 'Jordan Reyes',  title: 'Demand Gen · Healthcare pod',        initials: 'JR', seats: ['demand'], pod: 'Healthcare' },
-        { id: 'priya',  name: 'Priya Nair',    title: 'Paid Media · Healthcare pod',        initials: 'PN', seats: ['paid'], pod: 'Healthcare' },
-        { id: 'sam',    name: 'Sam Okafor',    title: 'Content · Healthcare pod',           initials: 'SO', seats: ['content'], pod: 'Healthcare' },
-        { id: 'ava',    name: 'Ava Lindqvist', title: 'Web & Organic · Brand & web pod',    initials: 'AL', seats: ['web'], pod: 'Brand & web' },
-        { id: 'marcus', name: 'Marcus Bell',   title: 'Demand Gen · Enterprise pod',        initials: 'MB', seats: ['demand', 'paid'], pod: 'Enterprise' },
-        { id: 'nina',   name: 'Nina Patel',    title: 'Content · Customer marketing pod',   initials: 'NP', seats: ['content', 'demand'], pod: 'Customer marketing' }
+        { id: 'maya',   name: 'Maya Chen',     title: 'CMO',                          seats: ['cmo'] },
+        { id: 'jordan', name: 'Jordan Reyes',  title: 'Demand Gen · Healthcare',      seats: ['demand'], pod: 'Healthcare' },
+        { id: 'priya',  name: 'Priya Nair',    title: 'Paid Media · Healthcare',      seats: ['paid'], pod: 'Healthcare' },
+        { id: 'sam',    name: 'Sam Okafor',    title: 'Content · Healthcare',         seats: ['content'], pod: 'Healthcare' },
+        { id: 'marcus', name: 'Marcus Bell',   title: 'Demand Gen · Enterprise',      seats: ['demand', 'paid'], pod: 'Enterprise' },
+        { id: 'nina',   name: 'Nina Patel',    title: 'Customer Marketing',           seats: ['content', 'demand'], pod: 'Customers' },
+        { id: 'ava',    name: 'Ava Lindqvist', title: 'Web & AEO · Brand',            seats: ['web'], pod: 'Brand' }
       ],
-      counts: { cmo: 3, demand: 9, paid: 5, content: 9, web: 4 },
       pods: [
-        { name: 'Healthcare', people: 8, outcomes: ['healthcare'] },
-        { name: 'Enterprise', people: 9, outcomes: ['winback'] },
-        { name: 'Customer marketing', people: 6, outcomes: ['launch'] },
-        { name: 'Brand & web', people: 4, outcomes: ['answers'] },
-        { name: 'Leadership', people: 3, outcomes: [] }
-      ]
-    }
+        { name: 'Healthcare', initiatives: ['healthcare'] },
+        { name: 'Enterprise', initiatives: ['winback'] },
+        { name: 'Customers',  initiatives: ['launch'] },
+        { name: 'Brand',      initiatives: ['answers'] }
+      ] }
   };
 
-  /* Outcomes. state: done (answered, Mojo keeps it current) · working (Mojo is running it)
-     · needs (a person has to decide) · idle (not part of this outcome yet) */
-  var outcomes = [
-    {
-      id: 'healthcare',
-      title: 'Add $4.2M in pipeline from mid-market healthcare by end of Q1',
-      short: 'Healthcare pipeline',
-      ownerSeat: 'demand', setBy: 'cmo', setOn: 'Nov 18', due: 'Mar 31',
-      metric: { label: 'Pipeline sourced', now: 2.6, target: 4.2, fmt: '$M', pace: 106, paceNote: '6% ahead of pace' },
-      stations: {
-        who: {
-          state: 'done', seat: 'demand',
-          answer: '212 accounts. 38 are surging right now.',
-          detail: 'Health systems and provider groups with $200M–$2B revenue, researching revenue cycle, patient engagement and two competitors. 38 spiked in the last 14 days.',
-          numbers: [['212', 'accounts'], ['38', 'surging'], ['1,140', 'buying-group contacts']],
-          why: ['Intent on 3 of your 5 priority topics this month', 'Match the profile of your last 14 healthcare wins in Salesforce', '6 already have an open opportunity stalled for 45+ days'],
-          mojo: 'Refreshes daily. Added 9 accounts this week and dropped 4 that went cold.'
-        },
-        say: {
-          state: 'needs', seat: 'content', ask: 'a_say_angle',
-          answer: 'Three message angles drafted. One needs to lead.',
-          detail: 'Built from 14 won-deal calls in Gong and the pages surging accounts read most. Three current ads are fatigued (frequency 7.2).',
-          numbers: [['3', 'angles'], ['14', 'won-deal calls read'], ['3', 'fatigued ads']],
-          why: ['"Denials" came up in 9 of 14 won-deal calls', 'Surging accounts read the denials guide 4× more than anything else'],
-          mojo: 'Ready to build 6 assets the moment an angle is picked.'
-        },
-        engage: {
-          state: 'working', seat: 'demand',
-          answer: '4-touch journey running for 38 accounts. 11 more are waiting.',
-          detail: 'Ad → email from the account\'s AE → webinar invite → SDR call. Sales owners come from Salesforce; accounts in open deals get AE approval first.',
-          numbers: [['38', 'in journey'], ['14', 'meetings booked'], ['11', 'waiting to start']],
-          why: ['AE-sent emails get 2.4× the replies of marketing sends', 'Webinar attendees convert to opportunity at 31%'],
-          mojo: 'Pauses touches for anyone who books a meeting. Paused 6 this week.'
-        },
-        invest: {
-          state: 'needs', seat: 'paid', ask: 'a_invest_shift',
-          answer: 'Move $18k from Google search to LinkedIn.',
-          detail: 'For surging accounts, LinkedIn produces an opportunity for $2,950. Google costs $7,100. Google keeps brand terms.',
-          numbers: [['$86k', 'spent of $140k'], ['$2,950', 'per opp on LinkedIn'], ['$7,100', 'per opp on Google']],
-          why: ['LinkedIn reaches 31 of 38 surging accounts, Google 12', 'Same result for 4 weeks running, not a one-week spike'],
-          mojo: 'Paused 2 Google ad groups with no surging-account clicks ($3.1k saved).'
-        },
-        seen: {
-          state: 'needs', seat: 'web', ask: 'a_seen_fix',
-          answer: 'ChatGPT names a competitor first for "best ABM platform for healthcare".',
-          detail: 'Its answer cites a 2024 review page and your old pricing page. You show up in 22% of the 60 healthcare buyer questions Mojo tracks.',
-          numbers: [['22%', 'of tracked answers'], ['60', 'buyer questions'], ['2', 'pages cited wrong']],
-          why: ['Perplexity and Gemini cite the same stale pricing page', 'Competitor has a healthcare comparison page; you don\'t'],
-          mojo: 'Drafted fixes to 2 pages and a new comparison page.'
-        },
-        proof: {
-          state: 'working', seat: 'cmo',
-          answer: '$2.6M sourced from 41 opportunities. Cost per opp down 18%.',
-          detail: 'Counted from Salesforce opportunities created after first touch, with a 10% holdout group to check the lift is real.',
-          numbers: [['$2.6M', 'pipeline'], ['41', 'opportunities'], ['+34%', 'lift vs holdout']],
-          why: ['Holdout accounts created pipeline at a third of the rate', 'Every number links to the Salesforce record'],
-          mojo: 'Sends the exec readout every Monday.'
-        }
-      },
-      thread: [
-        { when: 'Today 9:41', who: 'mojo', station: 'invest', to: 'paid', text: 'LinkedIn is producing opportunities at less than half Google\'s cost for surging accounts. Drafted an $18k shift.' },
-        { when: 'Today 8:15', who: 'mojo', station: 'say', to: 'content', text: 'Drafted 3 message angles from 14 won-deal calls. Three ads are fatigued, so this is the moment to switch.' },
-        { when: 'Yesterday', who: 'web', station: 'seen', text: 'Published the healthcare FAQ. Mojo, keep an eye on Perplexity.' },
-        { when: 'Yesterday', who: 'mojo', station: 'who', to: 'demand', text: '11 accounts started surging overnight. Queued them for the journey.' },
-        { when: 'Mon', who: 'demand', station: 'engage', text: 'Started the journey for the first 38 accounts.' },
-        { when: 'Nov 18', who: 'cmo', station: 'proof', text: 'Set the outcome: $4.2M from mid-market healthcare by end of Q1.' }
+  /* Bars: [workstream, label, from, to, status, seat, decisionId?]
+     status: done · active (Mojo running) · decision (needs a person) · planned */
+  var initiatives = [
+    { id: 'healthcare', name: 'Healthcare pipeline', goal: '$4.2M pipeline from mid-market healthcare',
+      owner: 'demand', from: '2026-11-18', to: '2027-03-31',
+      metric: { now: 2.6, target: 4.2, unit: '$M', pace: 106 }, share: 2.6,
+      bars: [
+        ['audiences', '212 accounts · 38 surging', '2026-11-18', '2027-03-31', 'active', 'demand'],
+        ['content', '"Cost of denials" + 6 ads', '2026-12-01', '2026-12-18', 'decision', 'content', 'd_angle'],
+        ['content', 'Webinar kit', '2026-12-19', '2027-01-12', 'planned', 'content'],
+        ['campaigns', '4-touch journey', '2026-12-01', '2027-03-15', 'decision', 'demand', 'd_journey'],
+        ['paid', 'LinkedIn + Demandbase', '2026-12-01', '2027-03-31', 'decision', 'paid', 'd_shift'],
+        ['aeo', 'Fix healthcare answers', '2026-12-05', '2027-01-31', 'decision', 'web', 'd_answers'],
+        ['pipeline', '$60k from brand reserve', '2026-12-08', '2026-12-12', 'decision', 'cmo', 'd_budget'],
+        ['pipeline', 'Weekly readout', '2026-12-13', '2027-03-31', 'active', 'cmo']
       ],
-      learnings: [
-        { from: 'proof', to: 'who', text: 'Accounts that visit pricing twice in a week become opportunities 3× more often. Mojo now weights it in who to target.' },
-        { from: 'proof', to: 'say', text: 'Document ads beat single-image 3:1 with finance buyers. Mojo now defaults to document ads for CFO personas.' },
-        { from: 'proof', to: 'engage', text: 'Emails from the account\'s AE get 2.4× the replies. Journeys now send from the AE by default.' }
-      ]
-    },
-    {
-      id: 'winback',
-      title: 'Re-engage 40 stalled Tier 1 opportunities before Q1 renewals',
-      short: 'Tier 1 win-back',
-      ownerSeat: 'demand', setBy: 'cmo', setOn: 'Nov 30', due: 'Feb 15',
-      metric: { label: 'Opportunities re-engaged', now: 17, target: 40, fmt: 'n', pace: 82, paceNote: '18% behind pace' },
-      stations: {
-        who: { state: 'done', seat: 'demand', answer: '40 opportunities, 9 new people in their buying groups.', detail: 'New VP Finance at 4 accounts, new CIO at 3. Mojo added them to the buying groups.', why: ['New executives are the most common reason stalled deals restart'], mojo: 'Watches for job changes daily.' },
-        say: { state: 'done', seat: 'content', answer: 'Angle approved: "What changed since you last looked."', detail: 'Short release recap per account, tuned to what they evaluated before.', why: ['Built from each opportunity\'s original evaluation notes'], mojo: 'Personalized 40 one-page recaps.' },
-        engage: { state: 'needs', seat: 'demand', ask: 'a_demand_winback', answer: '3 accounts re-engaged in the last 48 hours. Sales should know.', detail: 'Sales sequence + direct mail + retargeting. Re-engaged means a meeting or 3+ people active.', why: ['Speed matters: reply within a day doubles meeting rate'], mojo: 'Drafted a Slack note for each AE.' },
-        invest: { state: 'working', seat: 'paid', answer: '$22k retargeting, 48% spent, on pace.', detail: 'LinkedIn and Demandbase display to the 40 buying groups only.', why: ['No spend outside named accounts'], mojo: 'Capped frequency at 5.' },
-        seen: { state: 'done', seat: 'web', answer: 'Review sites and AI answers describe the new release correctly.', detail: 'Checked G2, TrustRadius and 4 AI engines.', why: ['All 12 tracked release facts match'], mojo: 'Rechecks weekly.' },
-        proof: { state: 'working', seat: 'cmo', answer: '$1.1M back in motion. Behind pace.', detail: '17 of 40 re-engaged. Pace needs 21 by today.', why: ['Mojo suggests adding executive dinners for the 10 largest'], mojo: 'Flagged in Monday\'s readout.' }
-      },
-      thread: [
-        { when: 'Today 7:30', who: 'mojo', station: 'engage', to: 'demand', text: '3 stalled opportunities just re-engaged. Drafted Slack notes for their AEs.' },
-        { when: 'Mon', who: 'mojo', station: 'proof', to: 'cmo', text: 'Win-back is 18% behind pace. Suggest executive dinners for the 10 largest.' },
-        { when: 'Nov 30', who: 'cmo', station: 'proof', text: 'Set the outcome: re-engage 40 stalled Tier 1 opportunities before renewals.' }
+      milestones: [['2026-12-11', 'New ads'], ['2027-01-14', 'Webinar'], ['2027-02-15', 'Budget review']],
+      learned: ['Pricing-page visits twice a week = 3× opp rate. Now weighted in Audiences.', 'Document ads beat single image 3:1 with finance buyers.'] },
+    { id: 'winback', name: 'Tier 1 win-back', goal: 'Re-engage 40 stalled Tier 1 opportunities',
+      owner: 'demand', from: '2026-11-30', to: '2027-02-15',
+      metric: { now: 17, target: 40, unit: 'opps', pace: 82 }, share: 1.1,
+      bars: [
+        ['audiences', '40 opps + 9 new execs', '2026-11-30', '2026-12-08', 'done', 'demand'],
+        ['content', 'Personal recaps', '2026-12-01', '2026-12-06', 'done', 'content'],
+        ['campaigns', 'Sales + direct mail play', '2026-12-04', '2027-02-10', 'decision', 'demand', 'd_aes'],
+        ['paid', 'Retargeting · $22k', '2026-12-04', '2027-02-15', 'active', 'paid'],
+        ['pipeline', 'Renewal checkpoint', '2026-11-30', '2027-02-15', 'active', 'cmo']
       ],
-      learnings: [
-        { from: 'proof', to: 'who', text: 'Stalled deals with a new executive restart 2× more often. Mojo watches job changes on every open opportunity.' }
-      ]
-    },
-    {
-      id: 'answers',
-      title: 'Be the brand AI answers recommend for "ABM platform for healthcare"',
-      short: 'Win AI answers',
-      ownerSeat: 'web', setBy: 'cmo', setOn: 'Oct 28', due: 'Mar 31',
-      metric: { label: 'Share of AI answers', now: 22, target: 40, fmt: '%', pace: 97, paceNote: 'On pace' },
-      stations: {
-        who: { state: 'done', seat: 'demand', answer: '60 questions healthcare buyers ask AI assistants.', detail: 'Pulled from sales calls, site search and the questions AI engines suggest.', why: ['Covers CFO, CMO and revenue-cycle leader questions'], mojo: 'Adds new questions as they show up.' },
-        say: { state: 'needs', seat: 'content', ask: 'a_answers_facts', answer: '4 product pages have facts AI engines are getting wrong.', detail: 'Pricing, HIPAA scope, integrations and implementation time.', why: ['These 4 pages are cited in 70% of answers about you'], mojo: 'Drafted rewrites for all 4.' },
-        engage: { state: 'idle', seat: 'demand', answer: 'Not part of this outcome yet.', detail: 'Could retarget people who arrive from AI answers.', why: [], mojo: '' },
-        invest: { state: 'working', seat: 'paid', answer: 'Testing $5k of sponsored answers on Perplexity.', detail: 'Two-week test on 10 of the 60 questions.', why: ['Early: 1.9% click-through vs 0.6% on search'], mojo: 'Reports the test on Dec 18.' },
-        seen: { state: 'working', seat: 'web', answer: 'Mentioned in 22% of tracked answers, up from 9%.', detail: 'ChatGPT 18%, Perplexity 31%, Gemini 20%, Copilot 19%.', why: ['Biggest jump came from the new healthcare FAQ'], mojo: 'Samples all 60 questions daily.' },
-        proof: { state: 'working', seat: 'cmo', answer: 'AI-referred visits up 3.1×. 4 opportunities say "found you on ChatGPT".', detail: 'From self-reported attribution and referrer data.', why: ['AI-referred visitors book demos at 2× the site average'], mojo: '' }
-      },
-      thread: [
-        { when: 'Today 6:02', who: 'mojo', station: 'seen', to: 'web', text: 'Share of answers is up to 22%. Perplexity moved most.' },
-        { when: 'Oct 28', who: 'cmo', station: 'proof', text: 'Set the outcome: be the brand AI answers recommend for healthcare ABM.' }
+      milestones: [['2026-12-16', 'Exec dinners'], ['2027-01-20', 'Renewals']],
+      learned: ['Stalled deals with a new exec restart 2× more often.'] },
+    { id: 'answers', name: 'Win AI answers', goal: 'Be the brand AI answers recommend for healthcare ABM',
+      owner: 'web', from: '2026-11-01', to: '2027-03-31',
+      metric: { now: 22, target: 40, unit: '%', pace: 97 }, share: 0.6,
+      bars: [
+        ['audiences', '60 buyer questions', '2026-11-01', '2026-11-15', 'done', 'demand'],
+        ['content', 'Fix 4 product pages', '2026-12-08', '2026-12-22', 'decision', 'content', 'd_pages'],
+        ['paid', 'Perplexity test · $5k', '2026-12-04', '2026-12-18', 'active', 'paid'],
+        ['aeo', 'Daily answer watch', '2026-11-01', '2027-03-31', 'active', 'web'],
+        ['pipeline', 'AI-referred pipeline', '2026-11-15', '2027-03-31', 'active', 'cmo']
       ],
-      learnings: [
-        { from: 'proof', to: 'say', text: 'Pages with a plain-language FAQ get cited 3× more. Mojo adds an FAQ block to every new product page draft.' }
-      ]
-    },
-    {
-      id: 'launch',
-      title: 'Get 25% of customers using Acme Insights within 60 days of launch',
-      short: 'Insights launch',
-      ownerSeat: 'content', setBy: 'cmo', setOn: 'Nov 10', due: 'Jan 30',
-      metric: { label: 'Customers using Insights', now: 11, target: 25, fmt: '%', pace: 100, paceNote: 'On pace' },
-      stations: {
-        who: { state: 'done', seat: 'demand', answer: '1,860 customer accounts, 420 admins to reach first.', detail: 'Admins who logged in this month, ranked by seats and product usage.', why: ['Admins turn the feature on for everyone else'], mojo: '' },
-        say: { state: 'done', seat: 'content', answer: 'Launch kit approved: video, in-app tour, 3 emails, help page.', detail: 'One story: "See which accounts are about to buy."', why: ['Beta customers used that phrase unprompted'], mojo: 'Checked every asset against brand rules.' },
-        engage: { state: 'working', seat: 'demand', answer: 'In-app tour live. Email 2 of 3 goes out Thursday.', detail: 'CSMs get a list of accounts that opened but didn\'t turn it on.', why: ['In-app tour drives 64% of activations so far'], mojo: '' },
-        invest: { state: 'idle', seat: 'paid', answer: 'No paid media. Customers only.', detail: '', why: [], mojo: '' },
-        seen: { state: 'working', seat: 'web', answer: 'Help page indexed. AI answers mention Insights in 3 of 10 checks.', detail: '', why: [], mojo: 'Rechecks daily.' },
-        proof: { state: 'working', seat: 'cmo', answer: '11% using it after 3 weeks. On pace.', detail: 'Usage from product analytics, matched to accounts.', why: [], mojo: '' }
-      },
-      thread: [
-        { when: 'Mon', who: 'content', station: 'say', text: 'Launch kit is approved and live.' },
-        { when: 'Nov 10', who: 'cmo', station: 'proof', text: 'Set the outcome: 25% of customers on Insights within 60 days.' }
+      milestones: [['2026-12-18', 'Test readout'], ['2027-02-01', 'Comparison pages']],
+      learned: ['Pages with a plain FAQ get cited 3× more.'] },
+    { id: 'launch', name: 'Insights launch', goal: '25% of customers using Acme Insights in 60 days',
+      owner: 'content', from: '2026-11-10', to: '2027-01-30',
+      metric: { now: 11, target: 25, unit: '%', pace: 100 }, share: 0.4,
+      bars: [
+        ['audiences', '420 admins first', '2026-11-10', '2026-11-16', 'done', 'demand'],
+        ['content', 'Launch kit', '2026-11-10', '2026-11-17', 'done', 'content'],
+        ['campaigns', 'In-app tour + 3 emails', '2026-11-17', '2027-01-15', 'active', 'demand'],
+        ['aeo', 'Help page indexed', '2026-11-17', '2026-12-15', 'done', 'web'],
+        ['pipeline', '60-day adoption', '2026-11-17', '2027-01-30', 'active', 'cmo']
       ],
-      learnings: [
-        { from: 'proof', to: 'engage', text: 'In-app tours beat email 4:1 for feature adoption. Mojo leads with in-app for the next launch.' }
-      ]
-    }
+      milestones: [['2026-12-10', 'Email 2'], ['2027-01-30', 'Adoption check']],
+      learned: ['In-app tours beat email 4:1 for adoption.'] }
   ];
 
-  /* Asks: the handoffs. Each one targets a seat, not a person. After it's done,
-     it can update a station and unlock the next ask for another seat. */
-  var asks = [
-    {
-      id: 'a_say_angle', seat: 'content', outcome: 'healthcare', station: 'say',
-      title: 'Pick the lead message for the healthcare play',
-      body: 'Mojo drafted three angles from 14 won-deal calls and what surging accounts are reading. Three current ads are fatigued, so the new angle replaces them.',
-      choices: [
-        { id: 'denials', label: 'The cost of denials', line: 'Every denied claim costs $118 to rework. See which accounts are about to feel it.', note: 'Mojo\'s pick · came up in 9 of 14 won deals', pick: true },
-        { id: 'journey', label: 'One view of the patient journey', line: 'Marketing, sales and success, finally looking at the same patient.', note: 'Strong with CMOs, weak with finance' },
-        { id: 'flat', label: 'Do more with a flat budget', line: 'Same budget, 30% more pipeline. Here\'s how peers did it.', note: 'Tested well in 2025, fatigued now' }
-      ],
-      cta: 'Use this angle',
-      done: { state: 'done', answer: 'Lead angle: "The cost of denials." 6 assets built in brand.' },
-      handoff: { seat: 'paid', text: '6 new ads are ready to launch' },
-      unlocks: 'a_paid_ads'
-    },
-    {
-      id: 'a_paid_ads', seat: 'paid', outcome: 'healthcare', station: 'invest', hidden: true,
-      title: 'Launch 6 new ads with the "cost of denials" angle',
-      body: 'The angle was just approved. Mojo built 3 LinkedIn document ads and 3 display ads in brand. They replace the 3 fatigued ads.',
-      evidence: ['Brand check passed', 'UTMs set on all 6', 'Same targeting: 212 accounts'],
-      cta: 'Launch ads', alt: 'Preview first',
-      handoff: { seat: 'content', text: 'Ads are live. Mojo will report on them Friday' }
-    },
-    {
-      id: 'a_invest_shift', seat: 'paid', outcome: 'healthcare', station: 'invest',
-      title: 'Move $18k from Google search to LinkedIn',
-      body: 'For the 38 surging accounts, LinkedIn produces an opportunity for $2,950. Google costs $7,100. Google keeps brand terms.',
-      evidence: ['4 weeks of data, not a spike', 'Under your $25k limit, so no CMO sign-off needed'],
-      cta: 'Approve shift', alt: 'Shift $9k instead',
-      done: { state: 'working', answer: 'Shifted $18k to LinkedIn. Pacing on plan.' },
-      handoff: { seat: 'cmo', text: 'FYI: $18k moved to LinkedIn for healthcare' }
-    },
-    {
-      id: 'a_seen_fix', seat: 'web', outcome: 'healthcare', station: 'seen',
-      title: 'ChatGPT recommends a competitor first for "best ABM platform for healthcare"',
-      body: 'Its answer cites a 2024 review page and your old pricing page. Mojo drafted fixes to both pages and a new healthcare comparison page.',
-      evidence: ['Same stale page cited by Perplexity and Gemini', 'Competitor has a comparison page; you don\'t'],
-      cta: 'Publish fixes', alt: 'Review drafts',
-      done: { state: 'working', answer: 'Fixes published. Rechecking the answers daily.' },
-      handoff: { seat: 'content', text: 'Check the claims on the new comparison page' },
-      unlocks: 'a_content_claims'
-    },
-    {
-      id: 'a_content_claims', seat: 'content', outcome: 'healthcare', station: 'seen', hidden: true,
-      title: 'Check 3 claims on the new healthcare comparison page',
-      body: 'The page is live. Mojo marked three competitor claims it couldn\'t confirm from a public source.',
-      evidence: ['2 of 3 have a source on the competitor\'s site', '1 needs a customer quote or should come out'],
-      cta: 'Approve with Mojo\'s edits', alt: 'Open page'
-    },
-    {
-      id: 'a_cmo_budget', seat: 'cmo', outcome: 'healthcare', station: 'proof',
-      title: 'Put $60k from the brand reserve into the healthcare play',
-      body: 'Healthcare is the only play beating pace. At today\'s cost per opportunity, $60k adds about $0.9M in pipeline. The brand reserve has $140k unspent.',
-      evidence: ['Over $25k, so it needs your sign-off', 'Win-back is behind and wouldn\'t use the money well yet'],
-      cta: 'Approve $60k', alt: 'Approve $30k',
-      done: { state: 'working', answer: '$2.6M sourced. $60k added from the brand reserve.' },
-      handoff: { seat: 'paid', text: 'Maya approved $60k. Pick the channel split' },
-      unlocks: 'a_paid_split'
-    },
-    {
-      id: 'a_paid_split', seat: 'paid', outcome: 'healthcare', station: 'invest', hidden: true,
-      title: 'Split the new $60k for healthcare',
-      body: 'Mojo\'s split follows cost per opportunity for surging accounts. CTV is a small test for the 38 surging accounts only.',
-      choices: [
-        { id: 'mojo', label: 'LinkedIn 60 · Demandbase 30 · CTV 10', line: 'Adds about $0.9M at today\'s cost per opportunity.', note: 'Mojo\'s pick', pick: true },
-        { id: 'safe', label: 'LinkedIn 70 · Demandbase 30', line: 'No test. About $0.85M.', note: 'Lower risk' }
-      ],
-      cta: 'Use this split'
-    },
-    {
-      id: 'a_demand_journey', seat: 'demand', outcome: 'healthcare', station: 'engage',
-      title: 'Start the journey for 11 accounts that started surging overnight',
-      body: 'Same 4 touches as the first 38: ad → email from their AE → webinar invite → SDR call. Sales owners are already set in Salesforce.',
-      evidence: ['2 are in open deals, so their AEs approve first', 'First 38 booked 14 meetings'],
-      cta: 'Start journey', alt: 'See the 11',
-      done: { state: 'working', answer: '4-touch journey running for 49 accounts.' },
-      handoff: { seat: 'cmo', text: '11 more accounts added to the healthcare journey' }
-    },
-    {
-      id: 'a_demand_winback', seat: 'demand', outcome: 'winback', station: 'engage',
-      title: '3 stalled opportunities re-engaged. Tell their AEs?',
-      body: 'Northbeam Health, Calder Systems and Ridgeway Partners each had 3+ people active in the last 48 hours. Mojo drafted a Slack note for each AE with what they looked at.',
-      evidence: ['Replies within a day double the meeting rate'],
-      cta: 'Send to AEs in Slack', alt: 'Edit notes',
-      done: { state: 'working', answer: '20 of 40 re-engaged. AEs notified on the latest 3.' }
-    },
-    {
-      id: 'a_answers_facts', seat: 'content', outcome: 'answers', station: 'say',
-      title: 'Approve rewrites for 4 pages AI engines get wrong',
-      body: 'Pricing, HIPAA scope, integrations and implementation time. These pages are cited in 70% of AI answers about Acme.',
-      evidence: ['Each fix links the source it uses', 'Plain-language FAQ added to each page'],
-      cta: 'Approve rewrites', alt: 'Review one by one',
-      done: { state: 'done', answer: 'All 4 pages fixed. Watching for answer changes.' },
-      handoff: { seat: 'web', text: '4 pages ready to publish' }
-    }
+  var goal = { label: 'Q1 pipeline', now: 7.4, target: 12, pace: 98, other: 2.7 };
+
+  /* Decisions: written like the Campaigns feed cards. Short. */
+  var decisions = [
+    { id: 'd_angle', seat: 'content', initiative: 'healthcare', ws: 'content', type: 'Message',
+      title: 'Pick the lead message for healthcare.',
+      body: 'Three ads are fatigued. Mojo drafted three angles from 14 won-deal calls.',
+      options: ['"The cost of denials"', '"One view of the patient journey"', '"Do more with a flat budget"'],
+      cta: 'Use this angle', link: 'Compare angles',
+      viz: { title: 'Mentioned in won-deal calls', max: 14, rows: [['Denials', 9, '9 of 14', 'base'], ['Patient journey', 4, '4 of 14', ''], ['Flat budget', 1, '1 of 14', 'warn']] },
+      why: '"Denials" came up in 9 of 14 won deals, and surging accounts read the denials guide 4× more than anything else.', source: 'Gong calls · Demandbase intent',
+      handoff: { seat: 'paid', text: '6 new ads are ready to launch' }, unlocks: 'd_ads', bar: 'done' },
+    { id: 'd_ads', seat: 'paid', initiative: 'healthcare', ws: 'paid', type: 'Launch', hidden: true,
+      title: '6 ads with the new angle are ready.',
+      body: 'Brand check passed. UTMs set. They replace the 3 fatigued ads.',
+      options: ['Launch on LinkedIn and Demandbase', 'Launch on LinkedIn only', 'Hold for review'],
+      cta: 'Launch ads', link: 'Preview ads',
+      viz: { title: 'Frequency on current ads', max: 8, rows: [['Current ads', 7.2, '7.2', 'warn'], ['Your limit', 5, '5', 'base']] },
+      why: 'Same targeting as today: 212 accounts. Swapping now avoids another week at frequency 7.2.', source: 'LinkedIn Ads · Demandbase',
+      handoff: { seat: 'content', text: 'Ads are live. Results Friday' } },
+    { id: 'd_shift', seat: 'paid', initiative: 'healthcare', ws: 'paid', type: 'Budget shift',
+      title: 'Move $18k from Google to LinkedIn.',
+      body: 'For surging healthcare accounts, LinkedIn costs less than half per opportunity.',
+      options: ['Move $18k', 'Move $9k and test', 'Keep the split'],
+      cta: 'Approve shift', link: 'Open Paid Media',
+      viz: { title: 'Cost per opportunity', max: 7100, rows: [['LinkedIn', 2950, '$2,950', 'base'], ['Google', 7100, '$7,100', 'warn']] },
+      why: 'Four weeks of data, not a spike. Under your $25k limit, so no CMO sign-off needed.', source: 'LinkedIn Ads · Google Ads · Salesforce',
+      handoff: { seat: 'cmo', text: 'FYI: $18k moved to LinkedIn' }, bar: 'active' },
+    { id: 'd_journey', seat: 'demand', initiative: 'healthcare', ws: 'campaigns', type: 'Journey',
+      title: '11 accounts started surging overnight.',
+      body: 'Add them to the 4-touch journey. Their AEs are already set in Salesforce.',
+      options: ['Add all 11', 'Add 9, ask AEs about 2 in open deals', 'Wait a week'],
+      cta: 'Start journey', link: 'See the 11',
+      viz: { title: 'Healthcare journey', max: 49, rows: [['In journey', 38, '38', 'base'], ['New this week', 11, '11', 'warn']] },
+      why: 'The first 38 booked 14 meetings. 2 of the 11 are in open deals, so their AEs approve first.', source: 'Demandbase intent · Salesforce',
+      handoff: { seat: 'cmo', text: '11 more accounts in the healthcare journey' }, bar: 'active' },
+    { id: 'd_sla', seat: 'demand', initiative: 'healthcare', ws: 'campaigns', type: 'Handoff',
+      title: '3 sales-ready accounts waited 6 hours for an SDR.',
+      body: 'Northbeam, Calder and Lakeshore hit sales-ready this morning. Their SDR is out today.',
+      options: ['Route to the backup SDR now', 'Send to the account\'s AE', 'Wait for the SDR'],
+      cta: 'Reroute', link: 'See routing rules',
+      viz: { title: 'Response time vs SLA', max: 8, rows: [['Waiting', 6.2, '6.2h', 'warn'], ['SLA', 4, '4h', 'base']] },
+      why: 'Accounts contacted within 4 hours of sales-ready book meetings 2.3× more often.', source: 'Salesforce routing · Mojo scoring',
+      handoff: { seat: 'cmo', text: 'FYI: 3 accounts rerouted to the backup SDR' } },
+    { id: 'd_answers', seat: 'web', initiative: 'healthcare', ws: 'aeo', type: 'AI answers',
+      title: 'ChatGPT names a competitor first for healthcare ABM.',
+      body: 'It cites your old pricing page. Mojo drafted fixes to 2 pages and a comparison page.',
+      options: ['Publish all 3 fixes', 'Publish the 2 page fixes only', 'Review drafts first'],
+      cta: 'Publish fixes', link: 'Open AEO',
+      viz: { title: 'Share of AI answers', max: 40, rows: [['Acme', 22, '22%', 'warn'], ['Top competitor', 34, '34%', 'base']] },
+      why: 'Perplexity and Gemini cite the same stale page. The competitor has a healthcare comparison page; Acme doesn\'t.', source: 'ChatGPT · Perplexity · Gemini samples',
+      handoff: { seat: 'content', text: 'Check 3 claims on the new comparison page' }, unlocks: 'd_claims', bar: 'active' },
+    { id: 'd_claims', seat: 'content', initiative: 'healthcare', ws: 'aeo', type: 'Claims', hidden: true,
+      title: '3 competitor claims need a source.',
+      body: 'The comparison page is live. Mojo couldn\'t confirm 3 claims.',
+      options: ['Use Mojo\'s edits', 'Remove the 3 claims', 'Add customer quotes'],
+      cta: 'Approve edits', link: 'Open page',
+      viz: { title: 'Claims on the page', max: 12, rows: [['Sourced', 9, '9', 'base'], ['Unconfirmed', 3, '3', 'warn']] },
+      why: 'Your rule: claims about competitors need a public source.', source: 'Best Practices' },
+    { id: 'd_budget', seat: 'cmo', initiative: 'healthcare', ws: 'pipeline', type: 'Budget',
+      title: 'Put $60k more into healthcare.',
+      body: 'It\'s the only initiative beating pace. The brand reserve has $140k unspent.',
+      options: ['Approve $60k', 'Approve $30k', 'Not now'],
+      cta: 'Approve', link: 'Open Blueprint', linkHref: '#blueprint',
+      viz: { title: 'Pace by initiative', max: 110, rows: [['Healthcare', 106, '106%', 'base'], ['Win-back', 82, '82%', 'warn']] },
+      why: 'At today\'s cost per opportunity, $60k adds about $0.9M in pipeline. Over $25k, so it needs the CMO.', source: 'Salesforce · ad platforms',
+      handoff: { seat: 'paid', text: 'Split the new $60k across channels' }, unlocks: 'd_split', bar: 'done' },
+    { id: 'd_split', seat: 'paid', initiative: 'healthcare', ws: 'paid', type: 'Budget', hidden: true,
+      title: 'Split the new $60k.',
+      body: 'Mojo\'s split follows cost per opportunity for surging accounts.',
+      options: ['LinkedIn 60 · Demandbase 30 · CTV 10', 'LinkedIn 70 · Demandbase 30'],
+      cta: 'Use this split', link: 'Open Paid Media',
+      viz: { title: 'Expected added pipeline', max: 1, rows: [['With CTV test', 0.9, '$0.9M', 'base'], ['Without', 0.85, '$0.85M', '']] },
+      why: 'CTV is a small test aimed only at the 38 surging accounts.', source: 'Ad platforms' },
+    { id: 'd_aes', seat: 'demand', initiative: 'winback', ws: 'campaigns', type: 'Sales handoff',
+      title: '3 stalled deals just woke up.',
+      body: 'Northbeam Health, Calder Systems and Ridgeway each had 3+ people active in 48 hours.',
+      options: ['Send AEs a Slack note now', 'Add to Friday\'s pipeline review'],
+      cta: 'Notify AEs', link: 'See activity',
+      viz: { title: 'Re-engaged opportunities', max: 40, rows: [['Re-engaged', 17, '17', 'base'], ['Pace needs', 21, '21', 'warn']] },
+      why: 'Replies within a day double the meeting rate. Win-back is 18% behind pace.', source: 'Demandbase engagement · Salesforce',
+      bar: 'active' },
+    { id: 'd_pages', seat: 'content', initiative: 'answers', ws: 'content', type: 'Page fixes',
+      title: 'AI engines get 4 product pages wrong.',
+      body: 'Pricing, HIPAA scope, integrations, implementation time.',
+      options: ['Approve all 4 rewrites', 'Review one by one'],
+      cta: 'Approve rewrites', link: 'Open AEO',
+      viz: { title: 'AI answers citing these pages', max: 100, rows: [['These 4 pages', 70, '70%', 'warn'], ['All other pages', 30, '30%', 'base']] },
+      why: 'Each rewrite links its source. A plain-language FAQ is added to each page.', source: 'AI answer samples',
+      handoff: { seat: 'web', text: '4 pages ready to publish' }, bar: 'done' }
   ];
 
-  /* Receipts: what Mojo already did, per seat. */
   var receipts = [
-    { seat: 'demand',  outcome: 'healthcare', station: 'who',    text: 'Refreshed the healthcare audience: added 9 accounts, dropped 4 that went cold.' },
-    { seat: 'demand',  outcome: 'healthcare', station: 'engage', text: 'Paused email touch 3 for 6 people who booked meetings.' },
-    { seat: 'demand',  outcome: 'winback',    station: 'who',    text: 'Added 9 new executives to stalled buying groups in Salesforce.' },
-    { seat: 'paid',    outcome: 'healthcare', station: 'invest', text: 'Paused 2 Google ad groups with no surging-account clicks. Saved $3.1k.' },
-    { seat: 'paid',    outcome: 'healthcare', station: 'invest', text: 'Fixed UTMs on 14 LinkedIn ads before they launched.' },
-    { seat: 'paid',    outcome: 'winback',    station: 'invest', text: 'Capped display frequency at 5 for Tier 1 accounts.' },
-    { seat: 'content', outcome: 'healthcare', station: 'say',    text: 'Checked 22 new assets against brand rules. Fixed 2 (logo spacing, a missing claim footnote).' },
-    { seat: 'content', outcome: 'healthcare', station: 'say',    text: 'Pulled 14 won-deal call snippets into the healthcare message bank.' },
-    { seat: 'web',     outcome: 'answers',    station: 'seen',   text: 'Rechecked 60 AI answers. Mentions up from 19% to 22%.' },
-    { seat: 'web',     outcome: 'healthcare', station: 'seen',   text: 'Found 3 pages Perplexity cites with old pricing.' },
-    { seat: 'cmo',     outcome: 'healthcare', station: 'proof',  text: 'Built Monday\'s exec readout: pipeline by outcome, spend against plan.' },
-    { seat: 'cmo',     outcome: 'winback',    station: 'proof',  text: 'Flagged win-back at 82% of pace, with a fix.' }
+    { seat: 'demand',  initiative: 'healthcare', ws: 'audiences', type: 'Audience',   title: 'Added 9 surging accounts, dropped 4 that went cold.' },
+    { seat: 'demand',  initiative: 'healthcare', ws: 'campaigns', type: 'Journey',    title: 'Paused emails for 6 people who booked meetings.' },
+    { seat: 'paid',    initiative: 'healthcare', ws: 'paid',      type: 'Spend',      title: 'Paused 2 Google ad groups. Saved $3.1k.' },
+    { seat: 'paid',    initiative: 'healthcare', ws: 'paid',      type: 'Tracking',   title: 'Fixed UTMs on 14 LinkedIn ads before launch.' },
+    { seat: 'content', initiative: 'healthcare', ws: 'content',   type: 'Brand check', title: 'Fixed 2 of 22 new assets (logo spacing, footnote).' },
+    { seat: 'web',     initiative: 'answers',    ws: 'aeo',       type: 'AI answers', title: 'Mentions up from 19% to 22% across 60 questions.' },
+    { seat: 'cmo',     initiative: 'healthcare', ws: 'pipeline',  type: 'Readout',    title: 'Built Monday\'s exec readout.' },
+    { seat: 'cmo',     initiative: 'winback',    ws: 'pipeline',  type: 'Pace',       title: 'Flagged win-back at 82% of pace.' }
   ];
 
-  /* Rules every outcome follows. Lives in Best Practices today. */
-  var rules = [
-    'Budget moves over $25k need the CMO',
-    'No outreach to accounts in open deals without the AE\'s OK',
-    'Every asset passes brand voice v3 before it ships',
-    'Claims about competitors need a public source'
-  ];
+  var timeline = { start: '2026-11-01', end: '2027-03-31', today: '2026-12-09' };
 
-  /* How the current prototype maps into the loop. */
-  var fromToday = [
-    { today: 'Campaign Hub', becomes: 'How & when · Where · Proof', note: 'Build becomes the journey in How & when, Optimize and Fix become asks in Where, Report becomes Proof.' },
-    { today: 'Audiences', becomes: 'Who', note: 'One live answer to "who should we market to", reused by every outcome.' },
-    { today: 'Creatives + Creative Studio', becomes: 'What', note: 'Message angles, assets and brand checks in one place, fed by won-deal calls.' },
-    { today: 'AEO', becomes: 'Seen', note: 'AI answers, search and review sites, with page fixes Mojo can draft.' },
-    { today: 'Strategy and Portfolio', becomes: 'Proof', note: 'Pipeline and revenue by outcome, plus what each loop learned.' },
-    { today: 'App feeds and Home feed', becomes: 'Today', note: 'One feed per person, showing only the seats they hold.' },
-    { today: 'Best Practices', becomes: 'Rules', note: 'Shared across the whole loop. They decide when Mojo acts and when it asks.' },
-    { today: 'Routines', becomes: 'Mojo\'s always-on skills', note: 'Same routines, listed under the question they help answer.' },
-    { today: 'Company', becomes: 'Context', note: 'What Mojo knows about you: ICP, products, competitors, voice.' },
-    { today: 'Flying fish + chat', becomes: 'Ask Mojo, everywhere', note: 'One companion and one conversation that knows which outcome and seat you\'re in.' }
-  ];
-
-  /* Templates for planning a new outcome. */
-  var plans = {
-    default: {
-      who: 'Mojo finds the accounts and buying groups that fit, starting with the ones showing intent now.',
-      say: 'Two or three message angles, drafted from won-deal calls and what these buyers read.',
-      engage: 'A 3–4 touch journey across ads, email and sales, timed to buying stage.',
-      invest: 'Start on the channels with the lowest cost per opportunity for similar accounts.',
-      seen: 'Check how AI answers and search describe you for this audience, and fix what\'s wrong.',
-      proof: 'Track pipeline from Salesforce against a holdout group so the lift is real.'
+  /* The real marketing work inside each initiative, by area.
+     status: live · draft · decision · planned · done */
+  var assets = {
+    healthcare: {
+      audiences: {
+        stats: [['212', 'target accounts'], ['38', 'surging now'], ['1,140', 'buying-group contacts']],
+        accounts: [['Northbeam Health', 1], ['Calder Health System', 1], ['Ridgeway Medical', 1], ['Summit Valley Care', 1], ['Bayside Physicians', 0], ['Clearwater Health', 1], ['Pinecrest Medical', 0], ['Harbor Point Health', 1], ['Meridian Care', 0], ['Oakline Health', 1], ['Westfield Clinics', 0], ['Lakeshore Health', 1]],
+        roles: [['CFO', 212, 'Economic buyer'], ['VP Revenue Cycle', 188, 'Champion'], ['CIO', 161, 'Technical'], ['Dir. Patient Access', 140, 'User'], ['Procurement', 96, 'Blocker']],
+        topics: ['Denials management', 'Revenue cycle automation', 'Patient engagement', 'Prior authorization', 'Competitor: Waverly', 'Competitor: Clinix']
+      },
+      content: {
+        message: { angle: 'The cost of denials', line: 'Every denied claim costs $118 to rework. See which accounts are about to feel it.', decision: 'd_angle' },
+        items: [
+          { kind: 'ad', img: 'assets/acme-creative-buyers.svg', name: 'Every buyer. One flow.', channel: 'LinkedIn', status: 'live', stat: 'Frequency 7.2 · fatigued' },
+          { kind: 'ad', img: 'assets/acme-creative-handoff.svg', name: 'Clean handoffs', channel: 'Demandbase', status: 'live', stat: 'CTR 0.41%' },
+          { kind: 'ad', img: 'assets/acme-creative-momentum.svg', name: 'Keep momentum', channel: 'LinkedIn', status: 'live', stat: 'CTR 0.38%' },
+          { kind: 'email', name: 'AE intro: the cost of denials', status: 'draft', stat: '3-email sequence' },
+          { kind: 'page', name: 'Healthcare landing page', status: 'live', stat: '4.1% conversion' },
+          { kind: 'event', name: 'Webinar: Denials in 2027', status: 'planned', stat: 'Jan 14 · 41 registered' },
+          { kind: 'doc', name: 'Sales one-pager + talk track', status: 'draft', stat: 'For 6 AEs' },
+          { kind: 'doc', name: 'Case study: Lakeshore Health', status: 'live', stat: 'Read by 22 accounts' }
+        ]
+      },
+      journey: {
+        programs: [
+          { name: 'Surging account play', type: 'Sales play', ch: ['linkedin.png', 'salesforce.png', 'gong.svg'], status: 'live', size: '38 accounts', metric: '14 meetings' },
+          { name: 'Denials nurture', type: 'Email nurture', ch: ['salesforce.png'], status: 'live', size: '1,140 contacts', metric: '38% open · 6% reply' },
+          { name: 'Webinar: Denials in 2027', type: 'Event', ch: ['linkedin.png'], status: 'building', size: 'Jan 14', metric: '41 registered' },
+          { name: 'Healthcare web experience', type: 'Website', ch: [], status: 'live', size: '212 accounts', metric: '4.1% convert' },
+          { name: 'Executive kit', type: 'Direct mail', ch: [], status: 'planned', size: '20 Tier 1', metric: 'Ships Jan 20' }
+        ],
+        stages: [['Aware', 212], ['Engaged', 118], ['Sales-ready', 61], ['Accepted', 55], ['Meeting', 52], ['Opportunity', 41]],
+        handoffs: [
+          { from: 'Mojo', to: 'SDR', what: 'Sales-ready account routed', sla: '4h', met: 92, note: '3 waited 6h+', warn: true },
+          { from: 'SDR', to: 'AE', what: 'Meeting booked and accepted', sla: '24h', met: 100, note: 'All 52 accepted' },
+          { from: 'AE', to: 'Mojo', what: 'Closed-lost back to nurture', sla: '7d', met: 100, note: '6 recycled' }
+        ],
+        rules: ['Sales-ready = fit + intent + 2 engaged people', 'Route by Salesforce territory', 'Skip open opps and customers', 'Max 3 touches a week per person']
+      },
+      media: {
+        budget: { spent: 86, total: 140 },
+        channels: [
+          { logo: 'linkedin.png', name: 'LinkedIn', spend: 52, cpo: '$2,950', trend: 'best', decision: 'd_shift' },
+          { logo: 'demandbase.png', name: 'Demandbase', spend: 24, cpo: '$3,400', trend: 'good' },
+          { logo: 'google-ads.svg', name: 'Google Ads', spend: 10, cpo: '$7,100', trend: 'worst' },
+          { logo: null, name: 'CTV', spend: 0, cpo: 'Test planned', trend: 'planned' }
+        ]
+      },
+      aeo: {
+        share: 22, target: 40,
+        questions: [
+          ['Best ABM platform for healthcare', { chatgpt: 'competitor', perplexity: 'mentioned', gemini: 'competitor' }],
+          ['How to reduce claim denials with marketing data', { chatgpt: 'mentioned', perplexity: 'cited', gemini: 'mentioned' }],
+          ['Acme vs Waverly for health systems', { chatgpt: 'competitor', perplexity: 'competitor', gemini: 'missing' }],
+          ['Revenue cycle intent data providers', { chatgpt: 'missing', perplexity: 'mentioned', gemini: 'missing' }]
+        ],
+        decision: 'd_answers'
+      },
+      results: {
+        funnel: [['Targeted', 212], ['Engaged', 118], ['Meetings', 52], ['Opportunities', 41]],
+        pipeline: '$2.6M', roi: '30×', roiNote: 'pipeline per $1 spent', lift: '+34%', liftNote: 'vs 10% holdout',
+        decision: 'd_budget'
+      }
     },
-    examples: [
-      { text: 'Add $3M in pipeline from manufacturing accounts in EMEA by end of Q2', short: 'EMEA manufacturing', metric: { label: 'Pipeline sourced', now: 0, target: 3, fmt: '$M' },
-        answers: { who: '164 manufacturing accounts in EMEA. 22 show intent now.', say: '3 angles drafted. "Downtime is a revenue problem" leads in won deals.', engage: '4-touch journey: ad → AE email → plant-tour event → SDR call.', invest: 'LinkedIn and Demandbase display first. $90k over the quarter.', seen: 'You appear in 8% of AI answers for "ABM for manufacturing". 3 pages to fix.', proof: 'Pipeline from Salesforce with a 10% holdout. Readout every Monday.' } },
-      { text: 'Fill 300 seats for our CFO roundtable series in February', short: 'CFO roundtables', metric: { label: 'Seats filled', now: 0, target: 300, fmt: 'n' },
-        answers: { who: '1,200 finance leaders at Tier 1 and 2 accounts. 140 engaged this quarter.', say: 'Invite copy and a one-page agenda. Angle: "What peers cut, and what they kept."', engage: 'AE invite → reminder → SMS day-of → follow-up with the recording.', invest: '$12k LinkedIn to finance titles at named accounts only.', seen: 'Event page structured so AI answers can find it. Nothing broken.', proof: 'Seats filled, then pipeline from attendees at 30 and 90 days.' } },
-      { text: 'Cut cost per opportunity 20% without losing pipeline this quarter', short: 'Efficiency', metric: { label: 'Cost per opportunity', now: 0, target: 20, fmt: '%' },
-        answers: { who: 'Drop 18% of targeted accounts that never convert. Keep the rest.', say: 'Retire 9 ads that are fatigued. Reuse the 4 best performers.', engage: 'Shorten journeys from 6 touches to 4 where the last 2 add nothing.', invest: 'Move $40k from the two most expensive channels to the two cheapest.', seen: 'Organic and AI answers bring in 12% of opportunities. Protect them.', proof: 'Cost per opportunity weekly, with pipeline held steady as the check.' } }
-    ]
-  };
-
-  /* The Blueprint: the company goal every outcome rolls up to, plus the
-     roadmap milestones. Today is Dec 9; the quarter runs to Mar 31. */
-  var goal = {
-    title: 'marketing-sourced pipeline in Q1',
-    period: 'FY27 Q1 · Jan 1 – Mar 31', now: 7.4, target: 12, pace: 98,
-    parts: [
-      { outcome: 'healthcare', now: 2.6, target: 4.2 },
-      { outcome: 'winback', now: 1.1, target: 2.4 },
-      { outcome: 'answers', now: 0.6, target: 1.0 },
-      { outcome: 'launch', now: 0.4, target: 1.0, note: 'expansion pipeline' },
-      { label: 'Always-on (inbound, events, partners)', now: 2.7, target: 3.4 }
-    ]
-  };
-  var roadmap = {
-    start: '2026-10-15', end: '2027-03-31', today: '2026-12-09',
-    months: [['Oct', '2026-10-15'], ['Nov', '2026-11-01'], ['Dec', '2026-12-01'], ['Jan', '2027-01-01'], ['Feb', '2027-02-01'], ['Mar', '2027-03-01']],
-    bars: {
-      healthcare: { from: '2026-11-18', to: '2027-03-31' },
-      winback:    { from: '2026-11-30', to: '2027-02-15' },
-      answers:    { from: '2026-10-28', to: '2027-03-31' },
-      launch:     { from: '2026-11-10', to: '2027-01-30' }
+    winback: {
+      audiences: { stats: [['40', 'stalled opportunities'], ['9', 'new executives'], ['3', 'woke up this week']],
+        accounts: [['Northbeam Health', 1], ['Calder Systems', 1], ['Ridgeway Partners', 1], ['Granite Logistics', 0], ['Vantage Retail', 0], ['Orchard Foods', 0]],
+        roles: [['New VP Finance', 4, 'Re-entry point'], ['New CIO', 3, 'Re-entry point'], ['Original champion', 31, 'Still there']], topics: ['Renewal', 'Budget planning 2027'] },
+      content: { message: { angle: 'What changed since you last looked', line: 'A one-page recap per account, tuned to what they evaluated.' },
+        items: [{ kind: 'doc', name: '40 personal recaps', status: 'done', stat: 'Sent Dec 4' }, { kind: 'event', name: 'Executive dinners', status: 'planned', stat: 'Dec 16 · 10 accounts' }, { kind: 'email', name: 'AE follow-up', status: 'live', stat: '38% reply rate' }] },
+      journey: { programs: [{ name: 'Personal recap', type: 'Sales play', ch: ['salesforce.png'], status: 'live', size: '40 opps', metric: '38% reply' }, { name: 'Executive dinners', type: 'Event', ch: [], status: 'building', size: '10 accounts', metric: 'Dec 16' }, { name: 'Buying-group retargeting', type: 'Paid', ch: ['linkedin.png', 'demandbase.png'], status: 'live', size: '31 accounts', metric: '$22k' }],
+        stages: [['Stalled', 40], ['Engaged', 26], ['Re-engaged', 17], ['Meeting', 12], ['Back in pipeline', 9]],
+        handoffs: [{ from: 'Mojo', to: 'AE', what: 'Wake-up alert in Slack', sla: '1h', met: 100, note: '17 sent' }, { from: 'AE', to: 'Mojo', what: 'No reply after 2 weeks', sla: '14d', met: 100, note: '5 back to nurture' }],
+        rules: ['Only the account\'s own AE reaches out', 'No touches during active negotiations'] },
+      media: { budget: { spent: 10.5, total: 22 }, channels: [{ logo: 'linkedin.png', name: 'LinkedIn', spend: 6, cpo: '$1,900', trend: 'best' }, { logo: 'demandbase.png', name: 'Demandbase', spend: 4.5, cpo: '$2,300', trend: 'good' }] },
+      results: { funnel: [['Stalled', 40], ['Engaged', 26], ['Re-engaged', 17], ['Back in pipeline', 9]], pipeline: '$1.1M', roi: '105×', roiNote: 'pipeline per $1 spent', lift: '82%', liftNote: 'of pace' }
     },
-    milestones: [
-      { outcome: 'healthcare', date: '2026-12-01', label: 'Journey live, 38 accounts', station: 'engage', done: true },
-      { outcome: 'healthcare', date: '2026-12-11', label: 'New ads launch', station: 'say' },
-      { outcome: 'healthcare', date: '2027-01-14', label: 'Healthcare webinar', station: 'engage' },
-      { outcome: 'healthcare', date: '2027-02-15', label: 'Mid-quarter budget review', station: 'proof' },
-      { outcome: 'winback', date: '2026-12-04', label: 'Recaps sent to 40 accounts', station: 'say', done: true },
-      { outcome: 'winback', date: '2026-12-16', label: 'Executive dinners', station: 'engage' },
-      { outcome: 'winback', date: '2027-01-20', label: 'Renewal checkpoint', station: 'proof' },
-      { outcome: 'answers', date: '2026-11-20', label: 'Healthcare FAQ live', station: 'seen', done: true },
-      { outcome: 'answers', date: '2026-12-18', label: 'Perplexity test readout', station: 'invest' },
-      { outcome: 'answers', date: '2027-02-01', label: 'Comparison pages live', station: 'say' },
-      { outcome: 'launch', date: '2026-11-17', label: 'Launch day', station: 'engage', done: true },
-      { outcome: 'launch', date: '2026-12-10', label: 'Email 2 of 3', station: 'engage' },
-      { outcome: 'launch', date: '2027-01-30', label: '60-day adoption check', station: 'proof' }
-    ]
+    answers: {
+      audiences: { stats: [['60', 'buyer questions'], ['4', 'AI engines'], ['3', 'buyer roles']], accounts: [], roles: [['CFO questions', 22, ''], ['CMO questions', 19, ''], ['Rev cycle questions', 19, '']], topics: ['ABM for healthcare', 'Intent data', 'Claim denials'] },
+      content: { message: { angle: 'Plain answers, with sources', line: 'Every product page gets an FAQ that answer engines can quote.' },
+        items: [{ kind: 'page', name: 'Pricing page', status: 'decision', stat: 'Cited with old prices' }, { kind: 'page', name: 'HIPAA scope', status: 'decision', stat: 'Facts out of date' }, { kind: 'page', name: 'Healthcare FAQ', status: 'live', stat: 'Cited 3× more' }, { kind: 'page', name: 'Comparison page', status: 'planned', stat: 'Feb 1' }] },
+      journey: [],
+      media: { budget: { spent: 3.2, total: 5 }, channels: [{ logo: null, name: 'Perplexity sponsored', spend: 3.2, cpo: '1.9% CTR', trend: 'good' }] },
+      aeo: { share: 22, target: 40, questions: [['Best ABM platform for healthcare', { chatgpt: 'competitor', perplexity: 'mentioned', gemini: 'competitor' }], ['What is intent data', { chatgpt: 'cited', perplexity: 'cited', gemini: 'mentioned' }], ['ABM platform pricing', { chatgpt: 'mentioned', perplexity: 'mentioned', gemini: 'missing' }]] },
+      results: { funnel: [['AI-referred visits', 1840], ['Demo requests', 31], ['Opportunities', 4]], pipeline: '$0.6M', roi: '3.1×', roiNote: 'AI-referred visits', lift: '2×', liftNote: 'demo rate vs site' }
+    },
+    launch: {
+      audiences: { stats: [['1,860', 'customer accounts'], ['420', 'admins first'], ['11%', 'using it']], accounts: [], roles: [['Admins', 420, 'Turn it on'], ['Users', 6200, 'Use it daily']], topics: ['Insights', 'Account scoring'] },
+      content: { message: { angle: 'See which accounts are about to buy', line: 'Beta customers said it in those words.' },
+        items: [{ kind: 'video', name: 'Launch video', status: 'live', stat: '2,140 views' }, { kind: 'page', name: 'Help page', status: 'live', stat: 'Indexed' }, { kind: 'email', name: 'Launch emails 1–3', status: 'live', stat: 'Email 2 Thursday' }, { kind: 'doc', name: 'In-app tour', status: 'live', stat: '64% of activations' }] },
+      journey: { programs: [{ name: 'In-app tour', type: 'Product', ch: [], status: 'live', size: '1,210 saw it', metric: '64% of activations' }, { name: 'Launch emails', type: 'Email', ch: ['salesforce.png'], status: 'live', size: '3 sends', metric: 'Email 2 Thursday' }, { name: 'CSM nudge', type: 'CS play', ch: ['salesforce.png', 'slack.svg'], status: 'live', size: '140 accounts', metric: '48h follow-up' }],
+        stages: [['Customers', 1860], ['Saw it', 1210], ['Tried it', 412], ['Using it', 205]],
+        handoffs: [{ from: 'Mojo', to: 'CSM', what: 'Opened but didn\'t turn it on', sla: '48h', met: 88, note: '17 late', warn: true }],
+        rules: ['Admins first, then users', 'No sales touches on this launch'] },
+      media: null,
+      results: { funnel: [['Customers', 1860], ['Saw it', 1210], ['Tried it', 412], ['Using it', 205]], pipeline: '$0.4M', roi: '11%', roiNote: 'adoption at 3 weeks', lift: 'On pace', liftNote: 'for 25%' }
+    }
   };
 
-  root.MojoVisionData = {
-    stations: stations, seats: seats, seatOrder: seatOrder, orgs: orgs,
-    outcomes: outcomes, asks: asks, receipts: receipts, rules: rules,
-    fromToday: fromToday, plans: plans, goal: goal, roadmap: roadmap
-  };
+  root.MojoVisionData = { workstreams: workstreams, seats: seats, seatOrder: seatOrder, orgs: orgs,
+    initiatives: initiatives, goal: goal, decisions: decisions, receipts: receipts, timeline: timeline, assets: assets };
 })(window);
