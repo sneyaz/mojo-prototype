@@ -55,7 +55,7 @@
   function barStatus(b) { if (b[6]) { var d = decision(b[6]); if (!S.resolved[b[6]] || childOpen(b[6])) return 'decision'; return (d && d.bar) || 'active'; } return b[4]; }
   function barDecision(b) { if (!b[6]) return null; return S.resolved[b[6]] ? childOpen(b[6]) : decision(b[6]); }
   function unitFmt(m, v) { return m.unit === '$M' ? '$' + v + 'M' : m.unit === '%' ? v + '%' : v + ' ' + m.unit; }
-  function metricText(m) { return unitFmt(m, m.now) + ' of ' + unitFmt(m, m.target); }
+  function metricText(m) { return (m.unit === '$M' || m.unit === '%') ? unitFmt(m, m.now) + ' of ' + unitFmt(m, m.target) : m.now + ' of ' + m.target + ' ' + m.unit; }
   function pct(m) { return m.target ? Math.min(100, Math.round(m.now / m.target * 100)) : 0; }
   function paceCls(p) { return p == null ? 'new' : p >= 100 ? 'ahead' : p < 90 ? 'behind' : 'even'; }
   function paceText(p) { return p == null ? 'Just started' : p + '% of pace'; }
@@ -229,51 +229,63 @@
     var inWin = function (a, b) { return day(b) >= T0 && day(a) <= T1; };
     var list = only ? [initiative(only)] : initiatives();
     if (S.mine && !only) list = list.filter(function (i) { return onInitiative(i); });
+    var people_ = S.view === 'person' && !only;
     var h = '<div class="v-gantt-head"><h3>' + (only ? 'Plan' : 'Initiatives') + '</h3><div class="v-bp-controls">';
     if (!only) h += '<div class="aud-pill-group" role="group" aria-label="Group by">' + [['initiative', 'Initiatives'], ['person', 'People']].map(function (k) { return '<label class="' + (S.view === k[0] ? 'is-on' : '') + '" data-v-view="' + k[0] + '">' + k[1] + '</label>'; }).join('') + '</div><div class="aud-pill-group" role="group" aria-label="Filter">' + [['0', 'Everyone'], ['1', 'Mine']].map(function (k) { return '<label class="' + (String(+S.mine) === k[0] ? 'is-on' : '') + '" data-v-mine="' + k[0] + '">' + k[1] + '</label>'; }).join('') + '</div>';
     h += '<div class="aud-pill-group" role="group" aria-label="Zoom">' + [['6w', 'Next 6 weeks'], ['q', 'Quarter']].map(function (k) { return '<label class="' + (S.zoom === k[0] ? 'is-on' : '') + '" data-v-zoom="' + k[0] + '">' + k[1] + '</label>'; }).join('') + '</div></div></div>';
-    var ticks = [];
+    var ticks = [], tx = x(D.timeline.today);
     if (S.zoom === 'q') ticks = [['Nov', '2026-11-01'], ['Dec', '2026-12-01'], ['Jan', '2027-01-01'], ['Feb', '2027-02-01'], ['Mar', '2027-03-01']];
     else { var t = T0 + ((8 - new Date(T0).getUTCDay()) % 7) * 864e5; for (; t < T1; t += 7 * 864e5) ticks.push([new Date(t + 12 * 36e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), new Date(t).toISOString().slice(0, 10)]); }
-    h += '<div class="vg"><div class="vg-row vg-head"><div class="vg-label"></div><div class="vg-track"><div class="vg-months">' + ticks.map(function (k) { return '<span style="left:' + x(k[1]) + '%">' + k[0] + '</span>'; }).join('') + '<span class="vg-today-l" style="left:' + x(D.timeline.today) + '%">Today</span></div></div></div><div class="vg-body"><span class="vg-today" style="--t:' + (x(D.timeline.today) / 100) + '"></span>';
+    h += '<div class="vg"><div class="vg-row vg-head"><div class="vg-label">' + (people_ ? 'Person' : 'Initiative') + '</div><div class="vg-status">Status</div><div class="vg-track"><div class="vg-months">' + ticks.map(function (k) { var kx = x(k[1]); return '<span style="left:' + kx + '%"' + (Math.abs(kx - tx) < 5 ? ' class="near"' : '') + '>' + k[0] + '</span>'; }).join('') + '<span class="vg-today-l" style="left:' + tx + '%">Today</span></div></div></div><div class="vg-body"><span class="vg-today" style="--t:' + (tx / 100) + '"></span>';
     var barHtml = function (i, b, n, top) {
       if (!inWin(b[2], b[3])) return '';
-      var st = barStatus(b), who = holderFor(b[5], i.id), left = x(b[2]), w = Math.max(1.6, x(b[3]) - left), short = w < 18;
-      return '<button type="button" class="vg-bar s-' + st + (short ? ' short' : '') + (day(b[2]) < T0 ? ' clip-l' : '') + (day(b[3]) > T1 ? ' clip-r' : '') + '" style="left:' + left + '%;width:' + w + '%' + (top != null ? ';top:' + top + 'px;margin-top:0' : '') + '" data-v-bar="' + i.id + ':' + n + '" title="' + esc(ws(b[0]).label + ' · ' + b[1]) + '">' + av(who, 'xs') + '<span class="lbl">' + esc(b[1]) + '</span></button>';
+      var st = barStatus(b), who = holderFor(b[5], i.id), left = x(b[2]), w = Math.max(1.6, x(b[3]) - left), short = w < 16;
+      return '<button type="button" class="vg-bar s-' + st + (short ? ' short' : '') + (left + w > 78 && short ? ' flip' : '') + (day(b[2]) < T0 ? ' clip-l' : '') + (day(b[3]) > T1 ? ' clip-r' : '') + '" style="left:' + left + '%;width:' + w + '%' + (top != null ? ';top:' + top + 'px;margin-top:0' : '') + '" data-v-bar="' + i.id + ':' + n + '" title="' + esc(ws(b[0]).label + ' · ' + b[1] + ' · ' + fmtDate(b[2]) + ' – ' + fmtDate(b[3])) + '">' + av(who, 'xs') + '<span class="lbl">' + esc(b[1]) + '</span></button>';
     };
-    if (S.view === 'person' && !only) {
+    var barWord = function (i, b, n) {
+      var st = barStatus(b);
+      if (st === 'decision') { var d = barDecision(b), p = routeTo(d.seat, i.id); return '<button type="button" class="vg-st s-decision" data-v-bar="' + i.id + ':' + n + '">' + (p.id === me().id ? 'You decide' : esc(first(p.name)) + ' to decide') + '</button>'; }
+      return '<span class="vg-st s-' + st + '">' + { done: 'Done', active: 'Running', planned: 'Planned' }[st] + '</span>';
+    };
+    if (people_) {
       var groups = org().pods ? org().pods.map(function (p) { return [p.name + ' pod', people().filter(function (x2) { return x2.pod === p.name; })]; }).concat([['Leadership', people().filter(function (x2) { return !x2.pod; })]]) : [[null, people()]];
       groups.forEach(function (g) {
         if (!g[1].length) return;
-        if (g[0]) h += '<div class="vg-row vg-pod"><div class="vg-label">' + esc(g[0]) + '</div><div class="vg-track"></div></div>';
+        if (g[0]) h += '<div class="vg-row vg-pod"><div class="vg-label">' + esc(g[0]) + '</div><div class="vg-status"></div><div class="vg-track"></div></div>';
         g[1].forEach(function (p) {
           var list2 = []; initiatives().forEach(function (i) { i.bars.forEach(function (b, n) { if (routeTo(b[5], i.id).id === p.id && barStatus(b) !== 'done' && inWin(b[2], b[3])) list2.push([i, b, n]); }); });
           var lanes = [];
           list2.sort(function (a, b) { return day(a[1][2]) - day(b[1][2]); }).forEach(function (t2) { var s = day(t2[1][2]), e = Math.max(day(t2[1][3]), s + (T1 - T0) * 0.3), ok = false; for (var k = 0; k < lanes.length; k++) if (lanes[k].end < s) { lanes[k].items.push(t2); lanes[k].end = e; ok = true; break; } if (!ok) lanes.push({ end: e, items: [t2] }); });
           var dn = openDecisions(function (d) { return routeTo(d.seat, d.initiative).id === p.id; }).length;
-          h += '<div class="vg-row vg-person' + (p.id === me().id ? ' me' : '') + '"><div class="vg-label">' + av(p, 'xs') + '<span><b>' + esc(p.name) + '</b><small>' + esc(p.seats.map(function (s) { return D.seats[s].name; }).join(' · ')) + '</small></span>' + (dn ? '<span class="vg-wait" title="' + dn + ' decisions">' + dn + '</span>' : '') + '</div><div class="vg-track" style="height:' + (Math.max(1, lanes.length) * 32 + 14) + 'px">';
+          h += '<div class="vg-row vg-person' + (p.id === me().id ? ' me' : '') + '"><div class="vg-label">' + av(p, 'xs') + '<span class="vg-name"><b>' + esc(p.name) + '</b><small>' + esc(p.seats.map(function (s) { return D.seats[s].name; }).join(' · ')) + '</small></span></div><div class="vg-status">' + (dn ? '<span class="vg-st s-decision">' + dn + (dn === 1 ? ' decision' : ' decisions') + '</span>' : '<span class="vg-st s-active">Clear</span>') + '<small>' + list2.length + ' in progress</small></div><div class="vg-track" style="height:' + (Math.max(1, lanes.length) * 32 + 14) + 'px">';
           lanes.forEach(function (l, k) { l.items.forEach(function (t2) { h += barHtml(t2[0], t2[1], t2[2], 9 + k * 32); }); });
           h += '</div></div>';
         });
       });
     } else {
       list.forEach(function (i) {
-        var open = only ? true : !!S.open[i.id], m = i.metric;
+        var open = only ? true : !!S.open[i.id], m = i.metric, owner = routeTo(i.owner, i.id);
         var waiting = []; openDecisions(function (d) { return d.initiative === i.id; }).forEach(function (d) { var p = routeTo(d.seat, d.initiative); if (waiting.indexOf(p) < 0) waiting.push(p); });
-        h += '<div class="vg-row vg-group' + (open ? ' open' : '') + '"><div class="vg-label">' + (only ? '' : '<button type="button" class="vg-toggle" data-v-open="' + i.id + '" aria-expanded="' + open + '" aria-label="Show workstreams">' + I.chev + '</button>') + '<span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a>' + (waiting.length ? '<button type="button" class="vg-waiting" data-v-waiting="' + i.id + '" title="Waiting on ' + esc(waiting.map(function (p) { return first(p.name); }).join(', ')) + '">' + waiting.slice(0, 3).map(function (p) { return av(p, 'xs'); }).join('') + (waiting.length > 3 ? '<span>+' + (waiting.length - 3) + '</span>' : '') + '</button>' : '') + '<span class="vg-pace ' + paceCls(m.pace) + '">' + (m.pace == null ? 'New' : m.pace + '%') + '</span></div>';
+        var wtxt = !waiting.length ? '' : waiting.length === 1 ? (waiting[0].id === me().id ? 'Waiting on you' : 'Waiting on ' + first(waiting[0].name)) : 'Waiting on ' + waiting.length + ' people';
+        h += '<div class="vg-row vg-group' + (open ? ' open' : '') + '"><div class="vg-label">' + (only ? '' : '<button type="button" class="vg-toggle" data-v-open="' + i.id + '" aria-expanded="' + open + '" aria-label="Show workstreams">' + I.chev + '</button>') + '<span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><span class="vg-name"><a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a><small>' + esc(metricText(m)) + ' · ' + esc(first(owner.name)) + '</small></span></div>';
+        h += '<div class="vg-status"><span class="vg-pace ' + paceCls(m.pace) + '">' + paceWord(m.pace) + (m.pace == null ? '' : ' · ' + m.pace + '%') + '</span>' + (wtxt ? '<button type="button" class="vg-waiting" data-v-waiting="' + i.id + '">' + esc(wtxt) + '</button>' : '<small>No blockers</small>') + '</div>';
         h += '<div class="vg-track">' + (inWin(i.from, i.to) ? '<span class="vg-span ' + paceCls(m.pace) + '" style="left:' + x(i.from) + '%;width:' + (x(i.to) - x(i.from)) + '%"><i style="width:' + pct(m) + '%"></i></span>' : '');
-        (i.milestones || []).forEach(function (ms) { if (day(ms[0]) < T0 || day(ms[0]) > T1) return; h += '<span class="vg-ms' + (day(ms[0]) < TODAY ? ' past' : '') + '" style="left:' + x(ms[0]) + '%"><b></b><em>' + esc(ms[1]) + '</em></span>'; });
+        (i.milestones || []).forEach(function (ms) { var mx = x(ms[0]); if (day(ms[0]) < T0 || day(ms[0]) > T1) return; h += '<span class="vg-ms' + (day(ms[0]) < TODAY ? ' past' : '') + (mx > 82 ? ' r' : '') + '" style="left:' + mx + '%"><b></b><em>' + esc(ms[1]) + ' · ' + fmtDate(ms[0]) + '</em></span>'; });
         h += '</div></div>';
         if (open) D.workstreams.forEach(function (w) {
-          var mineBars = i.bars.filter(function (x2) { return x2[0] === w.id; });
-          mineBars.forEach(function (b, k) { h += '<div class="vg-row vg-ws' + (k ? ' cont' : '') + '"><div class="vg-label">' + (k ? '' : esc(w.label)) + '</div><div class="vg-track">' + barHtml(i, b, i.bars.indexOf(b)) + '</div></div>'; });
+          i.bars.forEach(function (b, k) {
+            if (b[0] !== w.id) return;
+            var firstOfWs = i.bars.filter(function (x2) { return x2[0] === w.id; })[0] === b;
+            h += '<div class="vg-row vg-ws' + (firstOfWs ? '' : ' cont') + '"><div class="vg-label">' + (firstOfWs ? esc(w.label) : '') + '</div><div class="vg-status">' + barWord(i, b, k) + '</div><div class="vg-track">' + barHtml(i, b, k) + '</div></div>';
+          });
         });
       });
     }
     h += '</div></div>';
-    if (!only) h += '<p class="v-gantt-foot">' + (S.view === 'person' ? 'Each person’s work in this window. Orange is waiting on a decision.' : 'Open a row to see its workstreams. Orange is waiting on a decision.') + '</p>';
+    if (!only) h += '<p class="v-gantt-foot">' + (people_ ? 'Each person’s work in this window.' : 'Bars show time. The fill shows progress to the target. Open a row for its workstreams.') + '</p>';
     return h;
   }
+  function paceWord(p) { return p == null ? 'New' : p >= 100 ? 'Ahead' : p < 90 ? 'Behind' : 'On pace'; }
   function wireGantt(root) {
     $$('[data-v-view]', root).forEach(function (b) { b.addEventListener('click', function () { S.view = b.getAttribute('data-v-view'); save(); render(); }); });
     $$('[data-v-mine]', root).forEach(function (b) { b.addEventListener('click', function () { S.mine = b.getAttribute('data-v-mine') === '1'; save(); render(); }); });
@@ -291,10 +303,10 @@
   /* ---------- Initiative workspace: canvas ---------- */
   var NODES = [
     { id: 'audiences', key: 'audiences', label: 'Audience', sub: 'Accounts, buying groups, intent', icon: 'audiences' },
-    { id: 'content', key: 'content', label: 'Message & creative', sub: 'What we say, and every asset', icon: 'content' },
-    { id: 'campaigns', key: 'journey', label: 'Programs & touchpoints', sub: 'Nurture, events, plays, handoffs', icon: 'campaigns' },
-    { id: 'paid', key: 'media', label: 'Channels', sub: 'Paid media and budget', icon: 'paid' },
-    { id: 'aeo', key: 'aeo', label: 'Search & AI answers', sub: 'How buyers find you', icon: 'aeo' },
+    { id: 'content', key: 'content', label: 'Message', sub: 'What we say, and every asset', icon: 'content' },
+    { id: 'campaigns', key: 'journey', label: 'Programs', sub: 'Nurture, events, plays, handoffs', icon: 'campaigns' },
+    { id: 'paid', key: 'media', label: 'Channels', sub: 'Paid media and budget', icon: 'paid', compact: true },
+    { id: 'aeo', key: 'aeo', label: 'AI answers', sub: 'Search and AI answer engines', icon: 'aeo', compact: true },
     { id: 'pipeline', key: 'results', label: 'Pipeline', sub: 'Engagement to revenue', icon: 'pipeline' }
   ];
   function nodeStatus(i, id) {
@@ -306,46 +318,56 @@
     if (st.indexOf('planned') > -1) return 'planned';
     return 'done';
   }
-  var STATUS_L = { decision: 'Needs a decision', active: 'Mojo is running it', planned: 'Planned', done: 'Done', idle: 'Not used yet', building: 'Mojo is building…' };
+  var STATUS_L = { decision: 'Decision', active: 'Running', planned: 'Planned', done: 'Done', idle: 'Not used', building: 'Building…' };
   function logos(list) { return (list || []).map(function (f) { return f ? '<img src="assets/' + f + '" alt="">' : ''; }).join(''); }
   function nodeHtml(i, n, A, building) {
     var data = A[n.key], status = building || nodeStatus(i, n.id);
     var bars = i.bars.filter(function (b) { return b[0] === n.id; });
     var who = bars.length ? holderFor(bars[0][5], i.id) : null;
     var ds = building ? [] : openDecisions(function (d) { return d.initiative === i.id && d.ws === n.id; });
-    var h = '<article class="v-node s-' + status + '" data-v-node="' + n.id + '" tabindex="0" aria-label="' + esc(n.label) + '">';
+    var empty = !data || (data.programs && !data.programs.length) || (Array.isArray(data) && !data.length);
+    var h = '<article class="v-node s-' + (status === 'building' || status === 'waiting' ? status : empty ? 'idle' : status) + (n.compact ? ' compact' : '') + '" data-v-node="' + n.id + '" tabindex="0" aria-label="' + esc(n.label) + '">';
     if (ds.length) { var dp = routeTo(ds[0].seat, i.id); h += '<button type="button" class="v-pin" data-v-pin="' + ds[0].id + '">' + av(dp, 'xs') + esc(dp.id === me().id ? 'You decide' : first(dp.name) + ' to decide') + '</button>'; }
     h += '<div class="v-node-top"><span class="v-node-ic">' + I[n.icon] + '</span><span class="v-node-k">' + esc(n.label) + '</span></div>';
-    if (status === 'waiting') return h + '<p class="v-node-empty">' + esc(n.sub) + '</p></article>';
-    if (status === 'building') return h + '<div class="v-node-skel"><i></i><i></i><i></i></div><p class="v-node-st"><span class="dot"></span>Mojo is building…</p></article>';
-    if (!data || (data.programs && !data.programs.length) || (Array.isArray(data) && !data.length)) return h + '<p class="v-node-empty">Not used yet</p><button type="button" class="v-node-ask" data-v-askchat="Should ' + esc(i.name) + ' use ' + esc(n.label.toLowerCase()) + '?">Ask Mojo</button></article>';
-    h += '<div class="v-node-body">' + nodeSummary(n.id, data, i) + '</div>';
-    h += '<div class="v-node-foot">' + (bars.length ? av(who, 'xs') + '<span>' + esc(who ? first(who.name) : 'Mojo') + '</span>' : '') + '<span class="v-node-st"><span class="dot"></span>' + STATUS_L[status] + '</span></div></article>';
+    if (status === 'waiting') return h + '<p class="v-node-sub">' + esc(n.sub) + '</p></article>';
+    if (status === 'building') return h + '<div class="v-node-skel"><i></i><i></i><i></i></div><div class="v-node-foot"><span class="v-st s-building">Building…</span></div></article>';
+    if (empty) return h + '<p class="v-node-sub">Not part of this initiative.</p><button type="button" class="v-node-ask" data-v-askchat="Should ' + esc(i.name) + ' use ' + esc(n.label.toLowerCase()) + '?">Ask Mojo if it should be →</button></article>';
+    var p = nodeParts(n.id, data, i);
+    h += '<div class="v-node-hero' + (p.quote ? ' quote' : '') + '"><b>' + p.hero + '</b>' + (p.unit ? '<span>' + esc(p.unit) + '</span>' : '') + '</div>' + (p.sub ? '<p class="v-node-sub">' + p.sub + '</p>' : '') + '<div class="v-node-vis">' + p.vis + '</div>';
+    h += '<div class="v-node-foot">' + (bars.length ? av(who, 'xs') + '<span class="v-who">' + esc(who ? first(who.name) : 'Mojo') + '</span>' : '') + '<span class="v-st s-' + status + '">' + STATUS_L[status] + '</span></div></article>';
     return h;
   }
-  function nodeSummary(id, d, i) {
+  function miniRows(rows, max, color) {
+    return '<div class="v-mini">' + rows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + Number(r[1]).toLocaleString() + '</b><i><em style="width:' + Math.max(4, r[1] / max * 100) + '%' + (color ? ';background:' + color : '') + '"></em></i></div>'; }).join('') + '</div>';
+  }
+  var KIND_IC = { email: '✉', page: '▭', event: '◷', doc: '▤', video: '▶', ad: '◆' };
+  function nodeParts(id, d, i) {
     if (id === 'audiences') {
-      var acc = (d.accounts || []).slice(0, 6), total = parseInt(String(d.stats[0][0]).replace(/,/g, ''), 10);
-      return '<b class="v-node-h">' + esc(d.stats[0][0]) + ' <small>' + esc(d.stats[0][1]) + '</small></b><p class="v-node-p"><span class="surge">●</span> ' + esc(d.stats[1][0] + ' ' + d.stats[1][1]) + '</p>' + (acc.length ? '<div class="v-node-logos">' + acc.map(function (a) { return window.MojoAcctLogo ? window.MojoAcctLogo(a[0]) : ''; }).join('') + (total > acc.length ? '<span>+' + (total - acc.length).toLocaleString() + '</span>' : '') + '</div>' : '<div class="v-tags">' + d.topics.slice(0, 2).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>');
+      var acc = (d.accounts || []).slice(0, 5), total = parseInt(String(d.stats[0][0]).replace(/,/g, ''), 10);
+      var vis = acc.length ? '<div class="v-node-logos">' + acc.map(function (a) { return window.MojoAcctLogo ? window.MojoAcctLogo(a[0]) : ''; }).join('') + (total > acc.length ? '<span>+' + (total - acc.length).toLocaleString() + '</span>' : '') + '</div>' : '';
+      vis += miniRows(d.roles.slice(0, 3).map(function (r) { return [r[0], r[1]]; }), Math.max.apply(null, d.roles.map(function (r) { return r[1]; })));
+      return { hero: esc(d.stats[0][0]), unit: d.stats[0][1], sub: '<span class="surge">●</span> ' + esc(d.stats[1][0] + ' ' + d.stats[1][1]), vis: vis };
     }
     if (id === 'content') {
       var ads = d.items.filter(function (x) { return x.kind === 'ad'; }).slice(0, 3);
-      return '<b class="v-node-h v-quote">“' + esc(d.message.angle) + '”</b>' + (ads.length ? '<div class="v-node-thumbs">' + ads.map(function (a) { return '<img src="' + a.img + '" alt="">'; }).join('') + '</div>' : '') + '<p class="v-node-p">' + d.items.length + ' assets · ' + d.items.filter(function (x) { return x.status === 'live'; }).length + ' live</p>';
+      var vis2 = ads.length ? '<div class="v-node-thumbs">' + ads.map(function (a) { return '<img src="' + a.img + '" alt="">'; }).join('') + '</div>' : '';
+      vis2 += '<ul class="v-node-list">' + d.items.filter(function (x) { return x.kind !== 'ad'; }).slice(0, 3).map(function (x) { return '<li><span class="k">' + (KIND_IC[x.kind] || '▤') + '</span><span>' + esc(x.name) + '</span><i class="d-' + x.status + '"></i></li>'; }).join('') + '</ul>';
+      return { hero: '“' + esc(d.message.angle) + '”', quote: true, sub: d.items.length + ' assets · ' + d.items.filter(function (x) { return x.status === 'live'; }).length + ' live', vis: vis2 };
     }
     if (id === 'campaigns') {
       var hot = d.stages.filter(function (s) { return /ready|re-engaged|using/i.test(s[0]); })[0] || d.stages[1];
-      return '<b class="v-node-h">' + d.programs.length + ' <small>programs</small></b><div class="v-node-progs">' + d.programs.slice().sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0); }).slice(0, 5).map(function (p) { return '<span class="s-' + p.status + (p.isNew ? ' v-new' : '') + '">' + esc(p.name) + '</span>'; }).join('') + '</div><p class="v-node-p">' + esc(hot[1].toLocaleString() + ' ' + hot[0].toLowerCase()) + (d.handoffs.some(function (x) { return x.warn; }) ? ' · <span class="down">SLA missed</span>' : '') + '</p>';
+      var progs = d.programs.slice().sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0); });
+      var vis3 = '<ul class="v-node-list">' + progs.slice(0, 4).map(function (p) { return '<li class="' + (p.isNew ? 'v-new' : '') + '" title="' + esc(p.type) + '"><i class="d-' + p.status + '"></i><span>' + esc(p.name) + '</span></li>'; }).join('') + (progs.length > 4 ? '<li class="more">+' + (progs.length - 4) + ' more</li>' : '') + '</ul>';
+      var sla = d.handoffs.filter(function (x) { return x.warn; })[0];
+      return { hero: String(d.programs.length), unit: 'programs', sub: esc(hot[1].toLocaleString() + ' ' + hot[0].toLowerCase()) + (sla ? ' · <span class="down">SLA missed</span>' : ''), vis: vis3 };
     }
     if (id === 'paid') {
       var best = d.channels.filter(function (c) { return c.trend === 'best'; })[0];
-      return '<b class="v-node-h">$' + d.budget.spent + 'k <small>of $' + d.budget.total + 'k</small></b><div class="v-goalbar sm"><i style="width:' + (d.budget.spent / d.budget.total * 100) + '%"></i></div><div class="v-node-logos ch">' + logos(d.channels.map(function (c) { return c.logo; })) + '</div>' + (best ? '<p class="v-node-p">' + esc(best.name) + ' leads · ' + esc(best.cpo) + ' per opp</p>' : '');
+      return { hero: '$' + d.budget.spent + 'k', unit: 'of $' + d.budget.total + 'k', sub: best ? esc(best.name) + ' leads · ' + esc(best.cpo) + '/opp' : '', vis: '<div class="v-goalbar sm"><i style="width:' + (d.budget.spent / d.budget.total * 100) + '%"></i></div><div class="v-node-logos ch">' + logos(d.channels.map(function (c) { return c.logo; })) + '</div>' };
     }
-    if (id === 'aeo') return '<b class="v-node-h">' + d.share + '% <small>of AI answers</small></b><div class="v-goalbar sm"><i style="width:' + (d.share / d.target * 100) + '%"></i></div><div class="v-node-logos ch"><img src="assets/aeo-chatgpt.svg" alt=""><img src="assets/aeo-perplexity.ico" alt=""><img src="assets/aeo-gemini.png" alt=""></div>';
-    if (id === 'pipeline') {
-      var max = d.funnel[0][1];
-      return '<b class="v-node-h">' + esc(d.pipeline) + '</b><p class="v-node-p">' + esc(metricText(i.metric)) + '</p><div class="v-node-funnel">' + d.funnel.map(function (f) { return '<i style="width:' + Math.max(6, f[1] / max * 100) + '%" title="' + esc(f[0] + ': ' + f[1]) + '"></i>'; }).join('') + '</div><p class="v-node-p">' + esc(d.roi + ' ' + d.roiNote) + '</p>';
-    }
-    return '';
+    if (id === 'aeo') return { hero: d.share + '%', unit: 'of AI answers', sub: 'Target ' + d.target + '%', vis: '<div class="v-goalbar sm"><i style="width:' + (d.share / d.target * 100) + '%"></i></div><div class="v-node-logos ch"><img src="assets/aeo-chatgpt.svg" alt=""><img src="assets/aeo-perplexity.ico" alt=""><img src="assets/aeo-gemini.png" alt=""></div>' };
+    if (id === 'pipeline') return { hero: esc(d.pipeline), unit: 'pipeline', sub: esc(d.roi + ' ' + d.roiNote), vis: miniRows(d.funnel, d.funnel[0][1], hue(i.id)) };
+    return { hero: '', vis: '' };
   }
   function renderWorkspace(id, tab) {
     var i = initiative(id), A = assetsFor(id);

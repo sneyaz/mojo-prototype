@@ -81,7 +81,7 @@
       learned: ['Pricing-page visits twice a week = 3× opp rate. Now weighted in Audiences.', 'Document ads beat single image 3:1 with finance buyers.'] },
     { id: 'winback', name: 'Tier 1 win-back', goal: 'Re-engage 40 stalled Tier 1 opportunities',
       owner: 'demand', from: '2026-11-30', to: '2027-02-15',
-      metric: { now: 17, target: 40, unit: 'opps', pace: 82 }, share: 1.1,
+      metric: { now: 17, target: 40, unit: 're-engaged', pace: 82 }, share: 1.1,
       bars: [
         ['audiences', '40 opps + 9 new execs', '2026-11-30', '2026-12-08', 'done', 'demand'],
         ['content', 'Personal recaps', '2026-12-01', '2026-12-06', 'done', 'content'],
