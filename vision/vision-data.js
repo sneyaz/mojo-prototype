@@ -22,11 +22,11 @@
 
   /* The existing v2 apps, shown inside the Vision shell. */
   var spaces = {
-    audiences: { label: 'Audiences', url: 'AppWorkspace.html?app=audience-builder#feed' },
+    audiences: { label: 'Audiences', url: 'AppWorkspace.html?app=audience-builder#dashboards' },
     content:   { label: 'Content',   url: 'Creatives.html#library' },
-    campaigns: { label: 'Campaigns', url: 'HomeSystem.html#feed-insights' },
-    aeo:       { label: 'AEO',       url: 'AppWorkspace.html?app=aeo#feed' },
-    pipeline:  { label: 'Pipeline',  url: 'Strategy.html' },
+    campaigns: { label: 'Campaigns', url: 'Strategy.html' },
+    aeo:       { label: 'AEO',       url: 'AppWorkspace.html?app=aeo#dashboards' },
+    pipeline:  { label: 'Pipeline',  url: 'Portfolio.html' },
     company:   { label: 'Company',   url: 'Company.html' },
     rules:     { label: 'Rules',     url: 'BestPractices.html' }
   };
@@ -132,6 +132,13 @@
 
   /* Decisions: written like the Campaigns feed cards. Short. */
   var decisions = [
+    { id: 'd_track', seat: 'demand', initiative: 'healthcare', ws: 'campaigns', type: 'Alert · 6 grouped',
+      title: '6 campaigns stopped recording conversions.',
+      body: 'Since the Nov 3 landing page update, the tag isn’t firing on 4 healthcare and 2 Insights launch campaigns. Spend continues, so results look worse than they are.',
+      options: ['Pause spend until the tag is fixed', 'Keep running and ask Ava to fix the tag', 'Keep running, backfill from Salesforce'],
+      cta: 'Apply', link: 'See the 6 campaigns',
+      viz: { title: 'Conversions recorded per day', max: 40, rows: [['Before Nov 3', 34, '34', 'base'], ['Since Nov 3', 3, '3', 'warn']] },
+      why: 'Grouped into one item instead of six. Details are in the Campaigns health column.', source: 'Google Tag Manager · LinkedIn Insight Tag' },
     { id: 'd_angle', seat: 'content', initiative: 'healthcare', ws: 'content', type: 'Message',
       title: 'Pick the lead message for healthcare.',
       body: 'Three ads are fatigued. Mojo drafted three angles from 14 won-deal calls.',

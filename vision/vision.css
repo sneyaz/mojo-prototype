@@ -669,3 +669,20 @@ button.vg-st.s-decision:hover{text-decoration:underline}
 .vj2-steps{padding:14px 18px 14px 14px}
 .vision-body.v-wide:not(.v-feedpage) #v-root.aud-content{max-width:1440px!important}
 .v-flow2.one-row .v-node-thumbs img,.v-flow2.one-row .v-node-thumbs>*{min-width:0}
+/* Central feed: filters */
+.v-filters{display:flex;flex-direction:column;gap:8px;margin:-4px 0 18px}
+.v-frow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.v-flab{width:76px;font:600 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a29ba8}
+.v-fchip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border:1px solid #e6e0ec;border-radius:999px;background:#fff;font:500 12px Inter,sans-serif;color:#5d5763;text-decoration:none}
+.v-fchip:hover{border-color:#cdbdea;color:var(--v-ink)}
+.v-fchip.is-on{background:#f3edff;border-color:#cdbdea;color:#4e3590;font-weight:600}
+.v-fchip .v-nav-dot{width:7px;height:7px}
+.v-feed-same{display:flex;align-items:center;gap:8px;margin:-6px 0 16px;padding:9px 12px;border:1px solid #ece6f3;border-radius:12px;background:#faf8fd;font:400 12.5px Inter,sans-serif;color:var(--v-muted)}
+.v-feed-same svg{width:15px;height:15px;flex:none;color:var(--v-accent)}
+.v-feed-same a{margin-left:auto;font-weight:600;color:var(--v-accent);text-decoration:none;white-space:nowrap}
+/* Workspace header: what needs you here */
+.v-need{display:inline-flex;align-items:center;gap:4px;margin-left:12px;padding:3px 10px;border:1px solid #f1d2bf;border-radius:999px;background:#fffaf6;font:600 11.5px Inter,sans-serif;color:#a1491d;text-decoration:none;vertical-align:2px}
+.v-need:hover{border-color:#e9b99c}
+.v-need.team{border-color:#e6e0ec;background:#fff;color:#5d5763}
+.v-spacepage .wtitle{display:flex;align-items:center;flex-direction:row}
+.v-need{flex:none;width:auto;margin-top:0}

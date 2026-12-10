@@ -185,7 +185,13 @@
   }
 
   /* ---------- Routing ---------- */
-  function route() { var h = (location.hash || '#plan').slice(1).split('/'); return { page: h[0] || 'plan', a: h[1], b: h[2], c: h[3] }; }
+  function route() {
+    var raw = (location.hash || '#plan').slice(1).split('?'), h = raw[0].split('/'), q = {};
+    (raw[1] || '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[p[0]] = decodeURIComponent(p[1] || ''); });
+    return { page: h[0] || 'plan', a: h[1], b: h[2], c: h[3], q: q };
+  }
+  var SPACE_WS = { audiences: ['audiences'], content: ['content'], campaigns: ['campaigns', 'paid'], aeo: ['aeo'], pipeline: ['pipeline'] };
+  function qs(f) { var p = []; if (f.i) p.push('i=' + f.i); if (f.ws) p.push('ws=' + f.ws); return p.length ? '?' + p.join('&') : ''; }
   function setTabs(items, active, right) {
     $('#v-tabs').innerHTML = items.map(function (t) { return '<a href="' + t[0] + '"' + (t[1] === active ? ' class="on" aria-current="page"' : '') + '>' + esc(t[2]) + '</a>'; }).join('') + (right || '');
   }
@@ -210,22 +216,36 @@
   }
 
   /* ---------- Feed: v2's feed, as-is ---------- */
-  function feedPage(scope, tab, base) {
-    var inScope = function (d) { return !scope || d.initiative === scope; };
+  function feedPage(scope, tab, base, filt) {
+    filt = filt || {};
+    var wsSet = filt.ws ? (SPACE_WS[filt.ws] || [filt.ws]) : null;
+    var inScope = function (d) { return (!scope || d.initiative === scope) && (!filt.i || d.initiative === filt.i) && (!wsSet || wsSet.indexOf(d.ws) >= 0); };
     var mineL = openDecisions(function (d) { return inScope(d) && mine(d); }), team = openDecisions(function (d) { return inScope(d) && !mine(d); });
     var done = Object.keys(S.resolved).map(decision).filter(function (d) { return d && inScope(d); });
     var rec = D.receipts.filter(function (r) { return (!scope || r.initiative === scope) && routeTo(r.seat, r.initiative).id === me().id; });
-    var h = '<div class="mojo-feed-rail"><nav class="aud-feed-tabs" aria-label="Feed sections">' + [['you', 'For you', mineL.length], ['team', 'Team', team.length], ['done', 'Recently Completed', 0]].map(function (t) { return '<a href="' + base + '/' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[2] ? ' <span class="v-count">' + t[2] + '</span>' : '') + '</a>'; }).join('') + '</nav></div>';
+    var h = '<div class="mojo-feed-rail"><nav class="aud-feed-tabs" aria-label="Feed sections">' + [['you', 'For you', mineL.length], ['team', 'Team', team.length], ['done', 'Recently Completed', 0]].map(function (t) { return '<a href="' + base + '/' + t[0] + qs(filt) + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[2] ? ' <span class="v-count">' + t[2] + '</span>' : '') + '</a>'; }).join('') + '</nav></div>';
     var i = scope ? initiative(scope) : null;
     var title = tab === 'team' ? 'Waiting on teammates' : tab === 'done' ? 'Recently completed' : (i ? 'Decisions for ' + i.name : greeting() + ', ' + first(me().name) + '!');
     var sub = tab === 'team' ? team.length + ' decisions are with teammates. Nudge anyone who is blocking you.' : tab === 'done' ? 'What Mojo did on its own, and what was approved.' : (mineL.length ? mineL.length + (mineL.length === 1 ? ' decision needs' : ' decisions need') + ' you.' : 'Nothing needs you.') + (i ? ' ' + metricText(i.metric) + ', ' + paceText(i.metric.pace) + '.' : ' Mojo handled ' + rec.length + ' things since yesterday.');
-    h += '<div class="aud-section-head aud-feed-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub) + '</p></div></div><div class="aud-feed">';
+    h += '<div class="aud-section-head aud-feed-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub) + '</p></div></div>';
+    if (!scope) h += feedFilters(tab, filt);
+    else h += '<p class="v-feed-same"><span>These are the same decisions as your Feed, filtered to this initiative. Deciding here clears them there too.</span><a href="' + HOME + '#feed/' + tab + '?i=' + scope + '">Open in Feed →</a></p>';
+    h += '<div class="aud-feed">';
     if (tab === 'team') h += team.map(decisionCard).join('') || '<div class="aud-feed-empty"><strong>No one is waiting on a decision.</strong></div>';
     else if (tab === 'done') {
       h += done.map(function (d) { return receiptCard(d.type, 'Approved', d.title, initiative(d.initiative), d.ws); }).join('') + rec.map(function (r) { return receiptCard(r.type, 'Done by Mojo', r.title, initiative(r.initiative), r.ws); }).join('');
       if (!done.length && !rec.length) h += '<div class="aud-feed-empty"><strong>Nothing yet.</strong></div>';
     } else h += mineL.map(decisionCard).join('') || '<div class="aud-feed-empty"><strong>Nothing needs you right now.</strong><p>Mojo is running everything else inside your rules.</p></div>';
     return h + '</div>';
+  }
+  function feedFilters(tab, filt) {
+    var base = HOME + '#feed/' + tab;
+    var chip = function (f, label, on, dot) { return '<a class="v-fchip' + (on ? ' is-on' : '') + '" href="' + base + qs(f) + '">' + (dot ? '<span class="v-nav-dot" style="background:' + dot + '"></span>' : '') + esc(label) + '</a>'; };
+    var h = '<div class="v-filters"><div class="v-frow"><span class="v-flab">Initiative</span>' + chip({ ws: filt.ws }, 'All', !filt.i);
+    initiatives().forEach(function (i) { h += chip({ i: i.id, ws: filt.ws }, i.name, filt.i === i.id, hue(i.id)); });
+    h += '</div><div class="v-frow"><span class="v-flab">Workspace</span>' + chip({ i: filt.i }, 'All', !filt.ws);
+    Object.keys(SPACE_WS).forEach(function (k) { h += chip({ i: filt.i, ws: k }, D.spaces[k].label, filt.ws === k); });
+    return h + '</div></div>';
   }
   function receiptCard(type, by, title, i, w) {
     return '<article class="aud-feed-item aud-receipt-row"><div class="aud-feed-main"><div class="aud-feed-meta"><span class="aud-feed-type">' + esc(type) + '</span><span class="aud-feed-byline">' + esc(by) + ' · ' + esc(i.name) + '</span></div><h3><a class="aud-feed-title" href="' + HOME + '#i/' + i.id + '">' + esc(title) + '</a></h3><div class="aud-feed-actions"><a href="' + ws(w).href + '">Open in ' + esc(ws(w).label) + ' →</a></div></div></article>';
@@ -234,17 +254,24 @@
     $('.wtitle').textContent = 'Feed';
     document.title = 'Feed · Mojo';
     setTabs([[HOME + '#feed', 'feed', 'Feed'], [HOME + '#plan', 'plan', 'Plan']], 'feed', '<a href="' + HOME + '#w/rules" class="aud-practices-link">Best Practices</a>');
-    $('#v-root').innerHTML = feedPage(null, tab || 'you', HOME + '#feed');
+    $('#v-root').innerHTML = feedPage(null, tab || 'you', HOME + '#feed', route().q);
   }
 
   /* ---------- Workspaces: the v2 apps inside the Vision shell ---------- */
   var SPACE_CSS = '.rail,.topbar,.chatpane,.mojo-companion,.v2-mark,.mojo-nav-flyout{display:none!important}' +
     'body{background:#fff!important}.app{display:block!important;grid-template-columns:none!important;height:100vh!important}' +
     '.work{width:auto!important;max-width:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;height:100vh!important}' +
-    '.panes{grid-template-columns:minmax(0,1fr)!important}.ms-connected{display:none!important}';
+    '.panes{grid-template-columns:minmax(0,1fr)!important}.ms-connected{display:none!important}' +
+    '.modulenav a[href="#feed"],.modulenav a[href$="#feed-insights"]{display:none!important}';
   function renderSpace(id) {
     var sp = D.spaces[id];
-    $('.wtitle').textContent = sp.label;
+    var set = SPACE_WS[id], chipH = '';
+    if (set) {
+      var mineN = openDecisions(function (d) { return set.indexOf(d.ws) >= 0 && mine(d); }).length, teamN = openDecisions(function (d) { return set.indexOf(d.ws) >= 0 && !mine(d); }).length;
+      if (mineN) chipH = '<a class="v-need" href="' + HOME + '#feed/you?ws=' + id + '"><b>' + mineN + '</b> need' + (mineN === 1 ? 's' : '') + ' you →</a>';
+      else if (teamN) chipH = '<a class="v-need team" href="' + HOME + '#feed/team?ws=' + id + '">' + teamN + ' with your team →</a>';
+    }
+    $('.wtitle').innerHTML = esc(sp.label) + chipH;
     document.title = sp.label + ' · Mojo';
     $('#v-tabs').innerHTML = '';
     var root = $('#v-root');
@@ -256,11 +283,14 @@
       try {
         var doc = f.contentDocument; if (!doc) return;
         var st = doc.createElement('style'); st.textContent = SPACE_CSS; doc.head.appendChild(st);
+        Array.prototype.forEach.call(doc.querySelectorAll('.modulenav a[href="#feed"],.modulenav a[href$="#feed-insights"]'), function (x) { x.remove(); });
+        setTimeout(function () { try { f.contentWindow.dispatchEvent(new Event('resize')); } catch (e2) {} }, 60);
         var chat = doc.getElementById('chatOn'); if (chat && chat.checked) { chat.checked = false; chat.dispatchEvent(new Event('change', { bubbles: true })); }
         doc.addEventListener('click', function (e) {
           var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
           var href = a.getAttribute('href') || '';
           if (/^(Home|FirstRun)\.html/.test(href)) { e.preventDefault(); location.hash = '#plan'; }
+          else if (href === '#feed' || /HomeSystem\.html/.test(href)) { e.preventDefault(); location.hash = '#feed/you?ws=' + id; }
         }, true);
       } catch (err) {}
     });
