@@ -279,6 +279,9 @@
 
   /* ---------- Workspaces: the v2 apps inside the Vision shell ---------- */
   var SPACE_CSS = '.rail,.topbar,.chatpane,.mojo-companion,.v2-mark,.mojo-nav-flyout{display:none!important}' +
+    'html body .modulenav .mojo-create-cta,html body .modulenav .aud-create-cta{margin-left:auto!important;margin-right:0!important;background:#fff!important;color:#4e3590!important;border:1px solid #dcd2e6!important;box-shadow:none!important}' +
+    'html body .modulenav .mojo-create-cta:hover,html body .modulenav .aud-create-cta:hover{background:#f8f5fb!important;border-color:#c7b6d9!important;color:#4e3590!important}' +
+    'html body .modulenav .mojo-create-cta svg,html body .modulenav .mojo-create-cta svg *{color:#4e3590!important;stroke:#4e3590!important;fill:none!important}' +
     'body{background:#fff!important}.app{display:block!important;grid-template-columns:none!important;height:100vh!important}' +
     '.work{width:auto!important;max-width:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;height:100vh!important}' +
     '.panes{grid-template-columns:minmax(0,1fr)!important}.ms-connected{display:none!important}' +
@@ -1013,6 +1016,32 @@
       });
     };
     stack(); setTimeout(stack, 60);
+    var i = initiative(id);
+    $$('[data-tk]').forEach(function (el) {
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTouch(el.getAttribute('data-tk')); } });
+      if (!el.classList.contains('vj5-chip') || !el.classList.contains('future')) { el.addEventListener('click', function (e) { if (e.target.closest('a,button,input,select')) return; openTouch(el.getAttribute('data-tk')); }); return; }
+      el.addEventListener('pointerdown', function (e) {
+        if (e.button) return; var lane = el.parentElement, W = lane.clientWidth, sx = e.clientX, l0 = el.offsetLeft, moved = false, cal = $('.vj5'), C0 = +cal.dataset.c0, C1 = +cal.dataset.c1;
+        el.setPointerCapture(e.pointerId);
+        var mv = function (ev) { var dx = ev.clientX - sx; if (!moved && Math.abs(dx) < 4) return; moved = true; el.classList.add('is-drag'); var L = Math.max(0, Math.min(W - el.offsetWidth, l0 + dx)); el.style.right = 'auto'; el.style.left = L + 'px'; var t = C0 + L / W * (C1 - C0); el.setAttribute('data-when', fmtDate(isoDay(Math.max(TODAY + 864e5, t)))); };
+        var up = function (ev) {
+          el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.classList.remove('is-drag');
+          if (!moved) { openTouch(el.getAttribute('data-tk')); return; }
+          var x = JT[el.getAttribute('data-tk')], t = C0 + el.offsetLeft / W * (C1 - C0), nd = isoDay(Math.max(TODAY + 864e5, Math.round(t / 864e5) * 864e5));
+          var e2 = jstore(i.id).edits; e2[x.it.sk] = e2[x.it.sk] || {}; e2[x.it.sk].date = nd; save();
+          renderWorkspace(id, 'journey'); chatSay('Moved <b>' + esc(x.it[1]) + '</b> to ' + fmtDate(nd) + '. Nothing else hits those accounts that day.');
+        };
+        el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
+      });
+    });
+    $$('[data-jcol]').forEach(function (hd) { var tg = function (e) { if (e.target.closest('a')) return; var k = hd.getAttribute('data-jcol'); S.jc[k] = !S.jc[k]; save(); renderWorkspace(id, 'journey'); }; hd.addEventListener('click', tg); hd.addEventListener('keydown', function (e) { if (e.key === 'Enter') tg(e); }); });
+    $$('[data-jadd]').forEach(function (b) { b.addEventListener('click', function () { var f = b.nextElementSibling; b.hidden = true; f.hidden = false; f.querySelector('input').focus(); }); });
+    $$('[data-jcancel]').forEach(function (b) { b.addEventListener('click', function () { var f = b.closest('form'); f.hidden = true; f.previousElementSibling.hidden = false; }); });
+    $$('[data-jform]').forEach(function (f) { f.addEventListener('submit', function (e) {
+      e.preventDefault(); var pg = f.getAttribute('data-jform'), st = jstore(i.id), nm = f.n.value.trim(); if (!nm) return;
+      (st.added[pg] = st.added[pg] || []).push([f.d.value, nm, f.c.value || null, null, 'planned']); save();
+      renderWorkspace(id, 'journey'); chatSay('Added <b>' + esc(nm) + '</b> to ' + esc(pg) + ' on ' + fmtDate(f.d.value) + '. I’ll draft it for review a week before.');
+    }); });
   }
   function wireFlow() {
     var root = $('.vf'); if (!root) return;
@@ -1024,8 +1053,65 @@
 
   /* ---------- Journey: what reaches the buyer, in order ---------- */
   var PROG_IC = { 'Sales play': 'campaigns', 'Email nurture': 'content', 'Email': 'content', 'Event': 'plan', 'Website': 'aeo', 'Direct mail': 'content', 'Paid': 'paid', 'Product': 'plan', 'CS play': 'audiences' };
+  /* ---------- Journey: editable touches ---------- */
+  var JT = {};
+  function jstore(iid) { S.jt = S.jt || {}; S.jt[iid] = S.jt[iid] || { edits: {}, added: {} }; return S.jt[iid]; }
+  function lanesFor(i) {
+    var base = (D.touches || {})[i.id] || [], st = (S.jt || {})[i.id] || { edits: {}, added: {} };
+    return base.map(function (l) {
+      var items = [];
+      l.items.forEach(function (it, n) { var sk = l.program + '|' + n, e = st.edits[sk] || {}; if (e.removed) return; var c = it.slice(); if (e.date) c[0] = e.date; c.sk = sk; c.paused = !!e.paused; c.moved = !!e.date; items.push(c); });
+      (st.added[l.program] || []).forEach(function (it, n) { var sk = l.program + '|a' + n, e = st.edits[sk] || {}; if (e.removed) return; var c = it.slice(); if (e.date) c[0] = e.date; c.sk = sk; c.paused = !!e.paused; c.isNew = true; items.push(c); });
+      return { program: l.program, type: l.type, items: items };
+    });
+  }
+  function tkAttr(i, l, it) { var k = 't' + Object.keys(JT).length; JT[k] = { iid: i.id, lane: l, it: it }; return ' data-tk="' + k + '" tabindex="0" role="button"'; }
+  var CH_NAME = { 'linkedin.png': 'LinkedIn', 'salesforce.png': 'Salesforce', 'gong.svg': 'Gong', 'slack.svg': 'Slack', 'demandbase.png': 'Demandbase' };
+  function isoDay(t) { return new Date(t).toISOString().slice(0, 10); }
+  function openTouch(tk) {
+    var x = JT[tk]; if (!x) return; var i = initiative(x.iid), l = x.lane, it = x.it;
+    closeDrawer();
+    var steps = l.items.slice().sort(function (a, b) { return day(a[0]) - day(b[0]); }), pos = steps.indexOf(it);
+    var past = day(it[0]) <= TODAY, kind = it[5] || 'touch', j = assetsFor(i.id).journey || {}, prog = (j.programs || []).filter(function (p) { return p.name === l.program; })[0];
+    var first0 = steps.filter(function (s2) { return s2[3] != null; })[0];
+    var cb = i.bars.filter(function (b) { return b[0] === 'campaigns'; })[0], ow = cb ? holderFor(cb[5], i.id) : null;
+    var days = Math.round((day(it[0]) - TODAY) / 864e5);
+    var tkOf = function (s2) { for (var k in JT) if (JT[k].it === s2) return k; return ''; };
+    var h = '<div class="v-drawer-head vt-head"><span class="v-node-ic">' + I[PROG_IC[l.type] || 'campaigns'] + '</span><div><h3>' + esc(it[1]) + '</h3><p>' + esc(l.program) + ' · step ' + (pos + 1) + ' of ' + steps.length + '</p></div>' +
+      '<span class="vt-nav"><button type="button" data-tnav="' + (pos > 0 ? tkOf(steps[pos - 1]) : '') + '"' + (pos > 0 ? '' : ' disabled') + ' aria-label="Previous step">‹</button><button type="button" data-tnav="' + (pos < steps.length - 1 ? tkOf(steps[pos + 1]) : '') + '"' + (pos < steps.length - 1 ? '' : ' disabled') + ' aria-label="Next step">›</button></span><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vt-body">';
+    h += '<div class="vt-status ' + (it.paused ? 'paused' : past ? 'past' : 'future') + '"><i></i>' + (it.paused ? 'Paused. It won’t go out until you resume it.' : past ? (kind === 'handoff' ? 'Handed to sales ' : 'Went out ') + fmtDate(it[0]) : 'Goes out ' + fmtDate(it[0]) + (days > 0 ? ' · in ' + days + ' day' + (days === 1 ? '' : 's') : '')) + '</div>';
+    if (it[3] != null) {
+      var rel = first0 && first0 !== it && first0[3] ? Math.round(it[3] / first0[3] * 100) : null;
+      h += '<div class="vt-result"><b>' + Number(it[3]).toLocaleString() + '</b><span>' + esc(it[4]) + (rel != null ? '<small>' + rel + '% of the ' + Number(first0[3]).toLocaleString() + ' from step 1</small>' : '') + '</span></div>';
+    }
+    h += '<dl class="vt-facts">' +
+      '<div><dt>Date</dt><dd>' + (past ? fmtDate(it[0]) : '<input type="date" class="vt-date" value="' + it[0] + '" min="' + isoDay(TODAY + 864e5) + '">') + (it.moved ? '<small>Moved</small>' : '') + '</dd></div>' +
+      '<div><dt>Channel</dt><dd>' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' + esc(CH_NAME[it[2]] || '') : 'Email') + '</dd></div>' +
+      (prog ? '<div><dt>Reaches</dt><dd>' + esc(prog.size) + '</dd></div>' : '') +
+      '<div><dt>Owner</dt><dd>' + (cb ? ownBtn(i.id, cb[5], 'campaigns', ow ? av(ow, 'xs') + '<span>' + esc(ow.name) + '</span>' : av(null, 'xs') + '<span>Mojo</span>') : '—') + '</dd></div>' +
+      (kind !== 'touch' ? '<div><dt>Type</dt><dd>' + (kind === 'handoff' ? 'Handoff to sales' : 'Event') + '</dd></div>' : '') + '</dl>';
+    h += '<div class="vt-acts">' + (past ? '' : '<button type="button" class="vt-btn" data-tact="pause">' + (it.paused ? 'Resume' : 'Pause') + '</button><button type="button" class="vt-btn danger" data-tact="remove">Remove step</button>') + '<button type="button" class="vt-btn" data-tact="ask">Ask Mojo about this</button></div>';
+    h += '<div class="vt-links"><a href="' + HOME + '#w/campaigns?go=prog-' + slugify(l.program) + '&from=' + i.id + '">Open ' + esc(l.program) + ' in Campaigns ↗</a>' + (it[2] === 'linkedin.png' ? '<a href="' + HOME + '#w/media?go=ch-linkedin&from=' + i.id + '">See LinkedIn spend in Media ↗</a>' : '') + '</div></div>';
+    var el = document.createElement('aside'); el.className = 'v-drawer vt-drawer'; el.setAttribute('aria-label', it[1]); el.innerHTML = h;
+    $('.canvaspane').appendChild(el);
+    $$('[data-tk].is-sel').forEach(function (n) { n.classList.remove('is-sel'); }); var me2 = $('[data-tk="' + tk + '"]'); if (me2) me2.classList.add('is-sel');
+    var rerender = function (msg, keep) { save(); var sk = it.sk; renderWorkspace(i.id, 'journey'); if (msg) chatSay(msg); if (keep) { for (var k in JT) if (JT[k].it.sk === sk) { openTouch(k); break; } } };
+    $('[data-v-close]', el).addEventListener('click', function () { closeDrawer(); $$('[data-tk].is-sel').forEach(function (n) { n.classList.remove('is-sel'); }); });
+    $$('[data-tnav]', el).forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-tnav'); if (k) openTouch(k); }); });
+    var di = $('.vt-date', el); if (di) di.addEventListener('change', function () { if (!di.value || di.value === it[0]) return; var e = jstore(i.id).edits; e[it.sk] = e[it.sk] || {}; e[it.sk].date = di.value; rerender('Moved <b>' + esc(it[1]) + '</b> to ' + fmtDate(di.value) + '. I’ll check nothing else lands on those accounts the same day.', true); });
+    $$('[data-tact]', el).forEach(function (b) { b.addEventListener('click', function () {
+      var a = b.getAttribute('data-tact'), e = jstore(i.id).edits; e[it.sk] = e[it.sk] || {};
+      if (a === 'pause') { e[it.sk].paused = !it.paused; rerender((it.paused ? 'Resumed ' : 'Paused ') + '<b>' + esc(it[1]) + '</b>.', true); }
+      if (a === 'remove') { e[it.sk].removed = true; closeDrawer(); rerender('Removed <b>' + esc(it[1]) + '</b> from ' + esc(l.program) + '.'); }
+      if (a === 'ask') { var ta = $('.chatfoot textarea'); if (ta) { ta.value = 'About “' + it[1] + '” in ' + l.program + ': '; ta.focus(); } }
+    }); });
+    wireOwn();
+  }
+  function addStepForm(prog) {
+    return '<li class="vj4-add"><button type="button" class="vj4-addb" data-jadd="' + esc(prog) + '">+ Add a step</button><form class="vj4-addf" data-jform="' + esc(prog) + '" hidden><input name="n" placeholder="What goes out, e.g. Email 5: Case study" required><select name="c"><option value="">Email</option><option value="linkedin.png">LinkedIn</option><option value="salesforce.png">Salesforce task</option><option value="gong.svg">SDR call</option><option value="slack.svg">Slack alert</option></select><input name="d" type="date" required value="' + isoDay(TODAY + 7 * 864e5) + '" min="' + isoDay(TODAY + 864e5) + '"><button type="submit" class="vt-btn primary">Add</button><button type="button" class="vt-btn" data-jcancel>Cancel</button></form></li>';
+  }
   function journey(i) {
-    var lanes = (D.touches || {})[i.id] || [];
+    JT = {}; var lanes = lanesFor(i), jc = (S.jc = S.jc || {});
     var A = assetsFor(i.id), j = A.journey;
     if (!lanes.length && j && j.programs) lanes = j.programs.map(function (p) { return { program: p.name, type: p.type, items: [['2027-01-15', 'Starts', null, null, 'planned']] }; });
     var all = []; lanes.forEach(function (l) { l.items.forEach(function (t) { all.push(day(t[0])); }); });
@@ -1042,22 +1128,23 @@
     }
     var KIND_L = { handoff: 'Handoff to sales', event: 'Event' }, CH_IC = { 'linkedin.png': 'LinkedIn', 'salesforce.png': 'Salesforce', 'gong.svg': 'Gong', 'slack.svg': 'Slack', 'demandbase.png': 'Demandbase' };
     var jv = S.jv || 'seq';
-    h += '<div class="vj4-bar"><div class="aud-pill-group" role="group" aria-label="Journey view"><label class="' + (jv === 'seq' ? 'is-on' : '') + '" data-jv="seq">Sequence</label><label class="' + (jv === 'cal' ? 'is-on' : '') + '" data-jv="cal">Calendar</label></div><span class="vj4-hint">' + (jv === 'seq' ? 'Each program, step by step, with how many accounts are still with it' : 'Every touch on one calendar') + '</span></div>';
+    h += '<div class="vj4-bar"><div class="aud-pill-group" role="group" aria-label="Journey view"><label class="' + (jv === 'seq' ? 'is-on' : '') + '" data-jv="seq">Sequence</label><label class="' + (jv === 'cal' ? 'is-on' : '') + '" data-jv="cal">Calendar</label></div><span class="vj4-hint">' + (jv === 'seq' ? 'Each program, step by step. Click a step to see it or change it.' : 'Every touch on one calendar. Drag a planned touch to move it.') + '</span></div>';
     if (jv === 'seq') {
       h += '<div class="vj4-progs">';
       lanes.forEach(function (l) {
         var items = l.items.slice().sort(function (a2, b2) { return day(a2[0]) - day(b2[0]); });
         var base = (items.filter(function (it) { return it[3] != null; })[0] || [])[3] || 0, placed = false, n = 0;
         var done = items.filter(function (it) { return day(it[0]) <= TODAY; }).length;
-        h += '<section class="vj4-prog"><header><span class="vg-ws-ic">' + I[PROG_IC[l.type] || 'campaigns'] + '</span><div><b>' + esc(l.program) + '</b><small>' + esc(l.type) + ' · ' + items.length + ' steps · ' + done + ' done</small></div><span class="vj4-prog-bar"><i style="width:' + Math.round(done / items.length * 100) + '%"></i></span></header><ol>';
+        var ck = i.id + '|' + l.program, col = !!jc[ck];
+        h += '<section class="vj4-prog' + (col ? ' is-col' : '') + '"><header data-jcol="' + esc(ck) + '" tabindex="0" role="button" aria-expanded="' + !col + '"><span class="vj4-chev">' + I.chev + '</span><span class="vg-ws-ic">' + I[PROG_IC[l.type] || 'campaigns'] + '</span><div><b>' + esc(l.program) + '</b><small>' + esc(l.type) + ' · ' + items.length + ' steps · ' + done + ' done</small></div><a class="vj4-open" href="' + HOME + '#w/campaigns?go=prog-' + slugify(l.program) + '&from=' + i.id + '">Open in Campaigns ↗</a><span class="vj4-prog-bar"><i style="width:' + Math.round(done / Math.max(1, items.length) * 100) + '%"></i></span></header><ol>';
         items.forEach(function (it) {
           var past = day(it[0]) <= TODAY, kind = it[5] || 'touch'; n++;
           if (!past && !placed && done) { h += '<li class="vj4-today"><span>Today</span></li>'; }
           if (!past) placed = true;
           var pct2 = it[3] != null && base ? Math.max(3, Math.min(100, it[3] / base * 100)) : 0;
-          h += '<li class="vj4-step ' + (past ? 'past' : 'future') + ' k-' + kind + '"><span class="vj4-n">' + (kind === 'handoff' ? '→' : n) + '</span><span class="vj4-ch">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="' + esc(CH_IC[it[2]] || '') + '">' : '<i></i>') + '</span><span class="vj4-name"><b>' + esc(it[1]) + '</b>' + (KIND_L[kind] ? '<small>' + KIND_L[kind] + '</small>' : '') + '</span><span class="vj4-date">' + fmtDate(it[0]) + '</span><span class="vj4-res">' + (it[3] != null ? '<span class="vj4-meter"><i style="width:' + pct2 + '%"></i></span><span class="vj4-v"><em>' + Number(it[3]).toLocaleString() + '</em> ' + esc(it[4]) + '</span>' : '<span class="vj4-plan">Planned</span>') + '</span></li>';
+          h += '<li class="vj4-step ' + (past ? 'past' : 'future') + ' k-' + kind + (it.paused ? ' paused' : '') + (it.isNew ? ' is-new' : '') + '"' + tkAttr(i, l, it) + '><span class="vj4-n">' + (kind === 'handoff' ? '→' : n) + '</span><span class="vj4-ch">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="' + esc(CH_IC[it[2]] || '') + '">' : '<i></i>') + '</span><span class="vj4-name"><b>' + esc(it[1]) + '</b>' + (KIND_L[kind] ? '<small>' + KIND_L[kind] + '</small>' : '') + '</span><span class="vj4-date">' + fmtDate(it[0]) + '</span><span class="vj4-res">' + (it[3] != null ? '<span class="vj4-meter"><i style="width:' + pct2 + '%"></i></span><span class="vj4-v"><em>' + Number(it[3]).toLocaleString() + '</em> ' + esc(it[4]) + '</span>' : '<span class="vj4-plan">Planned</span>') + '</span></li>';
         });
-        h += '</ol></section>';
+        h += addStepForm(l.program) + '</ol></section>';
       });
       h += '</div>';
     } else {
@@ -1066,12 +1153,12 @@
       var dw = new Date(C0).getUTCDay(); C0 -= ((dw + 6) % 7) * 864e5;
       var X = function (t) { return (t - C0) / (C1 - C0) * 100; };
       var wk = ''; for (var t = C0, k2 = 0; t < C1; t += 7 * 864e5, k2++) wk += '<span class="vj5-wk' + (k2 % 2 ? ' alt' : '') + '" style="left:' + X(t) + '%;width:' + (7 * 864e5 / (C1 - C0) * 100) + '%"><em>' + fmtDate(new Date(t).toISOString().slice(0, 10)) + '</em></span>';
-      h += '<div class="vj5"><div class="vj5-grid"><div class="vj5-lab-h"></div><div class="vj5-axis">' + wk + '<span class="vj5-now" style="left:' + X(TODAY) + '%"><b>Today</b></span></div>';
+      h += '<div class="vj5" data-c0="' + C0 + '" data-c1="' + C1 + '"><div class="vj5-grid"><div class="vj5-lab-h"></div><div class="vj5-axis">' + wk + '<span class="vj5-now" style="left:' + X(TODAY) + '%"><b>Today</b></span></div>';
       lanes.forEach(function (l) {
-        h += '<div class="vj5-lab"><span class="vg-ws-ic">' + I[PROG_IC[l.type] || 'campaigns'] + '</span><span class="vg-name"><b>' + esc(l.program) + '</b><small>' + esc(l.type) + '</small></span></div><div class="vj5-lane">' + wk.replace(/<em>[^<]*<\/em>/g, '') + '<span class="vj5-line" style="left:' + X(TODAY) + '%"></span>';
+        h += '<div class="vj5-lab v-go" data-go-href="' + esc(HOME + '#w/campaigns?go=prog-' + slugify(l.program) + '&from=' + i.id) + '" title="Open ' + esc(l.program) + ' in Campaigns"><span class="vg-ws-ic">' + I[PROG_IC[l.type] || 'campaigns'] + '</span><span class="vg-name"><b>' + esc(l.program) + '</b><small>' + esc(l.type) + '</small></span></div><div class="vj5-lane">' + wk.replace(/<em>[^<]*<\/em>/g, '') + '<span class="vj5-line" style="left:' + X(TODAY) + '%"></span>';
         l.items.forEach(function (it) {
           var past = day(it[0]) <= TODAY, kind = it[5] || 'touch';
-          h += '<span class="vj5-chip ' + (past ? 'past' : 'future') + ' k-' + kind + '" style="left:' + X(day(it[0])) + '%" title="' + esc(fmtDate(it[0]) + ' · ' + it[1] + (it[3] != null ? ' · ' + it[3] + ' ' + it[4] : '')) + '">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '<i></i>') + '<b>' + esc(it[1]) + '</b>' + (it[3] != null ? '<em>' + Number(it[3]).toLocaleString() + '</em>' : '') + '</span>';
+          h += '<span class="vj5-chip ' + (past ? 'past' : 'future') + ' k-' + kind + (it.paused ? ' paused' : '') + '" style="left:' + X(day(it[0])) + '%"' + tkAttr(i, l, it) + ' title="' + esc(fmtDate(it[0]) + ' · ' + it[1] + (it[3] != null ? ' · ' + it[3] + ' ' + it[4] : '') + (past ? '' : ' · drag to move')) + '">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '<i></i>') + '<b>' + esc(it[1]) + '</b>' + (it[3] != null ? '<em>' + Number(it[3]).toLocaleString() + '</em>' : '') + '</span>';
         });
         h += '</div>';
       });
