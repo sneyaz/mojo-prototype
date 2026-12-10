@@ -1464,3 +1464,9 @@ button.vg-st.s-decision:hover{text-decoration:underline}
 .vc-body .v-sub-h:first-child{margin-top:14px!important}
 .vc-body .v-stages{margin-bottom:4px}
 .vc-body .v-handoffs{display:flex;flex-direction:column;gap:10px}
+.vg2 .vg-months .vg-today-l{top:50%!important;transform:translate(-50%,-50%)!important;display:inline-flex!important;align-items:center;height:20px;padding:0 9px!important;line-height:1!important;border-radius:999px!important;font:600 11px/1 Inter,sans-serif!important;color:#fff!important;background:var(--v-needs)!important;box-shadow:0 0 0 3px #fff}
+.vg2 .vg-today,.vg2 .vg-body>.vg-today{border-left:1.5px solid rgba(210,100,44,.5)!important;opacity:1!important}
+.vg2 .vg-body>.vg-today{width:0!important;background:none!important;box-shadow:none!important}
+.vg2 .vg-months .vg-today-l{padding-top:1px!important}
+.vg2 .vg-today,.vg2 .vg-body>.vg-today{border-right:0!important;border-top:0!important;border-bottom:0!important;border-style:none none none solid!important;width:0!important}
+.vg2 .vg-months .vg-today-l{padding:2px 9px 0!important}
