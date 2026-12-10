@@ -389,13 +389,24 @@
     return h + '<!--§-->' + needsTile();
   }
   function goingOut() {
-    var lanes = [], t0 = TODAY - 3 * 864e5, t1 = TODAY + 21 * 864e5, X = function (t) { return (t - t0) / (t1 - t0) * 100; };
-    initiatives().forEach(function (i) { var items = []; ((D.touches || {})[i.id] || []).forEach(function (l) { l.items.forEach(function (it) { var t = day(it[0]); if (t >= t0 && t <= t1) items.push([t, it, l.program]); }); }); if (items.length) lanes.push([i, items]); });
-    if (!lanes.length) return '';
-    var ticks = ''; for (var t = t0; t <= t1; t += 7 * 864e5) ticks += '<span class="v-go-tick" style="left:' + X(t) + '%">' + fmtDate(new Date(t).toISOString().slice(0, 10)) + '</span>';
-    return '<section class="v-go"><div class="v-gantt-head"><h3>What reaches buyers next</h3><span class="v-go-sub">Every touch across every program, next 3 weeks</span></div><div class="v-go-body"><div class="v-go-axis">' + ticks + '<span class="v-go-today" style="left:' + X(TODAY) + '%">Today</span></div>' + lanes.map(function (L) {
-      return '<div class="v-go-lane"><a class="v-go-l" href="' + HOME + '#i/' + L[0].id + '/journey"><span class="v-nav-dot" style="background:' + hue(L[0].id) + '"></span>' + esc(L[0].name) + '</a><div class="v-go-track"><span class="v-go-now" style="left:' + X(TODAY) + '%"></span>' + L[1].sort(function (a, b2) { return a[0] - b2[0]; }).map(function (x, n) { var past = x[0] <= TODAY, k = x[1][5] || 'touch', px = X(x[0]), lv = px - (L.l0 == null ? -99 : L.l0) > 11 ? 0 : px - (L.l1 == null ? -99 : L.l1) > 11 ? 1 : 2; if (lv === 0) L.l0 = px; else if (lv === 1) L.l1 = px; return '<span class="v-go-dot ' + (past ? 'past' : 'fut') + ' k-' + k + (lv === 1 ? ' lo' : lv === 2 ? ' nolab' : '') + '" style="left:' + X(x[0]) + '%;--c:' + hue(L[0].id) + '" title="' + esc(fmtDate(x[1][0]) + ' · ' + x[1][1] + ' (' + x[2] + ')') + '">' + (x[1][2] ? '<img src="assets/' + x[1][2] + '" alt="">' : '') + '<em>' + esc(x[1][1]) + '</em></span>'; }).join('') + '</div></div>';
-    }).join('') + '</div></section>';
+    var d0 = new Date(TODAY); var dow = (d0.getUTCDay() + 6) % 7; var wk0 = TODAY - dow * 864e5; // Monday of this week
+    var weeks = [0, 1, 2].map(function (n) { var a1 = wk0 + n * 7 * 864e5; return { a: a1, b: a1 + 7 * 864e5, items: [] }; });
+    initiatives().forEach(function (i) { ((D.touches || {})[i.id] || []).forEach(function (l) { l.items.forEach(function (it) { var t = day(it[0]); weeks.forEach(function (w) { if (t >= w.a && t < w.b) w.items.push([t, it, l.program, i]); }); }); }); });
+    if (!weeks.some(function (w) { return w.items.length; })) return '';
+    var lab = ['This week', 'Next week', 'Week after'];
+    var h = '<section class="v-go2"><div class="v-gantt-head"><h3>What reaches buyers next</h3><span class="v-go-sub">Every touch across every program</span></div><div class="v-go2-cols">';
+    weeks.forEach(function (w, n) {
+      w.items.sort(function (x, y) { return x[0] - y[0]; });
+      h += '<div class="v-go2-col"><div class="v-go2-h"><b>' + lab[n] + '</b><span>' + fmtDate(new Date(w.a).toISOString().slice(0, 10)) + ' – ' + fmtDate(new Date(w.b - 864e5).toISOString().slice(0, 10)) + '</span><em>' + w.items.length + '</em></div>';
+      if (!w.items.length) h += '<p class="v-go2-none">Nothing scheduled.</p>';
+      w.items.slice(0, 7).forEach(function (x) {
+        var past = x[0] <= TODAY, k = x[1][5] || 'touch', isToday = Math.abs(x[0] - TODAY) < 864e5 / 2;
+        h += '<a class="v-go2-i' + (past ? ' past' : '') + (k === 'handoff' ? ' hand' : '') + '" href="' + HOME + '#i/' + x[3].id + '/journey" title="' + esc(x[2]) + '"><span class="v-go2-d">' + (isToday ? 'Today' : new Date(x[0] + 12 * 36e5).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' })) + '</span><span class="v-go2-ic">' + (x[1][2] ? '<img src="assets/' + x[1][2] + '" alt="">' : '<i></i>') + '</span><span class="v-go2-t"><b>' + esc(x[1][1]) + '</b><small><span class="v-nav-dot" style="background:' + hue(x[3].id) + '"></span>' + esc(x[3].name) + (k === 'handoff' ? ' · handoff to sales' : '') + '</small></span>' + (past ? '<span class="v-go2-ok">✓</span>' : '') + '</a>';
+      });
+      if (w.items.length > 7) h += '<p class="v-go2-none">+' + (w.items.length - 7) + ' more</p>';
+      h += '</div>';
+    });
+    return h + '</div></section>';
   }
   function paidTiles() {
     var ch = {}, spent = 0, total = 0, per = [];
@@ -698,6 +709,7 @@
     wireWorkspace(i);
     wireGantt($('#v-root'));
     if (tab === 'flow') wireFlow();
+    if (tab === 'journey') wireJourney(id);
     if (!tab || tab === 'canvas') wireFocus(i);
   }
   function canvas(i, A, building) {
@@ -835,6 +847,22 @@
     var notes = '<div class="vf-notes"><div class="vf-note"><span class="vf-k">Biggest drop</span><p><b>' + esc(stages[worst - 1][0]) + ' → ' + esc(stages[worst][0]) + '</b> keeps ' + Math.round(worstR * 100) + '%. ' + (i.id === 'healthcare' ? 'Accounts that read the denials guide move on 2× as often. Mojo suggests adding it to the nurture.' : 'Mojo is testing a shorter path for this step.') + '</p></div><div class="vf-note"><span class="vf-k">Best source</span><p><b>' + esc(src[best][0]) + '</b> turns ' + Math.round(bestR * 100) + '% of the accounts it reaches into ' + esc(stages[last][0].toLowerCase()) + (src[best][4] ? ', at $' + Math.round(src[best][4] * 1000 / Math.max(1, v[last][best])).toLocaleString() + ' each' : '') + '.</p></div>' + (A.journey && (A.journey.handoffs || []).filter(function (x) { return x.warn; }).length ? '<div class="vf-note warn"><span class="vf-k">Handoff</span><p><b>' + esc(A.journey.handoffs.filter(function (x) { return x.warn; })[0].from + ' → ' + A.journey.handoffs.filter(function (x) { return x.warn; })[0].to) + '</b> is ' + A.journey.handoffs.filter(function (x) { return x.warn; })[0].met + '% on time. Accounts that wait lose a step.</p></div>' : '') + '</div>';
     return '<div class="vf-head"><p>Every target account, from the source that first reached it to where it is now. Click a source to follow it.</p><button type="button" class="vf-all" data-vf-all hidden>Show all sources</button></div><div class="vf-card">' + svg + '</div>' + notes;
   }
+  function wireJourney(id) {
+    $$('[data-jv]').forEach(function (b) { b.addEventListener('click', function () { S.jv = b.getAttribute('data-jv'); save(); renderWorkspace(id, 'journey'); }); });
+    var stack = function () {
+      $$('.vj5-lane').forEach(function (lane) {
+        var chips = $$('.vj5-chip', lane).sort(function (a, b) { return a.offsetLeft - b.offsetLeft; }), rows = [];
+        chips.forEach(function (c) {
+          var l = c.offsetLeft, r = l + c.offsetWidth + 6, row = 0;
+          while (rows[row] != null && rows[row] > l) row++;
+          rows[row] = r; c.style.top = (12 + row * 34) + 'px';
+          if (l + c.offsetWidth > lane.clientWidth - 4) { c.style.left = 'auto'; c.style.right = '4px'; }
+        });
+        lane.style.height = (24 + Math.max(1, rows.length) * 34) + 'px';
+      });
+    };
+    stack(); setTimeout(stack, 60);
+  }
   function wireFlow() {
     var root = $('.vf'); if (!root) return;
     var all = $('[data-vf-all]');
@@ -861,21 +889,43 @@
         return '<div class="vj3-fs' + (/ready|re-engaged|using/i.test(st[0]) ? ' hot' : '') + '"><span class="vj3-fl">' + esc(st[0]) + (conv != null && isFinite(conv) ? '<small>' + conv + '%</small>' : '') + '</span><b>' + Number(st[1]).toLocaleString() + '</b><i style="width:' + Math.max(4, st[1] / top0 * 100) + '%"></i></div>';
       }).join('') + '</div>';
     }
-    var KIND_L = { handoff: 'Handoff to sales', event: 'Event' };
-    h += '<div class="vj3">';
-    lanes.forEach(function (l) {
-      var items = l.items.slice().sort(function (a2, b2) { return day(a2[0]) - day(b2[0]); });
-      var placed = false;
-      h += '<div class="vj3-lane"><div class="vj3-label"><span class="vg-ws-ic">' + I[PROG_IC[l.type] || 'campaigns'] + '</span><span class="vg-name"><b>' + esc(l.program) + '</b><small>' + esc(l.type) + '</small></span></div><ol class="vj3-steps">';
-      items.forEach(function (it) {
-        var past = day(it[0]) <= TODAY, kind = it[5] || 'touch';
-        if (!past && !placed) { h += '<li class="vj3-today" aria-label="Today"><span>Today</span></li>'; placed = true; }
-        h += '<li class="vj3-step ' + (past ? 'past' : 'future') + ' k-' + kind + '"><span class="vj3-dot">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '') + '</span><span class="vj3-date">' + fmtDate(it[0]) + (KIND_L[kind] ? ' · ' + KIND_L[kind] : '') + '</span><b>' + esc(it[1]) + '</b>' + (it[3] != null ? '<span class="vj3-m"><em>' + Number(it[3]).toLocaleString() + '</em> ' + esc(it[4]) + '</span>' : '<span class="vj3-m plan">Planned</span>') + '</li>';
+    var KIND_L = { handoff: 'Handoff to sales', event: 'Event' }, CH_IC = { 'linkedin.png': 'LinkedIn', 'salesforce.png': 'Salesforce', 'gong.svg': 'Gong', 'slack.svg': 'Slack', 'demandbase.png': 'Demandbase' };
+    var jv = S.jv || 'seq';
+    h += '<div class="vj4-bar"><div class="aud-pill-group" role="group" aria-label="Journey view"><label class="' + (jv === 'seq' ? 'is-on' : '') + '" data-jv="seq">Sequence</label><label class="' + (jv === 'cal' ? 'is-on' : '') + '" data-jv="cal">Calendar</label></div><span class="vj4-hint">' + (jv === 'seq' ? 'Each program, step by step, with how many accounts are still with it' : 'Every touch on one calendar') + '</span></div>';
+    if (jv === 'seq') {
+      h += '<div class="vj4-progs">';
+      lanes.forEach(function (l) {
+        var items = l.items.slice().sort(function (a2, b2) { return day(a2[0]) - day(b2[0]); });
+        var base = (items.filter(function (it) { return it[3] != null; })[0] || [])[3] || 0, placed = false, n = 0;
+        var done = items.filter(function (it) { return day(it[0]) <= TODAY; }).length;
+        h += '<section class="vj4-prog"><header><span class="vg-ws-ic">' + I[PROG_IC[l.type] || 'campaigns'] + '</span><div><b>' + esc(l.program) + '</b><small>' + esc(l.type) + ' · ' + items.length + ' steps · ' + done + ' done</small></div><span class="vj4-prog-bar"><i style="width:' + Math.round(done / items.length * 100) + '%"></i></span></header><ol>';
+        items.forEach(function (it) {
+          var past = day(it[0]) <= TODAY, kind = it[5] || 'touch'; n++;
+          if (!past && !placed && done) { h += '<li class="vj4-today"><span>Today</span></li>'; }
+          if (!past) placed = true;
+          var pct2 = it[3] != null && base ? Math.max(3, Math.min(100, it[3] / base * 100)) : 0;
+          h += '<li class="vj4-step ' + (past ? 'past' : 'future') + ' k-' + kind + '"><span class="vj4-n">' + (kind === 'handoff' ? '→' : n) + '</span><span class="vj4-ch">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="' + esc(CH_IC[it[2]] || '') + '">' : '<i></i>') + '</span><span class="vj4-name"><b>' + esc(it[1]) + '</b>' + (KIND_L[kind] ? '<small>' + KIND_L[kind] + '</small>' : '') + '</span><span class="vj4-date">' + fmtDate(it[0]) + '</span><span class="vj4-res">' + (it[3] != null ? '<span class="vj4-meter"><i style="width:' + pct2 + '%"></i></span><span class="vj4-v"><em>' + Number(it[3]).toLocaleString() + '</em> ' + esc(it[4]) + '</span>' : '<span class="vj4-plan">Planned</span>') + '</span></li>';
+        });
+        h += '</ol></section>';
       });
-      if (!placed) h += '<li class="vj3-today end"><span>Today</span></li>';
-      h += '</ol></div>';
-    });
-    h += '</div><div class="vg-legend"><span><i class="vj3-k"></i>Happened</span><span><i class="vj3-k f"></i>Planned</span><span><i class="vj3-k h"></i>Handoff to sales</span></div>';
+      h += '</div>';
+    } else {
+      var all = []; lanes.forEach(function (l) { l.items.forEach(function (it) { all.push(day(it[0])); }); });
+      var C0 = Math.min(TODAY - 7 * 864e5, Math.min.apply(null, all) - 2 * 864e5), C1 = Math.max(TODAY + 14 * 864e5, Math.max.apply(null, all) + 5 * 864e5);
+      var dw = new Date(C0).getUTCDay(); C0 -= ((dw + 6) % 7) * 864e5;
+      var X = function (t) { return (t - C0) / (C1 - C0) * 100; };
+      var wk = ''; for (var t = C0, k2 = 0; t < C1; t += 7 * 864e5, k2++) wk += '<span class="vj5-wk' + (k2 % 2 ? ' alt' : '') + '" style="left:' + X(t) + '%;width:' + (7 * 864e5 / (C1 - C0) * 100) + '%"><em>' + fmtDate(new Date(t).toISOString().slice(0, 10)) + '</em></span>';
+      h += '<div class="vj5"><div class="vj5-grid"><div class="vj5-lab-h"></div><div class="vj5-axis">' + wk + '<span class="vj5-now" style="left:' + X(TODAY) + '%"><b>Today</b></span></div>';
+      lanes.forEach(function (l) {
+        h += '<div class="vj5-lab"><span class="vg-ws-ic">' + I[PROG_IC[l.type] || 'campaigns'] + '</span><span class="vg-name"><b>' + esc(l.program) + '</b><small>' + esc(l.type) + '</small></span></div><div class="vj5-lane">' + wk.replace(/<em>[^<]*<\/em>/g, '') + '<span class="vj5-line" style="left:' + X(TODAY) + '%"></span>';
+        l.items.forEach(function (it) {
+          var past = day(it[0]) <= TODAY, kind = it[5] || 'touch';
+          h += '<span class="vj5-chip ' + (past ? 'past' : 'future') + ' k-' + kind + '" style="left:' + X(day(it[0])) + '%" title="' + esc(fmtDate(it[0]) + ' · ' + it[1] + (it[3] != null ? ' · ' + it[3] + ' ' + it[4] : '')) + '">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '<i></i>') + '<b>' + esc(it[1]) + '</b>' + (it[3] != null ? '<em>' + Number(it[3]).toLocaleString() + '</em>' : '') + '</span>';
+        });
+        h += '</div>';
+      });
+      h += '</div></div><div class="vg-legend"><span><i class="vj5-k"></i>Happened</span><span><i class="vj5-k f"></i>Planned</span><span><i class="vj5-k h"></i>Handoff to sales</span></div>';
+    }
     return h;
   }
 
