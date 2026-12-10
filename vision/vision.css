@@ -1460,3 +1460,7 @@ button.vg-st.s-decision:hover{text-decoration:underline}
 .v-prog2-via img{width:14px;height:14px;object-fit:contain}
 .v-prog2-via em{font-style:normal;font-weight:500;color:#8e8794}
 .vc-body .v-sub-h{margin-top:22px}
+.vc-body .v-sub-h,.v-drawer-body .v-sub-h{margin:28px 0 12px!important}
+.vc-body .v-sub-h:first-child{margin-top:14px!important}
+.vc-body .v-stages{margin-bottom:4px}
+.vc-body .v-handoffs{display:flex;flex-direction:column;gap:10px}
