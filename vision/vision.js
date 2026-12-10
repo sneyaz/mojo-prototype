@@ -107,7 +107,7 @@
     var h = '<article class="aud-feed-item aud-decision-row" data-v-decision="' + d.id + '" data-mojo-owner="' + esc(owner.name) + '"><div class="aud-feed-main"><div class="aud-feed-meta"><span class="aud-decision-tag">Decision</span><span class="aud-feed-type">' + esc(d.type) + '</span><a class="aud-feed-byline v-byline" href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a>' + ownerChip(owner) + '</div>';
     h += '<h3><a class="aud-feed-title" href="' + HOME + '#i/' + i.id + '">' + esc(d.title) + '</a></h3><p>' + esc(d.body) + '</p>';
     if (forMe && d.options) h += '<fieldset class="aud-feed-choices"><legend>What should happen next?</legend>' + d.options.map(function (c, n) { return '<label><input type="radio" name="v-' + d.id + '" value="' + n + '"' + (n === pick ? ' checked' : '') + '><span>' + esc(c) + '</span>' + (n === 0 ? '<em>Mojo recommends</em>' : '') + '</label>'; }).join('') + '</fieldset>';
-    h += '<div class="aud-feed-actions">' + (forMe ? '<button type="button" class="aud-feed-primary" data-v-do="' + d.id + '">' + esc(d.cta) + '</button>' : '<button type="button" class="aud-feed-primary v-nudge" data-v-nudge="' + d.id + '">Nudge ' + esc(first(owner.name)) + '</button>') + '<a href="' + (d.linkHref ? HOME + '#plan' : w.href) + '">' + esc(d.link) + ' →</a></div>';
+    h += '<div class="aud-feed-actions">' + (forMe ? '<button type="button" class="aud-feed-primary" data-v-do="' + d.id + '">' + esc(d.cta) + '</button>' : '<button type="button" class="aud-feed-primary v-nudge" data-v-nudge="' + d.id + '">Nudge ' + esc(first(owner.name)) + '</button>') + '<a href="' + (d.linkHref ? HOME + d.linkHref + (d.initiative && /^#w\//.test(d.linkHref) ? (d.linkHref.indexOf('?') > -1 ? '&' : '?') + 'from=' + d.initiative : '') : w.href + (d.initiative ? '?from=' + d.initiative : '')) + '">' + esc(d.link) + ' →</a></div>';
     h += '<details><summary><span>Details</span>' + I.chev + '</summary><div class="aud-feed-detail"><strong>Why this is here</strong>' + esc(d.why) + '<span class="aud-feed-quiet">Source: ' + esc(d.source) + '</span></div></details>';
     h += '</div>' + viz(d.viz) + '</article>';
     return h;
@@ -174,7 +174,7 @@
     h += '<a class="mojo-pinned-app v-nav-new' + (r.page === 'new' ? ' mojo-nav-active' : '') + '" href="' + HOME + '#new">' + I.plus + '<span class="mojo-nav-label">New initiative</span></a></div>';
     h += '<span class="mojo-nav-divider"></span><span class="v-nav-sec">Workspaces</span><div class="mojo-pinned-apps">' +
       [['audiences', 'Audiences', I.audiences], ['content', 'Content', I.content], ['campaigns', 'Campaigns', I.campaigns], ['media', 'Media', I.paid], ['aeo', 'AEO', I.aeo], ['pipeline', 'Pipeline', I.pipeline]].map(function (x) { return '<a class="mojo-pinned-app' + (r.page === 'w' && r.a === x[0] ? ' mojo-nav-active' : '') + '" href="' + HOME + '#w/' + x[0] + '" title="' + esc(D.spaces[x[0]].sub) + '">' + x[2] + '<span class="mojo-nav-label">' + x[1] + '</span></a>'; }).join('') + '</div>';
-    h += '<span class="mojo-nav-divider"></span>' + item(HOME + '#w/company', 'Company', I.company, r.page === 'w' && r.a === 'company') + item(HOME + '#w/rules', 'Rules', I.rules, r.page === 'w' && r.a === 'rules');
+    h += '<span class="mojo-nav-divider"></span>' + item(HOME + '#w/company', 'Company', I.company, r.page === 'w' && (r.a === 'company' || r.a === 'connections')) + item(HOME + '#w/rules', 'Rules', I.rules, r.page === 'w' && (r.a === 'rules' || r.a === 'settings'));
     h += '<span class="mojo-nav-spacer" aria-hidden="true"></span><div class="v-me-wrap"><button type="button" class="v-me" data-v-me aria-expanded="false">' + av(me()) + '<span class="mojo-nav-label"><b>' + esc(me().name) + '</b><small>' + esc(LENSES[lens()].label) + ' view · switch</small></span></button>' + meMenu() + '</div>';
     rail.innerHTML = h;
     $('[data-v-navtoggle]', rail).addEventListener('click', function () { document.body.classList.toggle('mojo-nav-expanded'); });
@@ -286,6 +286,29 @@
     '.work{width:auto!important;max-width:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;height:100vh!important}' +
     '.panes{grid-template-columns:minmax(0,1fr)!important}.ms-connected{display:none!important}' +
     '.modulenav a[href="#feed"],.modulenav a[href$="#feed-insights"]{display:none!important}';
+  /* Any link inside an embedded original page becomes the matching Vision page, so the nav, header and tabs always match what's on screen. Returns null to let the page handle it itself. */
+  function v2Route(href, id, sub) {
+    if (!href || /^(https?:|mailto:|javascript:)/.test(href) || /\.(pptx|pdf|csv|xlsx)(\?|#|$)/.test(href)) return null;
+    var enc = function (u) { return 'p=' + encodeURIComponent(u); };
+    var file = href.split(/[?#]/)[0], here = sub || '';
+    if (!file) { if (/^#best-practices/.test(href)) return '#w/rules'; if (/^#feed/.test(href)) return '#feed/you?ws=' + id; return null; }
+    var t = null;
+    if (/^(Home|FirstRun)\.html$/.test(file)) t = ['plan'];
+    else if (file === 'HomeSystem.html') t = /#feed/.test(href) && id !== 'company' ? ['feed/you'] : ['w', 'campaigns', ''];
+    else if (file === 'Strategy.html') t = ['w', 'campaigns', 'plan'];
+    else if (file === 'CampaignLifecycle.html') t = ['w', 'campaigns', /view=optimize/.test(href) ? 'optimize' : 'build'];
+    else if (file === 'Portfolio.html') t = id === 'pipeline' ? ['w', 'pipeline', 'review'] : ['w', 'campaigns', 'report'];
+    else if (file === 'Creatives.html') t = ['w', 'content', 'library'];
+    else if (file === 'AppWorkspace.html') t = /app=aeo/.test(href) ? ['w', 'aeo', ''] : /app=audience/.test(href) ? ['w', 'audiences', ''] : null;
+    else if (file === 'BestPractices.html') t = ['w', 'rules', ''];
+    else if (file === 'Company.html') t = ['w', 'company', ''];
+    else if (file === 'Connections.html') t = ['w', 'connections', ''];
+    else if (file === 'Settings.html') t = ['w', 'settings', ''];
+    if (!t) return null;
+    if (t[0] !== 'w') return '#' + t[0];
+    if (t[1] === id && t[2] === here) return null;
+    return '#w/' + t[1] + (t[2] ? '/' + t[2] : '') + (/#feed/.test(href) || file === 'HomeSystem.html' ? '' : '?' + enc(href));
+  }
   function renderSpace(id, sub) {
     if (sub == null) sub = route().b;
     var sp = D.spaces[id];
@@ -297,7 +320,8 @@
     }
     var q = route().q, fromI = q.from ? initiative(q.from) : null;
     wireGo();
-    $('.wtitle').innerHTML = (fromI ? '<a class="v-crumb" href="' + HOME + '#i/' + fromI.id + '">' + esc(fromI.name) + '</a><span class="v-crumb-sep">/</span>' : '') + '<span class="v-cur">' + esc(sp.label) + '</span>' + chipH;
+    var par = sp.parent ? D.spaces[sp.parent] : null;
+    $('.wtitle').innerHTML = (par ? '<a class="v-crumb" href="' + HOME + '#w/' + sp.parent + '">' + esc(par.label) + '</a><span class="v-crumb-sep">/</span>' : '') + (fromI ? '<a class="v-crumb" href="' + HOME + '#i/' + fromI.id + '">' + esc(fromI.name) + '</a><span class="v-crumb-sep">/</span>' : '') + '<span class="v-cur">' + esc(sp.label) + '</span>' + chipH;
     document.title = sp.label + ' · Mojo';
     $('#v-tabs').innerHTML = '';
     var root = $('#v-root');
@@ -312,8 +336,8 @@
       cur = tabs.filter(function (t) { return t[0] === (sub || ''); })[0] || tabs[0];
       var cta = id === 'content' ? '<button type="button" class="mojo-create-cta aud-create-cta" onclick="location.hash=\'#w/content/library\'">' + I.plus + 'Add content</button>' : id === 'campaigns' ? '<button type="button" class="mojo-create-cta aud-create-cta" onclick="location.hash=\'#w/campaigns/build?create=1\'">' + I.plus + 'Create new campaign</button>' : '';
       document.body.classList.add('v-hastabs');
-      setTabs(tabs.map(function (t) { return [HOME + '#w/' + id + (t[0] ? '/' + t[0] : ''), t[0] || 'main', t[1]]; }), cur[0] || 'main', cta);
-      tabSrc = cur[2] ? (id === 'content' && q.go ? goUrl('content', q.go) : cur[2]) : null;
+      setTabs(tabs.map(function (t) { return [HOME + '#w/' + id + (t[0] ? '/' + t[0] : '') + (q.from ? '?from=' + q.from : ''), t[0] || 'main', t[1]]; }), cur[0] || 'main', cta);
+      tabSrc = cur[2] ? (q.p && q.p.split(/[?#]/)[0] === cur[2].split(/[?#]/)[0] ? q.p : id === 'content' && q.go ? goUrl('content', q.go) : cur[2]) : null;
     }
     if (tabs && !cur[2] && id !== 'campaigns') {
       document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace');
@@ -327,7 +351,7 @@
       if (q.go) setTimeout(function () { var t = document.getElementById('go-' + q.from + '-' + q.go) || $('[id$="-' + q.go + '"]'); if (t) { t.scrollIntoView({ block: 'center' }); t.classList.add('v-flash'); setTimeout(function () { t.classList.remove('v-flash'); }, 2400); } }, 60); $$('[data-v-dec]', root).forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); }); return; }
     document.body.classList.remove('v-nativespace');
     var existing = $('iframe.v-space', root);
-    var src = tabSrc || goUrl(id, q.go);
+    var src = tabSrc || (q.p && q.p.split(/[?#]/)[0] === sp.url.split(/[?#]/)[0] ? q.p : goUrl(id, q.go));
     if (existing && existing.dataset.space === id && existing.dataset.src === src) return;
     root.innerHTML = '<iframe class="v-space" data-space="' + id + '" data-src="' + esc(src) + '" title="' + esc(sp.label) + '" src="' + esc(src) + '"></iframe>';
     var f = $('iframe.v-space', root);
@@ -337,6 +361,7 @@
         var st = doc.createElement('style'); st.textContent = SPACE_CSS; doc.head.appendChild(st);
         Array.prototype.forEach.call(doc.querySelectorAll('.modulenav a[href="#feed"],.modulenav a[href$="#feed-insights"],.mojo-practices-nav'), function (x) { x.remove(); });
         if (id === 'pipeline' || id === 'rules' || id === 'campaigns') Array.prototype.forEach.call(doc.querySelectorAll('.modulenav'), function (x) { x.style.display = 'none'; });
+        if (id === 'aeo') { var ren = function () { Array.prototype.forEach.call(doc.querySelectorAll('a[href="#build"]'), function (a) { if (a.textContent.trim() === 'Content') a.textContent = 'Pages to fix'; }); }; ren(); try { new (f.contentWindow.MutationObserver)(ren).observe(doc.body, { childList: true, subtree: true }); } catch (e2) {} }
         if (id === 'campaigns' && q.create) setTimeout(function () { var c = doc.querySelector('.mojo-create-cta'); if (c) c.click(); }, 300);
         Array.prototype.forEach.call(doc.querySelectorAll('a,button'), function (x) { if (/^\s*Best Practices\s*$/i.test(x.textContent)) x.style.display = 'none'; });
         if (id === 'rules') Array.prototype.forEach.call(doc.querySelectorAll('h1'), function (h1) { if (/^best practices$/i.test(h1.textContent.trim())) h1.textContent = 'Rules'; });
@@ -347,11 +372,8 @@
         doc.addEventListener('click', function (e) {
           var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
           var href = a.getAttribute('href') || '';
-          var tabFor = function (u) { return /^Strategy\.html/.test(u) ? 'plan' : /view=optimize/.test(u) ? 'optimize' : /^CampaignLifecycle\.html/.test(u) ? 'build' : /^Portfolio\.html/.test(u) ? 'report' : null; };
-          if (id === 'campaigns' && tabFor(href) && tabFor(href) !== (sub || '') && !/#edit=/.test(href)) { e.preventDefault(); location.hash = '#w/campaigns/' + tabFor(href); return; }
-          if (/^BestPractices\.html/.test(href)) { e.preventDefault(); location.hash = '#w/rules'; return; }
-          if (/^(Home|FirstRun)\.html/.test(href)) { e.preventDefault(); location.hash = '#plan'; }
-          else if (href === '#feed' || /HomeSystem\.html/.test(href)) { e.preventDefault(); location.hash = '#feed/you?ws=' + id; }
+          var to = v2Route(href, id, sub);
+          if (to) { e.preventDefault(); location.hash = to; }
         }, true);
       } catch (err) {}
     });
@@ -913,7 +935,7 @@
       e.stopPropagation();
       var k = b.getAttribute('data-v-bar').split(':'), i = initiative(k[0]), bar = i.bars[+k[1]], d = barDecision(bar), w = ws(bar[0]), who = holderFor(bar[5], i.id), st = barStatus(bar);
       if (d) return openDecisionPop(b, d.id);
-      openPop(b, '<div class="vg-pop-head"><span class="aud-feed-type">' + esc(w.label) + '</span><a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a></div><h4>' + esc(bar[1]) + '</h4><p class="vg-pop-meta">' + av(who, 'xs') + ' ' + esc(who ? who.name : 'Mojo, covering') + ' · ' + fmtDate(bar[2]) + ' – ' + fmtDate(bar[3]) + '</p><p class="vg-pop-run">' + (st === 'done' ? 'Done.' : st === 'planned' ? 'Planned. Mojo drafts it when it starts.' : 'Mojo is running this inside your rules.') + '</p><div class="vg-pop-links"><a href="' + HOME + '#i/' + i.id + '">Open workspace →</a><a href="' + w.href + '">Open in ' + esc(w.label) + ' →</a></div>', 360);
+      openPop(b, '<div class="vg-pop-head"><span class="aud-feed-type">' + esc(w.label) + '</span><a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a></div><h4>' + esc(bar[1]) + '</h4><p class="vg-pop-meta">' + av(who, 'xs') + ' ' + esc(who ? who.name : 'Mojo, covering') + ' · ' + fmtDate(bar[2]) + ' – ' + fmtDate(bar[3]) + '</p><p class="vg-pop-run">' + (st === 'done' ? 'Done.' : st === 'planned' ? 'Planned. Mojo drafts it when it starts.' : 'Mojo is running this inside your rules.') + '</p><div class="vg-pop-links"><a href="' + HOME + '#i/' + i.id + '">Open initiative →</a><a href="' + w.href + '?from=' + i.id + '">Open in ' + esc(w.label) + ' →</a></div>', 360);
     }); });
   }
 
@@ -1064,7 +1086,7 @@
       if (n.id === 'pipeline') body = resultsArea(data, i);
     }
     var p = safeParts(n.id, data, i);
-    h += '<section class="vc-detail"><header class="vc-dh"><div><span class="vc-dk">' + I[n.icon] + esc(n.label) + '</span><h3>' + (p.quote ? p.hero : p.hero + ' <small>' + esc(p.unit || '') + '</small>') + '</h3><p>' + (p.sub || esc(SEG_SUB[n.id])) + '</p></div><div class="vc-dmeta">' + (bars.length ? ownBtn(i.id, bars[0][5], n.label.toLowerCase(), who ? av(who, 'xs') + '<span>' + esc(who.name) + ' owns this</span>' : av(null, 'xs') + '<span>Mojo covers this</span>') : '') + '<a href="' + w.href + '">Open in ' + esc(w.label) + ' →</a></div></header>';
+    h += '<section class="vc-detail"><header class="vc-dh"><div><span class="vc-dk">' + I[n.icon] + esc(n.label) + '</span><h3>' + (p.quote ? p.hero : p.hero + ' <small>' + esc(p.unit || '') + '</small>') + '</h3><p>' + (p.sub || esc(SEG_SUB[n.id])) + '</p></div><div class="vc-dmeta">' + (bars.length ? ownBtn(i.id, bars[0][5], n.label.toLowerCase(), who ? av(who, 'xs') + '<span>' + esc(who.name) + ' owns this</span>' : av(null, 'xs') + '<span>Mojo covers this</span>') : '') + '<a href="' + w.href + '?from=' + i.id + '">Open in ' + esc(w.label) + ' →</a></div></header>';
     if (ds.length) h += '<div class="vc-decs2">' + ds.map(function (d) { var p2 = routeTo(d.seat, d.initiative); return '<div class="vc-drow"><span class="vc-dec-dot"></span>' + av(p2, 'xs') + '<span class="vc-dec-who">' + esc(p2.id === me().id ? 'You decide' : first(p2.name) + ' to decide') + '</span><span class="vc-dec-t">' + esc(d.title) + '</span><button type="button" class="vc-dec-go" data-v-dec="' + d.id + '">' + (p2.id === me().id ? 'Decide' : 'View') + '</button></div>'; }).join('') + '</div>';
     h += '<div class="vc-body">' + (body || '<p class="v-none">Not part of this initiative yet.</p>') + '</div></section>';
     h += '<div class="v-learnbar"><span class="v-loop-ic" aria-hidden="true">↺</span><b>Every campaign makes the next one smarter</b>' + ((i.learned || []).length ? '<em>' + esc(i.learned[0]) + '</em>' : '<em>Learnings show up here as results come in.</em>') + '</div>';
@@ -1328,7 +1350,7 @@
       if (n.id === 'pipeline') body = resultsArea(data, i);
     }
     var el = document.createElement('aside'); el.className = 'v-drawer'; el.setAttribute('aria-label', n.label);
-    el.innerHTML = '<div class="v-drawer-head"><span class="v-node-ic">' + I[n.icon] + '</span><div><h3>' + esc(n.label) + '</h3><p>' + esc(i.name) + '</p></div>' + (function () { var bs = i.bars.filter(function (b) { return b[0] === n.id; }); if (!bs.length) return ''; var hw = holderFor(bs[0][5], i.id); return ownBtn(i.id, bs[0][5], n.label.toLowerCase(), hw ? av(hw, 'xs') + '<span>' + esc(first(hw.name)) + '</span>' : av(null, 'xs') + '<span>Mojo</span>'); })() + '<a href="' + w.href + '">Open in ' + esc(w.label) + ' →</a><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body">' + (ds.length ? feedWrap(ds.map(decisionCard).join('')) : '') + (body || '<p class="v-none">Not part of this initiative yet.</p>') + '</div>';
+    el.innerHTML = '<div class="v-drawer-head"><span class="v-node-ic">' + I[n.icon] + '</span><div><h3>' + esc(n.label) + '</h3><p>' + esc(i.name) + '</p></div>' + (function () { var bs = i.bars.filter(function (b) { return b[0] === n.id; }); if (!bs.length) return ''; var hw = holderFor(bs[0][5], i.id); return ownBtn(i.id, bs[0][5], n.label.toLowerCase(), hw ? av(hw, 'xs') + '<span>' + esc(first(hw.name)) + '</span>' : av(null, 'xs') + '<span>Mojo</span>'); })() + '<a href="' + w.href + '?from=' + i.id + '">Open in ' + esc(w.label) + ' →</a><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body">' + (ds.length ? feedWrap(ds.map(decisionCard).join('')) : '') + (body || '<p class="v-none">Not part of this initiative yet.</p>') + '</div>';
     $('.canvaspane').appendChild(el);
     var nodeEl = $('[data-v-node="' + nodeId + '"]'); if (nodeEl) nodeEl.classList.add('is-open');
     wireCards(el);
