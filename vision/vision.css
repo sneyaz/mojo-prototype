@@ -146,13 +146,13 @@ body:not(.mojo-nav-expanded) .v-nav-sec{visibility:hidden;height:6px;margin:6px 
 .vg-pop-run{margin:10px 0;font:400 13px Inter,sans-serif;color:#4b4552}
 .vg-pop-links{display:flex;gap:16px}
 .vg-pop-links a{font:600 13px Inter,sans-serif;color:#4e3590;text-decoration:none}
-.vg-pop .aud-feed,.v-drawer .aud-feed{border:0;margin:0}
-.v-card.aud-feed-item{display:block!important;box-shadow:none!important;border:0!important;padding:4px 0 6px!important;margin:0!important;background:none!important}
-.v-card+.v-card{border-top:1px solid var(--v-line)!important;padding-top:16px!important;margin-top:8px!important}
-.v-card .aud-feed-visual{margin:12px 0 4px;max-width:460px}
-.v-why{margin:10px 0 0!important;font:400 12px/1.45 Inter,sans-serif!important;color:var(--v-muted)!important}
-.v-why b{color:#4b4552}
-.v-why span{color:#a29ba8}
+
+
+
+
+
+
+
 .v-byline{color:var(--v-muted);text-decoration:none}
 .v-byline:hover{color:var(--v-accent)}
 .v-nudge{background:#fff!important;color:#4e3590!important;border:1px solid #d9cdea!important}
@@ -518,3 +518,47 @@ button.vg-st.s-decision:hover{text-decoration:underline}
 .v-row .v-node,.v-row .v-node.s-idle,.v-row .v-node.s-waiting{min-height:0}
 .v-row .v-node.s-waiting,.v-row .v-node.s-building{min-height:200px}
 .v-ihead{margin-bottom:18px}
+/* Workstream icons + grid view */
+.vg-ws-ic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#f3effa;color:var(--v-accent);flex:none}
+.vg-ws-ic svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vg-ws .vg-label{gap:9px;padding-left:40px;color:#4b4552}
+.vgrid{background:#fff;border:1px solid var(--v-line);border-radius:16px;box-shadow:var(--v-card);overflow-x:auto}
+.vgrid table{width:100%;border-collapse:collapse;min-width:720px}
+.vgrid th{padding:12px 10px;text-align:left;font:600 11.5px Inter,sans-serif;color:#5d5763;border-bottom:1px solid #f0ecf2;white-space:nowrap}
+.vgrid th .vg-ws-ic{margin-right:7px;vertical-align:middle}
+.vgrid td{padding:12px 10px;border-bottom:1px solid #f4f0f6;vertical-align:middle}
+.vgrid tr:last-child td{border-bottom:0}
+.vgrid .vgrid-i{width:230px;padding-left:16px}
+.vgrid td.vgrid-i{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.vgrid-cell{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;border:1px solid #e3dbef;background:#f6f3fb;font:600 11.5px Inter,sans-serif;color:#4e3590;cursor:pointer;white-space:nowrap}
+.vgrid-cell:hover{box-shadow:0 3px 10px rgba(41,31,53,.1)}
+.vgrid-cell.s-done{background:#f3f1f5;border-color:#e6e1ea;color:#8e8794}
+.vgrid-cell.s-planned{background:#fff;border-style:dashed;color:#8e8794}
+.vgrid-cell.s-decision{background:#fff4ec;border-color:#efb795;color:#a1491d}
+.vgrid-none{font:400 13px Inter,sans-serif;color:#cfc8d5;padding-left:10px}
+
+/* Decision cards are the v2 feed card everywhere */
+.vision-body .v-embed{display:block!important;padding:0!important;margin:0!important;max-width:none!important;grid-template-columns:none!important;min-height:0!important;background:none!important}
+.vision-body .v-embed .aud-feed{margin:0!important;padding:0!important;border:0!important;max-width:none!important}
+.vg-pop{padding:30px 14px 14px}
+.vg-pop .v-embed .aud-feed-item{margin:0!important}
+.v-drawer{width:min(780px,94vw)}
+.v-drawer .v-embed{margin-bottom:18px!important}
+.v-feedtab{max-width:880px}
+/* Compact grid */
+.vgrid table{min-width:0;table-layout:fixed}
+.vgrid .vgrid-i{width:200px}
+.vgrid th{text-align:center;font-size:11px;padding:10px 4px}
+.vgrid th.vgrid-i{text-align:left}
+.vgrid th .vg-ws-ic{display:flex;margin:0 auto 4px}
+.vgrid-h{display:block}
+.vgrid td{text-align:center;padding:12px 4px}
+.vgrid td.vgrid-i{text-align:left}
+.vgrid-cell{padding:3px 9px 3px 4px;font-size:11px;max-width:100%}
+.vgrid-cell span{overflow:hidden;text-overflow:ellipsis}
+.vgrid-cell i{width:7px;height:7px;border-radius:50%;background:#8b72d1;margin-left:4px;flex:none}
+.vgrid-cell.s-done i{background:#b9b3bf}.vgrid-cell.s-planned i{background:#fff;border:1.5px dashed #b7a6df}
+.vision-body .v-embed .aud-feed-item{grid-template-columns:minmax(0,1fr) 250px!important;column-gap:22px!important}
+.vision-body .v-embed .aud-feed-visual{width:250px!important;align-self:start}
+.vision-body .v-embed .aud-viz-bars{width:100%!important}
+.vision-body .v-embed .aud-viz-bars>div{grid-template-columns:84px minmax(0,1fr) 44px!important}
