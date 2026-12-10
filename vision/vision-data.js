@@ -15,20 +15,21 @@
     { id: 'audiences', label: 'Audiences',  href: '../vision/index.html#w/audiences' },
     { id: 'content',   label: 'Content',    href: '../vision/index.html#w/content' },
     { id: 'campaigns', label: 'Campaigns',  href: '../vision/index.html#w/campaigns' },
-    { id: 'paid',      label: 'Paid Media', href: '../vision/index.html#w/campaigns' },
+    { id: 'paid',      label: 'Media', href: '../vision/index.html#w/media' },
     { id: 'aeo',       label: 'AEO',        href: '../vision/index.html#w/aeo' },
     { id: 'pipeline',  label: 'Pipeline',   href: '../vision/index.html#w/pipeline' }
   ];
 
   /* The existing v2 apps, shown inside the Vision shell. */
   var spaces = {
-    audiences: { label: 'Audiences', url: 'AppWorkspace.html?app=audience-builder#dashboards' },
-    content:   { label: 'Content',   url: 'Creatives.html#library' },
-    campaigns: { label: 'Campaigns', url: 'Strategy.html' },
-    aeo:       { label: 'AEO',       url: 'AppWorkspace.html?app=aeo#dashboards' },
-    pipeline:  { label: 'Pipeline',  url: 'Portfolio.html' },
-    company:   { label: 'Company',   url: 'Company.html' },
-    rules:     { label: 'Rules',     url: 'BestPractices.html' }
+    audiences: { label: 'Audiences', sub: 'Target accounts, buying groups and intent', url: 'AppWorkspace.html?app=audience-builder#dashboards' },
+    content:   { label: 'Content',   sub: 'Messaging, creative and every asset', url: 'Creatives.html#library' },
+    campaigns: { label: 'Campaigns', sub: 'Programs and journeys across email, web, ads and sales', native: true },
+    media:     { label: 'Media',     sub: 'Paid spend across every channel, and what it buys', native: true },
+    aeo:       { label: 'AEO',       sub: 'Visibility in search and AI answer engines', url: 'AppWorkspace.html?app=aeo#dashboards' },
+    pipeline:  { label: 'Pipeline',  sub: 'Pipeline, revenue and what to fund next', url: 'Portfolio.html' },
+    company:   { label: 'Company',   sub: 'ICP, brand and context every workspace uses', url: 'Company.html' },
+    rules:     { label: 'Rules',     sub: 'What Mojo may do on its own, and what needs a person', url: 'BestPractices.html' }
   };
 
   var seats = {
@@ -159,7 +160,7 @@
       title: 'Move $18k from Google to LinkedIn.',
       body: 'For surging healthcare accounts, LinkedIn costs less than half per opportunity.',
       options: ['Move $18k', 'Move $9k and test', 'Keep the split'],
-      cta: 'Approve shift', link: 'Open Paid Media',
+      cta: 'Approve shift', link: 'Open Media',
       viz: { title: 'Cost per opportunity', max: 7100, rows: [['LinkedIn', 2950, '$2,950', 'base'], ['Google', 7100, '$7,100', 'warn']] },
       why: 'Four weeks of data, not a spike. Under your $25k limit, so no CMO sign-off needed.', source: 'LinkedIn Ads · Google Ads · Salesforce',
       handoff: { seat: 'cmo', text: 'FYI: $18k moved to LinkedIn' }, bar: 'active' },
@@ -206,7 +207,7 @@
       title: 'Split the new $60k.',
       body: 'Mojo\'s split follows cost per opportunity for surging accounts.',
       options: ['LinkedIn 60 · Demandbase 30 · CTV 10', 'LinkedIn 70 · Demandbase 30'],
-      cta: 'Use this split', link: 'Open Paid Media',
+      cta: 'Use this split', link: 'Open Media',
       viz: { title: 'Expected added pipeline', max: 1, rows: [['With CTV test', 0.9, '$0.9M', 'base'], ['Without', 0.85, '$0.85M', '']] },
       why: 'CTV is a small test aimed only at the 38 surging accounts.', source: 'Ad platforms' },
     { id: 'd_aes', seat: 'demand', initiative: 'winback', ws: 'campaigns', type: 'Sales handoff',
@@ -365,7 +366,7 @@
   var threads = {
     healthcare: [
       ['cmo', 'Set the goal: $4.2M from mid-market healthcare by end of Q1.', 'Nov 18'],
-      ['mojo', 'Planned it across audiences, message, programs, channels and AI answers. 212 accounts to start.', 'Nov 18'],
+      ['mojo', 'Planned the audiences, content, campaigns, media and AEO. 212 accounts to start.', 'Nov 18'],
       ['demand', 'Journey is live for the first 38 surging accounts.', 'Mon'],
       ['mojo', '11 more accounts started surging overnight. Three ads are fatigued, so I drafted new angles from 14 won-deal calls.', '8:15'],
       ['paid', 'LinkedIn is doing the work here. Show me the numbers on Google?', '9:02'],
