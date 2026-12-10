@@ -1110,3 +1110,30 @@ button.vg-st.s-decision:hover{text-decoration:underline}
 .vn-tok:hover:not(:disabled){border-bottom-style:solid!important;border-bottom-color:var(--v-accent)!important;color:#4e3590}
 .vision-body.v-canvas #v-tabs:empty{display:none}
 @media (max-width:1100px){.vn2-ask{grid-template-columns:1fr}.vn2-side{display:none}.vn2-list button{grid-template-columns:120px 1fr 110px}.vn2-use{display:none}}
+/* Flow */
+.vf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-4px 0 12px}
+.vf-head p{margin:0;font:400 13px Inter,sans-serif;color:var(--v-muted)}
+.vf-all{padding:5px 10px;border:1px solid #e3dbef;border-radius:999px;background:#fff;font:600 12px Inter,sans-serif;color:var(--v-ink);cursor:pointer}
+.vf-card{padding:18px 18px 8px;background:#fff;border:1px solid var(--v-line);border-radius:16px;box-shadow:var(--v-card)}
+.vf{display:block;width:100%;height:auto}
+.vf-st{font:600 10px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;fill:#8e8794}
+.vf-n{font:400 13px Lora,Georgia,serif;fill:var(--v-ink)}
+.vf-b{opacity:.22;cursor:pointer;transition:opacity .2s}
+.vf-b.drop{opacity:.35}
+.vf-b:hover{opacity:.45}
+.vf-node{cursor:pointer}
+.vf-sink{fill:#c9c2d0}
+.vf-lost{font:500 10.5px Inter,sans-serif;fill:#9b94a3}
+.vf-lab{cursor:pointer}
+.vf-lab text,.vf-r{font:500 12px Inter,sans-serif;fill:var(--v-ink)}
+.vf-lab .b,.vf-r .b{font-weight:600}
+.vf-lab .m,.vf-r .m{fill:#8e8794;font-weight:400}
+.vf.focus .vf-b,.vf.focus .vf-node,.vf.focus .vf-lab,.vf.focus .vf-r{opacity:.08}
+.vf.focus .vf-b.on{opacity:.5}.vf.focus .vf-b.drop.on{opacity:.45}
+.vf.focus .vf-node.on,.vf.focus .vf-lab.on,.vf.focus .vf-r.on{opacity:1}
+.vf-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.vf-note{padding:14px 16px;background:#fff;border:1px solid var(--v-line);border-radius:14px}
+.vf-note.warn{background:#fffaf6;border-color:#f3dccc}
+.vf-k{font:600 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9b94a3}
+.vf-note p{margin:6px 0 0;font:400 13px/1.5 Inter,sans-serif;color:#5d5763}
+.vf-note b{color:var(--v-ink)}

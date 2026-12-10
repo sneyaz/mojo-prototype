@@ -685,17 +685,19 @@
     $('.wtitle').innerHTML = '<a href="' + HOME + '#plan" class="v-crumb">Plan</a><span class="v-crumb-sep">/</span>' + esc(i.name);
     document.title = i.name + ' · Mojo';
     var dn = openDecisions(function (d) { return d.initiative === id; }).length;
-    setTabs([[HOME + '#i/' + id, 'canvas', 'Canvas'], [HOME + '#i/' + id + '/journey', 'journey', 'Journey'], [HOME + '#i/' + id + '/plan', 'plan', 'Plan'], [HOME + '#i/' + id + '/decisions', 'decisions', 'Decisions' + (dn ? ' · ' + dn : '')]], tab, '<a href="' + HOME + '#w/rules" class="aud-practices-link">Rules</a>');
+    setTabs([[HOME + '#i/' + id, 'canvas', 'Canvas'], [HOME + '#i/' + id + '/flow', 'flow', 'Flow'], [HOME + '#i/' + id + '/journey', 'journey', 'Journey'], [HOME + '#i/' + id + '/plan', 'plan', 'Plan'], [HOME + '#i/' + id + '/decisions', 'decisions', 'Decisions' + (dn ? ' · ' + dn : '')]], tab, '<a href="' + HOME + '#w/rules" class="aud-practices-link">Rules</a>');
     var m = i.metric, owner = routeTo(i.owner, id);
     var team = []; i.bars.forEach(function (b) { var p = holderFor(b[5], id); if (p && team.indexOf(p) < 0) team.push(p); });
     var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '</span><h2>' + esc(i.goal) + '</h2><p>' + av(owner, 'xs') + '<span>' + esc(owner.name) + ' owns it</span><span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span></p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
     if (tab === 'plan') h += gantt(id);
     else if (tab === 'journey') h += journey(i);
+    else if (tab === 'flow') h += flow(i);
     else if (tab === 'decisions') { $('#v-root').innerHTML = feedPage(id, sub || 'you', HOME + '#i/' + id + '/decisions'); wireCards($('#v-root')); return; }
     else h += canvas(i, A);
     $('#v-root').innerHTML = h;
     wireWorkspace(i);
     wireGantt($('#v-root'));
+    if (tab === 'flow') wireFlow();
   }
   function canvas(i, A, building) {
     var node = function (k) { return nodeHtml(i, NODES[k], A, building && building[NODES[k].id]); };
@@ -723,6 +725,83 @@
       n.addEventListener('click', open); n.addEventListener('keydown', function (e) { if (e.key === 'Enter') open(e); });
     });
     $$('[data-v-pin]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); openDecisionPop(b, b.getAttribute('data-v-pin')); }); });
+  }
+
+  /* ---------- Flow: where accounts come from, where they drop, what they produce ---------- */
+  var FLOW_SRC = {
+    healthcare: [['LinkedIn', 'linkedin.png', .43, 1.10, 58], ['Demandbase', 'demandbase.png', .22, .92, 28.5], ['Email nurture', null, .18, 1.0, 0], ['AI answers & search', 'aeo-chatgpt.svg', .10, 1.18, 0], ['Webinar', null, .07, 1.25, 0]],
+    winback: [['AE recap', 'salesforce.png', .5, 1.15, 0], ['Retargeting', 'linkedin.png', .3, .9, 10.5], ['Exec dinners', null, .2, 1.3, 0]],
+    answers: [['ChatGPT', 'aeo-chatgpt.svg', .45, 1.0, 0], ['Perplexity', 'aeo-perplexity.ico', .35, 1.1, 0], ['Gemini', 'aeo-gemini.png', .2, .9, 0]],
+    launch: [['In-app tour', null, .55, 1.1, 0], ['Launch emails', null, .3, .9, 0], ['CSM nudge', 'slack.svg', .15, 1.3, 0]]
+  };
+  var FLOW_C = ['#6147ad', '#2f7a9e', '#3f8f6b', '#c2741f', '#a3417a'];
+  function flow(i) {
+    var A = assetsFor(i.id), st = (A.journey && A.journey.stages) || (A.results && A.results.funnel);
+    if (!st || st.length < 3) return '<div class="aud-feed-empty"><strong>Not enough results yet.</strong><p>The flow fills in as accounts engage.</p></div>';
+    var stages = st.filter(function (s, k) { return k === 0 || s[1] > 0; }); if (stages.length > 5) stages = [stages[0], stages[1], stages[2], stages[stages.length - 2], stages[stages.length - 1]];
+    var src = FLOW_SRC[i.id] || [['Paid', 'linkedin.png', .5, 1.05, 0], ['Email', null, .3, 1, 0], ['Other', null, .2, .95, 0]];
+    var K = stages.length, S2 = src.length;
+    // allocate per source per stage
+    var v = [];
+    for (var k = 0; k < K; k++) {
+      var T = stages[k][1], w = src.map(function (s) { return s[2] * Math.pow(s[3], k); }), sw = w.reduce(function (a, b) { return a + b; }, 0);
+      var row = w.map(function (x) { return Math.floor(x / sw * T); }), rem = T - row.reduce(function (a, b) { return a + b; }, 0);
+      for (var r = 0; rem > 0; r = (r + 1) % S2, rem--) row[r]++;
+      if (k) row = row.map(function (x, s) { return Math.min(x, v[k - 1][s]); });
+      v.push(row);
+    }
+    var W = 1000, H = 420, top = 34, colW = 16, gapS = 4, x0 = 170, x1 = W - 190;
+    var colX = function (k) { return x0 + (x1 - x0) * k / (K - 1); };
+    var total0 = stages[0][1], scale = (H - top - 40 - gapS * S2) / total0;
+    // positions
+    var pos = []; // pos[k][s] = y top of source segment; sink[k] = {y, parts}
+    var sinkY = [];
+    for (k = 0; k < K; k++) {
+      var y = top; pos.push([]);
+      for (var s = 0; s < S2; s++) { pos[k].push(y); y += v[k][s] * scale + (v[k][s] ? gapS : 0); }
+      sinkY.push(y + 14);
+    }
+    var svg = '<svg class="vf" viewBox="0 0 ' + W + ' ' + (H + 30) + '" role="img" aria-label="Flow of accounts">';
+    // stage headers
+    stages.forEach(function (stg, k) { var xx = colX(k) + colW / 2; svg += '<text class="vf-st" x="' + xx + '" y="14" text-anchor="middle">' + esc(stg[0]) + '</text><text class="vf-n" x="' + xx + '" y="28" text-anchor="middle">' + Number(stg[1]).toLocaleString() + '</text>'; });
+    var band = function (xa, ya, ha, xb, yb, hb, cls, color, title, srcIdx) {
+      var mx = (xa + xb) / 2;
+      return '<path class="vf-b ' + cls + '" data-s="' + srcIdx + '" fill="' + color + '" d="M' + xa + ',' + ya + ' C' + mx + ',' + ya + ' ' + mx + ',' + yb + ' ' + xb + ',' + yb + ' L' + xb + ',' + (yb + hb) + ' C' + mx + ',' + (yb + hb) + ' ' + mx + ',' + (ya + ha) + ' ' + xa + ',' + (ya + ha) + ' Z"><title>' + esc(title) + '</title></path>';
+    };
+    var sinkOff = [];
+    for (k = 1; k < K; k++) {
+      var so = sinkY[k];
+      for (s = 0; s < S2; s++) {
+        var keep = v[k][s], drop = v[k - 1][s] - keep, ya = pos[k - 1][s];
+        if (keep) svg += band(colX(k - 1) + colW, ya, keep * scale, colX(k), pos[k][s], keep * scale, 'keep', FLOW_C[s % 5], src[s][0] + ': ' + keep + ' of ' + v[k - 1][s] + ' moved to ' + stages[k][0], s);
+        if (drop) { svg += band(colX(k - 1) + colW, ya + keep * scale, drop * scale, colX(k), so, drop * scale, 'drop', '#cfc8d6', src[s][0] + ': ' + drop + ' did not reach ' + stages[k][0], s); so += drop * scale; }
+      }
+      sinkOff[k] = so;
+    }
+    // nodes
+    for (k = 0; k < K; k++) {
+      for (s = 0; s < S2; s++) if (v[k][s]) svg += '<rect class="vf-node" data-s="' + s + '" x="' + colX(k) + '" y="' + pos[k][s] + '" width="' + colW + '" height="' + Math.max(1.5, v[k][s] * scale) + '" fill="' + FLOW_C[s % 5] + '" rx="2"><title>' + esc(src[s][0] + ' · ' + stages[k][0] + ': ' + v[k][s]) + '</title></rect>';
+      if (k) { var dropT = stages[k - 1][1] - stages[k][1]; if (dropT > 0) { svg += '<rect class="vf-sink" x="' + colX(k) + '" y="' + sinkY[k] + '" width="' + colW + '" height="' + Math.max(1.5, sinkOff[k] - sinkY[k]) + '" rx="2"/><text class="vf-lost" x="' + (colX(k) + colW + 6) + '" y="' + (sinkY[k] + 10) + '">' + dropT + ' didn’t move on</text>'; } }
+    }
+    // left labels
+    for (s = 0; s < S2; s++) { var yy = pos[0][s] + v[0][s] * scale / 2 + 4; svg += '<g class="vf-lab" data-s="' + s + '"><text x="' + (x0 - 12) + '" y="' + yy + '" text-anchor="end"><tspan class="b">' + esc(src[s][0]) + '</tspan><tspan class="m" dx="6">' + v[0][s] + '</tspan></text></g>'; }
+    // right labels: opps + cost per opp
+    var last = K - 1, deal = 63;
+    for (s = 0; s < S2; s++) { if (!v[last][s]) continue; var yr = pos[last][s] + v[last][s] * scale / 2 + 4, spend = src[s][4], cpo = spend && v[last][s] ? Math.round(spend * 1000 / v[last][s]) : 0; svg += '<text class="vf-r" data-s="' + s + '" x="' + (colX(last) + colW + 10) + '" y="' + yr + '"><tspan class="b">' + v[last][s] + '</tspan><tspan class="m" dx="5">' + (i.metric.unit === '$M' ? '· $' + (v[last][s] * deal / 1000).toFixed(1) + 'M' : '') + (cpo ? ' · $' + cpo.toLocaleString() + '/opp' : '') + '</tspan></text>'; }
+    var maxY = 0; for (k = 1; k < K; k++) maxY = Math.max(maxY, sinkOff[k] || 0); maxY = Math.max(maxY, pos[0][S2 - 1] + v[0][S2 - 1] * scale);
+    svg = svg.replace('viewBox="0 0 ' + W + ' ' + (H + 30) + '"', 'viewBox="0 0 ' + W + ' ' + Math.ceil(maxY + 14) + '"') + '</svg>';
+    // biggest leak
+    var worst = 1, worstR = 1; for (k = 1; k < K; k++) { var rr = stages[k][1] / stages[k - 1][1]; if (rr < worstR) { worstR = rr; worst = k; } }
+    var best = 0, bestR = -1; for (s = 0; s < S2; s++) { var conv = v[last][s] / (v[0][s] || 1); if (conv > bestR) { bestR = conv; best = s; } }
+    var notes = '<div class="vf-notes"><div class="vf-note"><span class="vf-k">Biggest drop</span><p><b>' + esc(stages[worst - 1][0]) + ' → ' + esc(stages[worst][0]) + '</b> keeps ' + Math.round(worstR * 100) + '%. ' + (i.id === 'healthcare' ? 'Accounts that read the denials guide move on 2× as often. Mojo suggests adding it to the nurture.' : 'Mojo is testing a shorter path for this step.') + '</p></div><div class="vf-note"><span class="vf-k">Best source</span><p><b>' + esc(src[best][0]) + '</b> turns ' + Math.round(bestR * 100) + '% of the accounts it reaches into ' + esc(stages[last][0].toLowerCase()) + (src[best][4] ? ', at $' + Math.round(src[best][4] * 1000 / Math.max(1, v[last][best])).toLocaleString() + ' each' : '') + '.</p></div>' + (A.journey && (A.journey.handoffs || []).filter(function (x) { return x.warn; }).length ? '<div class="vf-note warn"><span class="vf-k">Handoff</span><p><b>' + esc(A.journey.handoffs.filter(function (x) { return x.warn; })[0].from + ' → ' + A.journey.handoffs.filter(function (x) { return x.warn; })[0].to) + '</b> is ' + A.journey.handoffs.filter(function (x) { return x.warn; })[0].met + '% on time. Accounts that wait lose a step.</p></div>' : '') + '</div>';
+    return '<div class="vf-head"><p>Every target account, from the source that first reached it to where it is now. Click a source to follow it.</p><button type="button" class="vf-all" data-vf-all hidden>Show all sources</button></div><div class="vf-card">' + svg + '</div>' + notes;
+  }
+  function wireFlow() {
+    var root = $('.vf'); if (!root) return;
+    var all = $('[data-vf-all]');
+    var focus = function (s) { root.classList.toggle('focus', s != null); $$('[data-s]', root).forEach(function (el) { el.classList.toggle('on', s != null && el.getAttribute('data-s') === String(s)); }); all.hidden = s == null; };
+    $$('.vf-lab, .vf-node, .vf-b', root).forEach(function (el) { el.addEventListener('click', function () { focus(el.getAttribute('data-s')); }); });
+    all.addEventListener('click', function () { focus(null); });
   }
 
   /* ---------- Journey: what reaches the buyer, in order ---------- */
