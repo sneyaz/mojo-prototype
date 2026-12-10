@@ -71,6 +71,7 @@
 
   var I = {
     person: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.3-3.5 2.7-5.5 6.5-5.5s6.2 2 6.5 5.5"/></svg>',
+    layout: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
     chev: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3 3.5-3"/></svg>',
     plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     feed: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
@@ -520,7 +521,7 @@
   function renderPlan() {
     $('.wtitle').textContent = 'Plan';
     document.title = 'Plan · Mojo';
-    setTabs([[HOME + '#plan', 'plan', 'Q1 plan']], 'plan', '<button type="button" class="v-custom" data-v-custom>' + I.plan + 'Customize homepage</button><button type="button" class="mojo-create-cta aud-create-cta" onclick="location.hash=\'#new\'">' + I.plus + 'New initiative</button>');
+    setTabs([[HOME + '#plan', 'plan', 'Q1 plan']], 'plan', '<button type="button" class="v-custom" data-v-custom>' + I.layout + 'Customize homepage</button><button type="button" class="mojo-create-cta aud-create-cta" onclick="location.hash=\'#new\'">' + I.plus + 'New initiative</button>');
     var L = lens(), info = LENSES[L];
     var h = '<div class="v-plan-head v-plan-lens"><div><h2>' + esc(greeting()) + ', ' + esc(first(me().name)) + '.</h2><p>' + esc(info.sub) + '</p></div></div>';
     var grid = [];
@@ -645,6 +646,52 @@
     var m = t[t.length - 1], who = m[0] === 'mojo' ? 'Mojo' : first(routeTo(m[0], i.id).name);
     return [who, String(m[1]).replace(/<[^>]+>/g, ''), m[2]];
   }
+  function cellViz(i, nd) {
+    var d = assetsFor(i.id)[nd.key]; if (!d) return '';
+    var bar = function (v, max, tick, tip) { return '<span class="vg3-bar" title="' + esc(tip) + '"><i style="width:' + Math.max(4, Math.min(100, v / max * 100)) + '%"></i>' + (tick != null ? '<em style="left:' + Math.min(100, tick / max * 100) + '%"></em>' : '') + '</span>'; };
+    var pips = function (list, tip) { return '<span class="vg3-pips" title="' + esc(tip) + '">' + list.slice(0, 10).map(function (s) { return '<i class="p-' + s + '"></i>'; }).join('') + '</span>'; };
+    var num = function (x) { return parseFloat(String(x).replace(/[^0-9.]/g, '')) || 0; };
+    try {
+      if (nd.id === 'audiences') { var a = num(d.stats[0][0]), b = num(d.stats[1][0]); return bar(b, a, null, d.stats[1][0] + ' of ' + d.stats[0][0] + ' ' + d.stats[1][1]) + '<small class="vg3-vk">' + esc(d.stats[1][0] + ' ' + d.stats[1][1].replace(/ now$/, '')) + '</small>'; }
+      if (nd.id === 'content') { var live = d.items.filter(function (x) { return x.status === 'live'; }).length; return pips(d.items.map(function (x) { return x.status; }), live + ' of ' + d.items.length + ' live') + '<small class="vg3-vk">' + live + ' live</small>'; }
+      if (nd.id === 'campaigns') { var on = d.programs.filter(function (x) { return x.status === 'live'; }).length; return pips(d.programs.map(function (x) { return x.status; }), on + ' of ' + d.programs.length + ' running') + '<small class="vg3-vk">' + on + ' running</small>'; }
+      if (nd.id === 'paid') return bar(d.budget.spent, d.budget.total, null, '$' + d.budget.spent + 'k of $' + d.budget.total + 'k spent') + '<small class="vg3-vk">of $' + d.budget.total + 'k</small>';
+      if (nd.id === 'aeo') return bar(d.share, Math.max(d.target, d.share) * 1.15, d.target, d.share + '% now, target ' + d.target + '%') + '<small class="vg3-vk">goal ' + d.target + '%</small>';
+      if (nd.id === 'pipeline') { var f = d.funnel, mx = Math.sqrt(f[0][1]); return '<span class="vg3-fun" title="' + esc(f.map(function (x) { return x[0] + ' ' + x[1].toLocaleString(); }).join(' → ')) + '">' + f.map(function (x) { return '<i style="height:' + Math.max(12, Math.sqrt(x[1]) / mx * 100) + '%"></i>'; }).join('') + '</span><small class="vg3-vk">' + f[f.length - 1][1] + ' ' + esc(f[f.length - 1][0].toLowerCase().replace('back in pipeline', 'in pipeline')) + '</small>'; }
+    } catch (e) {}
+    return '';
+  }
+  function colTotal(nd, rows) {
+    var num = function (x) { return parseFloat(String(x).replace(/[^0-9.]/g, '')) || 0; }, t = 0, t2 = 0, n = 0;
+    rows.forEach(function (r) { var d = assetsFor(r.i.id)[nd.key]; if (!d) return; try {
+      if (nd.id === 'audiences') t += num(d.stats[0][0]);
+      if (nd.id === 'content') { t += d.items.length; t2 += d.items.filter(function (x) { return x.status === 'live'; }).length; }
+      if (nd.id === 'campaigns') { t += d.programs.length; t2 += d.programs.filter(function (x) { return x.status === 'live'; }).length; }
+      if (nd.id === 'paid') { t += d.budget.spent; t2 += d.budget.total; }
+      if (nd.id === 'aeo') t += d.share;
+      if (nd.id === 'pipeline') t += num(d.pipeline);
+      n++; } catch (e) {}
+    });
+    if (!n) return '';
+    if (nd.id === 'audiences') return t.toLocaleString() + ' <small>accounts</small>';
+    if (nd.id === 'content') return t + ' <small>assets · ' + t2 + ' live</small>';
+    if (nd.id === 'campaigns') return t + ' <small>programs · ' + t2 + ' running</small>';
+    if (nd.id === 'paid') return '$' + (Math.round(t * 10) / 10) + 'k <small>of $' + t2 + 'k</small>';
+    if (nd.id === 'aeo') return Math.round(t / n) + '% <small>average</small>';
+    if (nd.id === 'pipeline') return '$' + (Math.round(t * 10) / 10) + 'M <small>pipeline</small>';
+    return '';
+  }
+  function gridDetail(i) {
+    var up = [];
+    ((D.touches || {})[i.id] || []).forEach(function (l) { l.items.forEach(function (it) { var t = day(it[0]); if (t >= TODAY - 864e5 && t <= TODAY + 15 * 864e5) up.push([t, it, l]); }); });
+    up.sort(function (a, b) { return a[0] - b[0]; });
+    var ds = openDecisions(function (d) { return d.initiative === i.id; });
+    var lu = lastUpdate(i);
+    var h = '<div class="vg3-x"><div><h5>Next two weeks</h5>' + (up.length ? '<ul class="vg3-xl">' + up.slice(0, 5).map(function (u) { var it = u[1]; return '<li><span class="vg3-xd">' + fmtDate(it[0]) + '</span><span><b>' + esc(it[1]) + '</b><small>' + esc(u[2].program) + '</small></span>' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '') + '</li>'; }).join('') + '</ul>' : '<p class="vg3-xe">Nothing going out.</p>') + '</div>';
+    h += '<div><h5>Waiting on people</h5>' + (ds.length ? '<ul class="vg3-xl">' + ds.slice(0, 4).map(function (d) { var w = routeTo(d.seat, i.id); return '<li>' + av(w, 'xs') + '<span><b>' + esc(w.id === me().id ? 'You' : first(w.name)) + '</b><small>' + esc(d.title) + '</small></span><button type="button" class="vg3-xb" data-v-pin="' + d.id + '">' + (w.id === me().id ? 'Decide' : 'View') + '</button></li>'; }).join('') + '</ul>' : '<p class="vg3-xe">No one. It’s moving on its own.</p>') + '</div>';
+    h += '<div><h5>Latest</h5>' + (lu ? '<p class="vg3-xu"><b>' + esc(lu[0]) + '</b> ' + esc(lu[1]) + '<small>' + esc(lu[2] || '') + '</small></p>' : '') + '<a class="vg3-xo" href="' + HOME + '#i/' + i.id + '">Open initiative →</a></div></div>';
+    return h;
+  }
   function statusGrid(list) {
     var rank = { decision: 0, active: 1, planned: 2, done: 3 }, gf = S.gf || 'all';
     var cellsFor = function (i) { return NODES.map(function (nd) {
@@ -655,27 +702,33 @@
       return { nd: nd, b: b, st: st, d: d, who: d ? routeTo(d.seat, i.id) : holderFor(b[5], i.id) };
     }); };
     var rows = list.map(function (i) { return { i: i, cells: cellsFor(i), h: health(i.metric.pace) }; });
+    var gs = S.gs || '', srt = { name: function (r) { return r.i.name; }, health: function (r) { return r.i.metric.pace == null ? 999 : r.i.metric.pace; }, due: function (r) { return day(r.i.to); } };
+    if (srt[gs]) rows.sort(function (x, y) { var a = srt[gs](x), b = srt[gs](y); return a < b ? -1 : a > b ? 1 : 0; });
+    var sh = function (k, label) { return '<button type="button" class="vg3-sort' + (gs === k ? ' on' : '') + '" data-gs="' + k + '">' + label + '<span>' + (gs === k ? '↓' : '↕') + '</span></button>'; };
+    S.gx = S.gx || {};
     var nDec = rows.filter(function (r) { return r.cells.some(function (c) { return c && c.d; }); }).length, nRisk = rows.filter(function (r) { return r.h[0] === 'risk' || r.h[0] === 'off'; }).length;
     var shown = rows.filter(function (r) { return gf === 'dec' ? r.cells.some(function (c) { return c && c.d; }) : gf === 'risk' ? (r.h[0] === 'risk' || r.h[0] === 'off') : true; });
     var h = '<div class="vg3-filters">' + [['all', 'All', rows.length], ['dec', 'Waiting on a decision', nDec], ['risk', 'At risk or off track', nRisk]].map(function (f) { return '<button type="button" class="vg3-f' + (gf === f[0] ? ' on' : '') + '" data-gf="' + f[0] + '">' + esc(f[1]) + '<em>' + f[2] + '</em></button>'; }).join('') + '</div>';
-    h += '<div class="vgrid vg3"><table><colgroup><col class="c-i"><col class="c-h">' + NODES.map(function () { return '<col>'; }).join('') + '<col class="c-d"></colgroup><thead><tr><th class="vg3-i">Initiative</th><th>Health</th>' + NODES.map(function (nd, k) { return '<th data-col="' + k + '"><span class="vg3-th">' + I[nd.icon] + esc(nd.label) + '</span></th>'; }).join('') + '<th>Due</th></tr></thead><tbody>';
+    h += '<div class="vgrid vg3"><table><colgroup><col class="c-i"><col class="c-h">' + NODES.map(function () { return '<col>'; }).join('') + '<col class="c-d"></colgroup><thead><tr><th class="vg3-i">' + sh('name', 'Initiative') + '</th><th>' + sh('health', 'Health') + '</th>' + NODES.map(function (nd, k) { return '<th data-col="' + k + '"><span class="vg3-th">' + I[nd.icon] + esc(nd.label) + '</span></th>'; }).join('') + '<th>' + sh('due', 'Due') + '</th></tr></thead><tbody>';
     shown.forEach(function (r) {
       var i = r.i, m = i.metric, owner = routeTo(i.owner, i.id), up = lastUpdate(i);
-      h += '<tr><td class="vg3-i"><div class="vg3-name">' + ring(pct(m), hue(i.id)) + '<div><a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a><small>' + esc(metricText(m)) + '<span class="vg3-own"> · ' + av(owner, 'xs') + ' ' + esc(first(owner.name)) + '</span></small></div></div>' + (up ? '<p class="vg3-up" title="' + esc(up[1]) + '"><b>' + esc(up[0]) + '</b> ' + esc(up[1]) + '</p>' : '') + '</td>';
+      var ex = !!S.gx[i.id];
+      h += '<tr class="' + (ex ? 'is-ex' : '') + '"><td class="vg3-i"><div class="vg3-name"><button type="button" class="vg3-chev" data-gx="' + i.id + '" aria-expanded="' + ex + '" aria-label="Show details">' + I.chev + '</button>' + ring(pct(m), hue(i.id)) + '<div><a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a><small>' + esc(metricText(m)) + '<span class="vg3-own"> · ' + av(owner, 'xs') + ' ' + esc(first(owner.name)) + '</span></small></div></div>' + (up ? '<p class="vg3-up" title="' + esc(up[1]) + '"><b>' + esc(up[0]) + '</b> ' + esc(up[1]) + '</p>' : '') + '</td>';
       h += '<td><span class="vg3-health h-' + r.h[0] + '">' + HIC[r.h[0]] + esc(r.h[1]) + '</span>' + (m.pace != null ? '<small class="vg3-pace">' + m.pace + '% of pace</small>' : '') + '</td>';
       r.cells.forEach(function (c, k) {
         if (!c) { h += '<td data-col="' + k + '"><span class="vg3-none">Not used</span></td>'; return; }
         var fig = cellFig(i, c.nd), lab = c.d ? (c.who.id === me().id ? 'You' : first(c.who.name)) : { done: 'Done', active: 'Running', planned: 'Planned' }[c.st];
-        h += '<td data-col="' + k + '"><button type="button" class="vg3-cell s-' + c.st + '" data-v-cell="' + i.id + ':' + c.nd.id + ':' + (c.d ? c.d.id : '') + '" title="' + esc(c.b[1] + (c.d ? ' · ' + c.d.title : '')) + '"><b>' + (fig ? esc(fig.split(' ')[0]) + '<small class="vg3-u"> ' + esc(fig.split(' ').slice(1).join(' ')) + '</small>' : esc(c.b[1])) + '</b><span class="vg3-st">' + (c.d ? av(c.who, 'xs') : '<i></i>') + '<span class="vg3-lab">' + esc(lab) + '</span></span></button></td>';
+        h += '<td data-col="' + k + '"><button type="button" class="vg3-cell s-' + c.st + (c.d && c.who.id === me().id ? ' is-me' : '') + '" data-v-cell="' + i.id + ':' + c.nd.id + ':' + (c.d ? c.d.id : '') + '" title="' + esc(c.b[1] + (c.d ? ' · ' + c.d.title : '')) + '"><b>' + (fig ? esc(fig.split(' ')[0]) + '<small class="vg3-u"> ' + esc(fig.split(' ').slice(1).join(' ')) + '</small>' : esc(c.b[1])) + '</b><span class="vg3-st">' + (c.d ? av(c.who, 'xs') : '<i></i>') + '<span class="vg3-lab">' + esc(lab) + '</span></span><span class="vg3-viz">' + cellViz(i, c.nd) + '</span></button></td>';
       });
       var wk = Math.round((day(i.to) - TODAY) / 6048e5);
       h += '<td class="vg3-due"><b>' + fmtDate(i.to) + '</b><small>' + (wk > 0 ? 'in ' + wk + ' wk' : 'due') + '</small></td></tr>';
+      if (ex) h += '<tr class="vg3-xr"><td colspan="' + (NODES.length + 3) + '">' + gridDetail(i) + '</td></tr>';
     });
     if (!shown.length) h += '<tr><td colspan="' + (NODES.length + 3) + '" class="vg3-empty">Nothing here. Every initiative is moving.</td></tr>';
     // monday-style column summary
     h += '</tbody><tfoot><tr><td class="vg3-i">' + shown.length + ' initiative' + (shown.length === 1 ? '' : 's') + '</td><td>' + (function () { var c = { on: 0, risk: 0, off: 0, new: 0 }; shown.forEach(function (r) { c[r.h[0]]++; }); return '<span class="vg3-bat">' + ['on', 'risk', 'off', 'new'].map(function (k) { return c[k] ? '<i class="h-' + k + '" style="flex:' + c[k] + '" title="' + c[k] + ' ' + k + '"></i>' : ''; }).join('') + '</span>'; })() + '</td>' + NODES.map(function (nd, k) {
       var c = { done: 0, active: 0, planned: 0, decision: 0 }; shown.forEach(function (r) { var x = r.cells[k]; if (x) c[x.st]++; });
-      return '<td data-col="' + k + '"><span class="vg3-bat">' + ['done', 'active', 'planned', 'decision'].map(function (s2) { return c[s2] ? '<i class="s-' + s2 + '" style="flex:' + c[s2] + '"></i>' : ''; }).join('') + '</span>' + (c.decision ? '<small class="vg3-sum">' + c.decision + ' to decide</small>' : '') + '</td>';
+      return '<td data-col="' + k + '"><span class="vg3-tot">' + colTotal(nd, shown) + '</span><span class="vg3-bat">' + ['done', 'active', 'planned', 'decision'].map(function (s2) { return c[s2] ? '<i class="s-' + s2 + '" style="flex:' + c[s2] + '"></i>' : ''; }).join('') + '</span>' + (c.decision ? '<small class="vg3-sum">' + c.decision + ' to decide</small>' : '') + '</td>';
     }).join('') + '<td></td></tr></tfoot></table></div><div class="vg-legend"><span><i class="vg3-k s-active"></i>Running</span><span><i class="vg3-k s-decision"></i>Waiting on a decision</span><span><i class="vg3-k s-planned"></i>Planned</span><span><i class="vg3-k s-done"></i>Done</span></div>';
     return h;
   }
@@ -693,7 +746,10 @@
     $$('[data-v-view]', root).forEach(function (b) { b.addEventListener('click', function () { S.view = b.getAttribute('data-v-view'); save(); render(); }); });
     $$('[data-v-mine]', root).forEach(function (b) { b.addEventListener('click', function () { S.mine = b.getAttribute('data-v-mine') === '1'; save(); render(); }); });
     $$('[data-v-layout]', root).forEach(function (b) { b.addEventListener('click', function () { S.layout = b.getAttribute('data-v-layout'); save(); render(); }); });
-    $$('[data-v-cell]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); var k = b.getAttribute('data-v-cell').split(':'); var d = k[2] ? decision(k[2]) : null; if (d) openDecisionPop(b, d.id); else location.hash = '#i/' + k[0]; }); });
+    $$('[data-v-cell]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); var k = b.getAttribute('data-v-cell').split(':'); var it = initiative(k[0]); if (!it) return; $$('.vg3-cell.is-open').forEach(function (x) { x.classList.remove('is-open'); }); openDrawer(it, k[1]); b.classList.add('is-open'); }); });
+    $$('[data-gs]', root).forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-gs'); S.gs = S.gs === k ? '' : k; save(); render(); }); });
+    $$('[data-gx]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); var k = b.getAttribute('data-gx'); S.gx = S.gx || {}; S.gx[k] = !S.gx[k]; save(); render(); }); });
+    $$('.vg3-xr [data-v-pin]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); openDecisionPop(b, b.getAttribute('data-v-pin')); }); });
     $$('[data-v-zoom]', root).forEach(function (b) { b.addEventListener('click', function () { S.zoom = b.getAttribute('data-v-zoom'); save(); render(); }); });
     $$('[data-v-open]', root).forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-v-open'); S.open[id] = !S.open[id]; save(); render(); }); });
     $$('[data-v-waiting]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); var id = b.getAttribute('data-v-waiting'); openPop(b, feedWrap(openDecisions(function (d) { return d.initiative === id; }).map(decisionCard).join('')), 820); }); });
