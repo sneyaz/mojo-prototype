@@ -43,7 +43,7 @@
   function ws(id) { return D.workstreams.filter(function (w) { return w.id === id; })[0]; }
   function initiatives() { return D.initiatives.concat(S.custom || []); }
   function initiative(id) { return initiatives().filter(function (i) { return i.id === id; })[0]; }
-  function assetsFor(id) { var i = initiative(id); return (i && i.assets) || D.assets[id] || {}; }
+  function assetsFor(id) { var i = initiative(id) || (typeof building !== 'undefined' && building && building.i && building.i.id === id ? building.i : null); return (i && i.assets) || D.assets[id] || {}; }
   function decision(id) { return D.decisions.filter(function (d) { return d.id === id; })[0]; }
   function parentOf(d) { return D.decisions.filter(function (x) { return x.unlocks === d.id; })[0]; }
   function isOpen(d) { if (S.resolved[d.id]) return false; if (d.hidden) { var p = parentOf(d); return !!(p && S.resolved[p.id]); } return true; }
@@ -629,26 +629,61 @@
     if (!only) h += '<p class="v-gantt-foot">' + (people_ ? 'Each person’s work in this window.' : 'The darker fill shows progress to the target. Orange dots mark a decision; open a row to see who.') + '</p>';
     return h;
   }
+  function health(p) { return p == null ? ['new', 'New'] : p >= 95 ? ['on', 'On track'] : p >= 85 ? ['risk', 'At risk'] : ['off', 'Off track']; }
+  var HIC = { on: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m5 8.2 2 2 4-4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', risk: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.8v3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11" r=".9" fill="currentColor"/></svg>', off: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m5.6 5.6 4.8 4.8m0-4.8-4.8 4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>', new: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 2.5"/></svg>' };
+  function ring(pc, color) { var r = 8, c = 2 * Math.PI * r; return '<svg class="vg3-ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="' + r + '" fill="none" stroke="#eee9f3" stroke-width="2.6"/><circle cx="10" cy="10" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="' + (c * Math.min(100, pc) / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 10 10)"/></svg>'; }
+  function cellFig(i, nd) {
+    var A = assetsFor(i.id), d = A[nd.key]; if (!d) return '';
+    try {
+      if (nd.id === 'content') return (d.items || []).length + ' assets';
+      if (nd.id === 'campaigns') return (d.programs || []).length + ' programs';
+      var p = nodeParts(nd.id, d, i); var u = String(p.unit || ''); return String(p.hero).replace(/<[^>]+>/g, '') + (/^[a-z]+$/i.test(u) && u.length <= 9 && !/pipeline/i.test(u) ? ' ' + u : '');
+    } catch (e) { return ''; }
+  }
+  function lastUpdate(i) {
+    var t = (D.threads || {})[i.id]; if (!t || !t.length) return null;
+    var m = t[t.length - 1], who = m[0] === 'mojo' ? 'Mojo' : first(routeTo(m[0], i.id).name);
+    return [who, String(m[1]).replace(/<[^>]+>/g, ''), m[2]];
+  }
   function statusGrid(list) {
-    var rank = { decision: 0, active: 1, planned: 2, done: 3 };
-    var h = '<div class="vgrid"><table><thead><tr><th class="vgrid-i">Initiative</th>' + NODES.map(function (nd) { return '<th><span class="vg-ws-ic">' + I[nd.icon] + '</span><span class="vgrid-h">' + esc(nd.label) + '</span></th>'; }).join('') + '</tr></thead><tbody>';
-    list.forEach(function (i) {
-      var m = i.metric;
-      h += '<tr><td class="vgrid-i"><span class="vg-name"><a href="' + HOME + '#i/' + i.id + '"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span> ' + esc(i.name) + '</a><small>' + esc(metricText(m)) + '</small></span><span class="vg-pace ' + paceCls(m.pace) + '">' + paceWord(m.pace) + (m.pace == null ? '' : ' · ' + m.pace + '%') + '</span></td>';
-      NODES.forEach(function (nd) {
-        var idx = []; i.bars.forEach(function (b, k) { if (b[0] === nd.id) idx.push(k); });
-        if (!idx.length) { h += '<td><span class="vgrid-none">—</span></td>'; return; }
-        var lead = idx.slice().sort(function (a, b) { return rank[barStatus(i.bars[a])] - rank[barStatus(i.bars[b])]; })[0];
-        var b = i.bars[lead], st = barStatus(b), who = holderFor(b[5], i.id), d = st === 'decision' ? barDecision(b) : null;
-        var word = d ? (routeTo(d.seat, i.id).id === me().id ? 'You' : first(routeTo(d.seat, i.id).name)) : { done: 'Done', active: 'Running', planned: 'Planned' }[st];
-        h += '<td><button type="button" class="vgrid-cell s-' + st + '" data-v-cell="' + i.id + ':' + nd.id + ':' + (d ? d.id : '') + '" title="' + esc(b[1] + ' · ' + (d ? routeTo(d.seat, i.id).name + ' to decide' : (who ? who.name : 'Mojo'))) + '">' + (d ? av(routeTo(d.seat, i.id), 'xs') : '<i></i>') + '<span>' + esc(word) + '</span></button></td>';
+    var rank = { decision: 0, active: 1, planned: 2, done: 3 }, gf = S.gf || 'all';
+    var cellsFor = function (i) { return NODES.map(function (nd) {
+      var idx = []; i.bars.forEach(function (b, k) { if (b[0] === nd.id) idx.push(k); });
+      if (!idx.length) return null;
+      var lead = idx.slice().sort(function (a, b) { return rank[barStatus(i.bars[a])] - rank[barStatus(i.bars[b])]; })[0];
+      var b = i.bars[lead], st = barStatus(b), d = st === 'decision' ? barDecision(b) : null;
+      return { nd: nd, b: b, st: st, d: d, who: d ? routeTo(d.seat, i.id) : holderFor(b[5], i.id) };
+    }); };
+    var rows = list.map(function (i) { return { i: i, cells: cellsFor(i), h: health(i.metric.pace) }; });
+    var nDec = rows.filter(function (r) { return r.cells.some(function (c) { return c && c.d; }); }).length, nRisk = rows.filter(function (r) { return r.h[0] === 'risk' || r.h[0] === 'off'; }).length;
+    var shown = rows.filter(function (r) { return gf === 'dec' ? r.cells.some(function (c) { return c && c.d; }) : gf === 'risk' ? (r.h[0] === 'risk' || r.h[0] === 'off') : true; });
+    var h = '<div class="vg3-filters">' + [['all', 'All', rows.length], ['dec', 'Waiting on a decision', nDec], ['risk', 'At risk or off track', nRisk]].map(function (f) { return '<button type="button" class="vg3-f' + (gf === f[0] ? ' on' : '') + '" data-gf="' + f[0] + '">' + esc(f[1]) + '<em>' + f[2] + '</em></button>'; }).join('') + '</div>';
+    h += '<div class="vgrid vg3"><table><colgroup><col class="c-i"><col class="c-h">' + NODES.map(function () { return '<col>'; }).join('') + '<col class="c-d"></colgroup><thead><tr><th class="vg3-i">Initiative</th><th>Health</th>' + NODES.map(function (nd, k) { return '<th data-col="' + k + '"><span class="vg3-th">' + I[nd.icon] + esc(nd.label) + '</span></th>'; }).join('') + '<th>Due</th></tr></thead><tbody>';
+    shown.forEach(function (r) {
+      var i = r.i, m = i.metric, owner = routeTo(i.owner, i.id), up = lastUpdate(i);
+      h += '<tr><td class="vg3-i"><div class="vg3-name">' + ring(pct(m), hue(i.id)) + '<div><a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a><small>' + esc(metricText(m)) + '<span class="vg3-own"> · ' + av(owner, 'xs') + ' ' + esc(first(owner.name)) + '</span></small></div></div>' + (up ? '<p class="vg3-up" title="' + esc(up[1]) + '"><b>' + esc(up[0]) + '</b> ' + esc(up[1]) + '</p>' : '') + '</td>';
+      h += '<td><span class="vg3-health h-' + r.h[0] + '">' + HIC[r.h[0]] + esc(r.h[1]) + '</span>' + (m.pace != null ? '<small class="vg3-pace">' + m.pace + '% of pace</small>' : '') + '</td>';
+      r.cells.forEach(function (c, k) {
+        if (!c) { h += '<td data-col="' + k + '"><span class="vg3-none">Not used</span></td>'; return; }
+        var fig = cellFig(i, c.nd), lab = c.d ? (c.who.id === me().id ? 'You' : first(c.who.name)) : { done: 'Done', active: 'Running', planned: 'Planned' }[c.st];
+        h += '<td data-col="' + k + '"><button type="button" class="vg3-cell s-' + c.st + '" data-v-cell="' + i.id + ':' + c.nd.id + ':' + (c.d ? c.d.id : '') + '" title="' + esc(c.b[1] + (c.d ? ' · ' + c.d.title : '')) + '"><b>' + (fig ? esc(fig.split(' ')[0]) + '<small class="vg3-u"> ' + esc(fig.split(' ').slice(1).join(' ')) + '</small>' : esc(c.b[1])) + '</b><span class="vg3-st">' + (c.d ? av(c.who, 'xs') : '<i></i>') + '<span class="vg3-lab">' + esc(lab) + '</span></span></button></td>';
       });
-      h += '</tr>';
+      var wk = Math.round((day(i.to) - TODAY) / 6048e5);
+      h += '<td class="vg3-due"><b>' + fmtDate(i.to) + '</b><small>' + (wk > 0 ? 'in ' + wk + ' wk' : 'due') + '</small></td></tr>';
     });
-    return h + '</tbody></table></div><p class="v-gantt-foot">Each cell is one workstream. Orange shows who a decision is waiting on; click it to decide.</p>';
+    if (!shown.length) h += '<tr><td colspan="' + (NODES.length + 3) + '" class="vg3-empty">Nothing here. Every initiative is moving.</td></tr>';
+    // monday-style column summary
+    h += '</tbody><tfoot><tr><td class="vg3-i">' + shown.length + ' initiative' + (shown.length === 1 ? '' : 's') + '</td><td>' + (function () { var c = { on: 0, risk: 0, off: 0, new: 0 }; shown.forEach(function (r) { c[r.h[0]]++; }); return '<span class="vg3-bat">' + ['on', 'risk', 'off', 'new'].map(function (k) { return c[k] ? '<i class="h-' + k + '" style="flex:' + c[k] + '" title="' + c[k] + ' ' + k + '"></i>' : ''; }).join('') + '</span>'; })() + '</td>' + NODES.map(function (nd, k) {
+      var c = { done: 0, active: 0, planned: 0, decision: 0 }; shown.forEach(function (r) { var x = r.cells[k]; if (x) c[x.st]++; });
+      return '<td data-col="' + k + '"><span class="vg3-bat">' + ['done', 'active', 'planned', 'decision'].map(function (s2) { return c[s2] ? '<i class="s-' + s2 + '" style="flex:' + c[s2] + '"></i>' : ''; }).join('') + '</span>' + (c.decision ? '<small class="vg3-sum">' + c.decision + ' to decide</small>' : '') + '</td>';
+    }).join('') + '<td></td></tr></tfoot></table></div><div class="vg-legend"><span><i class="vg3-k s-active"></i>Running</span><span><i class="vg3-k s-decision"></i>Waiting on a decision</span><span><i class="vg3-k s-planned"></i>Planned</span><span><i class="vg3-k s-done"></i>Done</span></div>';
+    return h;
   }
   function paceWord(p) { return p == null ? 'New' : p >= 100 ? 'Ahead' : p < 90 ? 'Behind' : 'On pace'; }
   function wireGantt(root) {
+    $$('[data-gf]', root).forEach(function (b) { b.addEventListener('click', function () { S.gf = b.getAttribute('data-gf'); save(); render(); }); });
+    var tbl = $('.vg3 table', root);
+    if (tbl) { tbl.addEventListener('mouseover', function (e) { var td = e.target.closest('[data-col]'); $$('.vg3 .col-hl', root).forEach(function (x) { x.classList.remove('col-hl'); }); if (td) $$('.vg3 [data-col="' + td.getAttribute('data-col') + '"]', root).forEach(function (x) { x.classList.add('col-hl'); }); }); tbl.addEventListener('mouseleave', function () { $$('.vg3 .col-hl', root).forEach(function (x) { x.classList.remove('col-hl'); }); }); }
     $$('[data-v-menu]', root).forEach(function (b) { b.addEventListener('click', function () {
       var k = b.getAttribute('data-v-menu'), opts = { view: [['initiative', 'By initiative'], ['person', 'By person']], mine: [['0', 'Everyone'], ['1', 'Just mine']], layout: [['overview', 'Overview', 'One card per initiative'], ['timeline', 'Timeline', 'Bars over time'], ['grid', 'Grid', 'Status of every workstream']], zoom: [['6w', 'Next 6 weeks'], ['q', 'This quarter']] }[k];
       var curV = { view: S.view === 'person' ? 'person' : 'initiative', mine: String(+!!S.mine), layout: S.layout || 'timeline', zoom: S.zoom === 'q' ? 'q' : '6w' }[k];
@@ -716,6 +751,7 @@
       var acc = (d.accounts || []).slice(0, 5), total = parseInt(String(d.stats[0][0]).replace(/,/g, ''), 10);
       var vis = acc.length ? '<div class="v-node-logos">' + acc.map(function (a) { return window.MojoAcctLogo ? window.MojoAcctLogo(a[0]) : ''; }).join('') + (total > acc.length ? '<span>+' + (total - acc.length).toLocaleString() + '</span>' : '') + '</div>' : '';
       vis += miniRows(d.roles.slice(0, 3).map(function (r) { return [r[0], r[1]]; }), Math.max.apply(null, d.roles.map(function (r) { return r[1]; })));
+      if (d.lists && d.lists.length > 1) return { hero: String(d.lists.length), unit: 'audiences', sub: esc(d.stats[0][0] + ' ' + d.stats[0][1]) + ' · <span class="surge">●</span> ' + esc(d.stats[1][0] + ' ' + d.stats[1][1]), vis: vis };
       return { hero: esc(d.stats[0][0]), unit: d.stats[0][1], sub: '<span class="surge">●</span> ' + esc(d.stats[1][0] + ' ' + d.stats[1][1]), vis: vis };
     }
     if (id === 'content') {
@@ -1004,6 +1040,11 @@
   function hbars(rows, max, hot) { return '<div class="v-stages">' + rows.map(function (r) { return '<div class="v-stage' + (hot && hot.test(r[0]) ? ' hot' : '') + '"><span>' + esc(r[0]) + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</span><div class="v-sbar"><i style="width:' + Math.max(3, r[1] / max * 100) + '%"></i></div><b>' + Number(r[1]).toLocaleString() + '</b></div>'; }).join('') + '</div>'; }
   function audienceArea(d) {
     var h = stats(d.stats);
+    if (d.lists && d.lists.length) {
+      h += '<h4 class="v-sub-h">Audiences in this initiative <em class="v-sub-n">' + d.lists.length + '</em></h4><div class="v-alist"><div class="v-alist-h"><span>Audience</span><span>Size</span><span>Used by</span><span>Freshness</span></div>' + d.lists.map(function (l) {
+        return '<div class="v-alist-r"><span class="v-alist-n"><b>' + esc(l[0]) + '</b><small><em class="v-akind">' + esc(l[1]) + '</em>' + esc(l[6]) + '</small></span><span class="v-alist-s"><b>' + Number(l[2]).toLocaleString() + '</b><small>' + (l[1] === 'Roles' && l[0] === 'Customer admins' ? 'accounts' : 'accounts') + ' · ' + esc(l[3]) + '</small></span><span class="v-alist-u">' + esc(l[4]) + '</span><span class="v-alist-f' + (/live|hourly|daily/i.test(l[5]) ? ' live' : '') + '"><i></i>' + esc(l[5]) + '</span></div>';
+      }).join('') + '</div>' + (d.exclude && d.exclude.length ? '<p class="v-aexcl"><b>Always left out</b>' + d.exclude.map(function (x) { return '<span>' + esc(x[0]) + ' <em>' + Number(x[1]).toLocaleString() + '</em></span>'; }).join('') + '</p>' : '');
+    }
     if (d.accounts.length) h += '<h4 class="v-sub-h">Target accounts</h4><div class="v-accts">' + d.accounts.map(function (a) { return '<span class="v-acct">' + (window.MojoAcctLogo ? window.MojoAcctLogo(a[0]) : '') + '<span>' + esc(a[0]) + '</span>' + (a[1] ? '<i class="surge" title="Surging">●</i>' : '') + '</span>'; }).join('') + '</div>';
     h += '<h4 class="v-sub-h">Buying group</h4>' + hbars(d.roles, Math.max.apply(null, d.roles.map(function (r) { return r[1]; })));
     return h + '<h4 class="v-sub-h">Intent topics</h4><div class="v-tags">' + d.topics.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
@@ -1451,8 +1492,8 @@
     var body = chatBody(); if (!body) return null;
     var el = document.createElement('div');
     if (who === 'me') { el.className = 'chat-polish-user'; el.innerHTML = '<small>You</small><p></p>'; el.querySelector('p').textContent = html; }
-    else if (who === 'mojo') { el.className = 'v-tmsg is-mojo'; el.innerHTML = '<div class="v-tmsg-h">' + av(null, 'xs') + '<b>Mojo</b>' + (when ? '<span class="v-when">' + esc(when) + '</span>' : '') + '</div><div class="v-msg">' + html + '</div>'; }
-    else { var p = person(who) || routeTo(who, route().a); el.className = 'v-tmsg'; el.innerHTML = '<div class="v-tmsg-h">' + av(p, 'xs') + '<b>' + esc(p.name) + '</b>' + (when ? '<span class="v-when">' + esc(when) + '</span>' : '') + '</div><div class="v-msg">' + esc(html) + '</div>'; }
+    else if (who === 'mojo') { el.className = 'bubble chat-polish-assistant'; el.innerHTML = '<small>Mojo' + (when ? ' · ' + esc(when) : '') + '</small><p></p>'; el.querySelector('p').innerHTML = html; }
+    else { var p = person(who) || routeTo(who, route().a); el.className = 'bubble chat-polish-assistant v-teammate'; el.innerHTML = '<small>' + esc(p.name) + (when ? ' · ' + esc(when) : '') + '</small><p></p>'; el.querySelector('p').textContent = html; }
     body.append(el); body.scrollTop = body.scrollHeight;
     return el;
   }

@@ -247,6 +247,15 @@
     healthcare: {
       audiences: {
         stats: [['212', 'target accounts'], ['38', 'surging now'], ['1,140', 'buying-group contacts']],
+        lists: [
+          ['Mid-market healthcare ICP', 'Base list', 212, '1,140 contacts', 'Every program', 'Fresh · 2 days', '78% LinkedIn match'],
+          ['Surging this week', 'Intent', 38, '204 contacts', 'Surging account play · LinkedIn', 'Updates daily', 'Demandbase intent'],
+          ['Revenue-cycle buying group', 'Roles', 188, '640 contacts', 'Denials nurture · Webinar', 'Fresh · 4 days', 'CFO, VP Rev Cycle, CIO'],
+          ['Pricing-page visitors', 'Website', 27, '61 contacts', 'Retargeting on LinkedIn + Demandbase', 'Updates hourly', 'Visited twice in 14 days'],
+          ['Webinar registrants', 'Event', 41, '88 contacts', 'Attendees to SDR', 'Live', 'Denials in 2027'],
+          ['Tier 1 executives', 'Named', 20, '20 contacts', 'Executive kit', 'Hand-picked by AEs', 'Direct mail addresses checked']
+        ],
+        exclude: [['Open opportunities', 31], ['Current customers', 1204], ['Competitors', 12]],
         accounts: [['Northbeam Health', 1], ['Calder Health System', 1], ['Ridgeway Medical', 1], ['Summit Valley Care', 1], ['Bayside Physicians', 0], ['Clearwater Health', 1], ['Pinecrest Medical', 0], ['Harbor Point Health', 1], ['Meridian Care', 0], ['Oakline Health', 1], ['Westfield Clinics', 0], ['Lakeshore Health', 1]],
         roles: [['CFO', 212, 'Economic buyer'], ['VP Revenue Cycle', 188, 'Champion'], ['CIO', 161, 'Technical'], ['Dir. Patient Access', 140, 'User'], ['Procurement', 96, 'Blocker']],
         topics: ['Denials management', 'Revenue cycle automation', 'Patient engagement', 'Prior authorization', 'Competitor: Waverly', 'Competitor: Clinix']
@@ -306,7 +315,7 @@
       }
     },
     winback: {
-      audiences: { stats: [['40', 'stalled opportunities'], ['9', 'new executives'], ['3', 'woke up this week']],
+      audiences: { lists: [['Closed-lost Tier 1', 'Named', 40, '212 contacts', 'Personal recap · Retargeting', 'Fresh · 1 day', 'Lost in the last 18 months'], ['New executives', 'Job change', 9, '9 contacts', 'Executive dinners', 'Updates daily', 'From LinkedIn job changes'], ['Woke up this week', 'Intent', 3, '14 contacts', 'Wake-up alerts', 'Updates daily', 'Demandbase intent']], exclude: [['Open opportunities', 6]], stats: [['40', 'stalled opportunities'], ['9', 'new executives'], ['3', 'woke up this week']],
         accounts: [['Northbeam Health', 1], ['Calder Systems', 1], ['Ridgeway Partners', 1], ['Granite Logistics', 0], ['Vantage Retail', 0], ['Orchard Foods', 0]],
         roles: [['New VP Finance', 4, 'Re-entry point'], ['New CIO', 3, 'Re-entry point'], ['Original champion', 31, 'Still there']], topics: ['Renewal', 'Budget planning 2027'] },
       content: { message: { angle: 'What changed since you last looked', line: 'A one-page recap per account, tuned to what they evaluated.' },
@@ -328,7 +337,7 @@
       results: { funnel: [['AI-referred visits', 1840], ['Demo requests', 31], ['Opportunities', 4]], pipeline: '$0.6M', roi: '3.1×', roiNote: 'AI-referred visits', lift: '2×', liftNote: 'demo rate vs site' }
     },
     launch: {
-      audiences: { stats: [['1,860', 'customer accounts'], ['420', 'admins first'], ['11%', 'using it']], accounts: [], roles: [['Admins', 420, 'Turn it on'], ['Users', 6200, 'Use it daily']], topics: ['Insights', 'Account scoring'] },
+      audiences: { lists: [['Customer admins', 'Roles', 1860, '420 contacts', 'In-app tour · Launch emails', 'Fresh · 1 day', 'Admins first'], ['Opened, not turned on', 'Product usage', 140, '140 contacts', 'CSM nudge', 'Updates daily', 'Saw the tour, did not enable'], ['Power users', 'Product usage', 205, '6,200 users', 'Tour v2', 'Updates daily', 'Using it weekly']], exclude: [['Churn risk accounts', 22]], stats: [['1,860', 'customer accounts'], ['420', 'admins first'], ['11%', 'using it']], accounts: [], roles: [['Admins', 420, 'Turn it on'], ['Users', 6200, 'Use it daily']], topics: ['Insights', 'Account scoring'] },
       content: { message: { angle: 'See which accounts are about to buy', line: 'Beta customers said it in those words.' },
         items: [{ kind: 'video', name: 'Launch video', status: 'live', stat: '2,140 views' }, { kind: 'page', name: 'Help page', status: 'live', stat: 'Indexed' }, { kind: 'email', name: 'Launch emails 1–3', status: 'live', stat: 'Email 2 Thursday' }, { kind: 'doc', name: 'In-app tour', status: 'live', stat: '64% of activations' }] },
       journey: { programs: [{ name: 'In-app tour', type: 'Product', ch: [], status: 'live', size: '1,210 saw it', metric: '64% of activations' }, { name: 'Launch emails', type: 'Email', ch: ['salesforce.png'], status: 'live', size: '3 sends', metric: 'Email 2 Thursday' }, { name: 'CSM nudge', type: 'CS play', ch: ['salesforce.png', 'slack.svg'], status: 'live', size: '140 accounts', metric: '48h follow-up' }],
