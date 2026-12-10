@@ -398,6 +398,54 @@
     ]
   };
 
+  /* Performance: what's working, per asset and per program. Benchmarks are Acme's own last-two-quarter medians. */
+  // [metric, value, benchmark, unit ('%','x','n'), trend (8 weeks, oldest first), accounts engaged, pipeline influenced $k, stage, roles, verdict, why, next]
+  var contentPerf = {
+    'Every buyer. One flow.': ['CTR', 0.21, 0.35, '%', [0.52, 0.5, 0.46, 0.41, 0.34, 0.29, 0.24, 0.21], 64, 180, 'Aware', ['CFO', 'VP Revenue Cycle'], 'not', 'Shown 7.2 times per person. Clicks fell 60% in four weeks: the audience has seen it too often.', 'Swap in the new “cost of denials” angle for surging accounts.'],
+    'Clean handoffs': ['CTR', 0.41, 0.35, '%', [0.36, 0.38, 0.39, 0.4, 0.42, 0.41, 0.42, 0.41], 88, 420, 'Aware', ['VP Revenue Cycle', 'CIO'], 'working', 'Above benchmark for six weeks, and 31 of the accounts that clicked now have meetings.', 'Give it more of the LinkedIn budget.'],
+    'Keep momentum': ['CTR', 0.36, 0.35, '%', [0.41, 0.4, 0.39, 0.38, 0.37, 0.37, 0.36, 0.36], 52, 210, 'Aware', ['Dir. Patient Access'], 'watch', 'At benchmark but slipping a little each week. Frequency is 4.1.', 'Plan a refresh for early January.'],
+    'AE intro: the cost of denials': ['Reply rate', null, 6, '%', [], 0, 0, 'Consider', ['CFO'], 'notlive', 'Draft. Waiting on the lead message decision.', 'Pick the lead message, then Mojo sends it to 6 AEs for review.'],
+    'Healthcare landing page': ['Conversion', 4.1, 2.6, '%', [2.9, 3.1, 3.4, 3.6, 3.8, 3.9, 4.0, 4.1], 118, 960, 'Consider', ['VP Revenue Cycle', 'Dir. Patient Access'], 'working', 'Converts 58% better than your average page. Visitors from surging accounts convert at 7%.', 'Point the new denials ads here.'],
+    'Webinar: Denials in 2027': ['Registered', 41, 150, 'n', [4, 9, 15, 21, 27, 32, 37, 41], 33, 0, 'Consider', ['VP Revenue Cycle', 'CFO'], 'watch', '41 of 150 registrations with five weeks to go. Pace needs to double.', 'Add the webinar to the LinkedIn retargeting and ask AEs to invite their top 10.'],
+    'Sales one-pager + talk track': ['Used in deals', null, null, 'n', [], 0, 0, 'Decide', ['CFO', 'Procurement'], 'notlive', 'Draft. AEs have asked for it in 4 deal reviews.', 'Approve it so AEs can use it before the January calls.'],
+    'Case study: Lakeshore Health': ['Accounts read', 22, 10, 'n', [3, 5, 8, 11, 14, 17, 20, 22], 22, 1100, 'Decide', ['CFO', 'CIO', 'Procurement'], 'working', 'Read by 22 accounts; 9 of them opened an opportunity. The most-read asset in deals that moved forward.', 'Send it to every account at the meeting stage.'],
+    '40 personal recaps': ['Reply rate', 43, 15, '%', [0, 0, 12, 25, 33, 38, 41, 43], 17, 1100, 'Decide', ['CFO', 'VP Revenue Cycle'], 'working', '17 of 40 stalled accounts replied. Nearly 3× your usual reply rate.', 'Do the same for the next 40 closed-lost accounts.'],
+    'Executive dinners': ['Accepted', 6, 10, 'n', [0, 0, 0, 1, 2, 4, 5, 6], 6, 0, 'Decide', ['CFO'], 'new', '6 of 10 invited executives accepted. Dinner is Dec 16.', 'Ask the AEs to confirm the last 4 by Friday.'],
+    'AE follow-up': ['Reply rate', 38, 12, '%', [22, 26, 30, 33, 35, 36, 38, 38], 15, 300, 'Decide', ['VP Revenue Cycle'], 'working', 'Replies at 3× benchmark because each email names what the buyer evaluated last time.', 'Keep it. Use the same pattern in the healthcare sequence.'],
+    'Pricing page': ['AI answers correct', 1, 4, 'n', [2, 2, 2, 1, 1, 1, 1, 1], 0, 0, 'Decide', ['CFO', 'Procurement'], 'not', 'ChatGPT and Gemini quote last year’s prices from it. 3 of 4 pricing answers are wrong.', 'Update the pricing facts and ask the engines to re-crawl.'],
+    'HIPAA scope': ['Times cited', 0, 3, 'n', [1, 1, 0, 0, 0, 0, 0, 0], 0, 0, 'Decide', ['CIO'], 'not', 'Facts are out of date, so answer engines stopped citing it. CIOs ask this before every security review.', 'Have Ava confirm the current scope, then republish.'],
+    'Healthcare FAQ': ['Times cited', 12, 4, 'n', [3, 4, 5, 6, 8, 9, 11, 12], 41, 380, 'Consider', ['VP Revenue Cycle', 'CIO'], 'working', 'Cited 3× more than any other page since it got plain answers with sources. 410 visits from AI answers.', 'Add the same Q&A format to the pricing and HIPAA pages.'],
+    'Comparison page': ['Comparison answers', 1, 4, 'n', [], 0, 0, 'Decide', ['CFO', 'Procurement'], 'notlive', 'Not live yet. Only 1 of 4 comparison answers mentions you today.', 'Publish by Feb 1 as planned.'],
+    'Launch video': ['Watched to the end', 24, 55, '%', [31, 29, 27, 26, 25, 24, 24, 24], 210, 90, 'Adopt', ['Admins'], 'not', '2,140 views, but most people stop at 0:40, before the demo starts.', 'Cut a 45-second version that opens on the demo.'],
+    'Help page': ['Visits', 1300, 900, 'n', [80, 120, 160, 170, 180, 190, 200, 200], 160, 0, 'Adopt', ['Admins', 'Users'], 'working', '1,300 visits and the second most common path to turning it on.', 'Link it from the in-app tour.'],
+    'Launch emails 1–3': ['Open rate', 41, 35, '%', [44, 42, 41, 41, 40, 41, 41, 41], 520, 120, 'Adopt', ['Admins'], 'working', 'Opens above benchmark; clicks at 3.2%. Email 2 goes out Thursday.', 'Keep sending. Test a shorter subject on email 3.'],
+    'In-app tour': ['Share of activations', 64, 40, '%', [40, 46, 51, 55, 58, 61, 63, 64], 205, 160, 'Adopt', ['Users'], 'working', '64% of everyone who turned it on came through the tour.', 'Show it to the 140 admins who opened it but haven’t turned it on.']
+  };
+  // [opps, pipeline $k, cost per opp, verdict, why]
+  var programPerf = {
+    'Surging account play': [22, 1300, '$1,900', 'working', '14 meetings in three weeks from 38 accounts. Your best program this quarter.'],
+    'Denials nurture': [8, 520, '$650', 'working', 'Opens above benchmark; replies at 6% vs 4% usual.'],
+    'Webinar: Denials in 2027': [0, 0, '—', 'watch', 'Registrations need to double to hit 150 by Jan 14.'],
+    'Healthcare web experience': [11, 780, '$1,100', 'working', 'Converts 4.1% of target-account visitors, 58% above your average.'],
+    'Executive kit': [0, 0, '—', 'new', 'Ships Jan 20 to 20 Tier 1 executives.'],
+    'Personal recap': [9, 1100, '$420', 'working', '17 of 40 stalled deals replied; 9 are back in pipeline.'],
+    'Executive dinners': [0, 0, '—', 'new', '6 of 10 accepted. Dinner Dec 16.'],
+    'Buying-group retargeting': [3, 240, '$3,500', 'watch', 'Reaching the buying group, but cost per opp is above your $3,000 limit.'],
+    'In-app tour': [0, 160, '—', 'working', 'Drives 64% of activations.'],
+    'Launch emails': [0, 120, '—', 'working', 'Opens above benchmark.'],
+    'CSM nudge': [0, 0, '—', 'watch', '48-hour follow-up is missed 1 time in 3.']
+  };
+  // Q1 pipeline by where it came from (sums to goal.now = $7.4M)
+  var pipelineMix = {
+    channels: [['LinkedIn', 2.1, 'linkedin.png'], ['Sales plays (AE + SDR)', 1.7, 'salesforce.png'], ['Website + AI answers', 1.3, null], ['Email', 0.9, null], ['Demandbase', 0.8, 'demandbase.png'], ['Events', 0.4, null], ['Google Ads', 0.2, 'google-ads.svg']],
+    sourced: 3.1, influenced: 4.3,
+    funnel: [['Target accounts', 2560], ['Engaged', 980], ['Meetings', 214], ['Opportunities', 142], ['Won so far', 11]],
+    fund: [
+      ['Move $18k from Google to LinkedIn', 'LinkedIn costs $2,950 per opportunity for healthcare. Google costs $7,100.', 'paid', 'd_budget'],
+      ['Run the personal-recap play on the next 40 closed-lost accounts', '$420 per opportunity, your cheapest this quarter.', 'campaigns', null],
+      ['Fix the pricing and HIPAA pages before more budget goes to AEO', 'AI answers quote old prices; CIOs can’t find current scope.', 'aeo', null]
+    ]
+  };
   root.MojoVisionData = { workstreams: workstreams, seats: seats, seatOrder: seatOrder, orgs: orgs,
-    initiatives: initiatives, goal: goal, decisions: decisions, receipts: receipts, timeline: timeline, assets: assets, threads: threads, spaces: spaces, touches: touches };
+    initiatives: initiatives, goal: goal, decisions: decisions, receipts: receipts, timeline: timeline, assets: assets, threads: threads, spaces: spaces, touches: touches, contentPerf: contentPerf, programPerf: programPerf, pipelineMix: pipelineMix };
 })(window);
