@@ -12,13 +12,24 @@
   'use strict';
 
   var workstreams = [
-    { id: 'audiences', label: 'Audiences',  href: 'AppWorkspace.html?app=audience-builder' },
-    { id: 'content',   label: 'Content',    href: 'Creatives.html#library' },
-    { id: 'campaigns', label: 'Campaigns',  href: 'CampaignLifecycle.html?view=build' },
-    { id: 'paid',      label: 'Paid Media', href: 'HomeSystem.html#feed-insights' },
-    { id: 'aeo',       label: 'AEO',        href: 'AppWorkspace.html?app=aeo' },
-    { id: 'pipeline',  label: 'Pipeline',   href: 'Strategy.html' }
+    { id: 'audiences', label: 'Audiences',  href: '../vision/index.html#w/audiences' },
+    { id: 'content',   label: 'Content',    href: '../vision/index.html#w/content' },
+    { id: 'campaigns', label: 'Campaigns',  href: '../vision/index.html#w/campaigns' },
+    { id: 'paid',      label: 'Paid Media', href: '../vision/index.html#w/campaigns' },
+    { id: 'aeo',       label: 'AEO',        href: '../vision/index.html#w/aeo' },
+    { id: 'pipeline',  label: 'Pipeline',   href: '../vision/index.html#w/pipeline' }
   ];
+
+  /* The existing v2 apps, shown inside the Vision shell. */
+  var spaces = {
+    audiences: { label: 'Audiences', url: 'AppWorkspace.html?app=audience-builder#feed' },
+    content:   { label: 'Content',   url: 'Creatives.html#library' },
+    campaigns: { label: 'Campaigns', url: 'HomeSystem.html#feed-insights' },
+    aeo:       { label: 'AEO',       url: 'AppWorkspace.html?app=aeo#feed' },
+    pipeline:  { label: 'Pipeline',  url: 'Strategy.html' },
+    company:   { label: 'Company',   url: 'Company.html' },
+    rules:     { label: 'Rules',     url: 'BestPractices.html' }
+  };
 
   var seats = {
     cmo:     { name: 'CMO' },
@@ -321,6 +332,28 @@
     }
   };
 
+  /* Touches: what reaches the buyer, in order. [date, label, channel logo, count, unit, kind]
+     kind: touch · event · handoff */
+  var touches = {
+    healthcare: [
+      { program: 'Surging account play', type: 'Sales play', items: [['2026-12-01', 'LinkedIn document ad', 'linkedin.png', 212, 'reached'], ['2026-12-03', 'Email from their AE', 'salesforce.png', 96, 'opened'], ['2026-12-08', 'SDR call', 'gong.svg', 14, 'meetings', 'handoff'], ['2026-12-11', 'New denials ads', 'linkedin.png', null, 'planned'], ['2026-12-18', 'AE follow-up', 'salesforce.png', null, 'planned']] },
+      { program: 'Denials nurture', type: 'Email nurture', items: [['2026-12-02', 'Email 1: The $118 claim', null, 1140, 'sent'], ['2026-12-09', 'Email 2: Peer benchmark', null, 1102, 'sent'], ['2026-12-16', 'Email 3: Denials guide', null, null, 'planned'], ['2027-01-06', 'Email 4: Webinar invite', null, null, 'planned']] },
+      { program: 'Webinar: Denials in 2027', type: 'Event', items: [['2026-12-12', 'Invites', 'linkedin.png', 41, 'registered'], ['2027-01-07', 'Reminder + SMS', null, null, 'planned'], ['2027-01-14', 'Webinar', null, null, 'planned', 'event'], ['2027-01-15', 'Attendees to SDR', 'gong.svg', null, 'planned', 'handoff']] },
+      { program: 'Healthcare web experience', type: 'Website', items: [['2026-12-01', 'Healthcare hero for 212 accounts', null, 212, 'accounts'], ['2026-12-10', 'Denials guide gated', null, 31, 'downloads']] },
+      { program: 'Executive kit', type: 'Direct mail', items: [['2027-01-20', 'Kit ships to 20 Tier 1', null, null, 'planned'], ['2027-01-22', 'AE call within 48h', 'salesforce.png', null, 'planned', 'handoff']] }
+    ],
+    winback: [
+      { program: 'Personal recap', type: 'Sales play', items: [['2026-12-04', 'Recap from the AE', 'salesforce.png', 40, 'sent'], ['2026-12-09', 'AE follow-up', 'salesforce.png', 26, 'engaged'], ['2026-12-10', 'Wake-up alerts', 'slack.svg', 17, 're-engaged', 'handoff']] },
+      { program: 'Executive dinners', type: 'Event', items: [['2026-12-10', 'Invites to 10 largest', null, 10, 'invited'], ['2026-12-16', 'Dinner', null, null, 'planned', 'event'], ['2026-12-18', 'AE next step', 'salesforce.png', null, 'planned', 'handoff']] },
+      { program: 'Buying-group retargeting', type: 'Paid', items: [['2026-12-04', 'LinkedIn + Demandbase', 'linkedin.png', 31, 'reached'], ['2027-01-05', 'New-year refresh', 'demandbase.png', null, 'planned']] }
+    ],
+    launch: [
+      { program: 'In-app tour', type: 'Product', items: [['2026-11-17', 'Tour live', null, 1210, 'saw it'], ['2026-12-15', 'Tour v2 for users', null, null, 'planned']] },
+      { program: 'Launch emails', type: 'Email', items: [['2026-11-17', 'Email 1', null, 1860, 'sent'], ['2026-12-10', 'Email 2', null, null, 'planned'], ['2027-01-07', 'Email 3', null, null, 'planned']] },
+      { program: 'CSM nudge', type: 'CS play', items: [['2026-12-01', 'Opened, not on', 'slack.svg', 140, 'nudged', 'handoff'], ['2027-01-05', 'Second nudge', 'slack.svg', null, 'planned', 'handoff']] }
+    ]
+  };
+
   /* Team thread per initiative: people and Mojo in one conversation. */
   var threads = {
     healthcare: [
@@ -349,5 +382,5 @@
   };
 
   root.MojoVisionData = { workstreams: workstreams, seats: seats, seatOrder: seatOrder, orgs: orgs,
-    initiatives: initiatives, goal: goal, decisions: decisions, receipts: receipts, timeline: timeline, assets: assets, threads: threads };
+    initiatives: initiatives, goal: goal, decisions: decisions, receipts: receipts, timeline: timeline, assets: assets, threads: threads, spaces: spaces, touches: touches };
 })(window);

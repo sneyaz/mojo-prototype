@@ -165,8 +165,8 @@
     });
     h += '<a class="mojo-pinned-app v-nav-new' + (r.page === 'new' ? ' mojo-nav-active' : '') + '" href="' + HOME + '#new">' + I.plus + '<span class="mojo-nav-label">New initiative</span></a></div>';
     h += '<span class="mojo-nav-divider"></span><span class="v-nav-sec">Workspaces</span><div class="mojo-pinned-apps">' +
-      [['AppWorkspace.html?app=audience-builder', 'Audiences', I.audiences], ['Creatives.html#library', 'Content', I.content], ['HomeSystem.html#feed-insights', 'Campaigns', I.campaigns], ['AppWorkspace.html?app=aeo', 'AEO', I.aeo], ['Strategy.html', 'Pipeline', I.pipeline]].map(function (x) { return '<a class="mojo-pinned-app" href="' + x[0] + '">' + x[2] + '<span class="mojo-nav-label">' + x[1] + '</span></a>'; }).join('') + '</div>';
-    h += '<span class="mojo-nav-divider"></span>' + item('Company.html', 'Company', I.company) + item('BestPractices.html', 'Rules', I.rules);
+      [['audiences', 'Audiences', I.audiences], ['content', 'Content', I.content], ['campaigns', 'Campaigns', I.campaigns], ['aeo', 'AEO', I.aeo], ['pipeline', 'Pipeline', I.pipeline]].map(function (x) { return '<a class="mojo-pinned-app' + (r.page === 'w' && r.a === x[0] ? ' mojo-nav-active' : '') + '" href="' + HOME + '#w/' + x[0] + '">' + x[2] + '<span class="mojo-nav-label">' + x[1] + '</span></a>'; }).join('') + '</div>';
+    h += '<span class="mojo-nav-divider"></span>' + item(HOME + '#w/company', 'Company', I.company, r.page === 'w' && r.a === 'company') + item(HOME + '#w/rules', 'Rules', I.rules, r.page === 'w' && r.a === 'rules');
     h += '<span class="mojo-nav-spacer" aria-hidden="true"></span><div class="v-me-wrap"><button type="button" class="v-me" data-v-me aria-expanded="false">' + av(me()) + '<span class="mojo-nav-label"><b>' + esc(me().name) + '</b><small>' + 'Switch person or team size</small></span></button>' + meMenu() + '</div>';
     rail.innerHTML = h;
     $('[data-v-navtoggle]', rail).addEventListener('click', function () { document.body.classList.toggle('mojo-nav-expanded'); });
@@ -190,6 +190,7 @@
     $('#v-tabs').innerHTML = items.map(function (t) { return '<a href="' + t[0] + '"' + (t[1] === active ? ' class="on" aria-current="page"' : '') + '>' + esc(t[2]) + '</a>'; }).join('') + (right || '');
   }
   function render() {
+    document.body.classList.remove("v-wide");
     dirty = false;
     var r = route();
     closeDrawer();
@@ -199,8 +200,10 @@
     renderNav();
     var feedish = r.page === 'feed' || (r.page === 'i' && r.b === 'decisions');
     document.body.classList.toggle('v-feedpage', feedish);
+    document.body.classList.toggle('v-spacepage', r.page === 'w');
     if (r.page === 'i' && initiative(r.a)) renderWorkspace(r.a, r.b || 'canvas', r.c);
     else if (r.page === 'feed') renderFeed(r.a);
+    else if (r.page === 'w' && D.spaces[r.a]) renderSpace(r.a);
     else if (r.page === 'new') renderNew();
     else renderPlan();
     wireCards($('#v-root'));
@@ -230,8 +233,37 @@
   function renderFeed(tab) {
     $('.wtitle').textContent = 'Feed';
     document.title = 'Feed · Mojo';
-    setTabs([[HOME + '#feed', 'feed', 'Feed'], [HOME + '#plan', 'plan', 'Plan']], 'feed', '<a href="BestPractices.html" class="aud-practices-link">Best Practices</a>');
+    setTabs([[HOME + '#feed', 'feed', 'Feed'], [HOME + '#plan', 'plan', 'Plan']], 'feed', '<a href="' + HOME + '#w/rules" class="aud-practices-link">Best Practices</a>');
     $('#v-root').innerHTML = feedPage(null, tab || 'you', HOME + '#feed');
+  }
+
+  /* ---------- Workspaces: the v2 apps inside the Vision shell ---------- */
+  var SPACE_CSS = '.rail,.topbar,.chatpane,.mojo-companion,.v2-mark,.mojo-nav-flyout{display:none!important}' +
+    'body{background:#fff!important}.app{display:block!important;grid-template-columns:none!important;height:100vh!important}' +
+    '.work{width:auto!important;max-width:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;height:100vh!important}' +
+    '.panes{grid-template-columns:minmax(0,1fr)!important}.ms-connected{display:none!important}';
+  function renderSpace(id) {
+    var sp = D.spaces[id];
+    $('.wtitle').textContent = sp.label;
+    document.title = sp.label + ' · Mojo';
+    $('#v-tabs').innerHTML = '';
+    var root = $('#v-root');
+    var existing = $('iframe.v-space', root);
+    if (existing && existing.dataset.space === id) return;
+    root.innerHTML = '<iframe class="v-space" data-space="' + id + '" title="' + esc(sp.label) + '" src="' + sp.url + '"></iframe>';
+    var f = $('iframe.v-space', root);
+    f.addEventListener('load', function () {
+      try {
+        var doc = f.contentDocument; if (!doc) return;
+        var st = doc.createElement('style'); st.textContent = SPACE_CSS; doc.head.appendChild(st);
+        var chat = doc.getElementById('chatOn'); if (chat && chat.checked) { chat.checked = false; chat.dispatchEvent(new Event('change', { bubbles: true })); }
+        doc.addEventListener('click', function (e) {
+          var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+          var href = a.getAttribute('href') || '';
+          if (/^(Home|FirstRun)\.html/.test(href)) { e.preventDefault(); location.hash = '#plan'; }
+        }, true);
+      } catch (err) {}
+    });
   }
 
   /* ---------- Plan (home) ---------- */
@@ -431,11 +463,12 @@
     $('.wtitle').innerHTML = '<a href="' + HOME + '#plan" class="v-crumb">Plan</a><span class="v-crumb-sep">/</span>' + esc(i.name);
     document.title = i.name + ' · Mojo';
     var dn = openDecisions(function (d) { return d.initiative === id; }).length;
-    setTabs([[HOME + '#i/' + id, 'canvas', 'Canvas'], [HOME + '#i/' + id + '/plan', 'plan', 'Plan'], [HOME + '#i/' + id + '/decisions', 'decisions', 'Decisions' + (dn ? ' · ' + dn : '')]], tab, '<a href="BestPractices.html" class="aud-practices-link">Rules</a>');
+    setTabs([[HOME + '#i/' + id, 'canvas', 'Canvas'], [HOME + '#i/' + id + '/journey', 'journey', 'Journey'], [HOME + '#i/' + id + '/plan', 'plan', 'Plan'], [HOME + '#i/' + id + '/decisions', 'decisions', 'Decisions' + (dn ? ' · ' + dn : '')]], tab, '<a href="' + HOME + '#w/rules" class="aud-practices-link">Rules</a>');
     var m = i.metric, owner = routeTo(i.owner, id);
     var team = []; i.bars.forEach(function (b) { var p = holderFor(b[5], id); if (p && team.indexOf(p) < 0) team.push(p); });
     var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '</span><h2>' + esc(i.goal) + '</h2><p>' + av(owner, 'xs') + '<span>' + esc(owner.name) + ' owns it</span><span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span></p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
     if (tab === 'plan') h += gantt(id);
+    else if (tab === 'journey') h += journey(i);
     else if (tab === 'decisions') { $('#v-root').innerHTML = feedPage(id, sub || 'you', HOME + '#i/' + id + '/decisions'); wireCards($('#v-root')); return; }
     else h += canvas(i, A);
     $('#v-root').innerHTML = h;
@@ -447,19 +480,63 @@
     var arrow = '<span class="v-link" aria-hidden="true"></span>', plus = '<span class="v-link v-plus" aria-hidden="true">+</span>';
     var h = '<div class="v-flow2">';
     h += '<span class="v-row-k">What we’re doing</span>';
-    h += '<div class="v-row">' + node(0) + arrow + node(1) + arrow + node(2) + '</div>';
+    h += '<div class="v-row">' + node(0) + arrow + node(1) + arrow + node(2) + '</div><span class="v-link v-bridge" aria-hidden="true"></span>';
     h += '<div class="v-turn" aria-hidden="true"><svg viewBox="0 0 100 24" preserveAspectRatio="none"><path d="M83.3 0 V8 Q83.3 12 79.3 12 H20.7 Q16.7 12 16.7 16 V24" fill="none" stroke="#d4c8ea" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span>reaches buyers through</span></div>';
     h += '<span class="v-row-k">Where it reaches them, and what it produces</span>';
     h += '<div class="v-row">' + node(3) + plus + node(4) + arrow + node(5) + '</div></div>';
     h += '<div class="v-learnbar"><span class="v-loop-ic" aria-hidden="true">↺</span><b>Every campaign makes the next one smarter</b>' + ((i.learned || []).length ? '<em>' + esc(i.learned[0]) + '</em>' : '<em>Learnings show up here as results come in.</em>') + '</div>';
     return h;
   }
+  function fitCanvas() {
+    var f = $('.v-flow2'), pane = $('.canvaspane'); if (!f || !pane) { document.body.classList.remove('v-wide'); return; }
+    var wide = pane.clientWidth >= 1380;
+    document.body.classList.toggle('v-wide', wide);
+    f.classList.toggle('one-row', wide);
+  }
+  window.addEventListener('resize', fitCanvas);
   function wireWorkspace(i) {
+    fitCanvas();
     $$('[data-v-node]').forEach(function (n) {
       var open = function (e) { if (e.target.closest('[data-v-pin],[data-v-askchat]')) return; openDrawer(i, n.getAttribute('data-v-node')); };
       n.addEventListener('click', open); n.addEventListener('keydown', function (e) { if (e.key === 'Enter') open(e); });
     });
     $$('[data-v-pin]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); openDecisionPop(b, b.getAttribute('data-v-pin')); }); });
+  }
+
+  /* ---------- Journey: what reaches the buyer, in order ---------- */
+  var PROG_IC = { 'Sales play': 'campaigns', 'Email nurture': 'content', 'Email': 'content', 'Event': 'plan', 'Website': 'aeo', 'Direct mail': 'content', 'Paid': 'paid', 'Product': 'plan', 'CS play': 'audiences' };
+  function journey(i) {
+    var lanes = (D.touches || {})[i.id] || [];
+    var A = assetsFor(i.id), j = A.journey;
+    if (!lanes.length && j && j.programs) lanes = j.programs.map(function (p) { return { program: p.name, type: p.type, items: [['2027-01-15', 'Starts', null, null, 'planned']] }; });
+    var all = []; lanes.forEach(function (l) { l.items.forEach(function (t) { all.push(day(t[0])); }); });
+    if (!all.length) return '<div class="aud-feed-empty"><strong>No programs yet.</strong><p>Ask Mojo to draft one in the chat.</p></div>';
+    var T0 = Math.min(TODAY - 7 * 864e5, Math.min.apply(null, all) - 3 * 864e5), T1 = Math.max(TODAY + 21 * 864e5, Math.max.apply(null, all) + 6 * 864e5);
+    var x = function (t) { return (t - T0) / (T1 - T0) * 100; };
+    var h = '';
+    if (j && j.stages) {
+      h += '<div class="vj-funnel">' + j.stages.map(function (st, n) {
+        var prev = n ? j.stages[n - 1][1] : null, conv = prev ? Math.round(st[1] / prev * 100) : null;
+        return (n ? '<span class="vj-conv"><b>' + (conv == null || !isFinite(conv) ? '—' : conv + '%') + '</b></span>' : '') + '<div class="vj-stage' + (/ready|re-engaged|using/i.test(st[0]) ? ' hot' : '') + '"><b>' + Number(st[1]).toLocaleString() + '</b><span>' + esc(st[0]) + '</span></div>';
+      }).join('') + '</div>';
+    }
+    var KIND_L = { handoff: 'Handoff to sales', event: 'Event' };
+    h += '<div class="vj2">';
+    lanes.forEach(function (l) {
+      var items = l.items.slice().sort(function (a, b) { return day(a[0]) - day(b[0]); });
+      var placed = false;
+      h += '<div class="vj2-lane"><div class="vj2-label"><span class="vg-ws-ic">' + I[PROG_IC[l.type] || 'campaigns'] + '</span><span class="vg-name"><b>' + esc(l.program) + '</b><small>' + esc(l.type) + '</small></span></div><div class="vj2-steps">';
+      items.forEach(function (it, n) {
+        var past = day(it[0]) <= TODAY, kind = it[5] || 'touch';
+        if (!past && !placed) { h += '<span class="vj2-today"><span>Today</span></span>'; placed = true; }
+        else if (n) h += '<span class="vj2-arrow" aria-hidden="true"></span>';
+        h += '<div class="vj2-step ' + (past ? 'past' : 'future') + ' k-' + kind + '"><span class="vj2-date">' + fmtDate(it[0]) + (KIND_L[kind] ? ' · ' + KIND_L[kind] : '') + '</span><b>' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '') + esc(it[1]) + '</b><small>' + (it[3] != null ? '<em>' + Number(it[3]).toLocaleString() + '</em> ' + esc(it[4]) : (past ? 'Done' : 'Planned')) + '</small></div>';
+      });
+      if (!placed) h += '<span class="vj2-today end"><span>Today</span></span>';
+      h += '</div></div>';
+    });
+    h += '</div><div class="vg-legend"><span><i class="vj-k"></i>Happened</span><span><i class="vj-k future"></i>Planned</span><span><i class="vj-k handoff"></i>Handoff to sales</span><span><i class="vj-k today"></i>Today</span></div>';
+    return h;
   }
 
   /* ---------- Drawer: the detail behind a node ---------- */
@@ -514,7 +591,7 @@
     h += '<h4 class="v-sub-h">Lifecycle</h4>' + hbars(j.stages, j.stages[0][1], /sales-ready|re-engaged|using/i);
     h += '<h4 class="v-sub-h">Handoffs</h4><div class="v-handoffs">' + j.handoffs.map(function (x) {
       return '<div class="v-hand' + (x.warn ? ' warn' : '') + '"><div class="v-hand-path"><span>' + esc(x.from) + '</span><i aria-hidden="true">→</i><span>' + esc(x.to) + '</span><em>SLA ' + esc(x.sla) + '</em></div><b>' + esc(x.what) + '</b><div class="v-hand-met"><div class="v-sbar"><i style="width:' + x.met + '%"></i></div><span>' + x.met + '% on time · ' + esc(x.note) + '</span></div></div>';
-    }).join('') + '</div><h4 class="v-sub-h">Rules Mojo follows</h4><div class="v-tags">' + j.rules.map(function (r) { return '<a href="BestPractices.html">' + esc(r) + '</a>'; }).join('') + '</div>';
+    }).join('') + '</div><h4 class="v-sub-h">Rules Mojo follows</h4><div class="v-tags">' + j.rules.map(function (r) { return '<a href="' + HOME + '#w/rules">' + esc(r) + '</a>'; }).join('') + '</div>';
     return h;
   }
   function mediaArea(m) {
@@ -686,7 +763,7 @@
     document.body.classList.add('mojo-nav-expanded');
     var box = $('#chatOn');
     try { var c = localStorage.getItem('mojo-vision-chat'); if (c === null || c === '1') { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); } } catch (e) {}
-    box.addEventListener('change', function () { try { localStorage.setItem('mojo-vision-chat', box.checked ? '1' : '0'); } catch (e) {} });
+    box.addEventListener('change', function () { setTimeout(fitCanvas, 320); try { localStorage.setItem('mojo-vision-chat', box.checked ? '1' : '0'); } catch (e) {} });
     render();
     lastKey = route().page + (route().a || '');
     window.addEventListener('hashchange', function () {
