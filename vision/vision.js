@@ -529,20 +529,21 @@
     var list = only ? [initiative(only)] : initiatives();
     if (S.mine && !only) list = list.filter(function (i) { return onInitiative(i); });
     var people_ = S.view === 'person' && !only;
-    var h = '<div class="v-gantt-head"><h3>' + (only ? 'Plan' : 'Initiatives') + '</h3><div class="v-bp-controls">';
-    if (!only) h += '<div class="aud-pill-group" role="group" aria-label="Group by">' + [['initiative', 'Initiatives'], ['person', 'People']].map(function (k) { return '<label class="' + (S.view === k[0] ? 'is-on' : '') + '" data-v-view="' + k[0] + '">' + k[1] + '</label>'; }).join('') + '</div><div class="aud-pill-group" role="group" aria-label="Filter">' + [['0', 'Everyone'], ['1', 'Mine']].map(function (k) { return '<label class="' + (String(+S.mine) === k[0] ? 'is-on' : '') + '" data-v-mine="' + k[0] + '">' + k[1] + '</label>'; }).join('') + '</div>';
-    h += '<div class="aud-pill-group" role="group" aria-label="Layout">' + [['overview', 'Overview'], ['timeline', 'Timeline'], ['grid', 'Grid']].map(function (k) { return '<label class="' + ((S.layout || 'timeline') === k[0] ? 'is-on' : '') + '" data-v-layout="' + k[0] + '">' + k[1] + '</label>'; }).join('') + '</div>';
-    if (S.layout === 'grid' && !only) return h + '</div></div>' + statusGrid(list);
-    if (S.layout === 'overview' && !only && !people_) return h + '</div></div>' + overview(list);
-    h += '<div class="aud-pill-group" role="group" aria-label="Zoom">' + [['6w', 'Next 6 weeks'], ['q', 'Quarter']].map(function (k) { return '<label class="' + (S.zoom === k[0] ? 'is-on' : '') + '" data-v-zoom="' + k[0] + '">' + k[1] + '</label>'; }).join('') + '</div></div></div>';
+    var MENU = { view: [['initiative', 'By initiative'], ['person', 'By person']], mine: [['0', 'Everyone'], ['1', 'Just mine']], layout: [['overview', 'Overview'], ['timeline', 'Timeline'], ['grid', 'Grid']], zoom: [['6w', 'Next 6 weeks'], ['q', 'This quarter']] };
+    var cur = { view: S.view === 'person' ? 'person' : 'initiative', mine: String(+!!S.mine), layout: S.layout || 'timeline', zoom: S.zoom === 'q' ? 'q' : '6w' };
+    var menuBtn = function (k) { var o = MENU[k].filter(function (m) { return m[0] === cur[k]; })[0]; return '<button type="button" class="vg2-menu" data-v-menu="' + k + '">' + esc(o[1]) + I.chev + '</button>'; };
+    var h = '<div class="v-gantt-head vg2-head"><h3>' + (only ? 'Plan' : 'Initiatives') + '</h3><div class="vg2-tools">' + (only ? '' : menuBtn('view') + menuBtn('mine')) + menuBtn('layout') + ((S.layout === 'grid' || S.layout === 'overview') && !only ? '' : menuBtn('zoom')) + '</div></div>';
+    if (S.layout === 'grid' && !only) return h + statusGrid(list);
+    if (S.layout === 'overview' && !only && !people_) return h + overview(list);
     var ticks = [], tx = x(D.timeline.today);
     if (S.zoom === 'q') ticks = [['Nov', '2026-11-01'], ['Dec', '2026-12-01'], ['Jan', '2027-01-01'], ['Feb', '2027-02-01'], ['Mar', '2027-03-01']];
     else { var t = T0 + ((8 - new Date(T0).getUTCDay()) % 7) * 864e5; for (; t < T1; t += 7 * 864e5) ticks.push([new Date(t + 12 * 36e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), new Date(t).toISOString().slice(0, 10)]); }
-    h += '<div class="vg"><div class="vg-row vg-head"><div class="vg-label">' + (people_ ? 'Person' : 'Initiative') + '</div><div class="vg-status">Status</div><div class="vg-track"><div class="vg-months">' + ticks.map(function (k) { var kx = x(k[1]); return '<span style="left:' + kx + '%"' + (Math.abs(kx - tx) < 5 ? ' class="near"' : '') + '>' + k[0] + '</span>'; }).join('') + '<span class="vg-today-l" style="left:' + tx + '%">Today</span></div></div></div><div class="vg-body"><span class="vg-today" style="--t:' + (tx / 100) + '"></span>';
+    var wkW = 7 * 864e5 / (T1 - T0) * 100, wkOff = ticks.length && S.zoom !== 'q' ? x(ticks[0][1]) : 0;
+    h += '<div class="vg vg2" style="--wk:' + wkW + '%;--wkoff:' + wkOff + '%"><div class="vg-row vg-head"><div class="vg-label"></div><div class="vg-status"></div><div class="vg-track"><div class="vg-months">' + ticks.map(function (k) { var kx = x(k[1]); return '<span style="left:' + kx + '%"' + (Math.abs(kx - tx) < 5 ? ' class="near"' : '') + '>' + k[0] + '</span>'; }).join('') + '<span class="vg-today-l" style="left:' + tx + '%">Today</span></div></div></div><div class="vg-body"><span class="vg-today" style="--t:' + (tx / 100) + '"></span>';
     var barHtml = function (i, b, n, top) {
       if (!inWin(b[2], b[3])) return '';
       var st = barStatus(b), who = holderFor(b[5], i.id), left = x(b[2]), w = Math.max(1.6, x(b[3]) - left), short = w < 16;
-      return '<button type="button" class="vg-bar s-' + st + (short ? ' short' : '') + (left + w > 78 && short ? ' flip' : '') + (day(b[2]) < T0 ? ' clip-l' : '') + (day(b[3]) > T1 ? ' clip-r' : '') + '" style="left:' + left + '%;width:' + w + '%' + (top != null ? ';top:' + top + 'px;margin-top:0' : '') + '" data-v-bar="' + i.id + ':' + n + '" title="' + esc(ws(b[0]).label + ' · ' + b[1] + ' · ' + fmtDate(b[2]) + ' – ' + fmtDate(b[3])) + '">' + av(who, 'xs') + '<span class="lbl">' + esc(b[1]) + '</span></button>';
+      return '<button type="button" class="vg-bar s-' + st + (short ? ' short' : '') + (left + w > 78 && short ? ' flip' : '') + (day(b[2]) < T0 ? ' clip-l' : '') + (day(b[3]) > T1 ? ' clip-r' : '') + '" style="left:' + left + '%;width:' + w + '%' + (top != null ? ';top:' + top + 'px;margin-top:0' : '') + '" data-v-bar="' + i.id + ':' + n + '" title="' + esc(ws(b[0]).label + ' · ' + b[1] + ' · ' + fmtDate(b[2]) + ' – ' + fmtDate(b[3])) + '">' + av(who, 'xs') + (st === 'decision' ? '<i class="vg2-dot"></i>' : '') + '<span class="lbl">' + esc(b[1]) + '</span></button>';
     };
     var barWord = function (i, b, n) {
       var st = barStatus(b);
@@ -559,7 +560,7 @@
           var lanes = [];
           list2.sort(function (a, b) { return day(a[1][2]) - day(b[1][2]); }).forEach(function (t2) { var s = day(t2[1][2]), e = Math.max(day(t2[1][3]), s + (T1 - T0) * 0.3), ok = false; for (var k = 0; k < lanes.length; k++) if (lanes[k].end < s) { lanes[k].items.push(t2); lanes[k].end = e; ok = true; break; } if (!ok) lanes.push({ end: e, items: [t2] }); });
           var dn = openDecisions(function (d) { return routeTo(d.seat, d.initiative).id === p.id; }).length;
-          h += '<div class="vg-row vg-person' + (p.id === me().id ? ' me' : '') + '"><div class="vg-label">' + av(p, 'xs') + '<span class="vg-name"><b>' + esc(p.name) + '</b><small>' + esc(p.seats.map(function (s) { return D.seats[s].name; }).join(' · ')) + '</small></span></div><div class="vg-status">' + (dn ? '<span class="vg-st s-decision">' + dn + (dn === 1 ? ' decision' : ' decisions') + '</span>' : '<span class="vg-st s-active">Clear</span>') + '<small>' + list2.length + ' in progress</small></div><div class="vg-track" style="height:' + (Math.max(1, lanes.length) * 32 + 14) + 'px">';
+          h += '<div class="vg-row vg-person' + (p.id === me().id ? ' me' : '') + '"><div class="vg-label">' + av(p, 'xs') + '<span class="vg-name"><b>' + esc(p.name) + '</b><small>' + esc(p.seats.map(function (s) { return D.seats[s].name; }).join(' · ')) + ' · ' + (dn ? '<span class="vg2-pace behind">' + dn + (dn === 1 ? ' decision' : ' decisions') + '</span>' : list2.length + ' in progress') + '</small></span></div><div class="vg-status"></div><div class="vg-track" style="height:' + (Math.max(1, lanes.length) * 32 + 14) + 'px">';
           lanes.forEach(function (l, k) { l.items.forEach(function (t2) { h += barHtml(t2[0], t2[1], t2[2], 9 + k * 32); }); });
           h += '</div></div>';
         });
@@ -569,8 +570,8 @@
         var open = only ? true : !!S.open[i.id], m = i.metric, owner = routeTo(i.owner, i.id);
         var waiting = []; openDecisions(function (d) { return d.initiative === i.id; }).forEach(function (d) { var p = routeTo(d.seat, d.initiative); if (waiting.indexOf(p) < 0) waiting.push(p); });
         var wtxt = !waiting.length ? '' : waiting.length === 1 ? (waiting[0].id === me().id ? 'Waiting on you' : 'Waiting on ' + first(waiting[0].name)) : 'Waiting on ' + waiting.length + ' people';
-        h += '<div class="vg-row vg-group' + (open ? ' open' : '') + '"><div class="vg-label">' + (only ? '' : '<button type="button" class="vg-toggle" data-v-open="' + i.id + '" aria-expanded="' + open + '" aria-label="Show workstreams">' + I.chev + '</button>') + '<span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><span class="vg-name"><a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a><small>' + esc(metricText(m)) + ' · ' + esc(first(owner.name)) + '</small></span></div>';
-        h += '<div class="vg-status"><span class="vg-pace ' + paceCls(m.pace) + '">' + paceWord(m.pace) + (m.pace == null ? '' : ' · ' + m.pace + '%') + '</span>' + (wtxt ? '<button type="button" class="vg-waiting" data-v-waiting="' + i.id + '">' + esc(wtxt) + '</button>' : '<small>No blockers</small>') + '</div>';
+        h += '<div class="vg-row vg-group' + (open ? ' open' : '') + '"><div class="vg-label">' + (only ? '' : '<button type="button" class="vg-toggle" data-v-open="' + i.id + '" aria-expanded="' + open + '" aria-label="Show workstreams">' + I.chev + '</button>') + '<span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><span class="vg-name"><a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a><small>' + esc(metricText(m)) + ' · <span class="vg2-pace ' + paceCls(m.pace) + '">' + paceWord(m.pace) + '</span></small></span>' + (waiting.length ? '<button type="button" class="vg2-wait" data-v-waiting="' + i.id + '" title="' + esc(wtxt) + '">' + waiting.slice(0, 3).map(function (p) { return av(p, 'xs'); }).join('') + '</button>' : '') + '</div>';
+        h += '<div class="vg-status"></div>';
         h += '<div class="vg-track">' + (inWin(i.from, i.to) ? '<span class="vg-span ' + paceCls(m.pace) + '" style="left:' + x(i.from) + '%;width:' + (x(i.to) - x(i.from)) + '%"><i style="width:' + pct(m) + '%"></i></span>' : '');
         (i.milestones || []).forEach(function (ms) { var mx = x(ms[0]); if (day(ms[0]) < T0 || day(ms[0]) > T1) return; h += '<span class="vg-ms' + (day(ms[0]) < TODAY ? ' past' : '') + (mx > 82 ? ' r' : '') + '" style="left:' + mx + '%"><b></b><em>' + esc(ms[1]) + ' · ' + fmtDate(ms[0]) + '</em></span>'; });
         h += '</div></div>';
@@ -579,12 +580,12 @@
           if (!idx.length) return;
           var rank = { decision: 0, active: 1, planned: 2, done: 3 };
           var lead = idx.slice().sort(function (a, b) { return rank[barStatus(i.bars[a])] - rank[barStatus(i.bars[b])]; })[0];
-          h += '<div class="vg-row vg-ws"><div class="vg-label"><span class="vg-ws-ic">' + I[nd.icon] + '</span>' + esc(nd.label) + '</div><div class="vg-status">' + barWord(i, i.bars[lead], lead) + '</div><div class="vg-track">' + idx.map(function (k) { return barHtml(i, i.bars[k], k); }).join('') + '</div></div>';
+          h += '<div class="vg-row vg-ws"><div class="vg-label"><span class="vg-ws-ic">' + I[nd.icon] + '</span><span class="vg2-wsl">' + esc(nd.label) + '</span>' + barWord(i, i.bars[lead], lead) + '</div><div class="vg-status"></div><div class="vg-track">' + idx.map(function (k) { return barHtml(i, i.bars[k], k); }).join('') + '</div></div>';
         });
       });
     }
     h += '</div></div>';
-    if (!only) h += '<p class="v-gantt-foot">' + (people_ ? 'Each person’s work in this window.' : 'Bars show time. The fill shows progress to the target. Open a row for its workstreams.') + '</p>';
+    if (!only) h += '<p class="v-gantt-foot">' + (people_ ? 'Each person’s work in this window.' : 'The darker fill shows progress to the target. Orange dots mark a decision; open a row to see who.') + '</p>';
     return h;
   }
   function statusGrid(list) {
@@ -607,6 +608,12 @@
   }
   function paceWord(p) { return p == null ? 'New' : p >= 100 ? 'Ahead' : p < 90 ? 'Behind' : 'On pace'; }
   function wireGantt(root) {
+    $$('[data-v-menu]', root).forEach(function (b) { b.addEventListener('click', function () {
+      var k = b.getAttribute('data-v-menu'), opts = { view: [['initiative', 'By initiative'], ['person', 'By person']], mine: [['0', 'Everyone'], ['1', 'Just mine']], layout: [['overview', 'Overview', 'One card per initiative'], ['timeline', 'Timeline', 'Bars over time'], ['grid', 'Grid', 'Status of every workstream']], zoom: [['6w', 'Next 6 weeks'], ['q', 'This quarter']] }[k];
+      var curV = { view: S.view === 'person' ? 'person' : 'initiative', mine: String(+!!S.mine), layout: S.layout || 'timeline', zoom: S.zoom === 'q' ? 'q' : '6w' }[k];
+      openPop(b, '<div class="v-fopts">' + opts.map(function (o) { return '<button type="button" class="v-fopt' + (o[0] === curV ? ' on' : '') + '" data-mv="' + o[0] + '"><span>' + esc(o[1]) + (o[2] ? '<small>' + esc(o[2]) + '</small>' : '') + '</span>' + (o[0] === curV ? '<b>✓</b>' : '') + '</button>'; }).join('') + '</div>', 230);
+      $$('.vg-pop [data-mv]').forEach(function (o) { o.addEventListener('click', function () { var v = o.getAttribute('data-mv'); closePop(true); if (k === 'view') S.view = v; if (k === 'mine') S.mine = v === '1'; if (k === 'layout') S.layout = v; if (k === 'zoom') S.zoom = v; save(); render(); }); });
+    }); });
     $$('[data-v-view]', root).forEach(function (b) { b.addEventListener('click', function () { S.view = b.getAttribute('data-v-view'); save(); render(); }); });
     $$('[data-v-mine]', root).forEach(function (b) { b.addEventListener('click', function () { S.mine = b.getAttribute('data-v-mine') === '1'; save(); render(); }); });
     $$('[data-v-layout]', root).forEach(function (b) { b.addEventListener('click', function () { S.layout = b.getAttribute('data-v-layout'); save(); render(); }); });
@@ -696,14 +703,14 @@
     $('.wtitle').innerHTML = '<a href="' + HOME + '#plan" class="v-crumb">Plan</a><span class="v-crumb-sep">/</span>' + esc(i.name);
     document.title = i.name + ' · Mojo';
     var dn = openDecisions(function (d) { return d.initiative === id; }).length;
-    setTabs([[HOME + '#i/' + id, 'canvas', 'Canvas'], [HOME + '#i/' + id + '/flow', 'flow', 'Flow'], [HOME + '#i/' + id + '/journey', 'journey', 'Journey'], [HOME + '#i/' + id + '/plan', 'plan', 'Plan'], [HOME + '#i/' + id + '/decisions', 'decisions', 'Decisions' + (dn ? ' · ' + dn : '')]], tab, '<a href="' + HOME + '#w/rules" class="aud-practices-link">Rules</a>');
+    setTabs([[HOME + '#i/' + id, 'canvas', 'Canvas'], [HOME + '#i/' + id + '/flow', 'flow', 'Flow'], [HOME + '#i/' + id + '/journey', 'journey', 'Journey'], [HOME + '#i/' + id + '/plan', 'plan', 'Plan']], tab, '<a href="' + HOME + '#w/rules" class="aud-practices-link">Rules</a>');
     var m = i.metric, owner = routeTo(i.owner, id);
     var team = []; i.bars.forEach(function (b) { var p = holderFor(b[5], id); if (p && team.indexOf(p) < 0) team.push(p); });
-    var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '</span><h2>' + esc(i.goal) + '</h2><p>' + av(owner, 'xs') + '<span>' + esc(owner.name) + ' owns it</span><span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span></p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
+    var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '</span><h2>' + esc(i.goal) + '</h2><p>' + av(owner, 'xs') + '<span>' + esc(owner.name) + ' owns it</span><span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span>' + (dn ? '<span class="v-dotsep">·</span><a class="v-idec" href="' + HOME + '#feed/' + (openDecisions(function (d) { return d.initiative === id && mine(d); }).length ? 'you' : 'team') + '?i=' + id + '"><i></i>' + dn + (dn === 1 ? ' decision' : ' decisions') + ' in the Feed →</a>' : '') + '</p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
     if (tab === 'plan') h += gantt(id);
     else if (tab === 'journey') h += journey(i);
     else if (tab === 'flow') h += flow(i);
-    else if (tab === 'decisions') { $('#v-root').innerHTML = feedPage(id, sub || 'you', HOME + '#i/' + id + '/decisions'); wireCards($('#v-root')); return; }
+    else if (tab === 'decisions') { location.replace(HOME + '#feed/' + (sub || 'you') + '?i=' + id); return; }
     else h += focusCanvas(i, A);
     $('#v-root').innerHTML = h;
     wireWorkspace(i);
@@ -767,7 +774,7 @@
     }
     var p = safeParts(n.id, data, i);
     h += '<section class="vc-detail"><header class="vc-dh"><div><span class="vc-dk">' + I[n.icon] + esc(n.label) + '</span><h3>' + (p.quote ? p.hero : p.hero + ' <small>' + esc(p.unit || '') + '</small>') + '</h3><p>' + (p.sub || esc(SEG_SUB[n.id])) + '</p></div><div class="vc-dmeta">' + (who ? av(who, 'xs') + '<span>' + esc(who.name) + ' owns this</span>' : av(null, 'xs') + '<span>Mojo covers this</span>') + '<a href="' + w.href + '">Open in ' + esc(w.label) + ' →</a></div></header>';
-    if (ds.length) h += '<div class="vc-decs"><nav class="aud-feed-tabs" aria-hidden="true" style="display:none"></nav><div class="aud-feed">' + ds.map(decisionCard).join('') + '</div></div>';
+    if (ds.length) h += '<div class="vc-decs2">' + ds.map(function (d) { var p2 = routeTo(d.seat, d.initiative); return '<div class="vc-drow"><span class="vc-dec-dot"></span>' + av(p2, 'xs') + '<span class="vc-dec-who">' + esc(p2.id === me().id ? 'You decide' : first(p2.name) + ' to decide') + '</span><span class="vc-dec-t">' + esc(d.title) + '</span><button type="button" class="vc-dec-go" data-v-dec="' + d.id + '">' + (p2.id === me().id ? 'Decide' : 'View') + '</button></div>'; }).join('') + '</div>';
     h += '<div class="vc-body">' + (body || '<p class="v-none">Not part of this initiative yet.</p>') + '</div></section>';
     h += '<div class="v-learnbar"><span class="v-loop-ic" aria-hidden="true">↺</span><b>Every campaign makes the next one smarter</b>' + ((i.learned || []).length ? '<em>' + esc(i.learned[0]) + '</em>' : '<em>Learnings show up here as results come in.</em>') + '</div>';
     return h;
@@ -775,7 +782,7 @@
   function safeParts(id, data, i) { try { return data ? nodeParts(id, data, i) : { hero: '—', unit: 'not used yet' }; } catch (e) { return { hero: '—', unit: 'not used yet' }; } }
   function wireFocus(i) {
     $$('[data-seg]').forEach(function (b) { b.addEventListener('click', function () { S.seg = S.seg || {}; S.seg[i.id] = b.getAttribute('data-seg'); save(); renderWorkspace(i.id, 'canvas'); }); });
-    var d = $('.vc-decs'); if (d) wireCards(d);
+    $$('.vc-decs2 [data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
   }
 
   /* ---------- Flow: where accounts come from, where they drop, what they produce ---------- */
