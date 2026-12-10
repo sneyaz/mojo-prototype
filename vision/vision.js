@@ -305,7 +305,7 @@
     var TABS = {
       content: [['', 'Performance', null], ['library', 'Library', 'Creatives.html#library']],
       pipeline: [['', 'This quarter', null], ['review', 'Last quarter review', 'Portfolio.html']],
-      campaigns: [['', 'Overview', null], ['build', 'Build & launch', 'CampaignLifecycle.html?view=build'], ['optimize', 'Optimize', 'CampaignLifecycle.html?view=optimize#performance'], ['ideas', 'Ideas', 'CampaignLifecycle.html']]
+      campaigns: [['', 'Overview', null], ['plan', 'Plan', 'Strategy.html'], ['build', 'Build', 'CampaignLifecycle.html?view=build'], ['optimize', 'Optimize', 'CampaignLifecycle.html?view=optimize#performance'], ['report', 'Report', 'Portfolio.html']]
     }, tabs = TABS[id], cur = null, tabSrc = null;
     if (id === 'content' && q.go && !/^a-/.test(q.go)) sub = 'library';
     if (tabs) {
@@ -347,6 +347,9 @@
         doc.addEventListener('click', function (e) {
           var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
           var href = a.getAttribute('href') || '';
+          var tabFor = function (u) { return /^Strategy\.html/.test(u) ? 'plan' : /view=optimize/.test(u) ? 'optimize' : /^CampaignLifecycle\.html/.test(u) ? 'build' : /^Portfolio\.html/.test(u) ? 'report' : null; };
+          if (id === 'campaigns' && tabFor(href) && tabFor(href) !== (sub || '') && !/#edit=/.test(href)) { e.preventDefault(); location.hash = '#w/campaigns/' + tabFor(href); return; }
+          if (/^BestPractices\.html/.test(href)) { e.preventDefault(); location.hash = '#w/rules'; return; }
           if (/^(Home|FirstRun)\.html/.test(href)) { e.preventDefault(); location.hash = '#plan'; }
           else if (href === '#feed' || /HomeSystem\.html/.test(href)) { e.preventDefault(); location.hash = '#feed/you?ws=' + id; }
         }, true);
