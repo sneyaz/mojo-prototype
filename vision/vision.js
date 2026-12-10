@@ -573,7 +573,7 @@
     var MENU = { view: [['initiative', 'By initiative'], ['person', 'By person']], mine: [['0', 'Everyone'], ['1', 'Just mine']], layout: [['overview', 'Overview'], ['timeline', 'Timeline'], ['grid', 'Grid']], zoom: [['6w', 'Next 6 weeks'], ['q', 'This quarter']] };
     var cur = { view: S.view === 'person' ? 'person' : 'initiative', mine: String(+!!S.mine), layout: S.layout || 'timeline', zoom: S.zoom === 'q' ? 'q' : '6w' };
     var menuBtn = function (k) { var o = MENU[k].filter(function (m) { return m[0] === cur[k]; })[0]; return '<button type="button" class="vg2-menu" data-v-menu="' + k + '">' + esc(o[1]) + I.chev + '</button>'; };
-    var h = '<div class="v-gantt-head vg2-head"><h3>' + (only ? 'Plan' : 'Initiatives') + '</h3><div class="vg2-tools">' + (only ? '' : menuBtn('view') + menuBtn('mine')) + menuBtn('layout') + ((S.layout === 'grid' || S.layout === 'overview') && !only ? '' : menuBtn('zoom')) + '</div></div>';
+    var h = '<div class="v-gantt-head vg2-head"><h3>' + (only ? 'Plan' : 'Initiatives') + '</h3><div class="vg2-tools">' + (only ? menuBtn('zoom') : menuBtn('view') + menuBtn('mine') + menuBtn('layout') + (S.layout === 'grid' || S.layout === 'overview' ? '' : menuBtn('zoom'))) + '</div></div>';
     if (S.layout === 'grid' && !only) return h + statusGrid(list);
     if (S.layout === 'overview' && !only && !people_) return h + overview(list);
     var ticks = [], tx = x(D.timeline.today);
