@@ -924,7 +924,7 @@
     for (var k = 0; k < KINDS.length; k++) if (KINDS[k][0].test(t)) { g.kind = KINDS[k][1]; g.kindL = KINDS[k][2]; break; }
     var m = t.match(/\$\s?\d+(?:\.\d+)?\s?[mk]?\b/i) || t.match(/\b\d+(?:\.\d+)?\s?%/) || t.match(/\b\d[\d,]*\s+(?:seats|accounts|meetings|customers|registrations|opportunities)\b/i);
     if (m) g.target = m[0].trim();
-    m = t.match(/\b(?:from|for|among|with|about|across)\s+(?:our\s+|the\s+)?((?:[A-Za-z0-9&'’\-]+\s?){1,5}?)(?=\s+(?:by|in|this|next|before|within|during)\b|[.,;]|$)/i);
+    m = t.match(/\b(?:from|for|among|with|about|across)\s+(?:our\s+|the\s+)?([A-Za-z0-9&'’\-]+(?:\s+[A-Za-z0-9&'’\-]+){0,4}?)(?=\s+(?:by|in|this|next|before|within|during)\b|[.,;]|$)/i);
     if (m && !/^(q[1-4]|january|february|march|april|may|june|july|august|september|october|november|december)$/i.test(m[1].trim())) g.segment = m[1].trim();
     m = t.match(/\b(?:by|before|in)\s+((?:the\s+)?(?:end\s+of\s+)?q([1-4]))\b/i);
     if (m) { g.byText = m[1]; g.by = ['2027-03-31', '2027-06-30', '2027-09-30', '2027-12-31'][+m[2] - 1]; }
@@ -955,9 +955,9 @@
     return '<svg class="vn-spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none"><polygon points="0,' + h + ' ' + line + ' ' + w + ',' + h + '" fill="' + color + '" opacity=".12"/><polyline points="' + line + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round"/><circle cx="' + pts[pts.length - 1][0] + '" cy="' + pts[pts.length - 1][1] + '" r="3" fill="' + color + '"/></svg>';
   }
   var SPOTTED = [
-    { sig: 'Intent surge', src: 'Demandbase intent', title: '52 EMEA manufacturing accounts are researching predictive maintenance', stat: '+64%', statL: 'in 3 weeks', viz: function () { return spark([8, 9, 11, 10, 14, 18, 23, 31], '#6147ad'); }, text: 'Add $3M pipeline from EMEA manufacturing by end of Q2', who: ['jordan', 'priya'] },
-    { sig: 'Event at risk', src: 'Salesforce campaigns', title: 'February CFO roundtables have 112 of 300 seats filled', stat: '37%', statL: 'with 9 weeks to go', viz: function () { return '<div class="vn-seats">' + Array.apply(null, Array(30)).map(function (x, n) { return '<i' + (n < 11 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>'; }, text: 'Fill 300 seats for our CFO roundtables in February', who: ['jordan', 'sam'] },
-    { sig: 'AI answers', src: 'ChatGPT · Perplexity · Gemini', title: 'A competitor is cited first in 6 of 10 AI answers about ABM', stat: '18%', statL: 'your share today', viz: function () { return '<div class="vn-eng">' + [['aeo-chatgpt.svg', 14], ['aeo-perplexity.ico', 26], ['aeo-gemini.png', 12]].map(function (e) { return '<span><img src="assets/' + e[0] + '" alt=""><i><b style="width:' + e[1] * 2 + '%"></b></i></span>'; }).join('') + '</div>'; }, text: 'Win 40% of AI answers about ABM by end of Q1', who: ['ava', 'sam'] }
+    { sig: 'Intent surge', vizT: 'Accounts researching, last 8 weeks', src: 'Demandbase intent', title: '52 EMEA manufacturing accounts are researching predictive maintenance', stat: '+64%', statL: 'in 3 weeks', viz: function () { return spark([8, 9, 11, 10, 14, 18, 23, 31], '#6147ad'); }, text: 'Add $3M pipeline from EMEA manufacturing by end of Q2', who: ['jordan', 'priya'] },
+    { sig: 'Event at risk', vizT: 'Seats filled, each square is 10', src: 'Salesforce campaigns', title: 'February CFO roundtables have 112 of 300 seats filled', stat: '37%', statL: 'with 9 weeks to go', viz: function () { return '<div class="vn-seats">' + Array.apply(null, Array(30)).map(function (x, n) { return '<i' + (n < 11 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>'; }, text: 'Fill 300 seats for our CFO roundtables in February', who: ['jordan', 'sam'] },
+    { sig: 'AI answers', vizT: 'Your share of answers by engine', src: 'ChatGPT · Perplexity · Gemini', title: 'A competitor is cited first in 6 of 10 AI answers about ABM', stat: '18%', statL: 'your share today', viz: function () { return '<div class="vn-eng">' + [['aeo-chatgpt.svg', 14], ['aeo-perplexity.ico', 26], ['aeo-gemini.png', 12]].map(function (e) { return '<span><img src="assets/' + e[0] + '" alt=""><i><b style="width:' + e[1] * 2 + '%"></b></i></span>'; }).join('') + '</div>'; }, text: 'Win 40% of AI answers about ABM by end of Q1', who: ['ava', 'sam'] }
   ];
   var PLAYS = [
     ['pipeline', 'Pipeline from a segment', 'Add $2M pipeline from mid-market fintech by end of Q2', 'mid-market fintech'],
@@ -966,6 +966,14 @@
     ['audiences', 'Win back accounts', 'Re-engage 40 closed-lost Tier 1 accounts by end of Q1', '40 closed-lost Tier 1 accounts'],
     ['content', 'Expand customers', 'Add $1M expansion pipeline from enterprise customers by end of Q2', 'enterprise customers'],
     ['aeo', 'Own AI answers', 'Win 40% of AI answers about revenue operations by end of Q2', 'revenue operations']
+  ];
+  var PLAY_SHAPE = [
+    { steps: [['audiences', 'Surging accounts'], ['paid', 'Ads'], ['content', 'Nurture'], ['person', 'SDR', 1]], hist: 'Ran for healthcare · 30× pipeline per $1' },
+    { steps: [['audiences', 'Invite list'], ['person', 'AE invites'], ['content', 'Reminders'], ['person', 'Follow-up', 1]], hist: 'Ran 3 times · 74% of seats filled on average' },
+    { steps: [['plan', 'In-app'], ['content', 'Emails'], ['person', 'CSM nudge', 1]], hist: 'Insights launch · 11% using it at 3 weeks' },
+    { steps: [['person', 'AE recap'], ['paid', 'Retarget'], ['plan', 'Exec dinner'], ['person', 'Next step', 1]], hist: 'Tier 1 win-back · 9 back in pipeline' },
+    { steps: [['pipeline', 'Usage signal'], ['person', 'CSM play'], ['content', 'Offer'], ['person', 'AE', 1]], hist: 'Not run yet · Mojo drafts from your customer data' },
+    { steps: [['aeo', 'Questions'], ['content', 'Answer pages'], ['aeo', 'Citations']], hist: 'Win AI answers · 22% share, up from 9%' }
   ];
   var GHOSTS = ['Add $3M pipeline from EMEA manufacturing by end of Q2', 'Fill 300 seats for our CFO roundtables in February', 'Win 40% of AI answers about ABM by end of Q1', 'Cut cost per opportunity 20% next quarter'];
   function staffNames(i) { var s = []; D.seatOrder.forEach(function (k) { if (i && !i.bars.some(function (b) { return b[5] === k; })) return; var p = holderFor(k, i && i.id); var n = p ? first(p.name) : 'Mojo'; if (s.indexOf(n) < 0) s.push(n); }); return s.join(', '); }
@@ -988,10 +996,13 @@
     var h = '<div class="vn2"><div class="vn2-main"><span class="vn2-kick">New initiative</span><h2 class="vn2-title">What do you want to achieve?</h2><p class="vn2-sub">One sentence is enough. Mojo asks what it doesn’t know, then drafts the plan with your team.</p>';
     h += '<form class="vn2-compose" autocomplete="off"><div class="vn-field"><textarea rows="2" aria-label="Your goal"></textarea><span class="vn-ghost" aria-hidden="true"></span></div><div class="vn2-foot"><div class="vn2-heard"></div><button type="submit" class="vn2-go" disabled>Continue</button></div></form>';
     h += '<div class="vn2-tools"><button type="button" data-vn-brief>Paste a brief</button><span>·</span><button type="button" data-vn-with>Plan it with someone</button><span class="vn-with"></span></div></div>';
-    h += '<section class="vn2-sec"><div class="vn2-sec-h"><h3>Worth starting</h3><span>Signals from Demandbase, Salesforce and AI answers this week</span></div><ol class="vn2-list">' + SPOTTED.map(function (o, n) {
-      return '<li><button type="button" data-vn-spot="' + n + '"><span class="vn2-src">' + esc(o.sig) + '<small>' + esc(o.src) + '</small></span><span class="vn2-t">' + esc(o.title) + '</span><span class="vn2-fig"><b>' + esc(o.stat) + '</b>' + esc(o.statL) + '</span><span class="vn2-use">Use this</span></button></li>';
-    }).join('') + '</ol></section>';
-    h += '<section class="vn2-sec"><div class="vn2-sec-h"><h3>Or begin from a play</h3></div><div class="vn2-plays">' + PLAYS.map(function (p, n) { return '<button type="button" data-vn-play="' + n + '"><b>' + esc(p[1]) + '</b><span>' + esc(p[2]) + '</span></button>'; }).join('') + '</div></section></div>';
+    h += '<section class="vn2-sec"><div class="vn2-sec-h"><h3>Worth starting</h3><span>What changed this week in Demandbase, Salesforce and AI answers</span></div><div class="vn3-cards">' + SPOTTED.map(function (o, n) {
+      return '<button type="button" class="vn3-card" data-vn-spot="' + n + '"><span class="vn3-meta"><span class="vn3-tag">' + esc(o.sig) + '</span><span class="vn3-src">' + esc(o.src) + '</span></span><b class="vn3-title">' + esc(o.title) + '</b><span class="vn3-viz"><span class="vn3-viz-t">' + esc(o.vizT) + '</span><span class="vn3-viz-b">' + o.viz() + '<span class="vn3-fig"><em>' + esc(o.stat) + '</em>' + esc(o.statL) + '</span></span></span><span class="vn3-foot"><span class="vn-who">' + o.who.map(function (id) { var p = person(id); return p ? av(p, 'xs') : ''; }).join('') + '</span><span class="vn3-whot">' + o.who.map(function (id) { var p = person(id); return p ? first(p.name) : ''; }).filter(Boolean).join(' and ') + ' would run it</span><span class="vn3-use">Start with this →</span></span></button>';
+    }).join('') + '</div></section>';
+    h += '<section class="vn2-sec"><div class="vn2-sec-h"><h3>Or begin from a play</h3><span>Plays your team has run before, with how they went</span></div><div class="vn3-plays">' + PLAYS.map(function (p, n) {
+      var sh = PLAY_SHAPE[n];
+      return '<button type="button" class="vn3-play" data-vn-play="' + n + '"><span class="vn3-shape">' + sh.steps.map(function (st, k) { return (k ? '<i aria-hidden="true"></i>' : '') + '<span class="vn3-step' + (st[2] ? ' hand' : '') + '" title="' + esc(st[1]) + '">' + I[st[0]] + '<small>' + esc(st[1]) + '</small></span>'; }).join('') + '</span><b>' + esc(p[1]) + '</b><span class="vn3-ex">“' + esc(p[2]) + '”</span><span class="vn3-hist">' + esc(sh.hist) + '</span></button>';
+    }).join('') + '</div></section></div>';
     $('#v-root').innerHTML = h;
     var form = $('.vn2-compose'), ta = $('textarea', form), ghost = $('.vn-ghost', form), go = $('.vn2-go', form), heard = $('.vn2-heard', form), withEl = $('.vn-with');
     var invited = [];
@@ -1055,18 +1066,22 @@
     return rows;
   }
   function renderAsk() {
-    var b = building, rows = briefRows(), ready = b.stage === 'ready', done = Object.keys(b.ans).length, tot = b.qs.length;
-    var h = '<div class="vn2 vn2-ask"><div class="vn2-main"><span class="vn2-kick">New initiative · Brief</span><h2 class="vn2-title sm">' + esc(b.text.charAt(0).toUpperCase() + b.text.slice(1)) + '</h2><p class="vn2-sub">' + (ready ? 'The brief is set. Mojo drafts the plan from it; your team reviews before anything goes live.' : 'Mojo is asking ' + (tot - done) + ' more question' + (tot - done === 1 ? '' : 's') + ' in the chat. You can also answer here.') + '</p>';
-    h += '<dl class="vn2-brief">' + rows.map(function (r) {
-      var q = b.qs.filter(function (x) { return x.k === r[3]; })[0];
-      var val = r[1] ? esc(r[1]) : r[2] === 'now' ? '<em>Mojo is asking…</em>' : '<em>—</em>';
-      return '<div class="vn2-b s-' + r[2] + '"><dt>' + esc(r[0]) + '</dt><dd>' + val + (r[2] === 'heard' ? '<small>from your sentence</small>' : '') + (r[2] === 'now' && q ? '<div class="vn2-opts">' + q.opts.map(function (o) { return '<button type="button" data-vn-ans="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b>' + (o[1] ? '<span>' + esc(o[1]) + '</span>' : '') + '</button>'; }).join('') + '</div>' : '') + '</dd>' + (r[2] === 'answered' && q ? '<button type="button" class="vn2-chg" data-vn-chg="' + r[3] + '">Change</button>' : '') + '</div>';
-    }).join('') + '</dl>';
-    h += '<div class="vn2-next"><button type="button" class="vn2-go" data-vn-draft' + (ready ? '' : ' disabled') + '>Draft the plan</button><button type="button" class="vn2-skip" data-vn-skip>' + (ready ? 'Start over' : 'Skip the rest, use Mojo’s defaults') + '</button></div></div>';
-    h += '<aside class="vn2-side"><span class="vn2-side-h">Mojo will draft</span>' + NODES.map(function (n) { return '<div>' + I[n.icon] + '<span><b>' + esc(n.label) + '</b><small>' + esc(({ audiences: 'Accounts and buying groups', content: 'Three angles to pick from, and assets', campaigns: 'Programs and handoffs to sales', paid: 'Channels and budget split', aeo: 'Questions to win in AI answers', pipeline: 'How it’s measured, with a holdout' })[n.id]) + '</small></span></div>'; }).join('') + '<p>Uses Demandbase intent, Salesforce history, Gong calls and your Rules.</p></aside></div>';
+    var b = building, g = b.g, ready = b.stage === 'ready', cur = b.qs[b.qi];
+    var heard = [g.kindL, g.target, g.segment, g.by ? 'by ' + fmtDate(g.by) : null].filter(Boolean);
+    var h = '<div class="vn2 vn2-ask"><div class="vn2-main"><span class="vn2-kick">New initiative · Brief</span><h2 class="vn2-title sm">' + esc(b.text.charAt(0).toUpperCase() + b.text.slice(1)) + '</h2>';
+    if (heard.length) h += '<p class="vn4-heard"><span class="vn4-ok">✓</span>Mojo understood <b>' + heard.map(esc).join('</b><span>·</span><b>') + '</b></p>';
+    var done = b.qs.filter(function (q) { return b.ans[q.k]; }).length;
+    h += '<section class="vn4-q"><div class="vn4-qh"><span>' + (ready ? 'Brief is complete' : b.qs.length + ' questions before Mojo drafts') + '</span><span class="vn4-dots">' + b.qs.map(function (q, n) { return '<i class="' + (b.ans[q.k] ? 'd' : n === b.qi ? 'c' : '') + '"></i>'; }).join('') + '</span><small>' + done + ' of ' + b.qs.length + '</small></div>';
+    b.qs.forEach(function (q, n) {
+      var a = b.ans[q.k];
+      if (cur && q === cur) h += '<div class="vn4-cur"><span class="vn4-n">' + (n + 1) + '</span><div><b>' + esc(q.q) + '</b><p>' + esc(q.why) + '</p><div class="vn4-opts">' + q.opts.map(function (o) { return '<button type="button" data-vn-ans="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b>' + (o[1] ? '<span>' + esc(o[1]) + '</span>' : '') + '</button>'; }).join('') + '</div><small class="vn4-alt">Or type your own answer in the chat.</small></div></div>';
+      else h += '<div class="vn4-row' + (a ? ' done' : '') + '"><span class="vn4-n">' + (a ? '✓' : n + 1) + '</span><span class="vn4-l">' + esc(q.q) + '</span><span class="vn4-a">' + (a ? esc(a) : '') + '</span>' + (a ? '<button type="button" class="vn2-chg" data-vn-chg="' + q.k + '">Change</button>' : '') + '</div>';
+    });
+    h += '</section><div class="vn2-next"><button type="button" class="vn2-go" data-vn-draft' + (ready ? '' : ' disabled') + '>Draft the plan</button><button type="button" class="vn2-skip" data-vn-skip>' + (ready ? 'Start over' : 'Skip the rest, use Mojo’s defaults') + '</button></div></div>';
+    h += '<aside class="vn2-side"><span class="vn2-side-h">Then Mojo drafts</span>' + NODES.map(function (n) { return '<div>' + I[n.icon] + '<span><b>' + esc(n.label) + '</b><small>' + esc(({ audiences: 'Accounts and buying groups', content: 'Three angles to pick from', campaigns: 'Programs and handoffs to sales', paid: 'Channels and budget split', aeo: 'Questions to win in AI answers', pipeline: 'Measured with a holdout' })[n.id]) + '</small></span></div>'; }).join('') + '<p>From Demandbase intent, Salesforce history, Gong calls and your Rules. Nothing goes live until your team approves.</p></aside></div>';
     $('#v-root').innerHTML = h;
     $$('[data-vn-ans]').forEach(function (x) { x.addEventListener('click', function () { var v = x.getAttribute('data-vn-ans'); msg('me', v); answerQ(v); }); });
-    $$('[data-vn-chg]').forEach(function (x) { x.addEventListener('click', function () { var k = x.getAttribute('data-vn-chg'), q = b.qs.filter(function (y) { return y.k === k; })[0]; openPop(x, '<div class="vn-popl"><b>' + esc(q.q) + '</b><p>' + esc(q.why) + '</p>' + q.opts.map(function (o) { return '<button type="button" class="vn-opt" data-v="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b><small>' + esc(o[1]) + '</small></button>'; }).join('') + '</div>', 300); $$('.vg-pop .vn-opt').forEach(function (o) { o.addEventListener('click', function () { closePop(true); answerQ(o.getAttribute('data-v'), k); chatSay('Updated ' + esc(q.q.toLowerCase().replace('?', '')) + ': <b>' + esc(o.getAttribute('data-v')) + '</b>.'); }); }); }); });
+    $$('[data-vn-chg]').forEach(function (x) { x.addEventListener('click', function () { var k = x.getAttribute('data-vn-chg'), q = b.qs.filter(function (y) { return y.k === k; })[0]; openPop(x, '<div class="vn-popl"><b>' + esc(q.q) + '</b><p>' + esc(q.why) + '</p>' + q.opts.map(function (o) { return '<button type="button" class="vn-opt" data-v="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b><small>' + esc(o[1]) + '</small></button>'; }).join('') + '</div>', 300); $$('.vg-pop .vn-opt').forEach(function (o) { o.addEventListener('click', function () { closePop(true); answerQ(o.getAttribute('data-v'), k); chatSay('Updated: <b>' + esc(o.getAttribute('data-v')) + '</b>.'); }); }); }); });
     var d = $('[data-vn-draft]'); if (d) d.addEventListener('click', draftFromBrief);
     $('[data-vn-skip]').addEventListener('click', function () { if (ready) { building = null; newChat(); renderNew(); return; } b.qs.forEach(function (q) { if (!b.ans[q.k]) b.ans[q.k] = q.opts[q.k === 'budget' ? 3 : 0][0]; }); b.qi = b.qs.length; askNext(); });
   }
