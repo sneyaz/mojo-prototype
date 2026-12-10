@@ -69,6 +69,7 @@
     person: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.3-3.5 2.7-5.5 6.5-5.5s6.2 2 6.5 5.5"/></svg>',
     chev: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3 3.5-3"/></svg>',
     plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    feed: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
     plan: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h7M10 13h8M6 17h5"/></svg>',
     company: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h2m4 0h2M8 12h2m4 0h2M10 21v-5h4v5"/></svg>',
     rules: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>',
@@ -156,7 +157,8 @@
     var rail = $('.rail'), r = route(), n = openDecisions(mine).length;
     var item = function (href, label, icon, on, extra) { return '<a href="' + href + '" class="' + (on ? 'mojo-nav-active' : '') + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + icon + '<span class="mojo-nav-label">' + esc(label) + '</span>' + (extra || '') + '</a>'; };
     var h = '<div class="mojo-nav-header"><a class="mojo-board-reset" href="' + HOME + '#plan" aria-label="Mojo"><img class="mojo-nav-mark" src="assets/moj-mdot.svg" alt="" aria-hidden="true"><img class="mojo-nav-wordmark" src="assets/moj-wordmark-black.svg" alt="Mojo"></a><button type="button" class="mojo-nav-toggle" aria-label="Collapse navigation" data-v-navtoggle>' + I.collapse + '</button></div>';
-    h += item(HOME + '#plan', 'Plan', I.plan, r.page === 'plan', n ? '<span class="v-nav-count">' + n + '</span>' : '');
+    h += item(HOME + '#plan', 'Plan', I.plan, r.page === 'plan');
+    h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
     h += '<span class="v-nav-sec">Initiatives</span><div class="mojo-pinned-apps">';
     initiatives().forEach(function (i) {
       h += '<a class="mojo-pinned-app' + (r.page === 'i' && r.a === i.id ? ' mojo-nav-active' : '') + '" href="' + HOME + '#i/' + i.id + '"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><span class="mojo-nav-label">' + esc(i.name) + '</span>' + (i.metric.pace != null && i.metric.pace < 90 ? '<span class="v-nav-risk" title="Behind pace">!</span>' : '') + '</a>';
@@ -183,7 +185,7 @@
   }
 
   /* ---------- Routing ---------- */
-  function route() { var h = (location.hash || '#plan').slice(1).split('/'); return { page: h[0] || 'plan', a: h[1], b: h[2] }; }
+  function route() { var h = (location.hash || '#plan').slice(1).split('/'); return { page: h[0] || 'plan', a: h[1], b: h[2], c: h[3] }; }
   function setTabs(items, active, right) {
     $('#v-tabs').innerHTML = items.map(function (t) { return '<a href="' + t[0] + '"' + (t[1] === active ? ' class="on" aria-current="page"' : '') + '>' + esc(t[2]) + '</a>'; }).join('') + (right || '');
   }
@@ -195,10 +197,41 @@
     if (canvasPage !== document.body.classList.contains('v-canvas')) document.body.classList.toggle('mojo-nav-expanded', !canvasPage);
     document.body.classList.toggle('v-canvas', canvasPage);
     renderNav();
-    if (r.page === 'i' && initiative(r.a)) renderWorkspace(r.a, r.b || 'canvas');
+    var feedish = r.page === 'feed' || (r.page === 'i' && r.b === 'decisions');
+    document.body.classList.toggle('v-feedpage', feedish);
+    if (r.page === 'i' && initiative(r.a)) renderWorkspace(r.a, r.b || 'canvas', r.c);
+    else if (r.page === 'feed') renderFeed(r.a);
     else if (r.page === 'new') renderNew();
     else renderPlan();
     wireCards($('#v-root'));
+  }
+
+  /* ---------- Feed: v2's feed, as-is ---------- */
+  function feedPage(scope, tab, base) {
+    var inScope = function (d) { return !scope || d.initiative === scope; };
+    var mineL = openDecisions(function (d) { return inScope(d) && mine(d); }), team = openDecisions(function (d) { return inScope(d) && !mine(d); });
+    var done = Object.keys(S.resolved).map(decision).filter(function (d) { return d && inScope(d); });
+    var rec = D.receipts.filter(function (r) { return (!scope || r.initiative === scope) && routeTo(r.seat, r.initiative).id === me().id; });
+    var h = '<div class="mojo-feed-rail"><nav class="aud-feed-tabs" aria-label="Feed sections">' + [['you', 'For you', mineL.length], ['team', 'Team', team.length], ['done', 'Recently Completed', 0]].map(function (t) { return '<a href="' + base + '/' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[2] ? ' <span class="v-count">' + t[2] + '</span>' : '') + '</a>'; }).join('') + '</nav></div>';
+    var i = scope ? initiative(scope) : null;
+    var title = tab === 'team' ? 'Waiting on teammates' : tab === 'done' ? 'Recently completed' : (i ? 'Decisions for ' + i.name : greeting() + ', ' + first(me().name) + '!');
+    var sub = tab === 'team' ? team.length + ' decisions are with teammates. Nudge anyone who is blocking you.' : tab === 'done' ? 'What Mojo did on its own, and what was approved.' : (mineL.length ? mineL.length + (mineL.length === 1 ? ' decision needs' : ' decisions need') + ' you.' : 'Nothing needs you.') + (i ? ' ' + metricText(i.metric) + ', ' + paceText(i.metric.pace) + '.' : ' Mojo handled ' + rec.length + ' things since yesterday.');
+    h += '<div class="aud-section-head aud-feed-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub) + '</p></div></div><div class="aud-feed">';
+    if (tab === 'team') h += team.map(decisionCard).join('') || '<div class="aud-feed-empty"><strong>No one is waiting on a decision.</strong></div>';
+    else if (tab === 'done') {
+      h += done.map(function (d) { return receiptCard(d.type, 'Approved', d.title, initiative(d.initiative), d.ws); }).join('') + rec.map(function (r) { return receiptCard(r.type, 'Done by Mojo', r.title, initiative(r.initiative), r.ws); }).join('');
+      if (!done.length && !rec.length) h += '<div class="aud-feed-empty"><strong>Nothing yet.</strong></div>';
+    } else h += mineL.map(decisionCard).join('') || '<div class="aud-feed-empty"><strong>Nothing needs you right now.</strong><p>Mojo is running everything else inside your rules.</p></div>';
+    return h + '</div>';
+  }
+  function receiptCard(type, by, title, i, w) {
+    return '<article class="aud-feed-item aud-receipt-row"><div class="aud-feed-main"><div class="aud-feed-meta"><span class="aud-feed-type">' + esc(type) + '</span><span class="aud-feed-byline">' + esc(by) + ' · ' + esc(i.name) + '</span></div><h3><a class="aud-feed-title" href="' + HOME + '#i/' + i.id + '">' + esc(title) + '</a></h3><div class="aud-feed-actions"><a href="' + ws(w).href + '">Open in ' + esc(ws(w).label) + ' →</a></div></div></article>';
+  }
+  function renderFeed(tab) {
+    $('.wtitle').textContent = 'Feed';
+    document.title = 'Feed · Mojo';
+    setTabs([[HOME + '#feed', 'feed', 'Feed'], [HOME + '#plan', 'plan', 'Plan']], 'feed', '<a href="BestPractices.html" class="aud-practices-link">Best Practices</a>');
+    $('#v-root').innerHTML = feedPage(null, tab || 'you', HOME + '#feed');
   }
 
   /* ---------- Plan (home) ---------- */
@@ -215,7 +248,7 @@
     var h = '<div class="v-plan-head"><h2>' + esc(greeting()) + ', ' + esc(first(me().name)) + '.</h2><p>The team’s quarter at a glance.</p></div>';
     h += '<div class="v-tiles">';
     h += '<section class="v-tile"><span class="v-tile-k">On track?</span><b class="v-big">$' + g.now + 'M <small>of $' + g.target + 'M pipeline</small></b><div class="v-goalbar"><i style="width:' + (g.now / g.target * 100) + '%"></i><em style="left:' + (g.now / (g.pace / 100) / g.target * 100) + '%" title="Where pace says we should be today"></em></div><p>' + g.pace + '% of pace' + (ahead.length ? ' · <span class="up">' + esc(ahead[0].name) + ' ahead</span>' : '') + (behind.length ? ' · <span class="down">' + esc(behind[0].name) + ' behind</span>' : '') + '</p></section>';
-    h += '<section class="v-tile"><span class="v-tile-k">Needs you <em class="v-badge' + (mineList.length ? ' on' : '') + '">' + mineList.length + '</em></span>' + (mineList.length ? '<div class="v-needs">' + mineList.slice(0, 3).map(function (d) { return '<button type="button" class="v-need" data-v-dec="' + d.id + '"><span class="v-nav-dot" style="background:' + hue(d.initiative) + '"></span><span>' + esc(d.title) + '</span>' + I.chev + '</button>'; }).join('') + '</div>' + (mineList.length > 3 ? '<p>+ ' + (mineList.length - 3) + ' more</p>' : '') : '<p class="v-calm">Nothing. Mojo is running the rest inside your rules.</p>') + '</section>';
+    h += '<section class="v-tile"><span class="v-tile-k">Needs you <em class="v-badge' + (mineList.length ? ' on' : '') + '">' + mineList.length + '</em></span>' + (mineList.length ? '<div class="v-needs">' + mineList.slice(0, 3).map(function (d) { return '<button type="button" class="v-need" data-v-dec="' + d.id + '"><span class="v-nav-dot" style="background:' + hue(d.initiative) + '"></span><span>' + esc(d.title) + '</span>' + I.chev + '</button>'; }).join('') + '</div>' + '<p><a class="v-tile-link" href="' + HOME + '#feed">Open your feed →</a></p>' : '<p class="v-calm">Nothing. Mojo is running the rest inside your rules.</p>') + '</section>';
     h += '<section class="v-tile"><span class="v-tile-k">Going out next 2 weeks</span><div class="v-soon">' + (soon.length ? soon.slice(0, 4).map(function (s) { return '<a href="' + HOME + '#i/' + s[2].id + '"><span class="v-date">' + new Date(s[0] + 12 * 36e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</span><span>' + esc(s[1]) + '</span><span class="v-nav-dot" style="background:' + hue(s[2].id) + '" title="' + esc(s[2].name) + '"></span></a>'; }).join('') : '<p class="v-calm">Nothing scheduled.</p>') + '</div></section>';
     h += '</div>' + gantt(null);
     $('#v-root').innerHTML = h;
@@ -393,7 +426,7 @@
     if (id === 'pipeline') return { hero: esc(d.pipeline), unit: 'pipeline', sub: esc(d.roi + ' ' + d.roiNote), vis: miniRows(d.funnel, d.funnel[0][1], hue(i.id)) };
     return { hero: '', vis: '' };
   }
-  function renderWorkspace(id, tab) {
+  function renderWorkspace(id, tab, sub) {
     var i = initiative(id), A = assetsFor(id);
     $('.wtitle').innerHTML = '<a href="' + HOME + '#plan" class="v-crumb">Plan</a><span class="v-crumb-sep">/</span>' + esc(i.name);
     document.title = i.name + ' · Mojo';
@@ -403,7 +436,7 @@
     var team = []; i.bars.forEach(function (b) { var p = holderFor(b[5], id); if (p && team.indexOf(p) < 0) team.push(p); });
     var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '</span><h2>' + esc(i.goal) + '</h2><p>' + av(owner, 'xs') + '<span>' + esc(owner.name) + ' owns it</span><span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span></p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
     if (tab === 'plan') h += gantt(id);
-    else if (tab === 'decisions') { var ds = openDecisions(function (d) { return d.initiative === id; }); h += '<div class="aud-feed v-feedtab">' + (ds.map(decisionCard).join('') || '<div class="aud-feed-empty"><strong>No open decisions.</strong><p>Mojo is running everything else.</p></div>') + '</div>'; }
+    else if (tab === 'decisions') { $('#v-root').innerHTML = feedPage(id, sub || 'you', HOME + '#i/' + id + '/decisions'); wireCards($('#v-root')); return; }
     else h += canvas(i, A);
     $('#v-root').innerHTML = h;
     wireWorkspace(i);

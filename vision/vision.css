@@ -1,8 +1,8 @@
 /* Mojo Vision: Plan + initiative canvas. v2 supplies nav, chat, cards and pills. */
 .v2-mark{display:none!important}
 .vision-body{--v-line:#ece6ee;--v-ink:#2b2730;--v-muted:#736d79;--v-accent:#6147ad;--v-soft:#efeaf8;--v-needs:#d2642c;--v-ok:#2f7a52;--v-card:0 1px 2px rgba(41,31,53,.04),0 8px 24px rgba(41,31,53,.05)}
-.vision-body .aud-content{display:block!important;max-width:1180px;margin:0 auto;padding:30px 40px 90px!important}
-.vision-body .aud-content>*{max-width:none!important}
+.vision-body:not(.v-feedpage) #v-root.aud-content{display:block!important;max-width:1180px;margin:0 auto;padding:30px 40px 90px!important}
+.vision-body:not(.v-feedpage) #v-root.aud-content>*{max-width:none!important}
 .vision-body .ms-connected{display:none}
 
 /* Nav additions (v2 nav markup) */
@@ -562,3 +562,8 @@ button.vg-st.s-decision:hover{text-decoration:underline}
 .vision-body .v-embed .aud-feed-visual{width:250px!important;align-self:start}
 .vision-body .v-embed .aud-viz-bars{width:100%!important}
 .vision-body .v-embed .aud-viz-bars>div{grid-template-columns:84px minmax(0,1fr) 44px!important}
+
+/* Feed pages use v2's feed layout untouched */
+.v-feedpage .v-feed-ihead{display:flex;align-items:center;gap:10px}
+.v-tile-link{font:600 12.5px Inter,sans-serif;color:#4e3590;text-decoration:none}
+.v-count{display:inline-block;min-width:16px;margin-left:6px;padding:0 5px;border-radius:8px;background:#f6e3d8;color:#a1491d;font:600 10px/16px Inter,sans-serif;text-align:center}
