@@ -981,9 +981,23 @@
     }).join('') + '</div>';
   }
   var PROG_ICON = { 'Sales play': '◎', 'Email nurture': '✉', 'Email': '✉', 'Event': '◷', 'Website': '▭', 'Direct mail': '▣', 'Paid': '◆', 'Product': '◧', 'CS play': '◎' };
+  var SV = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var PT = {
+    'Sales play': ['play', '#6147ad', SV('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>')],
+    'Email nurture': ['email', '#2f7a9e', SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')],
+    'Email': ['email', '#2f7a9e', SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')],
+    'Event': ['event', '#c2741f', SV('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="m9.5 15 1.8 1.8 3.5-3.6"/>')],
+    'Website': ['web', '#3f8f6b', SV('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><circle cx="6" cy="6.5" r=".5" fill="currentColor"/><circle cx="8" cy="6.5" r=".5" fill="currentColor"/>')],
+    'Direct mail': ['mail', '#a3417a', SV('<path d="M3 8 12 3l9 5v10l-9 5-9-5z"/><path d="m3 8 9 5 9-5M12 13v10"/>')],
+    'Paid': ['paid', '#6147ad', SV('<path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>')],
+    'Product': ['product', '#2f7a9e', SV('<path d="m5 3 14 8-6 1.5L10 19z"/>')],
+    'CS play': ['cs', '#3f8f6b', SV('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>')]
+  };
+  var RI = { who: SV('<circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5M21 19a6 6 0 0 0-4-5.6"/>'), res: SV('<path d="M4 17 10 11l4 4 6-7"/><path d="M15 8h5v5"/>'), when: SV('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>') };
   function journeyArea(j) {
-    var h = '<h4 class="v-sub-h">Programs</h4><div class="v-programs">' + j.programs.map(function (p) {
-      return '<div class="v-prog' + (p.isNew ? ' v-new' : '') + '"><div class="v-prog-top"><span class="v-prog-ic" aria-hidden="true">' + (PROG_ICON[p.type] || '◆') + '</span><span class="k">' + esc(p.type) + '</span>' + statusChip(p.status) + '</div><b>' + esc(p.name) + '</b><div class="v-prog-ch">' + logos(p.ch) + '<span>' + esc(p.size) + '</span></div><small>' + esc(p.metric) + '</small></div>';
+    var h = '<h4 class="v-sub-h">Programs</h4><div class="v-programs v-programs2">' + j.programs.map(function (p) {
+      var t = PT[p.type] || ['play', '#6147ad', SV('<circle cx="12" cy="12" r="7"/>')], isDate = /^[A-Z][a-z]{2} \d/.test(p.size), resDate = /^(Ships|Email \d|Dec|Jan|Feb|Mar)/.test(p.metric);
+      return '<div class="v-prog2' + (p.isNew ? ' v-new' : '') + '" style="--pc:' + t[1] + '"><div class="v-prog2-top"><span class="v-prog2-ic">' + t[2] + '</span><span class="v-prog2-type">' + esc(p.type) + '</span>' + statusChip(p.status) + '</div><b class="v-prog2-name">' + esc(p.name) + '</b><dl class="v-prog2-facts"><div><dt title="' + (isDate ? 'When' : 'Who it reaches') + '">' + (isDate ? RI.when : RI.who) + '</dt><dd>' + esc(p.size) + '</dd></div><div><dt title="' + (resDate ? 'Next' : 'Result so far') + '">' + (resDate ? RI.when : RI.res) + '</dt><dd>' + esc(p.metric) + '</dd></div></dl>' + (p.ch && p.ch.length ? '<div class="v-prog2-via"><span>Runs on</span>' + logos(p.ch) + '</div>' : '<div class="v-prog2-via"><span>Runs on</span><em>Mojo</em></div>') + '</div>';
     }).join('') + '</div>';
     h += '<h4 class="v-sub-h">Lifecycle</h4>' + hbars(j.stages, j.stages[0][1], /sales-ready|re-engaged|using/i);
     h += '<h4 class="v-sub-h">Handoffs</h4><div class="v-handoffs">' + j.handoffs.map(function (x) {

@@ -1442,3 +1442,21 @@ button.vg-st.s-decision:hover{text-decoration:underline}
 .vc-dec-go:hover{border-color:#cdbdea;background:#faf8fe}
 
 .vc-who{overflow:hidden;max-width:100%}.vc-dec{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Programs: type is obvious at a glance */
+.v-programs2{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.v-prog2{display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px;border:1px solid #ebe5ee;border-top:3px solid var(--pc);border-radius:14px;background:#fff}
+.v-prog2-top{display:flex;align-items:center;gap:7px}
+.v-prog2-ic{display:flex;color:var(--pc)}
+.v-prog2-ic svg{width:20px;height:20px}
+.v-prog2-type{font:600 11.5px Inter,sans-serif;color:var(--pc);margin-right:auto}
+.v-prog2-name{font:600 14px/1.3 Inter,sans-serif;color:var(--v-ink);min-height:36px}
+.v-prog2-facts{display:flex;flex-direction:column;gap:5px;margin:0;padding-top:8px;border-top:1px solid #f2eef4}
+.v-prog2-facts>div{display:flex;align-items:center;gap:8px}
+.v-prog2-facts dt{display:flex;color:#9b94a3}
+.v-prog2-facts dt svg{width:15px;height:15px}
+.v-prog2-facts dd{margin:0;font:500 12.5px Inter,sans-serif;color:var(--v-ink)}
+.v-prog2-facts>div+div dd{color:#5d5763;font-weight:400}
+.v-prog2-via{display:flex;align-items:center;gap:6px;margin-top:2px;font:400 11px Inter,sans-serif;color:#a29ba8}
+.v-prog2-via img{width:14px;height:14px;object-fit:contain}
+.v-prog2-via em{font-style:normal;font-weight:500;color:#8e8794}
+.vc-body .v-sub-h{margin-top:22px}
