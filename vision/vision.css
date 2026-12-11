@@ -2469,3 +2469,10 @@ html body.vision-body a[data-tip],html body.vision-body button[data-tip],html bo
 .vision-body .paneToggles label[for=chatOn]{display:none!important}
 html body.vision-body .rail a.v-chatnav.mojo-nav-active{background:rgba(91,63,160,.09)!important;box-shadow:none!important;color:#4e3590}
 .vision-body .rail a.v-chatnav{margin-bottom:6px}
+/* Share for review: tidy reviewer rows */
+.vision-body .vn-prow{display:grid!important;grid-template-columns:18px 26px minmax(0,1fr)!important;align-items:center;gap:10px!important;padding:8px 0}
+.vision-body .vn-prow .vg-av{width:26px!important;height:26px!important;min-width:0;border-radius:50%!important;justify-self:start}
+.vision-body .vn-prow input{margin:0;accent-color:#5b3fa0}
+.vision-body .vn-prow > span:last-child{display:block;font:500 13.5px Inter,sans-serif;color:var(--v-ink)}
+.vision-body .vn-prow > .vg-av{display:inline-grid!important;place-items:center;flex:none!important;font-size:10px}
+.vision-body .vn-prow small{display:block;font:400 12px Inter,sans-serif;color:#8a8494}
