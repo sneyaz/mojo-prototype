@@ -415,6 +415,7 @@
 
   /* ---------- Workspaces: the v2 apps inside the Vision shell ---------- */
   var SPACE_CSS = '.rail,.topbar,.chatpane,.mojo-companion,.v2-mark,.mojo-nav-flyout{display:none!important}' +
+    '[data-tip],.mpa-drift,.mpa-did,.mpe-chlist small,.mpa-ch-pending,.pd-tip,.map-info,.mce-picked,.dbo-tip,.dba-table thead th span[data-tip]{cursor:inherit!important}a[data-tip],button[data-tip]{cursor:pointer!important}' +
     'html body .modulenav .mojo-create-cta,html body .modulenav .aud-create-cta{margin-left:auto!important;margin-right:0!important;background:#fff!important;color:#4e3590!important;border:1px solid #dcd2e6!important;box-shadow:none!important}' +
     'html body .modulenav .mojo-create-cta:hover,html body .modulenav .aud-create-cta:hover{background:#f8f5fb!important;border-color:#c7b6d9!important;color:#4e3590!important}' +
     'html body .modulenav .mojo-create-cta svg,html body .modulenav .mojo-create-cta svg *{color:#4e3590!important;stroke:#4e3590!important;fill:none!important}' +

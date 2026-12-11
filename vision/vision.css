@@ -2407,3 +2407,6 @@ a.vr-br:hover .vr-bl{color:#5b3fa0}
 .vn5-in{display:block;width:100%;margin:8px 0;padding:8px 10px;border:1px solid #e3dde8;border-radius:8px;font:400 13px Inter,sans-serif;box-sizing:border-box}
 .vn4-q.vn5-done{display:none}
 .vn4-q.vn5-done + .vn2-next{margin-top:4px}
+/* No question-mark cursor anywhere */
+html body.vision-body [data-tip],html body.vision-body .mpa-drift,html body.vision-body .mpa-did,html body.vision-body .mpe-chlist small,html body.vision-body .mpa-ch-pending,html body.vision-body .pd-tip,html body.vision-body .map-info,html body.vision-body .mce-picked,html body.vision-body .dbo-tip{cursor:inherit!important}
+html body.vision-body a[data-tip],html body.vision-body button[data-tip],html body.vision-body [role="button"][data-tip]{cursor:pointer!important}
