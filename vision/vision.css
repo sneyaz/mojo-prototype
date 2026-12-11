@@ -3341,3 +3341,42 @@ html body.vision-body .fx-log .fx-chip.on{opacity:1;filter:none;animation:fx-str
 html body.vision-body .v-scope-pop .vn-opt{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:0;padding:9px 12px!important;text-align:left}
 .v-scope-pop .vn-opt .v-nav-dot{width:9px;height:9px;flex:none;border-radius:3px}
 .v-scope-pop .vn-opt b{font:500 13.5px Inter,sans-serif;color:var(--v-ink)}.v-scope-pop .vn-opt small{font:400 12px Inter,sans-serif;color:#8a8494}
+/* ============ Setup polish: friendlier, calmer, less chunky ============ */
+.fx-prog{height:8px;background:#ebe6e0}
+.fx-prog i::after{display:none}
+.fx-prog i{background:linear-gradient(90deg,#7a5ad6,#6b4bc4)}
+.fx-opts{gap:8px}
+.fx-opt{padding:14px 18px;border:1px solid #e9e4ee;border-bottom-width:1px;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(40,25,60,.04);transition:border-color .15s,box-shadow .2s,transform .15s,background .15s}
+.fx-opt:hover{background:#fff;border-color:#ddd5e8;box-shadow:0 4px 14px rgba(40,25,60,.07);transform:translateY(-1px)}
+.fx-opt:active{transform:scale(.99);border-bottom-width:1px;padding-bottom:14px}
+.fx-opt.on{border-color:#a990e6;background:#faf8ff;box-shadow:0 0 0 3px rgba(122,90,214,.12)}
+.fx-opt-ic{width:40px;height:40px;border-radius:11px;background:#f4f0fa}
+.fx-radio{border:1.5px solid #d6cfde;width:22px;height:22px}
+.fx-check{border-radius:7px}
+.fx-opt.on .fx-radio{background:#6b4bc4;border-color:#6b4bc4;animation:none}
+.fx-front{margin-left:8px;padding:2px 8px;border-radius:999px;background:#efe9fb;font:600 11px Inter,sans-serif;font-style:normal;color:#5b3fa0;vertical-align:1px}
+html body.vision-body .fx .fx-go{height:46px;border-radius:12px;background:#6b4bc4;box-shadow:0 1px 2px rgba(40,25,60,.12),0 6px 16px rgba(107,75,196,.22);transition:transform .12s,box-shadow .2s,background .15s}
+html body.vision-body .fx .fx-go:hover:not(:disabled){background:#7656cf;transform:translateY(-1px);box-shadow:0 1px 2px rgba(40,25,60,.12),0 10px 22px rgba(107,75,196,.28)}
+html body.vision-body .fx .fx-go:active:not(:disabled){transform:scale(.98);box-shadow:0 1px 2px rgba(40,25,60,.12)}
+html body.vision-body .fx .fx-go:disabled{box-shadow:none;background:#e9e4ee}
+.fx-foot.fx-dock{border-top:1px solid #ece7e1}
+.fx-bub,.fx-gbub{border:1px solid #e9e4ee;box-shadow:0 12px 32px rgba(40,25,60,.10)}
+.fx-gbub::after{border-right:1px solid #e9e4ee;border-bottom:1px solid #e9e4ee}
+.fx-itab,.fx-team2,.fx-sorted{border:1px solid #e9e4ee;border-radius:14px;box-shadow:0 1px 2px rgba(40,25,60,.04)}
+.fx-sortcard{border:1px solid #e9e4ee;border-bottom-width:1px;border-radius:16px;box-shadow:0 8px 24px rgba(40,25,60,.06)}
+html body.vision-body .fx-sorto{border:1px solid #e4dfe9;border-bottom-width:1px;border-radius:10px;box-shadow:0 1px 2px rgba(40,25,60,.04)}
+html body.vision-body .fx-sorto:hover{border-color:#b6a2ea;background:#faf8ff}
+.fx-sarrow{border:1px solid #e4dfe9;border-radius:8px}
+.fx-sortlink{display:inline-block;margin-top:14px;padding:0;border:0;background:none;font:500 13px Inter,sans-serif;color:#5b3fa0;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(91,63,160,.35);text-underline-offset:3px}
+.fx-sortlink:hover{text-decoration-color:#5b3fa0}
+.fx-sortlink[hidden]{display:none}
+.fx-opt-ppl{width:110px}
+.fx-opt-ppl em{white-space:nowrap}
+/* goal field */
+.fx-money{display:inline-flex!important;align-items:baseline!important;gap:4px!important;height:46px!important;padding:0 14px!important;border:1px solid #e4dfe9!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(40,25,60,.04);font:inherit!important;transition:border-color .15s,box-shadow .15s}
+.fx-money:focus-within{border-color:#a990e6!important;box-shadow:0 0 0 3px rgba(122,90,214,.12)}
+.fx-money-c{align-self:center;font:500 18px Inter,sans-serif;color:#8a8494}
+.fx-money input{align-self:center;width:3.2ch!important;font:600 22px Inter,sans-serif!important;letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-align:left!important}
+.fx-money-u{align-self:center;font:400 15px Inter,sans-serif;color:#6b6574}
+.fx-opt-ppl{width:118px}
+.fx-money input{field-sizing:content;min-width:1.5ch;width:auto!important;max-width:6ch;padding:0 2px}
