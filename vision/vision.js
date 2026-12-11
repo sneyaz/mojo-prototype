@@ -952,12 +952,38 @@
     var behind = initiatives().filter(function (i) { return i.metric.pace != null && i.metric.pace < 90; }).map(function (i) { return '• ' + i.name + ' is at ' + i.metric.pace + '% of pace'; });
     var next = []; Object.keys(D.touches || {}).forEach(function (iid) { (D.touches[iid] || []).forEach(function (l) { l.items.forEach(function (it) { var t = day(it[0]); if (t > TODAY && t <= TODAY + 9 * 864e5) next.push([t, '• ' + fmtDate(it[0]) + ': ' + it[1] + ' (' + initiative(iid).name + ')']); }); }); });
     next.sort(function (a, b2) { return a[0] - b2[0]; });
-    return 'Marketing update, ' + D.brief.week.toLowerCase() + '\n\nPipeline: $' + g.now + 'M of the $' + g.target + 'M Q1 goal, ' + g.pace + '% of pace. On track to finish near $' + (Math.round(gm.proj * 10) / 10) + 'M.\n\nWhat moved\n' + b.last.map(function (x) { return '• ' + x; }).join('\n') + '\n\nDecided this week\n' + (decided.length ? decided.join('\n') : '• Nothing yet') + '\n\nWatching\n' + (behind.length ? behind.join('\n') : '• Nothing behind pace') + '\n\nNext week\n' + next.slice(0, 4).map(function (x) { return x[1]; }).join('\n');
+    return 'Marketing update, ' + D.brief.week.replace('Week', 'week') + '\n\nPipeline: $' + g.now + 'M of the $' + g.target + 'M Q1 goal, ' + g.pace + '% of pace. On track to finish near $' + (Math.round(gm.proj * 10) / 10) + 'M.\n\nWhat moved\n' + b.last.map(function (x) { return '• ' + x; }).join('\n') + '\n\nDecided this week\n' + (decided.length ? decided.join('\n') : '• Nothing yet') + '\n\nWatching\n' + (behind.length ? behind.join('\n') : '• Nothing behind pace') + '\n\nComing up\n' + next.slice(0, 4).map(function (x) { return x[1]; }).join('\n');
+  }
+  function wrapHtml(t) {
+    var blocks = t.replace(/\r/g, '').split(/\n\s*\n/), g = D.goal, h = '';
+    var title = (blocks.shift() || '').split('\n')[0];
+    h += '<header class="vw-h"><span class="vw-av">M</span><div><b>' + esc(title.replace(/,.*$/, '')) + '</b><small>' + esc((title.split(',')[1] || '').trim().replace(/^w/, 'W')) + ' · from ' + esc(me().name) + '</small></div></header>';
+    blocks.forEach(function (bk) {
+      var lines = bk.split('\n').filter(function (x) { return x.trim(); }); if (!lines.length) return;
+      if (/^Pipeline:/i.test(lines[0])) {
+        var pct = Math.min(100, Math.round(g.now / g.target * 100));
+        h += '<section class="vw-goal"><div class="vw-goal-n"><b>$' + g.now + 'M</b><span>of $' + g.target + 'M Q1 goal</span><em class="' + (g.pace >= 95 ? 'ok' : 'warn') + '">' + g.pace + '% of pace</em></div><div class="vw-bar"><i style="width:' + pct + '%"></i></div><p>' + esc(lines.join(' ').replace(/^Pipeline:\s*/i, '').replace(/^.*?of pace\.\s*/i, '')) + '</p></section>';
+        return;
+      }
+      var head = /^[•\-]/.test(lines[0]) ? '' : lines.shift(), key = head.toLowerCase();
+      var cls = /decided/.test(key) ? 'done' : /watch/.test(key) ? 'watch' : /next|coming/.test(key) ? 'next' : 'moved', lastD = '';
+      h += '<section class="vw-sec vw-' + cls + '">' + (head ? '<h4>' + esc(head) + '</h4>' : '') + '<ul>' + lines.map(function (l) {
+        var x = l.replace(/^[•\-]\s*/, ''), empty = /^nothing/i.test(x);
+        if (cls === 'next') { var m = x.match(/^([A-Z][a-z]{2} \d{1,2}):\s*(.*?)(?:\s*\(([^)]+)\))?$/); if (m) { var sd = m[1] === lastD; lastD = m[1]; return '<li' + (sd ? ' class="vw-same"' : '') + '><span class="vw-d">' + (sd ? '' : esc(m[1])) + '</span><span>' + esc(m[2]) + (m[3] ? '<small>' + esc(m[3]) + '</small>' : '') + '</span></li>'; } }
+        return '<li' + (empty ? ' class="vw-none"' : '') + '><span>' + esc(x) + '</span></li>';
+      }).join('') + '</ul></section>';
+    });
+    return h;
   }
   function wrapPop(anchor) {
     var t = wrapText();
-    openPop(anchor, '<div class="vn-popl v-wrap"><b>Friday wrap</b><p>Mojo wrote this from the week. Edit it, then copy it or post it.</p><textarea class="v-wrap-t" rows="16">' + esc(t) + '</textarea><div class="v-wrap-a"><button type="button" class="vt-btn primary" data-wrap-post>Post to #marketing</button><button type="button" class="vt-btn" data-wrap-copy>Copy</button></div></div>', 460);
-    var ta = $('.vg-pop .v-wrap-t');
+    openPop(anchor, '<div class="vn-popl v-wrap"><div class="vw-top"><div><b>Friday wrap</b><p>Mojo drafted this from your week.</p></div><button type="button" class="vw-edit" data-wrap-edit>Edit</button></div><div class="vw-card">' + wrapHtml(t) + '</div><textarea class="v-wrap-t" rows="18" hidden>' + esc(t) + '</textarea><div class="v-wrap-a"><button type="button" class="vt-btn primary" data-wrap-post>Post to #marketing</button><button type="button" class="vt-btn" data-wrap-copy>Copy</button></div></div>', 520);
+    var ta = $('.vg-pop .v-wrap-t'), card = $('.vg-pop .vw-card'), eb = $('.vg-pop [data-wrap-edit]');
+    eb.addEventListener('click', function () {
+      var editing = !ta.hidden;
+      if (editing) { card.innerHTML = wrapHtml(ta.value); ta.hidden = true; card.hidden = false; eb.textContent = 'Edit'; }
+      else { ta.hidden = false; card.hidden = true; eb.textContent = 'Preview'; ta.focus(); }
+    });
     $('.vg-pop [data-wrap-copy]').addEventListener('click', function (e) { try { navigator.clipboard.writeText(ta.value); } catch (x) {} e.currentTarget.textContent = 'Copied'; });
     $('.vg-pop [data-wrap-post]').addEventListener('click', function () { closePop(true); chatSay('Posted your Friday wrap to <b>#marketing</b> in Slack. Replies there show up on the plan.'); });
   }
