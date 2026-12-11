@@ -1254,13 +1254,15 @@
     return '<a class="vb-num" href="' + HOME + n.href + '"><span class="vb-num-l">' + esc(n.label) + '</span><span class="vb-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + (n.pace != null ? '<em class="' + (n.pace >= 95 ? 'ok' : 'warn') + '">' + n.pace + '% of pace</em>' : n.delta ? '<em class="ok">' + esc(n.delta) + '</em>' : '') + bspark(n.spark, n.down) + '</a>';
   }
   function winCard() {
-    var L = lens(), w = WINS[L], boss = L === 'cmo' ? null : routeTo('cmo'), to = boss ? first(boss.name) : 'the exec team', sent = (S.winSent || {})[L], wrapped = (S.winWrap || {})[L];
-    return '<section class="vp-card vw-win"><div><span class="vw-win-l">A win to share</span><b>' + esc(w[0]) + '</b><small>' + esc(w[1]) + '</small></div><div class="vw-win-a">' + (sent ? '<span class="vw-ok">✓ Sent to ' + esc(to) + '</span>' : '<button type="button" class="vt-btn primary" data-w-send>Send to ' + esc(to) + '</button>') + (wrapped ? '<span class="vw-ok">✓ In your Friday wrap</span>' : '<button type="button" class="vt-btn" data-w-wrap>Add to Friday wrap</button>') + '</div></section>';
+    var L = lens(), w = WINS[L], boss = L === 'cmo' ? null : routeTo('cmo'), to = boss && boss.id !== me().id ? first(boss.name) : L === 'cmo' ? 'the exec team' : '#marketing', sent = (S.winSent || {})[L], wrapped = (S.winWrap || {})[L];
+    return '<section class="vp-card vw-win"><div><span class="vw-win-l">A win to share</span><b>' + esc(w[0]) + '</b><small>' + esc(w[1]) + '</small></div><div class="vw-win-a">' + (sent ? '<span class="vw-ok">✓ Sent to ' + esc(to) + '</span>' : '<button type="button" class="vt-btn primary" data-w-send>' + (to.charAt(0) === '#' ? 'Post to ' : 'Send to ') + esc(to) + '</button>') + (wrapped ? '<span class="vw-ok">✓ In your Friday wrap</span>' : '<button type="button" class="vt-btn" data-w-wrap>Add to Friday wrap</button>') + '</div></section>';
   }
   function briefBlock() {
     var L = lens(), b = (D.brief || {})[L]; if (!b) return '';
     var d = decision(b.rec[2]), done = d && !isOpen(d), mineDec = d && mine(d), n = myNumber();
-    var h = '<div class="vp-top"><header class="vp-kick"><span>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</span><span class="vb-dot">·</span><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + '</span><button type="button" class="vb-wrap" data-v-wrap>Friday wrap →</button></header><div class="vp-grid">';
+    var h = '<div class="vp-top"><header class="vp-kick"><span>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</span><span class="vb-dot">·</span><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + '</span></header>';
+    h += S.wrapPosted ? '<div class="vp-wrapbar done">' + I.check + '<span><b>Friday wrap posted</b> to #marketing. Replies show up here.</span><button type="button" class="vp-wrapbar-l" data-v-wrap>View it</button></div>' : '<div class="vp-wrapbar"><span class="vp-wrapbar-ic">' + I.brief + '</span><span><b>Your Friday wrap is ready.</b> Mojo drafted this week’s update from your work. Review it, then post it to #marketing.</span><button type="button" class="vt-btn primary" data-v-wrap>Review and post</button></div>';
+    h += '<div class="vp-grid">';
     h += '<section class="vp-card vp-big"><span class="vp-l">The big thing this week</span>';
     if (done) h += '<h2 class="vb-h">' + I.check + 'You’ve handled the big one this week.</h2><p class="vb-why"><b>Done:</b> ' + esc(b.rec[0]) + '. Nothing else needs a call from you today.</p>';
     else h += '<h2 class="vb-h">' + esc(b.head || b.rec[0]) + '</h2><p class="vb-why"><b>Why it matters:</b> ' + esc(b.rec[1]) + '</p>' + (d ? '<button type="button" class="vb-go" data-v-dec="' + d.id + '">' + (mineDec ? esc(b.rec[0]) : 'See it, and nudge ' + esc(first(routeTo(d.seat, d.initiative).name))) + ' →</button>' : '');
@@ -1309,7 +1311,7 @@
       else { ta.hidden = false; card.hidden = true; eb.textContent = 'Preview'; ta.focus(); }
     });
     $('.vg-pop [data-wrap-copy]').addEventListener('click', function (e) { try { navigator.clipboard.writeText(ta.value); } catch (x) {} e.currentTarget.textContent = 'Copied'; });
-    if ($('.vg-pop [data-wrap-post]')) $('.vg-pop [data-wrap-post]').addEventListener('click', function () { closePop(true); chatSay('Posted your Friday wrap to <b>#marketing</b> in Slack. Replies there show up on the plan.'); });
+    if ($('.vg-pop [data-wrap-post]')) $('.vg-pop [data-wrap-post]').addEventListener('click', function () { closePop(true); S.wrapPosted = 1; save(); if (route().page === 'plan') renderPlan(); chatSay('Posted your Friday wrap to <b>#marketing</b> in Slack. Replies there show up on the plan.'); });
   }
   function queueTile() {
     var q = queueItems(), sum = queueSummary(q), wait = requests(function (r) { return rqFrom(r).id === me().id; }).length;
@@ -1382,7 +1384,7 @@
     $$('[data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
     var cb = $('[data-v-custom]'); if (cb) cb.addEventListener('click', function (e) { customizePop(e.currentTarget); });
     var wb = $('[data-v-wrap]'); if (wb) wb.addEventListener('click', function (e) { wrapPop(e.currentTarget); });
-    var wsd = $('[data-w-send]'); if (wsd) wsd.addEventListener('click', function () { S.winSent = S.winSent || {}; S.winSent[lens()] = 1; save(); renderPlan(); chatSay('Sent your win to ' + esc(lens() === 'cmo' ? 'the exec team' : first(routeTo('cmo').name)) + ' in Slack, with the numbers and a link.'); });
+    var wsd = $('[data-w-send]'); if (wsd) wsd.addEventListener('click', function () { S.winSent = S.winSent || {}; S.winSent[lens()] = 1; save(); renderPlan(); var bo = routeTo('cmo'); chatSay('Shared your win with ' + esc(lens() === 'cmo' ? 'the exec team' : bo.id === me().id ? '#marketing' : first(bo.name)) + ' in Slack, with the numbers and a link.'); });
     var wwp = $('[data-w-wrap]'); if (wwp) wwp.addEventListener('click', function () { S.winWrap = S.winWrap || {}; S.winWrap[lens()] = 1; save(); renderPlan(); });
     $$('[data-nudge]').forEach(function (b) { b.addEventListener('click', function () { var p = person(b.getAttribute('data-nudge')); b.textContent = 'Nudged'; b.disabled = true; chatSay('I nudged <b>' + esc(first(p.name)) + '</b> in Slack with a link to their decisions.'); }); });
     wireGantt($('#v-root'));

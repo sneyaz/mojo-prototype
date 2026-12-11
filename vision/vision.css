@@ -2547,3 +2547,38 @@ html body.vision-body.mojo-nav-expanded .rail .mojo-nav-header{margin-bottom:6px
 .vp-grid .vw-win small{margin-top:4px}
 .vp-grid .vw-win-a{margin-top:auto;padding-top:16px;flex-wrap:wrap}
 @media (max-width:1180px){.vp-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"num" "big" "win" "last"}}
+/* Top of Plan: each card has its own character */
+.vp-grid{grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr);grid-template-areas:"big num" "last win";gap:16px}
+.vp-wrapbar{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:14px 16px 14px 18px;border-radius:14px;background:#f3eefb;border:1px solid #e2d7f3;font:400 14px/1.45 Inter,sans-serif;color:#4a4256}
+.vp-wrapbar b{color:var(--v-ink);font-weight:600}
+.vp-wrapbar > span:not(.vp-wrapbar-ic){flex:1;min-width:0}
+.vp-wrapbar-ic{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:#5b3fa0;color:#fff}
+.vp-wrapbar-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vp-wrapbar .vt-btn{flex:none;height:36px;padding:0 16px}
+.vp-wrapbar.done{background:#eef7f1;border-color:#d3eadb;color:#3d5a49}
+.vp-wrapbar.done > svg{width:18px;height:18px;flex:none;fill:none;stroke:#1d7a4c;stroke-width:2.2}
+.vp-wrapbar-l{flex:none;border:0;background:none;font:600 13px Inter,sans-serif;color:#1d7a4c;cursor:pointer}
+/* 1. Your number: the one dark card */
+.vp-num{background:#2b2240!important;border-color:#2b2240!important;color:#fff;box-shadow:0 8px 24px rgba(43,34,64,.18)!important}
+.vp-num:hover{border-color:#3b2f57!important}
+.vp-num .vp-l{color:#c7b6ef}
+.vp-num-v b{color:#fff!important}
+.vp-num-v small{color:#cfc6dd!important}
+.vp-num .vb-num-bar{background:rgba(255,255,255,.14)}
+.vp-num .vb-num-bar i{background:#b79cf5}
+.vp-num-f em.ok{background:rgba(110,214,160,.16)!important;color:#8fe3b8!important}
+.vp-num-f em.warn{background:rgba(255,170,110,.16)!important;color:#ffbf8f!important}
+.vp-num .vt-spark polyline{stroke:#b79cf5}.vp-num .vt-spark circle{fill:#b79cf5}
+.vp-num .vt-spark.down polyline{stroke:#8fe3b8}.vp-num .vt-spark.down circle{fill:#8fe3b8}
+.vp-num-n{color:#ddd5ea!important}
+/* 2. The big thing: white, with an accent rule and larger headline */
+.vp-big{border-left:4px solid #c2410c!important;padding-left:24px!important}
+.vp-big .vp-l{color:#b4581a}
+.vp-big .vb-h{font-size:30px!important}
+/* 3. A win: soft green */
+.vp-grid .vw-win{background:#eef7f1!important;border-color:#d3eadb!important}
+.vp-grid .vw-win .vw-win-l{color:#1d7a4c!important}
+/* 4. Last week: quiet, no box */
+.vp-last{background:transparent!important;border-color:transparent!important;box-shadow:none!important;padding:6px 4px!important}
+.vp-last .vp-l{color:#5d5668}
+@media (max-width:1180px){.vp-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"num" "big" "win" "last"}.vp-wrapbar{flex-wrap:wrap}}
