@@ -190,12 +190,12 @@
     var rail = $('.rail'), r = route(), n = queueItems().length;
     var item = function (href, label, icon, on, extra) { return '<a href="' + href + '" class="' + (on ? 'mojo-nav-active' : '') + '" data-tip="' + esc(label) + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + icon + '<span class="mojo-nav-label">' + esc(label) + '</span>' + (extra || '') + '</a>'; };
     var h = '<div class="mojo-nav-header"><a class="mojo-board-reset" href="' + HOME + '#plan" aria-label="Mojo"><img class="mojo-nav-mark" src="assets/moj-mdot.svg" alt="" aria-hidden="true"><img class="mojo-nav-wordmark" src="assets/moj-wordmark-black.svg" alt="Mojo"></a><button type="button" class="mojo-nav-toggle" aria-label="Collapse navigation" data-v-navtoggle>' + I.collapse + '</button></div>';
-    h += item(HOME + '#plan', 'Plan', I.plan, r.page === 'plan');
-    h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
-    if (lens() === 'cmo' || lens() === 'demand') h += item(HOME + '#system', 'Big picture', I.system, r.page === 'system');
     var chatOn = !!($('#chatOn') || {}).checked;
     h += '<a href="#" role="button" class="v-chatnav' + (chatOn ? ' mojo-nav-active' : '') + '" data-v-chatnav data-tip="Chat" aria-label="Chat" aria-pressed="' + chatOn + '">' + I.chatnav + '<span class="mojo-nav-label">Chat</span></a>';
-    h += item(HOME + '#reports', 'Reports', I.reports, r.page === 'reports');
+    h += item(HOME + '#plan', 'Plan', I.plan, r.page === 'plan');
+    h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
+    var zoom = ((lens() === 'cmo' || lens() === 'demand') ? item(HOME + '#system', 'Big picture', I.system, r.page === 'system') : '') + item(HOME + '#reports', 'Reports', I.reports, r.page === 'reports');
+    if (lens() === 'cmo') h += zoom;
     h += '<span class="v-nav-sec">Initiatives</span><div class="mojo-pinned-apps">';
     initiatives().forEach(function (i) {
       h += '<a class="mojo-pinned-app' + (r.page === 'i' && r.a === i.id ? ' mojo-nav-active' : '') + '" href="' + HOME + '#i/' + i.id + '" data-tip="' + esc(i.name) + (i.metric.pace != null && i.metric.pace < 90 ? ' · behind pace' : '') + '"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase()) + '</span><span class="mojo-nav-label">' + esc(i.name) + '</span>' + (i.metric.pace != null && i.metric.pace < 90 ? '<span class="v-nav-risk" title="Behind pace">!</span>' : '') + '</a>';
@@ -207,6 +207,7 @@
     var moreOpen = S.navMore || (r.page === 'w' && rest.indexOf(r.a) > -1);
     h += '<span class="mojo-nav-divider"></span><span class="v-nav-sec">Your workspaces</span><div class="mojo-pinned-apps">' + pins.map(wsA).join('') +
       (rest.length ? '<button type="button" class="mojo-pinned-app v-nav-more" data-v-navmore data-tip="More workspaces" aria-expanded="' + !!moreOpen + '">' + I.chev + '<span class="v-more-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mojo-nav-label">' + (moreOpen ? 'Less' : 'More') + '</span></button>' + rest.map(function (k) { return wsA(k).replace('<a class="mojo-pinned-app', '<a' + (moreOpen ? '' : ' hidden') + ' class="mojo-pinned-app v-nav-restitem'); }).join('') : '') + '</div>';
+    if (lens() !== 'cmo') h += '<span class="mojo-nav-divider"></span>' + zoom;
     h += '<span class="mojo-nav-divider"></span>' + item(HOME + '#w/company', 'Company', I.company, r.page === 'w' && (r.a === 'company' || r.a === 'connections')) + item(HOME + '#w/rules', 'Rules', I.rules, r.page === 'w' && (r.a === 'rules' || r.a === 'settings'));
     h += '<span class="mojo-nav-spacer" aria-hidden="true"></span><div class="v-me-wrap"><button type="button" class="v-me" data-v-me data-tip="' + esc(me().name) + ', ' + esc(LENSES[lens()].label) + ' view" aria-expanded="false">' + av(me()) + '<span class="mojo-nav-label"><b>' + esc(me().name) + '</b><small>' + esc(LENSES[lens()].label) + ' view · switch</small></span></button>' + meMenu() + '</div>';
     rail.innerHTML = h;
