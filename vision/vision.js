@@ -9,6 +9,7 @@
   /* ---------- State ---------- */
   var S = { org: 'team', person: 'jordan', resolved: {}, picks: {}, custom: [], view: 'initiative', zoom: '6w', mine: false, open: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = Object.assign(S, saved); } catch (e) {}
+  if (!saved) S.needsSetup = true;
   if (S.lv !== 3) { S.layout = 'timeline'; S.home = {}; S.lv = 3; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
@@ -44,7 +45,7 @@
   }
   function routeTo(seat, iid) { return holderFor(seat, iid) || lead(); }
   function ws(id) { return D.workstreams.filter(function (w) { return w.id === id; })[0]; }
-  function initiatives() { return D.initiatives.concat(S.custom || []); }
+  function initiatives() { var ed = S.iniEdit || {}; return D.initiatives.filter(function (i) { return !(ed[i.id] && ed[i.id].drop); }).map(function (i) { return ed[i.id] && ed[i.id].name ? Object.assign({}, i, { name: ed[i.id].name }) : i; }).concat(S.custom || []); }
   function initiative(id) { return initiatives().filter(function (i) { return i.id === id; })[0]; }
   function assetsFor(id) { var i = initiative(id) || (typeof building !== 'undefined' && building && building.i && building.i.id === id ? building.i : null); return (i && i.assets) || D.assets[id] || {}; }
   function decision(id) { return D.decisions.filter(function (d) { return d.id === id; })[0]; }
@@ -217,6 +218,7 @@
       S.navMore = !S.navMore; save(); renderNav(); });
     $('[data-v-navtoggle]', rail).setAttribute('data-tip', document.body.classList.contains('mojo-nav-expanded') ? 'Collapse sidebar' : 'Expand sidebar');
     wireTips(rail);
+    setupLight();
     var cn = $('[data-v-chatnav]', rail); if (cn) cn.addEventListener('click', function (e) { e.preventDefault(); var box = $('#chatOn'); if (!box) return; box.checked = !box.checked; box.dispatchEvent(new Event('change', { bubbles: true })); });
     if (!renderNav.chatSync) { renderNav.chatSync = true; var bx = $('#chatOn'); if (bx) bx.addEventListener('change', function () { var a = $('[data-v-chatnav]'); if (a) { a.classList.toggle('mojo-nav-active', bx.checked); a.setAttribute('aria-pressed', bx.checked); } }); }
     var mb = $('[data-v-me]', rail), panel = $('.v-me-panel', rail);
@@ -224,6 +226,7 @@
     $$('[data-v-org]', panel).forEach(function (b) { b.addEventListener('click', function () { S.org = b.getAttribute('data-v-org'); S.person = D.orgs[S.org].first; save(); render(); }); });
     $$('[data-v-as]', panel).forEach(function (b) { b.addEventListener('click', function () { S.person = b.getAttribute('data-v-as'); S.lens = null; var sk = me().seats[0]; S.mine = ['paid', 'content', 'web'].indexOf(sk) > -1; S.layout = sk === 'cmo' ? 'overview' : 'timeline'; save(); render(); }); });
     $$('[data-v-lensk]', panel).forEach(function (b) { b.addEventListener('click', function () { if (route().page !== 'plan') location.hash = '#plan'; setLens(b.getAttribute('data-v-lensk')); }); });
+    $('[data-v-setup]', panel).addEventListener('click', function () { panel.hidden = true; S.setup = null; S.needsSetup = false; save(); location.hash = '#start'; });
     $('[data-v-reset]', panel).addEventListener('click', function () { S.resolved = {}; S.picks = {}; S.custom = []; S.open = {}; save(); location.reload(); });
   }
   function meMenu() {
@@ -235,7 +238,7 @@
     h += o.people.map(function (x) { return '<button type="button" class="v-owner-row' + (x.id === p.id ? ' on' : '') + '" data-v-as="' + x.id + '">' + av(x) + '<span><b>' + esc(x.name) + '</b><small>' + esc(x.seats.map(function (s) { return D.seats[s].name; }).join(' · ')) + '</small></span></button>'; }).join('');
     if (o.size > o.people.length) h += '<p class="v-owner-more">+ ' + (o.size - o.people.length) + ' more teammates</p>';
     h += '<div class="v-owner-size"><span>Team size</span><div class="aud-pill-group" role="group" aria-label="Team size">' + ['small', 'team', 'large'].map(function (k) { return '<label class="' + (S.org === k ? 'is-on' : '') + '" data-v-org="' + k + '">' + esc(D.orgs[k].label) + '</label>'; }).join('') + '</div></div>';
-    return h + '<button type="button" class="v-owner-reset" data-v-reset>Reset demo</button></div>';
+    return h + '<button type="button" class="v-owner-reset" data-v-setup>Run first-time setup</button><button type="button" class="v-owner-reset" data-v-reset>Reset demo</button></div>';
   }
 
   /* ---------- Routing ---------- */
@@ -262,6 +265,8 @@
     clearInterval(ghostTimer);
     dirty = false;
     var r = route();
+    if (S.needsSetup && r.page !== 'start') { location.replace(HOME + '#start'); return; }
+    document.body.classList.toggle('v-setup', r.page === 'start');
     closeDrawer();
     var canvasPage = r.page === 'i' || r.page === 'new';
     if (canvasPage !== document.body.classList.contains('v-canvas')) document.body.classList.toggle('mojo-nav-expanded', !canvasPage);
@@ -270,7 +275,8 @@
     var feedish = r.page === 'feed' || (r.page === 'i' && r.b === 'decisions');
     document.body.classList.toggle('v-feedpage', feedish);
     document.body.classList.toggle('v-spacepage', r.page === 'w');
-    if (r.page === 'i' && initiative(r.a)) renderWorkspace(r.a, r.b || 'canvas', r.c);
+    if (r.page === 'start') renderSetup();
+    else if (r.page === 'i' && initiative(r.a)) renderWorkspace(r.a, r.b || 'canvas', r.c);
     else if (r.page === 'feed') renderFeed(r.a);
     else if (r.page === 'w' && D.spaces[r.a]) renderSpace(r.a, r.b);
     else if (r.page === 'new') renderNew();
@@ -1072,6 +1078,114 @@
     if (b2) b2.addEventListener('click', function () { rSharePop(b2, r); });
     if (b3) b3.addEventListener('click', function () { rExportPop(b3, r); });
     if (b4) b4.addEventListener('click', function () { S.myReports = (S.myReports || []).filter(function (m) { return m.id !== r.id; }); save(); location.hash = '#reports'; });
+  }
+
+  /* ================= First-time setup: Mojo does the work, you approve it ================= */
+  var CONNECT = [
+    ['demandbase', 'Demandbase', 'demandbase.png', 'Target accounts, intent and ABM ads', true, [[1146, 'target accounts'], [212, 'showing healthcare intent']], ['audiences']],
+    ['salesforce', 'Salesforce', 'salesforce.png', 'Pipeline and opportunities', true, [[7.4, 'in Q1 pipeline', '$M'], [41, 'open opportunities']], ['pipeline']],
+    ['linkedin', 'LinkedIn Ads', 'linkedin.png', 'Campaigns, spend and creative', true, [[6, 'campaigns running'], [62, 'spent this quarter', '$k']], ['media', 'campaigns']],
+    ['google', 'Google Ads', 'google-ads.svg', 'Search campaigns and spend', false, [[3, 'search campaigns'], [24, 'spent this quarter', '$k']], ['media', 'campaigns']],
+    ['ga4', 'Google Analytics', 'ga4-clean.svg', 'Website visits and conversions', false, [[18400, 'site visits this month'], [1840, 'came from AI answers']], ['aeo', 'content']],
+    ['slack', 'Slack', 'slack.svg', 'Where Mojo checks in with you and the team', true, [[5, 'teammates found'], [2, 'channels to post in']], []],
+    ['gong', 'Gong', 'gong.svg', 'What buyers say on sales calls', false, [[212, 'calls mention “denials”']], []]
+  ];
+  var UNPLACED = [['GO Prep', 'Google Ads · $27k', 'healthcare'], ['Enterprise Retargeting', 'LinkedIn · $18k', 'winback'], ['2026-Q4-eBook-ConnectedGTM', 'Demandbase · $9k', '']];
+  var SETUP_RULES = [['pause', 'Pause ads that are wasting money', 'Up to $2k a week. Mojo tells you after.', true], ['move', 'Move budget between campaigns', 'Up to $5k at a time, inside the initiative’s budget.', true], ['launch', 'Send emails, publish pages or launch campaigns', 'Mojo always asks first.', false]];
+  function setupS() { S.setup = S.setup || { step: 0, conn: {}, place: {}, rules: { pause: true, move: true, launch: false } }; return S.setup; }
+  function connVal(v) { return v[2] === '$M' ? '$' + v[0] + 'M' : v[2] === '$k' ? '$' + v[0] + 'k' : Number(v[0]).toLocaleString(); }
+  function setupLight() {
+    if (!document.body.classList.contains('v-setup')) return;
+    var st = setupS(), lit = {}, step = st.step;
+    CONNECT.forEach(function (c) { if (st.conn[c[0]] === 2) c[6].forEach(function (w) { lit[w] = 1; }); });
+    if (step >= 3) lit.content = 1;
+    $$('.rail a, .rail .mojo-pinned-app').forEach(function (a) {
+      var href = a.getAttribute('href') || '', on = false, m = href.match(/#w\/([a-z]+)/);
+      if (m) on = !!lit[m[1]] || (m[1] === 'company' || m[1] === 'rules') && step >= 4;
+      else if (/#i\//.test(href) || /#new/.test(href)) on = step >= 3;
+      else on = step >= 5;
+      a.classList.toggle('v-lit', on);
+    });
+  }
+  function setupChat(off) { var box = $('#chatOn'); if (!box) return; if (off) { if (box.checked) { box.checked = false; setupChat.was = true; } } else if (setupChat.was) { box.checked = true; setupChat.was = false; } }
+  function renderSetup() {
+    var st = setupS(), step = st.step, L = lens();
+    setupChat(true);
+    $('.wtitle').innerHTML = '<span class="v-cur">Set up Mojo</span>'; document.title = 'Set up · Mojo'; $('#v-tabs').innerHTML = '';
+    var bar = '<div class="fx-steps" aria-label="Step ' + Math.min(step + 1, 4) + ' of 4">' + ['You', 'Connect', 'Initiatives', 'Big picture'].map(function (t, k) { return '<span class="' + (k < step ? 'done' : k === step ? 'on' : '') + '"><i></i>' + t + '</span>'; }).join('') + '</div>';
+    var h = '<div class="fx' + (step === 1 ? ' wide' : '') + '">' + (step < 4 ? bar : '');
+    if (step === 0) {
+      h += '<h1>Hi ' + esc(first(me().name)) + '. Let’s get Mojo working for your team.</h1><p class="fx-sub">About three minutes. Mojo does the setup work. You approve anything that matters.</p>';
+      h += '<section class="fx-sec"><h3>What’s your role?</h3><div class="fx-roles">' + Object.keys(LENSES).map(function (k) { return '<button type="button" class="fx-role' + (k === L ? ' on' : '') + '" data-fx-role="' + k + '"><span class="v-lens-ic">' + I[LENS_IC[k]] + '</span><b>' + esc(LENSES[k].label) + '</b><small>' + esc(LENSES[k].title) + '</small></button>'; }).join('') + '</div></section>';
+      h += '<section class="fx-sec"><h3>How big is your marketing team?</h3><div class="fx-pills">' + ['small', 'team', 'large'].map(function (k) { return '<button type="button" class="fx-pill' + (S.org === k ? ' on' : '') + '" data-fx-org="' + k + '">' + esc(D.orgs[k].label) + '</button>'; }).join('') + '</div></section>';
+      h += '<footer class="fx-foot"><button type="button" class="fx-skip" data-fx-skip>Skip and use a demo account</button><button type="button" class="vt-btn primary fx-go" data-fx-next>Get started</button></footer>';
+    } else if (step === 1) {
+      var n = CONNECT.filter(function (c) { return st.conn[c[0]] === 2; }).length, ready = st.conn.demandbase === 2 && st.conn.salesforce === 2;
+      h += '<h1>Connect the tools your team already uses.</h1><p class="fx-sub">Mojo only reads at first. It won’t change anything in these tools without your approval.</p><div class="fx-two"><div class="fx-conns">';
+      h += '<button type="button" class="fx-all" data-fx-all' + (n === CONNECT.length ? ' disabled' : '') + '>Connect the recommended ones</button>';
+      h += CONNECT.map(function (c) { var s = st.conn[c[0]] || 0; return '<div class="fx-conn' + (s === 2 ? ' ok' : '') + '"><img src="assets/' + c[2] + '" alt=""><span><b>' + esc(c[1]) + (c[4] ? '<em>Recommended</em>' : '') + '</b><small>' + esc(c[3]) + '</small></span>' + (s === 2 ? '<span class="fx-okk">' + I.check + 'Connected</span>' : s === 1 ? '<span class="fx-wait"><i></i>Connecting</span>' : '<button type="button" class="vt-btn" data-fx-conn="' + c[0] + '">Connect</button>') + '</div>'; }).join('');
+      h += '</div><aside class="fx-found"><h3>What Mojo is finding</h3>' + (n ? '' : '<p class="fx-empty">Connect a tool and Mojo starts reading right away. You’ll see what it finds here.</p>') + '<ul>' + CONNECT.filter(function (c) { return st.conn[c[0]] === 2; }).map(function (c) { return c[5].map(function (v) { return '<li><img src="assets/' + c[2] + '" alt=""><b data-count="' + v[0] + '" data-unit="' + (v[2] || '') + '">' + connVal(v) + '</b><span>' + esc(v[1]) + '</span></li>'; }).join(''); }).join('') + '</ul>' + (n ? '<p class="fx-lit">' + I.check + 'Parts of Mojo light up in the sidebar as each tool connects.</p>' : '') + '</aside></div>';
+      h += '<footer class="fx-foot"><button type="button" class="fx-back" data-fx-back>Back</button>' + (ready ? '' : '<span class="fx-need">Demandbase and Salesforce are needed to continue.</span>') + '<button type="button" class="vt-btn primary fx-go" data-fx-next' + (ready ? '' : ' disabled') + '>Continue</button></footer>';
+    } else if (step === 2) {
+      var ed = S.iniEdit || {};
+      h += '<h1>Mojo grouped your work into ' + D.initiatives.length + ' initiatives.</h1><p class="fx-sub">Built from your last two quarters of campaigns, audiences and pipeline. Keep, rename or drop each one, and check who owns it.</p>';
+      h += '<div class="fx-inis">' + D.initiatives.map(function (i) {
+        var e = ed[i.id] || {}, A = D.assets[i.id] || {}, owner = holderFor(i.owner, i.id), progs = ((A.journey || {}).programs || []).length, auds = ((A.audiences || {}).lists || []).length, drop = !!e.drop;
+        return '<div class="fx-ini' + (drop ? ' off' : '') + '"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc((e.name || i.name).charAt(0)) + '</span><div class="fx-ini-m"><input class="fx-name" data-fx-name="' + i.id + '" value="' + esc(e.name || i.name) + '" aria-label="Initiative name"' + (drop ? ' disabled' : '') + '><p>Goal: <b>' + esc(i.metric.label ? i.metric.label + ' ' : '') + esc(metricText(i.metric).replace(/^.* of /, '')) + '</b> by ' + esc(fmtDate(i.to)) + '</p><small>Mojo found ' + progs + ' programs' + (auds ? ', ' + auds + ' audiences' : '') + ' and ' + esc(metricText(i.metric).split(' of ')[0]) + ' so far.</small></div><div class="fx-ini-a">' + (drop ? '' : ownBtn(i.id, i.owner, 'this initiative', (owner ? av(owner, 'xs') + esc(first(owner.name)) : 'Mojo'))) + '<button type="button" class="fx-keep" data-fx-drop="' + i.id + '">' + (drop ? 'Keep it' : 'Drop') + '</button></div></div>';
+      }).join('') + '</div>';
+      h += '<section class="fx-sec"><h3>' + UNPLACED.length + ' campaigns Mojo wasn’t sure about</h3><p class="fx-note">Pick where each belongs, or leave it out of the plan.</p><div class="fx-unp">' + UNPLACED.map(function (u, k) { var cur = st.place[k] != null ? st.place[k] : u[2]; return '<label class="fx-un"><span><b>' + esc(u[0]) + '</b><small>' + esc(u[1]) + '</small></span><select data-fx-place="' + k + '">' + D.initiatives.map(function (i) { return '<option value="' + i.id + '"' + (cur === i.id ? ' selected' : '') + '>' + esc((ed[i.id] || {}).name || i.name) + (u[2] === i.id ? ' (Mojo’s guess)' : '') + '</option>'; }).join('') + '<option value=""' + (!cur ? ' selected' : '') + '>Leave it out</option></select></label>'; }).join('') + '</div></section>';
+      h += '<footer class="fx-foot"><button type="button" class="fx-back" data-fx-back>Back</button><button type="button" class="vt-btn primary fx-go" data-fx-next>These look right</button></footer>';
+    } else if (step === 3) {
+      var gm = goalModel();
+      h += '<h1>Here’s the big picture. Does it look right?</h1><p class="fx-sub">Check the goal, how the work connects, and what Mojo may do on its own.</p>';
+      h += '<section class="fx-sec fx-goal"><h3>The goal everything rolls up to</h3><div class="fx-goalrow"><span>Q1 pipeline of</span><label class="fx-money">$<input type="text" inputmode="decimal" data-fx-goal value="' + esc(st.goal || D.goal.target) + '">M</label><span>by Mar 31</span></div><p class="fx-note">At today’s pace you’d finish near ' + esc(rfmt(gm.proj, '$M')) + '. You have ' + rfmt(D.goal.now, '$M') + ' so far.</p></section>';
+      h += '<section class="fx-sec"><h3>How the work connects</h3><div class="fx-flow">' + systemFlow(true) + '</div></section>';
+      h += '<section class="fx-sec"><h3>Who does what</h3><div class="fx-team">' + fxSeats().map(function (k) { var p = holderFor(k); return '<div><span>' + esc(D.seats[k].name) + '</span>' + (p ? av(p, 'xs') + '<b>' + esc(p.name) + '</b>' : '<b>Mojo</b>') + '</div>'; }).join('') + '</div><p class="fx-note">Change people any time from Company.</p></section>';
+      h += '<section class="fx-sec"><h3>What Mojo can do without asking</h3><div class="fx-rules">' + SETUP_RULES.map(function (r) { var on = st.rules[r[0]]; return '<label class="fx-rule"><span><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></span><input type="checkbox" class="fx-sw" data-fx-rule="' + r[0] + '"' + (on ? ' checked' : '') + (r[0] === 'launch' ? ' disabled' : '') + '></label>'; }).join('') + '</div></section>';
+      h += '<footer class="fx-foot"><button type="button" class="fx-back" data-fx-back>Back</button><button type="button" class="vt-btn primary fx-go" data-fx-next>Approve and turn it on</button></footer>';
+    } else {
+      var items = [['Your plan', initiatives().length + ' initiatives toward $' + (st.goal || D.goal.target) + 'M'], ['Your feed', queueItems().length + ' things need you this week'], ['Your weekly brief', 'Written from what Mojo found'], ['Big picture', 'How the work connects'], ['Reports', 'Ready to schedule and share']];
+      h += '<div class="fx-done"><h1>Turning it on.</h1><p class="fx-sub">Mojo is building your plan from what you approved.</p><ul class="fx-on">' + items.map(function (x, k) { return '<li data-k="' + k + '"><span class="fx-tick"></span><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></li>'; }).join('') + '</ul><button type="button" class="vt-btn primary fx-go fx-final" data-fx-finish hidden>See your plan</button></div>';
+    }
+    $('#v-root').innerHTML = h + '</div>';
+    wireSetup();
+    setupLight();
+  }
+  function fxSeats() { return ['cmo', 'demand', 'paid', 'content', 'web']; }
+  function wireSetup() {
+    var st = setupS(), root = $('#v-root'), go = function (n) { st.step = n; save(); renderNav(); renderSetup(); var cp = $('.canvaspane'); if (cp) cp.scrollTop = 0; };
+    $$('[data-fx-role]', root).forEach(function (b) { b.addEventListener('click', function () { S.lens = b.getAttribute('data-fx-role'); save(); renderNav(); renderSetup(); }); });
+    $$('[data-fx-org]', root).forEach(function (b) { b.addEventListener('click', function () { S.org = b.getAttribute('data-fx-org'); delete S.person; me(); save(); renderNav(); renderSetup(); }); });
+    var nx = $('[data-fx-next]', root); if (nx) nx.addEventListener('click', function () { go(st.step + 1); });
+    var bk = $('[data-fx-back]', root); if (bk) bk.addEventListener('click', function () { go(st.step - 1); });
+    var sk = $('[data-fx-skip]', root); if (sk) sk.addEventListener('click', function () { setupChat(false); S.needsSetup = false; S.setupDone = 1; save(); location.hash = '#plan'; });
+    var connect = function (id, delay) {
+      st.conn[id] = 1; save(); renderSetup();
+      setTimeout(function () { st.conn[id] = 2; save(); if (route().page !== 'start' || st.step !== 1) return; renderSetup(); countUp(id); }, delay || 1100);
+    };
+    $$('[data-fx-conn]', root).forEach(function (b) { b.addEventListener('click', function () { connect(b.getAttribute('data-fx-conn')); }); });
+    var all = $('[data-fx-all]', root); if (all) all.addEventListener('click', function () { var k = 0; CONNECT.forEach(function (c) { if (c[4] && !st.conn[c[0]]) { (function (id, d) { setTimeout(function () { connect(id, 900); }, d); })(c[0], k * 650); k++; } }); });
+    $$('[data-fx-name]', root).forEach(function (inp) { inp.addEventListener('change', function () { var id = inp.getAttribute('data-fx-name'); S.iniEdit = S.iniEdit || {}; S.iniEdit[id] = S.iniEdit[id] || {}; S.iniEdit[id].name = inp.value.trim() || null; save(); renderNav(); setupLight(); }); });
+    $$('[data-fx-drop]', root).forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-fx-drop'); S.iniEdit = S.iniEdit || {}; S.iniEdit[id] = S.iniEdit[id] || {}; S.iniEdit[id].drop = !S.iniEdit[id].drop; save(); renderNav(); renderSetup(); }); });
+    $$('[data-fx-place]', root).forEach(function (sel) { sel.addEventListener('change', function () { st.place[sel.getAttribute('data-fx-place')] = sel.value; save(); }); });
+    var gi = $('[data-fx-goal]', root); if (gi) gi.addEventListener('change', function () { var v = parseFloat(gi.value); st.goal = v > 0 ? v : null; save(); });
+    $$('[data-fx-rule]', root).forEach(function (c) { c.addEventListener('change', function () { st.rules[c.getAttribute('data-fx-rule')] = c.checked; save(); }); });
+    if (st.step === 4) {
+      var NAVK = ['#plan', '#feed', '#plan', '#system', '#reports'];
+      $$('.fx-on li', root).forEach(function (li, k) { setTimeout(function () { li.classList.add('on'); $$('.rail a[href$="' + NAVK[k] + '"]').forEach(function (a) { a.classList.add('v-lit'); }); }, 450 + k * 480); });
+      setTimeout(function () { st.step = 5; save(); renderNav(); setupLight(); var f = $('[data-fx-finish]'); if (f) { f.hidden = false; f.focus(); } var t = $('.fx-done h1'), sb = $('.fx-done .fx-sub'); if (t) t.textContent = 'You’re all set.'; if (sb) sb.textContent = 'Mojo is working from what you approved. You can change any of it later.'; }, 450 + 5 * 480);
+      var fin = $('[data-fx-finish]', root); if (fin) fin.addEventListener('click', function () { setupChat(false); S.needsSetup = false; S.setupDone = 1; S.setup.step = 0; save(); location.hash = '#plan'; });
+    }
+  }
+  function countUp(id) {
+    var c = CONNECT.filter(function (x) { return x[0] === id; })[0]; if (!c) return;
+    $$('.fx-found [data-count]').forEach(function (el) {
+      var li = el.closest('li'); if (!li || li.querySelector('img').getAttribute('src') !== 'assets/' + c[2]) return;
+      li.classList.add('new');
+      var to = +el.getAttribute('data-count'), u = el.getAttribute('data-unit'), t0 = performance.now();
+      var step = function (now) { var p = Math.min(1, (now - t0) / 700), v = to * (1 - Math.pow(1 - p, 3)); el.textContent = u === '$M' ? '$' + v.toFixed(1) + 'M' : u === '$k' ? '$' + Math.round(v) + 'k' : Math.round(v).toLocaleString(); if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
   }
 
   /* ---------- Plan (home) ---------- */
