@@ -18,7 +18,7 @@
   function $(s, el) { return (el || document).querySelector(s); }
   function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
   function org() { return D.orgs[S.org] || D.orgs.team; }
-  function people() { return org().people; }
+  function people() { var inv = (S.invited || {})[S.org || org().id] || []; return inv.length ? org().people.concat(inv) : org().people; }
   function person(id) { return people().filter(function (p) { return p.id === id; })[0]; }
   function me() { var p = person(S.person); if (!p) { p = person(org().first); S.person = p.id; } return p; }
   function lead() { return person(org().lead); }
@@ -1171,25 +1171,43 @@
     document.body.appendChild(box);
     setTimeout(function () { box.remove(); if (fxKoi) fxKoi.set({ state: 'idle' }); }, 1800);
   }
-  function fxSay(html, cls, hop) { return '<div class="fx-say' + (cls ? ' ' + cls : '') + (hop ? ' hop' : '') + '"><span class="fx-koi-slot" data-fx-slot></span><div class="fx-bub"><p>' + html + '</p></div></div>'; }
+  var fxLine = null;
+  function fxSay(html, cls, hop) { fxLine = { html: html, hop: !!hop }; return ''; }
   /* the real floating companion guides setup: it swims to the bubble, and stays draggable */
   var fxPrev = null, fxDragged = false;
   function fxComp() { return $('.mojo-companion'); }
   function fxDock(tries) {
-    var c = fxComp(), slot = $('[data-fx-slot]');
+    var c = fxComp();
     if (!c) { if ((tries || 0) < 20) setTimeout(function () { fxDock((tries || 0) + 1); }, 150); return; }
-    if (!c.dataset.fxWired) { c.dataset.fxWired = 1; c.addEventListener('pointerdown', function () { if (document.body.classList.contains('v-setup')) { fxDragged = true; c.classList.remove('fx-guide'); } }, true); }
+    if (!c.dataset.fxWired) {
+      c.dataset.fxWired = 1;
+      c.addEventListener('pointerdown', function (e) { if (document.body.classList.contains('v-setup') && !e.target.closest('.fx-gbub')) { fxDragged = true; c.classList.remove('fx-guide'); } }, true);
+      window.addEventListener('pointerup', function () { if (document.body.classList.contains('v-setup')) setTimeout(fxFlip, 0); });
+      window.addEventListener('resize', function () { if (document.body.classList.contains('v-setup')) fxDock(); });
+    }
     var cp = $('.canvaspane');
     if (cp && !cp.dataset.fxScroll) { cp.dataset.fxScroll = 1; cp.addEventListener('scroll', function () { if (!document.body.classList.contains('v-setup')) return; clearTimeout(fxDock.t); fxDock.t = setTimeout(fxDock, 60); }, { passive: true }); }
-    if (!slot || fxDragged) return;
+    if (!document.body.classList.contains('v-setup')) return;
+    var b = $('.fx-gbub', c);
+    if (!b) { b = document.createElement('div'); b.className = 'fx-gbub'; b.setAttribute('role', 'status'); c.appendChild(b); }
+    if (fxLine && b.getAttribute('data-html') !== fxLine.html) {
+      b.setAttribute('data-html', fxLine.html); b.hidden = false;
+      b.innerHTML = '<p>' + fxLine.html + '</p><button type="button" class="fx-gbub-x" aria-label="Hide Mojo’s tip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>';
+      b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
+      $('.fx-gbub-x', b).addEventListener('click', function (e) { e.stopPropagation(); b.hidden = true; });
+    }
     if (!fxPrev) fxPrev = { left: c.style.left, top: c.style.top, right: c.style.right, bottom: c.style.bottom };
-    var r = slot.getBoundingClientRect(), top0 = cp ? cp.getBoundingClientRect().top : 0;
-    if (r.bottom < top0 + 20 || r.top > innerHeight - 20) { c.classList.add('fx-guide'); c.style.left = (innerWidth - c.offsetWidth - 23) + 'px'; c.style.top = (innerHeight - c.offsetHeight - 19) + 'px'; c.style.right = 'auto'; c.style.bottom = 'auto'; return; }
-    c.classList.add('fx-guide');
-    c.style.left = Math.max(8, r.left + (r.width - c.offsetWidth) / 2) + 'px'; c.style.top = Math.max(8, Math.min(innerHeight - c.offsetHeight - 8, r.top + r.height - c.offsetHeight)) + 'px'; c.style.right = 'auto'; c.style.bottom = 'auto';
+    if (!fxDragged) {
+      var col = $('#v-root > .fx'), head = $('#v-root > .fx h1'), cr = col ? col.getBoundingClientRect() : null, hr = head ? head.getBoundingClientRect() : null, top0 = cp ? cp.getBoundingClientRect().top : 0, x, y;
+      if (cr && hr && innerWidth - cr.right >= 290 && hr.bottom > top0 && hr.top < innerHeight - 160) { x = cr.right + 40; y = Math.max(top0 + 150, hr.top + 110); }
+      else { x = innerWidth - c.offsetWidth - 28; y = innerHeight - c.offsetHeight - 22; }
+      c.classList.add('fx-guide'); c.style.left = x + 'px'; c.style.top = Math.min(y, innerHeight - c.offsetHeight - 22) + 'px'; c.style.right = 'auto'; c.style.bottom = 'auto';
+    }
+    fxFlip();
   }
+  function fxFlip() { var c = fxComp(); if (!c) return; var r = c.getBoundingClientRect(); c.classList.toggle('fx-bub-l', r.left + 300 > innerWidth); c.classList.toggle('fx-bub-down', r.top < 190); }
   function fxUndock() {
-    var c = fxComp(); if (!c) return; c.classList.remove('fx-guide', 'fx-hop');
+    var c = fxComp(); if (!c) return; c.classList.remove('fx-guide', 'fx-hop', 'fx-bub-l', 'fx-bub-down'); $$('.fx-gbub', c).forEach(function (x) { x.remove(); }); fxLine = null;
     if (fxPrev) { c.style.left = fxPrev.left; c.style.top = fxPrev.top; c.style.right = fxPrev.right; c.style.bottom = fxPrev.bottom; }
     fxPrev = null; fxDragged = false;
   }
@@ -1210,15 +1228,17 @@
     $('.wtitle').innerHTML = '<span class="v-cur">Set up Mojo</span>'; document.title = 'Set up · Mojo'; $('#v-tabs').innerHTML = '';
     var q = st.q || 0, pct = step === 0 ? (q ? 20 : 8) : step === 1 ? 42 : step === 2 ? 64 : 86;
     var bar = '<div class="fx-top"><button type="button" class="fx-x" data-fx-skip aria-label="Skip setup and use a demo account" data-tip="Skip setup"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button><div class="fx-prog" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div><span class="fx-prog-n">' + ['You', 'Connect', 'Initiatives', 'Big picture'][Math.min(step, 3)] + '</span></div>';
-    var h = '<div class="fx' + (step === 1 ? ' wide' : '') + (step === 0 ? ' fx-ask' : '') + '">' + (step < 4 ? bar : '');
+    var h = '<div class="fx' + (step === 1 || step >= 4 ? ' wide' : '') + (step === 0 ? ' fx-ask' : '') + '">' + (step < 4 ? bar : '');
     if (step === 0 && !q) {
       var picked = st.rolePicked, nm = first(me().name);
+      h += '<h1 class="fx-q">What do you do on your team?</h1><p class="fx-sub">Pick the one closest to your job. It decides what your front page shows.</p>';
       h += fxSay(picked ? FX_REACT[L] : 'Hi ' + esc(nm) + '! I’m Mojo. I do the setup work, you approve what matters. <span>Looks like you work in <b>' + esc(LENSES[L].label.toLowerCase().replace('cmo', 'the CMO seat')) + '</b>. Did I get that right?</span>', 'big', picked);
       h += '<div class="fx-opts" role="radiogroup" aria-label="Your role">' + Object.keys(LENSES).map(function (k) { return '<button type="button" role="radio" aria-checked="' + (k === L) + '" class="fx-opt' + (k === L ? ' on' : '') + '" data-fx-role="' + k + '"><span class="fx-opt-ic">' + I[LENS_IC[k]] + '</span><span class="fx-opt-t"><b>' + esc(LENSES[k].label) + '</b><small>' + esc(LENSES[k].title) + '</small></span><i class="fx-radio" aria-hidden="true">' + I.check + '</i></button>'; }).join('') + '</div>';
       h += '<footer class="fx-foot fx-dock"><button type="button" class="fx-skip" data-fx-skip>Skip, use a demo account</button><button type="button" class="vt-btn primary fx-go" data-fx-q="1">' + (picked ? 'Continue' : 'Yes, that’s me') + '</button></footer>';
     } else if (step === 0) {
       var tp = st.teamPicked;
-      h += fxSay(tp ? FX_TEAM[S.org] : 'Nice. Now, how big is your marketing team? <span>I’ll route each decision to whoever owns it, and cover the seats nobody has.</span>', 'big', tp);
+      h += '<h1 class="fx-q">How big is your marketing team?</h1><p class="fx-sub">Mojo sends each decision to whoever owns it, and covers the seats nobody has.</p>';
+      h += fxSay(tp ? FX_TEAM[S.org] : 'Nice! Now, how many of you are there? <span>Pick the closest. You can add people later.</span>', 'big', tp);
       h += '<div class="fx-opts" role="radiogroup" aria-label="Team size">' + ['small', 'team', 'large'].map(function (k) { var o = D.orgs[k], pp = o.people.slice(0, 5); return '<button type="button" role="radio" aria-checked="' + (S.org === k) + '" class="fx-opt' + (S.org === k ? ' on' : '') + '" data-fx-org="' + k + '"><span class="fx-opt-ppl v-team">' + pp.map(function (x) { return av(x, 'xs'); }).join('') + (o.people.length > 5 || k === 'large' ? '<em>+' + (parseInt(o.label, 10) - pp.length) + '</em>' : '') + '</span><span class="fx-opt-t"><b>' + FX_SIZE[k][0] + '</b><small>' + esc(o.label) + ' · ' + FX_SIZE[k][1] + '</small></span><i class="fx-radio" aria-hidden="true">' + I.check + '</i></button>'; }).join('') + '</div>';
       h += '<footer class="fx-foot fx-dock"><button type="button" class="fx-back" data-fx-q="0">Back</button><button type="button" class="vt-btn primary fx-go" data-fx-next>Continue</button></footer>';
     } else if (step === 1) {
@@ -1247,9 +1267,10 @@
         var guess = cur[2], opts = all.filter(function (i) { return !(ed[i.id] || {}).drop; });
         opts.sort(function (x, y) { return (y.id === guess) - (x.id === guess); });
         var shown = opts.slice(0, 4), rest = opts.slice(4);
-        h += '<div class="fx-sortcard" data-k="' + sk + '"><small>' + (sk + 1) + ' of ' + U.length + '</small><b>' + esc(cur[0]) + '</b><span>' + esc(cur[1]) + '</span><p>Where does it belong?</p><div class="fx-sortopts">' + shown.map(function (i) { return '<button type="button" class="fx-sorto" data-fx-sort="' + i.id + '"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(((ed[i.id] || {}).name || i.name).charAt(0)) + '</span>' + esc((ed[i.id] || {}).name || i.name) + (i.id === guess ? '<em>My guess</em>' : '') + '</button>'; }).join('') + (rest.length ? '<select class="fx-sorto fx-sortsel" data-fx-sortsel><option value="">Somewhere else…</option>' + rest.map(function (i) { return '<option value="' + i.id + '">' + esc((ed[i.id] || {}).name || i.name) + '</option>'; }).join('') + '</select>' : '') + '<button type="button" class="fx-sorto out" data-fx-sort="out">Leave it out' + (guess === 'out' ? '<em>My guess</em>' : '') + '</button></div></div>';
+        var nI = st.newInis || [], seen = st.sortMax || 0;
+        h += '<div class="fx-sortcard" data-k="' + sk + '"><div class="fx-sortnav"><button type="button" class="fx-sarrow" data-fx-sk="' + (sk - 1) + '"' + (sk ? '' : ' disabled') + ' aria-label="Previous campaign"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg></button><small>' + (sk + 1) + ' of ' + U.length + '</small><button type="button" class="fx-sarrow" data-fx-sk="' + (sk + 1) + '"' + (sk < seen ? '' : ' disabled') + ' aria-label="Next campaign"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button></div><b>' + esc(cur[0]) + '</b><span>' + esc(cur[1]) + '</span><p>Where does it belong?</p><div class="fx-sortopts">' + shown.map(function (i) { return '<button type="button" class="fx-sorto' + (st.place[sk] === i.id ? ' on' : '') + '" data-fx-sort="' + i.id + '"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(((ed[i.id] || {}).name || i.name).charAt(0)) + '</span>' + esc((ed[i.id] || {}).name || i.name) + (i.id === guess ? '<em>My guess</em>' : '') + '</button>'; }).join('') + nI.map(function (n) { return '<button type="button" class="fx-sorto' + (st.place[sk] === 'new:' + n ? ' on' : '') + '" data-fx-sort="new:' + esc(n) + '"><span class="v-ini" style="--c:#8a7fa3">' + esc(n.charAt(0).toUpperCase()) + '</span>' + esc(n) + '<em class="nw">New</em></button>'; }).join('') + (rest.length ? '<select class="fx-sorto fx-sortsel" data-fx-sortsel><option value="">Somewhere else…</option>' + rest.map(function (i) { return '<option value="' + i.id + '">' + esc((ed[i.id] || {}).name || i.name) + '</option>'; }).join('') + '</select>' : '') + '<button type="button" class="fx-sorto out" data-fx-sort="out">Leave it out' + (guess === 'out' ? '<em>My guess</em>' : '') + '</button><button type="button" class="fx-sorto out fx-sortnew" data-fx-sortnew><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Something else</button></div><form class="fx-sortform" data-fx-sortform hidden><input type="text" placeholder="Name a new initiative, like “Partner co-marketing”" aria-label="New initiative name"><button type="submit" class="vt-btn primary">Add and place it</button><button type="button" class="fx-back" data-fx-sortcancel>Cancel</button></form></div>';
       } else {
-        h += '<div class="fx-sorted">' + U.map(function (u, k) { var v = st.place[k] != null ? st.place[k] : u[2], i = v !== 'out' && initiative(v); return '<div><span><b>' + esc(u[0]) + '</b><small>' + esc(u[1]) + '</small></span><em>' + (i ? '<span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.charAt(0)) + '</span>' + esc(i.name) : 'Left out') + '</em></div>'; }).join('') + '<button type="button" class="fx-back" data-fx-resort>Change these</button></div>';
+        h += '<div class="fx-sorted">' + U.map(function (u, k) { var v = st.place[k] != null ? st.place[k] : u[2], nw = /^new:/.test(v) ? v.slice(4) : null, i = !nw && v !== 'out' && initiative(v); return '<div><span><b>' + esc(u[0]) + '</b><small>' + esc(u[1]) + '</small></span><em>' + (i ? '<span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.charAt(0)) + '</span>' + esc(i.name) : nw ? '<span class="v-ini" style="--c:#8a7fa3">' + esc(nw.charAt(0).toUpperCase()) + '</span>' + esc(nw) + ' <i class="fx-nw">New</i>' : 'Left out') + '</em></div>'; }).join('') + '<button type="button" class="fx-back" data-fx-resort>Change these</button></div>';
       }
       h += '</section>';
       h += '<footer class="fx-foot"><button type="button" class="fx-back" data-fx-back>Back</button><button type="button" class="vt-btn primary fx-go" data-fx-next>These look right</button></footer>';
@@ -1263,21 +1284,25 @@
       h += '<footer class="fx-foot"><button type="button" class="fx-back" data-fx-back>Back</button><button type="button" class="vt-btn primary fx-go" data-fx-next>Approve and turn it on</button></footer>';
     } else {
       var items = ['Plan', 'Feed', 'Weekly brief', 'Big picture', 'Reports'], bL = D.brief[L] || {}, n0 = myNumber(), q0 = queueItems().slice(0, 3);
-      h += '<div class="fx-done"><div class="fx-say fx-done-say"><span class="fx-koi-slot" data-fx-slot></span></div><h1 class="fx-done-h">Building your plan…</h1><p class="fx-sub fx-done-s">Mojo is putting together your week from what you approved.</p>';
-      h += '<div class="fx-chips">' + items.map(function (x, k) { return '<span class="fx-chip" data-k="' + k + '"><i></i>' + esc(x) + '</span>'; }).join('') + '</div>';
-      h += '<div class="fx-prev"><div class="fx-prev-bar"><span></span><span></span><span></span><b>Plan · ' + esc(first(me().name)) + '’s week</b></div><div class="fx-prev-in">';
+      h += '<div class="fx-done"><div class="fx-done-say"></div><h1 class="fx-done-h">Building your plan…</h1><p class="fx-sub fx-done-s">Mojo is putting together your week from what you approved.</p>';
+      var tw = weekTouches(TODAY, TODAY + 6 * 864e5), DET = [initiatives().length + ' initiatives · ' + tw + ' touches this week', queueItems().length + ' things waiting for you', 'Ready every Monday at 8am', rfmt(D.goal.now, '$M') + ' of ' + rfmt(D.goal.target, '$M') + ' and how it connects', reportDefs().length + ' reports, kept up to date'];
+      var log = '<aside class="fx-log"><div class="fx-log-h"><span class="fx-live-dot on"></span><b>Mojo is building</b></div><ol>' + items.map(function (x, k) { return '<li class="fx-chip" data-k="' + k + '"><i></i><span><b>' + esc(x) + '</b><small>' + esc(DET[k]) + '</small></span></li>'; }).join('') + '</ol></aside>';
+      h += '<div class="fx-build"><div class="fx-prev"><div class="fx-prev-bar"><span></span><span></span><span></span><b>Plan · ' + esc(first(me().name)) + '’s week</b></div><div class="fx-prev-in">';
       h += '<div class="fx-p fx-p-num" data-p="0"><small>' + esc(n0.label) + '</small><b>' + esc(n0.val) + '</b><span>' + esc(n0.of) + '</span>' + (n0.pct != null ? '<i><s style="width:' + Math.min(100, n0.pct * 100) + '%"></s></i>' : '') + bspark(n0.spark, n0.down) + '</div>';
       h += '<div class="fx-p fx-p-big" data-p="2"><small>The big thing this week</small><b>' + esc(bL.head || '') + '</b></div>';
       h += '<div class="fx-p fx-p-feed" data-p="1"><small>Your feed · ' + queueItems().length + ' things</small>' + q0.map(function (x) { var t = x.d ? x.d.title : x.r.title; return '<div><em>' + esc((QKINDS[x.kind] || QKINDS.decide)[0]) + '</em>' + esc(t.replace(/\.$/, '')) + '</div>'; }).join('') + '</div>';
       h += '<div class="fx-p fx-p-ini" data-p="3"><small>Initiatives</small>' + initiatives().map(function (i) { return '<div><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.charAt(0)) + '</span>' + esc(i.name) + '<em class="' + paceCls(i.metric.pace) + '">' + esc(paceText(i.metric.pace)) + '</em></div>'; }).join('') + '</div>';
-      h += '</div></div><div class="fx-end" hidden><button type="button" class="vt-btn primary fx-final" data-fx-finish>Open your plan →</button><button type="button" class="fx-back" data-fx-invite>Invite your team</button></div></div>';
+      h += '</div></div>' + log + '</div><div class="fx-end" hidden><button type="button" class="vt-btn primary fx-final" data-fx-finish>Open your plan →</button><button type="button" class="fx-back" data-fx-invite>Invite your team</button></div></div>';
     }
-    if (step >= 1 && step <= 3) h = h.replace(/<h1>([\s\S]*?)<\/h1><p class="fx-sub">([\s\S]*?)<\/p>/, function (m, t, sub) { return fxSay(t + ' <span>' + sub + '</span>', ''); });
+    if (step === 1) { var nDone = CONNECT.filter(function (c) { return st.conn[c[0]] === 2; }).length; fxSay(nDone >= CONNECT.length ? 'That’s everything I need. Nice work! <span>Take a look at what I found, then keep going.</span>' : nDone ? 'Ooh, good stuff. <span>Watch the dark panel. I’ll show you everything I find as I read.</span>' : 'Connect a tool and I’ll start reading. <span>Read-only. I won’t change a thing until you say so.</span>', '', nDone >= CONNECT.length); }
+    if (step === 2) fxSay((st.sortK || 0) >= UNPLACED.length ? 'All sorted. You’re fast. <span>Rename or drop anything that still looks off.</span>' : 'I grouped your campaigns. <span>Then help me place the ' + UNPLACED.length + ' I wasn’t sure about, below.</span>', '', (st.sortK || 0) >= UNPLACED.length);
+    if (step === 3) fxSay('Last check! <span>Nothing goes out to buyers without your OK. That one’s always on.</span>', '');
+    if (step === 4) fxSay('Putting your week together… <span>This takes a few seconds.</span>', '');
     fxKoi = null;
     var oldStream = $('.fx-stream'), oldTop = oldStream ? oldStream.scrollTop : 0;
     $('#v-root').innerHTML = h + '</div>';
     var ns = $('.fx-stream'); if (ns) { ns.scrollTop = oldTop; requestAnimationFrame(function () { ns.scrollTo({ top: ns.scrollHeight, behavior: oldStream ? 'smooth' : 'auto' }); }); }
-    setTimeout(function () { fxDock(); if ($('.fx-say.hop')) fxHop(); }, 30);
+    setTimeout(function () { fxDock(); if (fxLine && fxLine.hop) fxHop(); }, 30);
     fxKois.forEach(function (k) { k.stop(); }); fxKois = [];
     if (window.MojoCompanions) $$('[data-fx-koi]').forEach(function (ke, n) { var m = window.MojoCompanions.mount(ke, { name: 'koi', color: 'orange', state: ke.getAttribute('data-fx-koi') || 'idle', scale: +ke.getAttribute('data-sc') || 4, glow: false, bounds: 'sprite' }); fxKois.push(m); if (!n) fxKoi = m; });
     wireSetup();
@@ -1302,18 +1327,25 @@
     $$('[data-fx-name]', root).forEach(function (inp) { inp.addEventListener('change', function () { var id = inp.getAttribute('data-fx-name'); S.iniEdit = S.iniEdit || {}; S.iniEdit[id] = S.iniEdit[id] || {}; S.iniEdit[id].name = inp.value.trim() || null; save(); renderNav(); setupLight(); }); });
     $$('[data-fx-drop]', root).forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-fx-drop'); S.iniEdit = S.iniEdit || {}; S.iniEdit[id] = S.iniEdit[id] || {}; S.iniEdit[id].drop = !S.iniEdit[id].drop; save(); renderNav(); renderSetup(); }); });
     $$('[data-fx-sort]', root).forEach(function (b) { b.addEventListener('click', function () { fxSortTo(b.getAttribute('data-fx-sort')); }); });
+    $$('[data-fx-sk]', root).forEach(function (b) { b.addEventListener('click', function () { var to = +b.getAttribute('data-fx-sk'); if (to < 0) return; var c = $('.fx-sortcard', root); st.sortK = to; save(); if (c) c.classList.add(to < (+c.getAttribute('data-k')) ? 'outr' : 'out'); setTimeout(function () { var cp = $('.canvaspane'), sc = cp && cp.scrollTop; renderSetup(); if (cp) cp.scrollTop = sc; var n = $('.fx-sortcard'); if (n) n.classList.add(to < st.sortMax ? 'inl' : 'in'); }, 200); }); });
+    var snew = $('[data-fx-sortnew]', root), sform = $('[data-fx-sortform]', root);
+    if (snew && sform) {
+      snew.addEventListener('click', function () { sform.hidden = false; $('.fx-sortopts', root).hidden = true; $('input', sform).focus(); });
+      $('[data-fx-sortcancel]', sform).addEventListener('click', function () { sform.hidden = true; $('.fx-sortopts', root).hidden = false; });
+      sform.addEventListener('submit', function (e) { e.preventDefault(); var v = $('input', sform).value.trim(); if (!v) return; st.newInis = (st.newInis || []).filter(function (x) { return x !== v; }).concat([v]); save(); fxSortTo('new:' + v); });
+    }
     var ssel = $('[data-fx-sortsel]', root); if (ssel) ssel.addEventListener('change', function () { if (ssel.value) fxSortTo(ssel.value); });
-    var rs = $('[data-fx-resort]', root); if (rs) rs.addEventListener('click', function () { st.sortK = 0; save(); renderSetup(); });
+    var rs = $('[data-fx-resort]', root); if (rs) rs.addEventListener('click', function () { st.sortK = 0; st.sortMax = UNPLACED.length; save(); renderSetup(); });
     $$('[data-fx-point]', root).forEach(function (b) { var k = b.getAttribute('data-fx-point'); b.addEventListener('mouseenter', function () { fxPoint(k); }); b.addEventListener('click', function () { fxPoint(k, 4000); }); });
     var ia = $('[data-fx-iall]', root); if (ia) ia.addEventListener('click', function () { st.iniAll = 1; save(); renderSetup(); });
-    function fxSortTo(v) { var c = $('.fx-sortcard', root); st.place[st.sortK || 0] = v; st.sortK = (st.sortK || 0) + 1; save(); if (c) { c.classList.add('out'); setTimeout(function () { var y = window.scrollY, cp = $('.canvaspane'), sc = cp && cp.scrollTop; renderSetup(); if (cp) cp.scrollTop = sc; var n = $('.fx-sortcard, .fx-sorted'); if (n) n.classList.add('in'); }, 260); } else renderSetup(); }
+    function fxSortTo(v) { var c = $('.fx-sortcard', root); st.place[st.sortK || 0] = v; st.sortK = (st.sortK || 0) + 1; st.sortMax = Math.max(st.sortMax || 0, st.sortK); save(); if (c) { c.classList.add('out'); setTimeout(function () { var y = window.scrollY, cp = $('.canvaspane'), sc = cp && cp.scrollTop; renderSetup(); if (cp) cp.scrollTop = sc; var n = $('.fx-sortcard, .fx-sorted'); if (n) n.classList.add('in'); }, 260); } else renderSetup(); }
     $$('[data-fx-place]', root).forEach(function (sel) { sel.addEventListener('change', function () { st.place[sel.getAttribute('data-fx-place')] = sel.value; save(); }); });
     var gi = $('[data-fx-goal]', root); if (gi) gi.addEventListener('change', function () { var v = parseFloat(gi.value); st.goal = v > 0 ? v : null; save(); });
     $$('[data-fx-rule]', root).forEach(function (c) { c.addEventListener('change', function () { st.rules[c.getAttribute('data-fx-rule')] = c.checked; save(); }); });
     if (st.step === 4) {
       var NAVK = ['#plan', '#feed', '#plan', '#system', '#reports'];
       $$('.fx-chip', root).forEach(function (c, k) { setTimeout(function () { c.classList.add('on'); var pv = $('.fx-p[data-p="' + k + '"]', root); if (pv) { pv.classList.add('on'); if (k === 0) fxCount($('.fx-p-num b', pv)); } $$('.rail a[href$="' + NAVK[k] + '"]').forEach(function (a) { a.classList.add('v-lit'); }); }, 500 + k * 650); });
-      setTimeout(function () { st.step = 5; save(); renderNav(); setupLight(); fxCelebrate(root); var t = $('.fx-done-h'), sb = $('.fx-done-s'), e = $('.fx-end'); if (t) t.textContent = 'You’re all set, ' + first(me().name) + '.'; if (sb) sb.textContent = 'This is your week. Mojo keeps it up to date, and nothing goes out without your OK.'; if (e) { e.hidden = false; var f = $('[data-fx-finish]'); if (f) f.focus(); } }, 500 + 5 * 650);
+      setTimeout(function () { st.step = 5; save(); renderNav(); setupLight(); var lh = $('.fx-log-h', root); if (lh) { lh.classList.add('done'); $('b', lh).textContent = 'All built'; } fxSay('We did it, ' + esc(first(me().name)) + '! <span>Your brief will be waiting every Monday. Drag me anywhere, or click me to chat.</span>', '', true); fxDock(); fxCelebrate(root); var t = $('.fx-done-h'), sb = $('.fx-done-s'), e = $('.fx-end'); if (t) t.textContent = 'You’re all set, ' + first(me().name) + '.'; if (sb) sb.textContent = 'This is your week. Mojo keeps it up to date, and nothing goes out without your OK.'; if (e) { e.hidden = false; var f = $('[data-fx-finish]'); if (f) f.focus(); } }, 500 + 5 * 650);
       var fin = $('[data-fx-finish]', root); if (fin) fin.addEventListener('click', function () { fxUndock(); setupChat(false); S.needsSetup = false; S.setupDone = 1; S.setup.step = 0; save(); location.hash = '#plan'; });
       var inv = $('[data-fx-invite]', root); if (inv) inv.addEventListener('click', function () { inv.textContent = 'Invites sent to ' + (people().length - 1) + ' teammates'; inv.disabled = true; });
     }
@@ -2818,7 +2850,18 @@
       var role = p.seats.map(function (k) { return D.seats[k] ? D.seats[k].name : ''; }).filter(Boolean)[0] || '';
       return '<button type="button" class="v-own-o' + (cur && cur.id === p.id ? ' on' : '') + '" data-own="' + p.id + '">' + av(p, 'xs') + '<span><b>' + esc(p.name) + (p.id === me().id ? ' (you)' : '') + '</b><small>' + esc(role) + '</small></span>' + (cur && cur.id === p.id ? '<em>✓</em>' : '') + '</button>';
     }).join('') + (seat !== i.owner ? '<button type="button" class="v-own-o' + (!cur ? ' on' : '') + '" data-own="mojo">' + av(null, 'xs') + '<span><b>Mojo covers it</b><small>No person needed</small></span>' + (!cur ? '<em>✓</em>' : '') + '</button>' : '');
-    openPop(anchor, '<div class="vn-popl v-own"><b>Who owns ' + esc(what) + '?</b><p>' + esc(i.name) + '. Their decisions and tasks move with it.</p><div class="v-own-list">' + rows + '</div></div>', 320);
+    openPop(anchor, '<div class="vn-popl v-own"><b>Who owns ' + esc(what) + '?</b><p>' + esc(i.name) + '. Their decisions and tasks move with it.</p><div class="v-own-list">' + rows + '</div><form class="v-own-inv" data-own-inv><label>Someone not listed?</label><div><input type="text" placeholder="Name or work email" aria-label="Name or work email of the person to invite" required><button type="submit">Invite</button></div><small>They get an invite and land straight in their part of the plan.</small></form></div>', 320);
+    var invF = $('.vg-pop [data-own-inv]'); if (invF) invF.addEventListener('submit', function (e) {
+      e.preventDefault(); var raw = $('input', invF).value.trim(); if (!raw) return;
+      var nm = /@/.test(raw) ? raw.split('@')[0].split(/[._-]+/).filter(Boolean).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ') : raw.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+      var np = { id: 'inv' + Date.now().toString(36), name: nm || raw, title: (D.seats[seat] ? D.seats[seat].name : 'Marketing') + ' · invited', seats: D.seats[seat] ? [seat] : [], invited: true, email: /@/.test(raw) ? raw : '' };
+      var ok = S.org || org().id; S.invited = S.invited || {}; S.invited[ok] = (S.invited[ok] || []).concat([np]);
+      if (i.assign && building && building.i === i) i.assign[seat] = np.id;
+      else { S.assign = S.assign || {}; S.assign[iid] = S.assign[iid] || {}; S.assign[iid][seat] = np.id; }
+      save(); closePop(true);
+      chatSay('Invited <b>' + esc(np.name) + '</b>. They now own ' + esc(what) + ' on ' + esc(i.name) + ', and I’ll walk them through it when they join.');
+      if (building && building.i === i) renderNew(); else render();
+    });
     $$('.vg-pop [data-own]').forEach(function (b) { b.addEventListener('click', function () {
       var v = b.getAttribute('data-own'), np = v === 'mojo' ? null : person(v);
       if (i.assign && building && building.i === i) i.assign[seat] = v;
