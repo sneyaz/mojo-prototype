@@ -1226,12 +1226,42 @@
   var SEPX = '<!--§-->';
   /* ---------- The week's brief, and the homepage in three levels ---------- */
   function weekTouches(from, to) { var n = 0; Object.keys(D.touches || {}).forEach(function (iid) { (D.touches[iid] || []).forEach(function (l) { l.items.forEach(function (it) { var t = day(it[0]); if (t >= from && t <= to) n++; }); }); }); return n; }
+  var WINS = {
+    cmo: ['Healthcare is at 106% of pace', '$2.6M of its $4.2M goal, at 30× pipeline per media dollar. It’s the strongest initiative this quarter.'],
+    demand: ['Your surging account play is the best program this quarter', '22 opportunities and $1.3M in three weeks, from 38 accounts.'],
+    paid: ['You cut LinkedIn cost per opportunity by 36%', 'It’s down to $1,900 from $2,950 since budget moved toward LinkedIn.'],
+    content: ['Your Lakeshore case study touched $1.1M in pipeline', 'More than any other piece this quarter. Sales used it in 9 deals.'],
+    web: ['Your FAQ fix tripled AI citations', 'The healthcare FAQ went from 4 to 12 citations, and share of AI answers is up to 22%.']
+  };
+  function myNumber() {
+    var L = lens(), g = D.goal;
+    if (L === 'cmo') return { label: 'Q1 pipeline', val: '$' + g.now + 'M', of: 'of $' + g.target + 'M goal', pct: g.now / g.target, pace: g.pace, spark: [4.1, 4.6, 5.0, 5.4, 6.2, 6.9, 7.2, 7.4], note: 'On track to finish near ' + rfmt(goalModel().proj, '$M') + '.', href: '#reports/board' };
+    if (L === 'demand') return { label: 'Pipeline sourced by marketing', val: '$3.1M', of: 'of $5M Q1 goal', pct: 0.62, pace: 96, spark: [1.6, 1.8, 2.0, 2.2, 2.5, 2.7, 2.9, 3.1], note: 'Programs added $0.4M this week, mostly from surging accounts.', href: '#reports/attribution' };
+    if (L === 'paid') return { label: 'Cost per opportunity', val: '$1,900', of: 'target: under $2,500', delta: '36% lower than last month', spark: [3.4, 3.2, 3.1, 2.95, 2.7, 2.4, 2.1, 1.9], down: true, note: 'Spend is 34 points ahead of the calendar, so watch pacing.', href: '#reports/channels' };
+    if (L === 'content') return { label: 'Pipeline touched by content', val: '$2.4M', of: 'this quarter', delta: '$0.5M more this week', spark: [0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2.1, 2.4], note: 'Case studies and recaps are doing most of the work.', href: '#reports/content' };
+    return { label: 'Share of AI answers', val: '22%', of: 'of 40% Q1 goal', pct: 0.55, pace: 92, spark: [14, 15, 16, 18, 19, 20, 22, 22], note: 'Perplexity now cites the healthcare FAQ.', href: '#reports/aeo' };
+  }
+  function bspark(a, down) {
+    var W = 150, H = 44, mx = Math.max.apply(null, a), mn = Math.min.apply(null, a), rg = (mx - mn) || 1;
+    var pts = a.map(function (v, k) { return (k / (a.length - 1) * (W - 6) + 3).toFixed(1) + ',' + (H - 4 - (v - mn) / rg * (H - 10)).toFixed(1); });
+    var last = pts[pts.length - 1].split(',');
+    return '<svg class="vt-spark' + (down ? ' down' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><polyline points="' + pts.join(' ') + '"/><circle cx="' + last[0] + '" cy="' + last[1] + '" r="3"/></svg>';
+  }
+  function numRow() {
+    var n = myNumber();
+    return '<a class="vb-num" href="' + HOME + n.href + '"><span class="vb-num-l">' + esc(n.label) + '</span><span class="vb-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + (n.pace != null ? '<em class="' + (n.pace >= 95 ? 'ok' : 'warn') + '">' + n.pace + '% of pace</em>' : n.delta ? '<em class="ok">' + esc(n.delta) + '</em>' : '') + bspark(n.spark, n.down) + '</a>';
+  }
+  function winCard() {
+    var L = lens(), w = WINS[L], boss = L === 'cmo' ? null : routeTo('cmo'), to = boss ? first(boss.name) : 'the exec team', sent = (S.winSent || {})[L], wrapped = (S.winWrap || {})[L];
+    return '<section class="vw-win"><div><span class="vw-win-l">A win to share</span><b>' + esc(w[0]) + '</b><small>' + esc(w[1]) + '</small></div><div class="vw-win-a">' + (sent ? '<span class="vw-ok">✓ Sent to ' + esc(to) + '</span>' : '<button type="button" class="vt-btn primary" data-w-send>Send to ' + esc(to) + '</button>') + (wrapped ? '<span class="vw-ok">✓ In your Friday wrap</span>' : '<button type="button" class="vt-btn" data-w-wrap>Add to Friday wrap</button>') + '</div></section>';
+  }
   function briefBlock() {
     var L = lens(), b = (D.brief || {})[L]; if (!b) return '';
     var q = queueItems(), sum = queueSummary(q), d = decision(b.rec[2]), done = d && !isOpen(d), mineDec = d && mine(d);
     var due = requests(function (r) { return rqTo(r).id === me().id; }), waiting = requests(function (r) { return rqFrom(r).id === me().id; }).length + (me().seats.indexOf('cmo') > -1 ? openDecisions(function (x) { return !mine(x); }).length : 0);
     var wkEnd = TODAY + (6 - new Date(TODAY).getUTCDay()) * 864e5, out = weekTouches(TODAY, wkEnd + 864e5);
     var h = '<article class="vb"><header class="vb-k"><span>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</span><span class="vb-dot">·</span><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + '</span><span class="vb-dot">·</span><span>1 min read</span><button type="button" class="vb-wrap" data-v-wrap>Friday wrap →</button></header>';
+    h += numRow();
     h += '<div class="vb-body"><div class="vb-main">';
     if (done) h += '<h2 class="vb-h">' + I.check + 'You’ve handled the big one this week.</h2><p class="vb-why"><b>Done:</b> ' + esc(b.rec[0]) + '. Nothing else needs a call from you today.</p>';
     else h += '<h2 class="vb-h">' + esc(b.head || b.rec[0]) + '</h2><p class="vb-why"><b>Why it matters:</b> ' + esc(b.rec[1]) + '</p>' + (d ? '<button type="button" class="vb-go" data-v-dec="' + d.id + '">' + (mineDec ? esc(b.rec[0]) : 'See it, and nudge ' + esc(first(routeTo(d.seat, d.initiative).name))) + ' →</button>' : '');
@@ -1245,7 +1275,7 @@
     var behind = initiatives().filter(function (i) { return i.metric.pace != null && i.metric.pace < 90; }).map(function (i) { return '• ' + i.name + ' is at ' + i.metric.pace + '% of pace'; });
     var next = []; Object.keys(D.touches || {}).forEach(function (iid) { (D.touches[iid] || []).forEach(function (l) { l.items.forEach(function (it) { var t = day(it[0]); if (t > TODAY && t <= TODAY + 9 * 864e5) next.push([t, '• ' + fmtDate(it[0]) + ': ' + it[1] + ' (' + initiative(iid).name + ')']); }); }); });
     next.sort(function (a, b2) { return a[0] - b2[0]; });
-    return 'Marketing update, ' + D.brief.week.replace('Week', 'week') + '\n\nPipeline: $' + g.now + 'M of the $' + g.target + 'M Q1 goal, ' + g.pace + '% of pace. On track to finish near $' + (Math.round(gm.proj * 10) / 10) + 'M.\n\nWhat moved\n' + b.last.map(function (x) { return '• ' + x; }).join('\n') + '\n\nDecided this week\n' + (decided.length ? decided.join('\n') : '• Nothing yet') + '\n\nWatching\n' + (behind.length ? behind.join('\n') : '• Nothing behind pace') + '\n\nComing up\n' + next.slice(0, 4).map(function (x) { return x[1]; }).join('\n');
+    return 'Marketing update, ' + D.brief.week.replace('Week', 'week') + '\n\nPipeline: $' + g.now + 'M of the $' + g.target + 'M Q1 goal, ' + g.pace + '% of pace. On track to finish near $' + (Math.round(gm.proj * 10) / 10) + 'M.\n\nWhat moved\n' + ((S.winWrap || {})[L] ? '• ' + WINS[L][0] + '\n' : '') + b.last.map(function (x) { return '• ' + x; }).join('\n') + '\n\nDecided this week\n' + (decided.length ? decided.join('\n') : '• Nothing yet') + '\n\nWatching\n' + (behind.length ? behind.join('\n') : '• Nothing behind pace') + '\n\nComing up\n' + next.slice(0, 4).map(function (x) { return x[1]; }).join('\n');
   }
   function wrapHtml(t) {
     var blocks = t.replace(/\r/g, '').split(/\n\s*\n/), g = D.goal, h = '';
@@ -1333,7 +1363,7 @@
     document.title = 'Plan · Mojo';
     setTabs([[HOME + '#plan', 'plan', 'Q1 plan']], 'plan', '<button type="button" class="v-custom" data-v-custom>' + I.layout + 'Customize homepage</button><button type="button" class="mojo-create-cta aud-create-cta" onclick="location.hash=\'#new\'">' + I.plus + 'New initiative</button>');
     var L = lens(), info = LENSES[L];
-    var h = briefBlock();
+    var h = briefBlock() + winCard();
     var grid = [], list = homeList();
     var flush = function () { if (grid.length) { h += '<div class="v-home-grid">' + grid.join('') + '</div>'; grid = []; } };
     LEVELS.forEach(function (lv) {
@@ -1351,6 +1381,8 @@
     $$('[data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
     var cb = $('[data-v-custom]'); if (cb) cb.addEventListener('click', function (e) { customizePop(e.currentTarget); });
     var wb = $('[data-v-wrap]'); if (wb) wb.addEventListener('click', function (e) { wrapPop(e.currentTarget); });
+    var wsd = $('[data-w-send]'); if (wsd) wsd.addEventListener('click', function () { S.winSent = S.winSent || {}; S.winSent[lens()] = 1; save(); renderPlan(); chatSay('Sent your win to ' + esc(lens() === 'cmo' ? 'the exec team' : first(routeTo('cmo').name)) + ' in Slack, with the numbers and a link.'); });
+    var wwp = $('[data-w-wrap]'); if (wwp) wwp.addEventListener('click', function () { S.winWrap = S.winWrap || {}; S.winWrap[lens()] = 1; save(); renderPlan(); });
     $$('[data-nudge]').forEach(function (b) { b.addEventListener('click', function () { var p = person(b.getAttribute('data-nudge')); b.textContent = 'Nudged'; b.disabled = true; chatSay('I nudged <b>' + esc(first(p.name)) + '</b> in Slack with a link to their decisions.'); }); });
     wireGantt($('#v-root'));
   }
