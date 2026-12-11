@@ -2410,3 +2410,6 @@ a.vr-br:hover .vr-bl{color:#5b3fa0}
 /* No question-mark cursor anywhere */
 html body.vision-body [data-tip],html body.vision-body .mpa-drift,html body.vision-body .mpa-did,html body.vision-body .mpe-chlist small,html body.vision-body .mpa-ch-pending,html body.vision-body .pd-tip,html body.vision-body .map-info,html body.vision-body .mce-picked,html body.vision-body .dbo-tip{cursor:inherit!important}
 html body.vision-body a[data-tip],html body.vision-body button[data-tip],html body.vision-body [role="button"][data-tip]{cursor:pointer!important}
+.vn2-go{background:#5b3fa0}
+.vn2-go:hover:not(:disabled){background:#4e3590}
+.vn2-go:disabled{background:#d9d0e8}
