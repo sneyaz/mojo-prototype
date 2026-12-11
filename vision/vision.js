@@ -278,6 +278,7 @@
     var r = route();
     if (S.needsSetup && r.page !== 'start') { location.replace(HOME + '#start'); return; }
     document.body.classList.toggle('v-setup', r.page === 'start');
+    if (r.page !== 'start' && (fxPrev || fxDragged)) fxUndock();
     closeDrawer();
     var canvasPage = r.page === 'i' || r.page === 'new';
     if (canvasPage !== document.body.classList.contains('v-canvas')) document.body.classList.toggle('mojo-nav-expanded', !canvasPage);
@@ -1162,15 +1163,47 @@
   }
   function fxCelebrate(root) {
     var say = $('.fx-done-say', root); if (!say) return;
-    if (fxKoi) fxKoi.set({ state: 'needs-you' });
-    say.classList.remove('hop'); void say.offsetWidth; say.classList.add('hop');
+    fxHop(); setTimeout(fxHop, 650);
+    var cmp = fxComp(), cr = cmp ? cmp.getBoundingClientRect() : say.getBoundingClientRect();
     var box = document.createElement('div'), C = ['#6b4bc4', '#f28c3f', '#2f9a62', '#b39cf0', '#e0b43a', '#d2537a'];
-    box.className = 'fx-confetti';
+    box.className = 'fx-confetti'; box.style.left = (cr.left + cr.width / 2) + 'px'; box.style.top = (cr.top + cr.height / 2) + 'px';
     for (var n = 0; n < 34; n++) { var a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 170, i = document.createElement('i'); i.style.cssText = '--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d * .7 - 40) + 'px;--r:' + Math.round(Math.random() * 540 - 270) + 'deg;background:' + C[n % C.length] + ';animation-delay:' + Math.round(Math.random() * 120) + 'ms'; box.appendChild(i); }
-    say.appendChild(box);
+    document.body.appendChild(box);
     setTimeout(function () { box.remove(); if (fxKoi) fxKoi.set({ state: 'idle' }); }, 1800);
   }
-  function fxSay(html, cls, hop) { return '<div class="fx-say' + (cls ? ' ' + cls : '') + (hop ? ' hop' : '') + '"><span class="fx-koi" data-fx-koi="' + (hop ? 'needs-you' : 'idle') + '" data-sc="' + (cls === 'big' ? 5 : 3) + '"></span><div class="fx-bub"><p>' + html + '</p></div></div>'; }
+  function fxSay(html, cls, hop) { return '<div class="fx-say' + (cls ? ' ' + cls : '') + (hop ? ' hop' : '') + '"><span class="fx-koi-slot" data-fx-slot></span><div class="fx-bub"><p>' + html + '</p></div></div>'; }
+  /* the real floating companion guides setup: it swims to the bubble, and stays draggable */
+  var fxPrev = null, fxDragged = false;
+  function fxComp() { return $('.mojo-companion'); }
+  function fxDock(tries) {
+    var c = fxComp(), slot = $('[data-fx-slot]');
+    if (!c) { if ((tries || 0) < 20) setTimeout(function () { fxDock((tries || 0) + 1); }, 150); return; }
+    if (!c.dataset.fxWired) { c.dataset.fxWired = 1; c.addEventListener('pointerdown', function () { if (document.body.classList.contains('v-setup')) { fxDragged = true; c.classList.remove('fx-guide'); } }, true); }
+    var cp = $('.canvaspane');
+    if (cp && !cp.dataset.fxScroll) { cp.dataset.fxScroll = 1; cp.addEventListener('scroll', function () { if (!document.body.classList.contains('v-setup')) return; clearTimeout(fxDock.t); fxDock.t = setTimeout(fxDock, 60); }, { passive: true }); }
+    if (!slot || fxDragged) return;
+    if (!fxPrev) fxPrev = { left: c.style.left, top: c.style.top, right: c.style.right, bottom: c.style.bottom };
+    var r = slot.getBoundingClientRect(), top0 = cp ? cp.getBoundingClientRect().top : 0;
+    if (r.bottom < top0 + 20 || r.top > innerHeight - 20) { c.classList.add('fx-guide'); c.style.left = (innerWidth - c.offsetWidth - 23) + 'px'; c.style.top = (innerHeight - c.offsetHeight - 19) + 'px'; c.style.right = 'auto'; c.style.bottom = 'auto'; return; }
+    c.classList.add('fx-guide');
+    c.style.left = Math.max(8, r.left + (r.width - c.offsetWidth) / 2) + 'px'; c.style.top = Math.max(8, Math.min(innerHeight - c.offsetHeight - 8, r.top + r.height - c.offsetHeight)) + 'px'; c.style.right = 'auto'; c.style.bottom = 'auto';
+  }
+  function fxUndock() {
+    var c = fxComp(); if (!c) return; c.classList.remove('fx-guide', 'fx-hop');
+    if (fxPrev) { c.style.left = fxPrev.left; c.style.top = fxPrev.top; c.style.right = fxPrev.right; c.style.bottom = fxPrev.bottom; }
+    fxPrev = null; fxDragged = false;
+  }
+  function fxHop() { var c = fxComp(); if (!c) return; c.classList.remove('fx-hop'); void c.offsetWidth; c.classList.add('fx-hop'); setTimeout(function () { c.classList.remove('fx-hop'); }, 800); }
+  function fxPoint(key, hold) {
+    var a = $('.rail a[href*="#w/' + key + '"]'); if (!a) return;
+    $$('.fx-coach').forEach(function (x) { x.remove(); }); $$('.fx-pointed').forEach(function (x) { x.classList.remove('fx-pointed'); });
+    a.classList.add('fx-pointed');
+    var r = a.getBoundingClientRect(), tip = document.createElement('div');
+    tip.className = 'fx-coach'; tip.innerHTML = '<svg viewBox="0 0 40 16" aria-hidden="true"><path d="M38 8H4M10 2 3 8l7 6"/></svg><span>Your team and seats live here</span>';
+    tip.style.left = (r.right + 10) + 'px'; tip.style.top = (r.top + r.height / 2) + 'px';
+    document.body.appendChild(tip);
+    clearTimeout(fxPoint.t); fxPoint.t = setTimeout(function () { tip.remove(); a.classList.remove('fx-pointed'); }, hold || 2600);
+  }
   function renderSetup() {
     var st = setupS(), step = st.step, L = lens();
     setupChat(true);
@@ -1194,10 +1227,11 @@
       var tile = function (c) { var s2 = st.conn[c[0]] || 0; return '<button type="button" class="fx-tile' + (s2 === 2 ? ' ok' : s2 === 1 ? ' busy' : '') + '" data-fx-conn="' + c[0] + '"' + (s2 ? ' disabled' : '') + '><img src="assets/' + c[2] + '" alt=""><span><b>' + esc(c[1]) + '</b><small>' + esc(c[3]) + '</small></span><em>' + (s2 === 2 ? I.check + 'Connected' : s2 === 1 ? '<i></i>Connecting' : 'Connect') + '</em></button>'; };
       h += '<p class="fx-live"><span class="fx-pulse"></span>' + (done.length ? 'Mojo has read ' + done.length + ' of ' + CONNECT.length + ' tools' : 'Read-only to start. Takes about 20 seconds.') + '</p><h1>Connect your tools. Mojo does the reading.</h1><p class="fx-sub">It won’t change anything in these tools until you say so.</p><div class="fx-two">';
       h += '<div><div class="fx-grouph"><h3>Recommended for ' + esc(LENSES[L].label.toLowerCase().replace('cmo', 'CMOs')) + '</h3>' + (recLeft ? '<button type="button" class="vt-btn primary" data-fx-all>Connect all ' + recLeft + '</button>' : '') + '</div><div class="fx-tiles">' + recs.map(tile).join('') + '</div><div class="fx-grouph"><h3>Also useful</h3></div><div class="fx-tiles">' + more.map(tile).join('') + '</div></div>';
-      h += '<aside class="fx-work"><div class="fx-work-h"><span class="fx-koi" data-fx-koi="' + (busy.length ? 'working' : 'idle') + '" data-sc="2"></span><span><b>Mojo at work</b><small>' + (busy.length ? 'Reading ' + esc(busy.map(function (c) { return c[1]; }).join(', ')) + '…' : done.length ? fxTotals(done) : 'Waiting for a tool') + '</small></span></div><div class="fx-stream">';
+      h += '<aside class="fx-work"><div class="fx-work-h"><span class="fx-live-dot' + (busy.length ? ' on' : '') + '"></span><span><b>Mojo at work</b><small>' + (busy.length ? 'Reading ' + esc(busy.map(function (c) { return c[1]; }).join(', ')) + '…' : done.length ? fxTotals(done) : 'Waiting for a tool') + '</small></span></div><div class="fx-stream">';
       if (!done.length && !busy.length) h += '<div class="fx-idle"><div class="fx-logos">' + CONNECT.map(function (c) { return '<img src="assets/' + c[2] + '" alt="">'; }).join('') + '</div><p>Connect a tool and Mojo starts reading. You’ll see what it finds, right here, as it finds it.</p></div>';
-      h += busy.map(function (c) { return '<div class="fx-read"><img src="assets/' + c[2] + '" alt=""><span>Reading ' + esc(c[1]) + '…</span><i class="fx-shim"></i></div>'; }).join('');
-      h += done.slice().reverse().map(function (c) { return fxFind(c); }).join('');
+      var readRows = busy.map(function (c) { return '<div class="fx-read"><img src="assets/' + c[2] + '" alt=""><span>Reading ' + esc(c[1]) + '…</span><i class="fx-shim"></i></div>'; }).join('');
+      st.order = (st.order || []).concat(CONNECT.filter(function (c) { return st.conn[c[0]] === 2 && (st.order || []).indexOf(c[0]) < 0; }).map(function (c) { return c[0]; }));
+      h += st.order.map(function (id) { return CONNECT.filter(function (c) { return c[0] === id; })[0]; }).filter(function (c) { return c && st.conn[c[0]] === 2; }).map(function (c) { return fxFind(c); }).join('') + readRows;
       h += '</div></aside></div>';
       h += '<footer class="fx-foot"><button type="button" class="fx-back" data-fx-back>Back</button>' + (ready ? '' : '<span class="fx-need">Connect Demandbase and Salesforce to continue.</span>') + '<button type="button" class="vt-btn primary fx-go" data-fx-next' + (ready ? '' : ' disabled') + '>Continue</button></footer>';
     } else if (step === 2) {
@@ -1224,12 +1258,12 @@
       h += '<h1>Here’s the big picture. Does it look right?</h1><p class="fx-sub">Check the goal, how the work connects, and what Mojo may do on its own.</p>';
       h += '<section class="fx-sec fx-goal"><h3>The goal everything rolls up to</h3><div class="fx-goalrow"><span>Q1 pipeline of</span><label class="fx-money">$<input type="text" inputmode="decimal" data-fx-goal value="' + esc(st.goal || D.goal.target) + '">M</label><span>by Mar 31</span></div><p class="fx-note">At today’s pace you’d finish near ' + esc(rfmt(gm.proj, '$M')) + '. You have ' + rfmt(D.goal.now, '$M') + ' so far.</p></section>';
       h += '<section class="fx-sec"><h3>How the work connects</h3><div class="fx-flow">' + systemFlow(true) + '</div></section>';
-      h += '<section class="fx-sec"><h3>Who does what</h3><p class="fx-note fx-team-why">I matched your team from the tools you connected. Each person shows where I found them, so you can check me.</p><div class="fx-team2">' + fxSeats().map(function (k, n) { var p = holderFor(k), src = SEAT_SRC[k]; return '<div class="fx-mate" style="animation-delay:' + (n * 120) + 'ms"><span class="fx-mate-seat">' + esc(D.seats[k].name) + '</span>' + (p ? '<span class="fx-mate-p">' + av(p, 'sm') + '<span><b>' + esc(p.name) + '</b><small><img src="assets/' + src[0] + '" alt="">' + esc(src[1]) + '</small></span></span>' : '<span class="fx-mate-p none"><span class="vg-av mojo sm">M</span><span><b>Nobody yet</b><small>Mojo covers this seat and asks you before anything goes out</small></span></span>') + '</div>'; }).join('') + '</div><p class="fx-note">Someone wrong or missing? Change it any time in Company.</p></section>';
+      h += '<section class="fx-sec"><h3>Who does what</h3><p class="fx-note fx-team-why">I matched your team from the tools you connected. Each person shows where I found them, so you can check me.</p><div class="fx-team2">' + fxSeats().map(function (k, n) { var p = holderFor(k), src = SEAT_SRC[k]; return '<div class="fx-mate" style="animation-delay:' + (n * 120) + 'ms"><span class="fx-mate-seat">' + esc(D.seats[k].name) + '</span>' + (p ? '<span class="fx-mate-p">' + av(p, 'sm') + '<span><b>' + esc(p.name) + '</b><small><img src="assets/' + src[0] + '" alt="">' + esc(src[1]) + '</small></span></span>' : '<span class="fx-mate-p none"><span class="vg-av mojo sm">M</span><span><b>Nobody yet</b><small>Mojo covers this seat and asks you before anything goes out</small></span></span>') + '</div>'; }).join('') + '</div><p class="fx-note">Someone wrong or missing? You can fix it any time in <button type="button" class="fx-pointer" data-fx-point="company">Company</button>, in the left menu.</p></section>';
       h += '<section class="fx-sec"><h3>What Mojo can do without asking</h3><div class="fx-rules">' + SETUP_RULES.map(function (r) { var on = st.rules[r[0]]; return '<label class="fx-rule"><span><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></span>' + (r[0] === 'launch' ? '<span class="fx-always">' + I.check + 'Always asks</span>' : '<span class="fx-swl"><input type="checkbox" class="fx-cb" data-fx-rule="' + r[0] + '"' + (on ? ' checked' : '') + '><span class="fx-swi" aria-hidden="true"></span></span>') + '</label>'; }).join('') + '</div></section>';
       h += '<footer class="fx-foot"><button type="button" class="fx-back" data-fx-back>Back</button><button type="button" class="vt-btn primary fx-go" data-fx-next>Approve and turn it on</button></footer>';
     } else {
       var items = ['Plan', 'Feed', 'Weekly brief', 'Big picture', 'Reports'], bL = D.brief[L] || {}, n0 = myNumber(), q0 = queueItems().slice(0, 3);
-      h += '<div class="fx-done"><div class="fx-say fx-done-say"><span class="fx-koi" data-fx-koi="working" data-sc="5"></span></div><h1 class="fx-done-h">Building your plan…</h1><p class="fx-sub fx-done-s">Mojo is putting together your week from what you approved.</p>';
+      h += '<div class="fx-done"><div class="fx-say fx-done-say"><span class="fx-koi-slot" data-fx-slot></span></div><h1 class="fx-done-h">Building your plan…</h1><p class="fx-sub fx-done-s">Mojo is putting together your week from what you approved.</p>';
       h += '<div class="fx-chips">' + items.map(function (x, k) { return '<span class="fx-chip" data-k="' + k + '"><i></i>' + esc(x) + '</span>'; }).join('') + '</div>';
       h += '<div class="fx-prev"><div class="fx-prev-bar"><span></span><span></span><span></span><b>Plan · ' + esc(first(me().name)) + '’s week</b></div><div class="fx-prev-in">';
       h += '<div class="fx-p fx-p-num" data-p="0"><small>' + esc(n0.label) + '</small><b>' + esc(n0.val) + '</b><span>' + esc(n0.of) + '</span>' + (n0.pct != null ? '<i><s style="width:' + Math.min(100, n0.pct * 100) + '%"></s></i>' : '') + bspark(n0.spark, n0.down) + '</div>';
@@ -1240,7 +1274,10 @@
     }
     if (step >= 1 && step <= 3) h = h.replace(/<h1>([\s\S]*?)<\/h1><p class="fx-sub">([\s\S]*?)<\/p>/, function (m, t, sub) { return fxSay(t + ' <span>' + sub + '</span>', ''); });
     fxKoi = null;
+    var oldStream = $('.fx-stream'), oldTop = oldStream ? oldStream.scrollTop : 0;
     $('#v-root').innerHTML = h + '</div>';
+    var ns = $('.fx-stream'); if (ns) { ns.scrollTop = oldTop; requestAnimationFrame(function () { ns.scrollTo({ top: ns.scrollHeight, behavior: oldStream ? 'smooth' : 'auto' }); }); }
+    setTimeout(function () { fxDock(); if ($('.fx-say.hop')) fxHop(); }, 30);
     fxKois.forEach(function (k) { k.stop(); }); fxKois = [];
     if (window.MojoCompanions) $$('[data-fx-koi]').forEach(function (ke, n) { var m = window.MojoCompanions.mount(ke, { name: 'koi', color: 'orange', state: ke.getAttribute('data-fx-koi') || 'idle', scale: +ke.getAttribute('data-sc') || 4, glow: false, bounds: 'sprite' }); fxKois.push(m); if (!n) fxKoi = m; });
     wireSetup();
@@ -1255,10 +1292,10 @@
     $$('[data-fx-org]', root).forEach(function (b) { b.addEventListener('click', function () { S.org = b.getAttribute('data-fx-org'); st.teamPicked = 1; delete S.person; me(); save(); renderNav(); renderSetup(); }); });
     var nx = $('[data-fx-next]', root); if (nx) nx.addEventListener('click', function () { go(st.step + 1); });
     var bk = $('[data-fx-back]', root); if (bk) bk.addEventListener('click', function () { go(st.step - 1); });
-    var sk = $('[data-fx-skip]', root); if (sk) sk.addEventListener('click', function () { setupChat(false); S.needsSetup = false; S.setupDone = 1; save(); location.hash = '#plan'; });
+    $$('[data-fx-skip]', root).forEach(function (sk) { sk.addEventListener('click', function () { fxUndock(); setupChat(false); S.needsSetup = false; S.setupDone = 1; save(); location.hash = '#plan'; }); });
     var connect = function (id, delay) {
       st.conn[id] = 1; save(); renderSetup();
-      setTimeout(function () { st.conn[id] = 2; save(); if (route().page !== 'start' || st.step !== 1) return; renderSetup(); countUp(id); }, delay || 1100);
+      setTimeout(function () { st.conn[id] = 2; st.order = (st.order || []).filter(function (x) { return x !== id; }).concat([id]); save(); if (route().page !== 'start' || st.step !== 1) return; renderSetup(); countUp(id); }, delay || 1100);
     };
     $$('[data-fx-conn]', root).forEach(function (b) { b.addEventListener('click', function () { connect(b.getAttribute('data-fx-conn')); }); });
     var all = $('[data-fx-all]', root); if (all) all.addEventListener('click', function () { var k = 0; CONNECT.forEach(function (c) { if (c[4] && !st.conn[c[0]]) { (function (id, d) { setTimeout(function () { connect(id, 900); }, d); })(c[0], k * 650); k++; } }); });
@@ -1267,6 +1304,7 @@
     $$('[data-fx-sort]', root).forEach(function (b) { b.addEventListener('click', function () { fxSortTo(b.getAttribute('data-fx-sort')); }); });
     var ssel = $('[data-fx-sortsel]', root); if (ssel) ssel.addEventListener('change', function () { if (ssel.value) fxSortTo(ssel.value); });
     var rs = $('[data-fx-resort]', root); if (rs) rs.addEventListener('click', function () { st.sortK = 0; save(); renderSetup(); });
+    $$('[data-fx-point]', root).forEach(function (b) { var k = b.getAttribute('data-fx-point'); b.addEventListener('mouseenter', function () { fxPoint(k); }); b.addEventListener('click', function () { fxPoint(k, 4000); }); });
     var ia = $('[data-fx-iall]', root); if (ia) ia.addEventListener('click', function () { st.iniAll = 1; save(); renderSetup(); });
     function fxSortTo(v) { var c = $('.fx-sortcard', root); st.place[st.sortK || 0] = v; st.sortK = (st.sortK || 0) + 1; save(); if (c) { c.classList.add('out'); setTimeout(function () { var y = window.scrollY, cp = $('.canvaspane'), sc = cp && cp.scrollTop; renderSetup(); if (cp) cp.scrollTop = sc; var n = $('.fx-sortcard, .fx-sorted'); if (n) n.classList.add('in'); }, 260); } else renderSetup(); }
     $$('[data-fx-place]', root).forEach(function (sel) { sel.addEventListener('change', function () { st.place[sel.getAttribute('data-fx-place')] = sel.value; save(); }); });
@@ -1276,7 +1314,7 @@
       var NAVK = ['#plan', '#feed', '#plan', '#system', '#reports'];
       $$('.fx-chip', root).forEach(function (c, k) { setTimeout(function () { c.classList.add('on'); var pv = $('.fx-p[data-p="' + k + '"]', root); if (pv) { pv.classList.add('on'); if (k === 0) fxCount($('.fx-p-num b', pv)); } $$('.rail a[href$="' + NAVK[k] + '"]').forEach(function (a) { a.classList.add('v-lit'); }); }, 500 + k * 650); });
       setTimeout(function () { st.step = 5; save(); renderNav(); setupLight(); fxCelebrate(root); var t = $('.fx-done-h'), sb = $('.fx-done-s'), e = $('.fx-end'); if (t) t.textContent = 'You’re all set, ' + first(me().name) + '.'; if (sb) sb.textContent = 'This is your week. Mojo keeps it up to date, and nothing goes out without your OK.'; if (e) { e.hidden = false; var f = $('[data-fx-finish]'); if (f) f.focus(); } }, 500 + 5 * 650);
-      var fin = $('[data-fx-finish]', root); if (fin) fin.addEventListener('click', function () { setupChat(false); S.needsSetup = false; S.setupDone = 1; S.setup.step = 0; save(); location.hash = '#plan'; });
+      var fin = $('[data-fx-finish]', root); if (fin) fin.addEventListener('click', function () { fxUndock(); setupChat(false); S.needsSetup = false; S.setupDone = 1; S.setup.step = 0; save(); location.hash = '#plan'; });
       var inv = $('[data-fx-invite]', root); if (inv) inv.addEventListener('click', function () { inv.textContent = 'Invites sent to ' + (people().length - 1) + ' teammates'; inv.disabled = true; });
     }
   }
