@@ -166,29 +166,51 @@
   function openDecisionPop(anchor, id) { openPop(anchor, feedWrap(decisionCard(decision(id))), 820); }
 
   /* ---------- Nav (v2 nav markup, Vision items) ---------- */
+  /* Hover labels for the collapsed sidebar (fixed-position, so the rail's scrolling never clips them) */
+  var tipEl = null, tipMute = null;
+  function hideTip() { if (tipEl) tipEl.style.display = 'none'; }
+  function wireTips(rail) {
+    if (rail.dataset.tips) return; rail.dataset.tips = '1';
+    rail.addEventListener('mouseover', function (e) {
+      var a = e.target.closest('[data-tip]'); if (!a || !rail.contains(a) || a === tipMute) return;
+      var expanded = document.body.classList.contains('mojo-nav-expanded'); if (expanded && !a.hasAttribute('data-v-navtoggle')) { hideTip(); return; }
+      if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'v-tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl); }
+      var c = a.querySelector('.v-nav-count'), r = a.getBoundingClientRect();
+      tipEl.innerHTML = esc(a.getAttribute('data-tip')) + (c && c.textContent ? '<span>' + esc(c.textContent) + '</span>' : '');
+      tipEl.style.display = 'flex'; tipEl.style.top = Math.round(r.top + r.height / 2) + 'px'; tipEl.style.left = Math.round(r.right + 10) + 'px';
+    });
+    rail.addEventListener('mouseleave', hideTip);
+    rail.addEventListener('mouseout', function (e) { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('[data-tip]')) hideTip(); });
+    rail.addEventListener('click', function (e) { hideTip(); tipMute = e.target.closest('[data-tip]'); });
+    rail.addEventListener('mouseout', function (e) { if (tipMute && !tipMute.contains(e.relatedTarget)) tipMute = null; });
+  }
   function renderNav() {
     var rail = $('.rail'), r = route(), n = queueItems().length;
-    var item = function (href, label, icon, on, extra) { return '<a href="' + href + '" class="' + (on ? 'mojo-nav-active' : '') + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + icon + '<span class="mojo-nav-label">' + esc(label) + '</span>' + (extra || '') + '</a>'; };
+    var item = function (href, label, icon, on, extra) { return '<a href="' + href + '" class="' + (on ? 'mojo-nav-active' : '') + '" data-tip="' + esc(label) + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + icon + '<span class="mojo-nav-label">' + esc(label) + '</span>' + (extra || '') + '</a>'; };
     var h = '<div class="mojo-nav-header"><a class="mojo-board-reset" href="' + HOME + '#plan" aria-label="Mojo"><img class="mojo-nav-mark" src="assets/moj-mdot.svg" alt="" aria-hidden="true"><img class="mojo-nav-wordmark" src="assets/moj-wordmark-black.svg" alt="Mojo"></a><button type="button" class="mojo-nav-toggle" aria-label="Collapse navigation" data-v-navtoggle>' + I.collapse + '</button></div>';
     h += item(HOME + '#plan', 'Plan', I.plan, r.page === 'plan');
     h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
     if (lens() === 'cmo' || lens() === 'demand') h += item(HOME + '#system', 'Big picture', I.system, r.page === 'system');
     h += '<span class="v-nav-sec">Initiatives</span><div class="mojo-pinned-apps">';
     initiatives().forEach(function (i) {
-      h += '<a class="mojo-pinned-app' + (r.page === 'i' && r.a === i.id ? ' mojo-nav-active' : '') + '" href="' + HOME + '#i/' + i.id + '"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><span class="mojo-nav-label">' + esc(i.name) + '</span>' + (i.metric.pace != null && i.metric.pace < 90 ? '<span class="v-nav-risk" title="Behind pace">!</span>' : '') + '</a>';
+      h += '<a class="mojo-pinned-app' + (r.page === 'i' && r.a === i.id ? ' mojo-nav-active' : '') + '" href="' + HOME + '#i/' + i.id + '" data-tip="' + esc(i.name) + (i.metric.pace != null && i.metric.pace < 90 ? ' · behind pace' : '') + '"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase()) + '</span><span class="mojo-nav-label">' + esc(i.name) + '</span>' + (i.metric.pace != null && i.metric.pace < 90 ? '<span class="v-nav-risk" title="Behind pace">!</span>' : '') + '</a>';
     });
-    h += '<a class="mojo-pinned-app v-nav-new' + (r.page === 'new' ? ' mojo-nav-active' : '') + '" href="' + HOME + '#new">' + I.plus + '<span class="mojo-nav-label">New initiative</span></a></div>';
+    h += '<a class="mojo-pinned-app v-nav-new' + (r.page === 'new' ? ' mojo-nav-active' : '') + '" href="' + HOME + '#new" data-tip="New initiative">' + I.plus + '<span class="mojo-nav-label">New initiative</span></a></div>';
     var WSL = { audiences: ['Audiences', I.audiences], content: ['Content', I.content], campaigns: ['Campaigns', I.campaigns], media: ['Media', I.paid], aeo: ['AEO', I.aeo], pipeline: ['Pipeline', I.pipeline] };
     var pins = PINS[lens()] || Object.keys(WSL), rest = Object.keys(WSL).filter(function (k) { return pins.indexOf(k) < 0; });
-    var wsA = function (k) { return '<a class="mojo-pinned-app' + (r.page === 'w' && r.a === k ? ' mojo-nav-active' : '') + '" href="' + HOME + '#w/' + k + '">' + WSL[k][1] + '<span class="mojo-nav-label">' + WSL[k][0] + '</span></a>'; };
+    var wsA = function (k) { return '<a class="mojo-pinned-app' + (r.page === 'w' && r.a === k ? ' mojo-nav-active' : '') + '" href="' + HOME + '#w/' + k + '" data-tip="' + WSL[k][0] + '">' + WSL[k][1] + '<span class="mojo-nav-label">' + WSL[k][0] + '</span></a>'; };
     var moreOpen = S.navMore || (r.page === 'w' && rest.indexOf(r.a) > -1);
     h += '<span class="mojo-nav-divider"></span><span class="v-nav-sec">Your workspaces</span><div class="mojo-pinned-apps">' + pins.map(wsA).join('') +
-      (rest.length ? '<button type="button" class="mojo-pinned-app v-nav-more" data-v-navmore aria-expanded="' + !!moreOpen + '">' + I.chev + '<span class="mojo-nav-label">' + (moreOpen ? 'Less' : 'More') + '</span></button>' + rest.map(function (k) { return wsA(k).replace('<a class="mojo-pinned-app', '<a' + (moreOpen ? '' : ' hidden') + ' class="mojo-pinned-app v-nav-restitem'); }).join('') : '') + '</div>';
+      (rest.length ? '<button type="button" class="mojo-pinned-app v-nav-more" data-v-navmore data-tip="More workspaces" aria-expanded="' + !!moreOpen + '">' + I.chev + '<span class="v-more-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mojo-nav-label">' + (moreOpen ? 'Less' : 'More') + '</span></button>' + rest.map(function (k) { return wsA(k).replace('<a class="mojo-pinned-app', '<a' + (moreOpen ? '' : ' hidden') + ' class="mojo-pinned-app v-nav-restitem'); }).join('') : '') + '</div>';
     h += '<span class="mojo-nav-divider"></span>' + item(HOME + '#w/company', 'Company', I.company, r.page === 'w' && (r.a === 'company' || r.a === 'connections')) + item(HOME + '#w/rules', 'Rules', I.rules, r.page === 'w' && (r.a === 'rules' || r.a === 'settings'));
-    h += '<span class="mojo-nav-spacer" aria-hidden="true"></span><div class="v-me-wrap"><button type="button" class="v-me" data-v-me aria-expanded="false">' + av(me()) + '<span class="mojo-nav-label"><b>' + esc(me().name) + '</b><small>' + esc(LENSES[lens()].label) + ' view · switch</small></span></button>' + meMenu() + '</div>';
+    h += '<span class="mojo-nav-spacer" aria-hidden="true"></span><div class="v-me-wrap"><button type="button" class="v-me" data-v-me data-tip="' + esc(me().name) + ', ' + esc(LENSES[lens()].label) + ' view" aria-expanded="false">' + av(me()) + '<span class="mojo-nav-label"><b>' + esc(me().name) + '</b><small>' + esc(LENSES[lens()].label) + ' view · switch</small></span></button>' + meMenu() + '</div>';
     rail.innerHTML = h;
-    $('[data-v-navtoggle]', rail).addEventListener('click', function () { document.body.classList.toggle('mojo-nav-expanded'); });
-    var nm = $('[data-v-navmore]', rail); if (nm) nm.addEventListener('click', function () { S.navMore = !S.navMore; save(); renderNav(); });
+    $('[data-v-navtoggle]', rail).addEventListener('click', function (e) { document.body.classList.toggle('mojo-nav-expanded'); hideTip(); e.currentTarget.setAttribute('data-tip', document.body.classList.contains('mojo-nav-expanded') ? 'Collapse sidebar' : 'Expand sidebar'); });
+    var nm = $('[data-v-navmore]', rail); if (nm) nm.addEventListener('click', function () {
+      if (!document.body.classList.contains('mojo-nav-expanded')) { hideTip(); openPop(nm, '<div class="vn-popl v-navfly"><b>More workspaces</b>' + rest.map(function (k) { return '<a href="' + HOME + '#w/' + k + '">' + WSL[k][1] + '<span>' + WSL[k][0] + '</span></a>'; }).join('') + '</div>', 220); $$('.vg-pop .v-navfly a').forEach(function (a) { a.addEventListener('click', function () { closePop(true); }); }); return; }
+      S.navMore = !S.navMore; save(); renderNav(); });
+    $('[data-v-navtoggle]', rail).setAttribute('data-tip', document.body.classList.contains('mojo-nav-expanded') ? 'Collapse sidebar' : 'Expand sidebar');
+    wireTips(rail);
     var mb = $('[data-v-me]', rail), panel = $('.v-me-panel', rail);
     mb.addEventListener('click', function (e) { e.stopPropagation(); panel.hidden = !panel.hidden; mb.setAttribute('aria-expanded', !panel.hidden); });
     $$('[data-v-org]', panel).forEach(function (b) { b.addEventListener('click', function () { S.org = b.getAttribute('data-v-org'); S.person = D.orgs[S.org].first; save(); render(); }); });
