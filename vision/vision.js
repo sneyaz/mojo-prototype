@@ -171,7 +171,7 @@
     var item = function (href, label, icon, on, extra) { return '<a href="' + href + '" class="' + (on ? 'mojo-nav-active' : '') + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + icon + '<span class="mojo-nav-label">' + esc(label) + '</span>' + (extra || '') + '</a>'; };
     var h = '<div class="mojo-nav-header"><a class="mojo-board-reset" href="' + HOME + '#plan" aria-label="Mojo"><img class="mojo-nav-mark" src="assets/moj-mdot.svg" alt="" aria-hidden="true"><img class="mojo-nav-wordmark" src="assets/moj-wordmark-black.svg" alt="Mojo"></a><button type="button" class="mojo-nav-toggle" aria-label="Collapse navigation" data-v-navtoggle>' + I.collapse + '</button></div>';
     h += item(HOME + '#plan', 'Plan', I.plan, r.page === 'plan');
-    h += item(HOME + '#feed', 'Queue', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
+    h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
     if (lens() === 'cmo' || lens() === 'demand') h += item(HOME + '#system', 'System view', I.system, r.page === 'system');
     h += '<span class="v-nav-sec">Initiatives</span><div class="mojo-pinned-apps">';
     initiatives().forEach(function (i) {
@@ -255,7 +255,7 @@
     var title = tab === 'team' ? 'Waiting on teammates' : tab === 'done' ? 'Recently completed' : (i ? 'Decisions for ' + i.name : greeting() + ', ' + first(me().name) + '!');
     var sub = tab === 'team' ? team.length + ' decisions are with teammates. Nudge anyone who is blocking you.' : tab === 'done' ? 'What Mojo did on its own, and what was approved.' : (mineL.length ? mineL.length + (mineL.length === 1 ? ' decision needs' : ' decisions need') + ' you.' : 'Nothing needs you.') + (i ? ' ' + metricText(i.metric) + ', ' + paceText(i.metric.pace) + '.' : ' Mojo handled ' + rec.length + ' things since yesterday.');
     h += '<div class="aud-section-head aud-feed-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub) + '</p></div>' + (!scope ? feedFilters(tab, filt) : '') + '</div>';
-    if (scope) h += '<p class="v-feed-same"><span>These are the same decisions as your queue, filtered to this initiative. Deciding here clears them there too.</span><a href="' + HOME + '#feed/' + tab + '?i=' + scope + '">Open in queue →</a></p>';
+    if (scope) h += '<p class="v-feed-same"><span>These are the same decisions as your feed, filtered to this initiative. Deciding here clears them there too.</span><a href="' + HOME + '#feed/' + tab + '?i=' + scope + '">Open in queue →</a></p>';
     h += '<div class="aud-feed">';
     if (tab === 'team') h += team.map(decisionCard).join('') || '<div class="aud-feed-empty"><strong>No one is waiting on a decision.</strong></div>';
     else if (tab === 'done') {
@@ -313,8 +313,8 @@
     var waitDec = openDecisions(function (d) { return !mine(d) && (!filt.i || d.initiative === filt.i); }), waitReq = requests(function (r) { return rqFrom(r).id === me().id && (!filt.i || r.initiative === filt.i); });
     var lead = me().seats.indexOf('cmo') > -1 || me().id === org().lead;
     var tabs = [['you', 'For you', items.length], ['waiting', 'Waiting on others', waitReq.length + (lead ? waitDec.length : 0)]].concat(lead && people().length > 2 ? [['team', 'Team', 0]] : []).concat([['done', 'Done', 0]]);
-    var h = '<div class="mojo-feed-rail"><nav class="aud-feed-tabs" aria-label="Queue sections">' + tabs.map(function (t) { return '<a href="' + base + '/' + t[0] + qs(filt) + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[2] ? ' <span class="v-count">' + t[2] + '</span>' : '') + '</a>'; }).join('') + '</nav></div>';
-    var title = tab === 'waiting' ? 'Waiting on others' : tab === 'team' ? 'Your team’s queues' : tab === 'done' ? 'Done' : 'Your queue';
+    var h = '<div class="mojo-feed-rail"><nav class="aud-feed-tabs" aria-label="Feed sections">' + tabs.map(function (t) { return '<a href="' + base + '/' + t[0] + qs(filt) + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[2] ? ' <span class="v-count">' + t[2] + '</span>' : '') + '</a>'; }).join('') + '</nav></div>';
+    var title = tab === 'waiting' ? 'Waiting on others' : tab === 'team' ? 'What’s on each person’s plate' : tab === 'done' ? 'Done' : 'Your feed';
     var sub = tab === 'waiting' ? 'What you asked for, and decisions sitting with teammates. Nudge anyone holding you up.' : tab === 'team' ? 'How much is on each person’s plate, and anything overdue.' : tab === 'done' ? 'What you finished, and what Mojo did on its own.' : (sum.text || '');
     h += '<div class="aud-section-head aud-feed-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub) + '</p></div>' + (tab !== 'team' ? feedFilters(tab, filt) : '') + '</div><div class="aud-feed v-queue">';
     if (tab === 'you') {
@@ -330,7 +330,7 @@
       if (waitDec.length) h += '<section class="v-qsec"><div class="v-qh"><b>Decisions with teammates</b><span class="v-count">' + waitDec.length + '</span><small>Holding up shared work</small></div>' + waitDec.map(decisionCard).join('') + '</section>';
       if (!waitReq.length && !waitDec.length) h += '<div class="v-clear"><strong>No one is holding you up.</strong></div>';
     } else if (tab === 'team') {
-      h += '<div class="v-team">' + people().map(function (p) {
+      h += '<div class="vq-team">' + people().map(function (p) {
         var ds = D.decisions.filter(function (d) { return isOpen(d) && routeTo(d.seat, d.initiative).id === p.id; }), rs = requests(function (r) { return rqTo(r).id === p.id; });
         var c = { decide: 0, 'do': rs.length, review: 0 }, m = rs.reduce(function (s2, r) { return s2 + r.mins; }, 0), late = rs.filter(function (r) { return day(rqDue(r)) < TODAY; }).length;
         ds.forEach(function (d) { c[d.kind || 'decide']++; m += d.mins || 5; });
@@ -360,7 +360,7 @@
       var nb = $('[data-v-rnudge]', card); if (nb) nb.addEventListener('click', function () { nb.outerHTML = '<span class="v-nudged">✓ Nudged ' + esc(first(rqTo(r).name)) + ' in Slack</span>'; });
     });
     $$('[data-fyi]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); S.fyiDone = S.fyiDone || {}; S.fyiDone[b.getAttribute('data-fyi')] = 1; save(); b.closest('li').remove(); var c = $('.v-fyi .v-count'); if (c) c.textContent = $$('.v-fyi li').length; }); });
-    $$('.v-team [data-nudge]').forEach(function (b) { b.addEventListener('click', function () { var p = person(b.getAttribute('data-nudge')); b.textContent = 'Nudged'; b.disabled = true; chatSay('I nudged <b>' + esc(first(p.name)) + '</b> in Slack with a link to their queue.'); }); });
+    $$('.vq-team [data-nudge]').forEach(function (b) { b.addEventListener('click', function () { var p = person(b.getAttribute('data-nudge')); b.textContent = 'Nudged'; b.disabled = true; chatSay('I nudged <b>' + esc(first(p.name)) + '</b> in Slack with a link to their feed.'); }); });
   }
   function feedFilters(tab, filt) {
     var i = filt.i ? initiative(filt.i) : null, w = filt.ws ? D.spaces[filt.ws] : null;
@@ -380,8 +380,8 @@
     return '<article class="aud-feed-item aud-receipt-row"><div class="aud-feed-main"><div class="aud-feed-meta"><span class="aud-feed-type">' + esc(type) + '</span><span class="aud-feed-byline">' + esc(by) + ' · ' + esc(i.name) + '</span></div><h3><a class="aud-feed-title" href="' + HOME + '#i/' + i.id + '">' + esc(title) + '</a></h3><div class="aud-feed-actions"><a href="' + ws(w).href + '">Open in ' + esc(ws(w).label) + ' →</a></div></div></article>';
   }
   function renderFeed(tab) {
-    $('.wtitle').innerHTML = '<span class="v-cur">Queue</span>';
-    document.title = 'Queue · Mojo';
+    $('.wtitle').innerHTML = '<span class="v-cur">Feed</span>';
+    document.title = 'Feed · Mojo';
     if (tab === 'team' && !(me().seats.indexOf('cmo') > -1 || me().id === org().lead)) tab = 'you';
     $('#v-tabs').innerHTML = '';
     $('#v-root').innerHTML = queuePage(tab === 'team' || tab === 'waiting' || tab === 'done' ? tab : 'you', route().q);
@@ -471,7 +471,7 @@
       if (id === 'content') { wireContent(); if (q.go && /^a-/.test(q.go)) setTimeout(function () { openAsset(q.go); var r0 = $('.vcp-tr[data-asset="' + q.go + '"]'); if (r0) r0.scrollIntoView({ block: 'center' }); }, 40); }
       $$('[data-v-dec]', root).forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
       $$('[data-progjump]', root).forEach(function (r0) { var go3 = function () { location.hash = r0.getAttribute('data-progjump'); }; r0.addEventListener('click', go3); r0.addEventListener('keydown', function (e) { if (e.key === 'Enter') go3(); }); });
-      $$('[data-askcreative]', root).forEach(function (b) { b.addEventListener('click', function () { var who = routeTo('content', b.getAttribute('data-i')); b.outerHTML = '<span class="v-req-st">' + I.check + ' Asked ' + esc(first(who.name)) + '</span>'; chatSay('I sent <b>' + esc(first(who.name)) + '</b> a request for new creative, due in 3 days. It’s in their queue and in your Waiting on others.'); }); });
+      $$('[data-askcreative]', root).forEach(function (b) { b.addEventListener('click', function () { var who = routeTo('content', b.getAttribute('data-i')); b.outerHTML = '<span class="v-req-st">' + I.check + ' Asked ' + esc(first(who.name)) + '</span>'; chatSay('I sent <b>' + esc(first(who.name)) + '</b> a request for new creative, due in 3 days. It’s in their feed and in your Waiting on others.'); }); });
       return;
     }
     if (sp.native && !tabSrc) { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = nativeSpace(id);
@@ -817,7 +817,7 @@
   }
   function needsTile(filter) {
     var list = openDecisions(function (d) { return mine(d) && (!filter || filter(d)); });
-    return '<section class="v-tile"><span class="v-tile-k">Needs you <em class="v-badge' + (list.length ? ' on' : '') + '">' + list.length + '</em></span>' + (list.length ? '<div class="v-needs">' + list.slice(0, 3).map(function (d) { return '<button type="button" class="v-need" data-v-dec="' + d.id + '"><span class="v-nav-dot" style="background:' + hue(d.initiative) + '"></span><span>' + esc(d.title) + '</span>' + I.chev + '</button>'; }).join('') + '</div><p><a class="v-tile-link" href="' + HOME + '#feed">Open your queue →</a></p>' : '<p class="v-calm">Nothing. Mojo is running the rest inside your rules.</p>') + '</section>';
+    return '<section class="v-tile"><span class="v-tile-k">Needs you <em class="v-badge' + (list.length ? ' on' : '') + '">' + list.length + '</em></span>' + (list.length ? '<div class="v-needs">' + list.slice(0, 3).map(function (d) { return '<button type="button" class="v-need" data-v-dec="' + d.id + '"><span class="v-nav-dot" style="background:' + hue(d.initiative) + '"></span><span>' + esc(d.title) + '</span>' + I.chev + '</button>'; }).join('') + '</div><p><a class="v-tile-link" href="' + HOME + '#feed">Open your feed →</a></p>' : '<p class="v-calm">Nothing. Mojo is running the rest inside your rules.</p>') + '</section>';
   }
   function blockersTile() {
     var by = {}; openDecisions().forEach(function (d) { var p = routeTo(d.seat, d.initiative); (by[p.id] = by[p.id] || { p: p, n: 0, t: d.title }).n++; });
@@ -839,7 +839,7 @@
     var mineI = myInits(), hand = [];
     mineI.forEach(function (i) { var j = assetsFor(i.id).journey; (j && j.handoffs || []).forEach(function (x) { hand.push([i, x]); }); });
     var h = '<section class="v-tile"><span class="v-tile-k">Your initiatives</span><div class="v-myi">' + mineI.slice(0, 4).map(function (i) { return '<a href="' + HOME + '#i/' + i.id + '"><span class="v-myi-n"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span>' + esc(i.name) + '</span><span class="vg-pace ' + paceCls(i.metric.pace) + '">' + paceWord(i.metric.pace) + '</span><div class="v-goalbar sm"><i style="width:' + pct(i.metric) + '%;background:' + hue(i.id) + '"></i></div><small>' + esc(metricText(i.metric)) + '</small></a>'; }).join('') + '</div></section>';
-    h += '<!--§-->' + '<section class="v-tile"><span class="v-tile-k">Handoffs to sales</span>' + bars(hand.slice(0, 4).map(function (p) { return { l: p[1].from + ' → ' + p[1].to, v: p[1].met, dot: hue(p[0].id), cls: p[1].warn ? 'bad' : 'good' }; }), function (r) { return r.v + '%'; }) + '<p class="v-tile-foot">Share handed off on time. Misses go straight to your queue.</p></section>';
+    h += '<!--§-->' + '<section class="v-tile"><span class="v-tile-k">Handoffs to sales</span>' + bars(hand.slice(0, 4).map(function (p) { return { l: p[1].from + ' → ' + p[1].to, v: p[1].met, dot: hue(p[0].id), cls: p[1].warn ? 'bad' : 'good' }; }), function (r) { return r.v + '%'; }) + '<p class="v-tile-foot">Share handed off on time. Misses go straight to your feed.</p></section>';
     return h + '<!--§-->' + needsTile();
   }
   function goingOut() {
@@ -915,12 +915,13 @@
   function briefBlock() {
     var L = lens(), b = (D.brief || {})[L]; if (!b) return '';
     var q = queueItems(), sum = queueSummary(q), d = decision(b.rec[2]), done = d && !isOpen(d), mineDec = d && mine(d);
-    var due = requests(function (r) { return rqTo(r).id === me().id; }), waiting = requests(function (r) { return rqFrom(r).id === me().id; }).length + openDecisions(function (x) { return !mine(x); }).filter(function (x) { return me().seats.indexOf('cmo') > -1; }).length;
+    var due = requests(function (r) { return rqTo(r).id === me().id; }), waiting = requests(function (r) { return rqFrom(r).id === me().id; }).length + (me().seats.indexOf('cmo') > -1 ? openDecisions(function (x) { return !mine(x); }).length : 0);
     var wkEnd = TODAY + (6 - new Date(TODAY).getUTCDay()) * 864e5, out = weekTouches(TODAY, wkEnd + 864e5);
-    var h = '<section class="v-brief"><div class="v-brief-main"><div class="v-brief-k">' + I.brief + '<span>Your brief · ' + esc(D.brief.week) + '</span><button type="button" class="v-brief-wrap" data-v-wrap>Friday wrap</button></div>';
-    h += '<h2>' + esc(greeting()) + ', ' + esc(first(me().name)) + '.</h2><div class="v-brief-cols"><div><h5>Last week</h5><ul>' + b.last.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
-    h += '<div><h5>This week</h5><ul class="v-brief-nums"><li><a href="' + HOME + '#feed"><b>' + q.length + '</b> in your queue' + (sum.m ? ' <small>about ' + mins(sum.m) + '</small>' : '') + '</a></li><li><a href="' + HOME + '#feed"><b>' + due.length + '</b> due from you' + (due[0] ? ' <small>next: ' + esc(dueText(rqDue(due[0]))) + '</small>' : '') + '</a></li><li><a href="' + HOME + '#feed/waiting"><b>' + waiting + '</b> waiting on others</a></li><li><a href="' + HOME + '#w/campaigns"><b>' + out + '</b> touches reach buyers <small>through Saturday</small></a></li></ul></div></div></div>';
-    h += '<aside class="v-brief-rec"><h5>Mojo recommends</h5>' + (done ? '<b class="v-brief-done">' + I.check + 'Done: ' + esc(b.rec[0]) + '</b><p>Nothing else needs a call from you today.</p>' : '<b>' + esc(b.rec[0]) + '</b><p>' + esc(b.rec[1]) + '</p>' + (d ? '<button type="button" class="v-brief-go" data-v-dec="' + d.id + '">' + (mineDec ? 'Review and decide' : 'See it, nudge ' + esc(first(routeTo(d.seat, d.initiative).name))) + ' →</button>' : '')) + '</aside></section>';
+    var h = '<article class="vb"><header class="vb-k"><span>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</span><span class="vb-dot">·</span><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + '</span><span class="vb-dot">·</span><span>1 min read</span><button type="button" class="vb-wrap" data-v-wrap>Friday wrap →</button></header>';
+    if (done) h += '<h2 class="vb-h">' + I.check + 'You’ve handled the big one this week.</h2><p class="vb-why"><b>Done:</b> ' + esc(b.rec[0]) + '. Nothing else needs a call from you today.</p>';
+    else h += '<span class="vb-label">The big thing</span><h2 class="vb-h">' + esc(b.head || b.rec[0]) + '</h2><p class="vb-why"><b>Why it matters:</b> ' + esc(b.rec[1]) + '</p>' + (d ? '<button type="button" class="vb-go" data-v-dec="' + d.id + '">' + (mineDec ? esc(b.rec[0]) : 'See it, and nudge ' + esc(first(routeTo(d.seat, d.initiative).name))) + ' →</button>' : '');
+    h += '<section class="vb-also"><span class="vb-label">Last week</span><div class="vb-items">' + b.last.map(function (x, n) { return '<div class="vb-item"><span class="vb-tag">' + esc((b.tags || [])[n] || '') + '</span><p>' + esc(x) + '</p></div>'; }).join('') + '</div></section>';
+    h += '<footer class="vb-nums"><span class="vb-label">By the numbers</span><a href="' + HOME + '#feed"><b>' + q.length + '</b>in your feed' + (sum.m ? '<small>about ' + mins(sum.m) + '</small>' : '') + '</a><a href="' + HOME + '#feed"><b>' + due.length + '</b>due from you' + (due[0] ? '<small>' + esc(dueText(rqDue(due[0]))) + '</small>' : '') + '</a><a href="' + HOME + '#feed/waiting"><b>' + waiting + '</b>waiting on others</a><a href="' + HOME + '#w/campaigns"><b>' + out + '</b>touches reach buyers<small>through Saturday</small></a></footer></article>';
     return h;
   }
   function wrapText() {
@@ -941,7 +942,7 @@
   function queueTile() {
     var q = queueItems(), sum = queueSummary(q), wait = requests(function (r) { return rqFrom(r).id === me().id; }).length;
     var row = function (x) { var t = x.d ? x.d.title : x.r.title, k = QKINDS[x.kind][0]; return (x.d ? '<button type="button" class="v-qrow" data-v-dec="' + x.d.id + '">' : '<a class="v-qrow" href="' + HOME + '#feed">') + '<span class="v-qk k-' + x.kind + '">' + k + '</span><span class="v-qt">' + esc(t) + '</span><span class="v-qm">' + mins(x.mins) + '</span>' + (x.d ? '</button>' : '</a>'); };
-    return '<section class="v-tile"><span class="v-tile-k">Your queue <em class="v-badge' + (q.length ? ' on' : '') + '">' + q.length + '</em></span>' + (q.length ? '<p class="v-qsum">' + esc(sum.text) + '</p><div class="v-qrows">' + q.slice(0, 4).map(row).join('') + '</div>' : '<p class="v-calm">You’re clear.' + (nextDue() ? ' Next: ' + esc(nextDue()) + '.' : '') + '</p>') + '<p class="v-tile-foot"><a class="v-tile-link" href="' + HOME + '#feed">Open your queue →</a>' + (wait ? '<a class="v-tile-link quiet" href="' + HOME + '#feed/waiting">' + wait + ' waiting on others</a>' : '') + '</p></section>';
+    return '<section class="v-tile"><span class="v-tile-k">Your feed <em class="v-badge' + (q.length ? ' on' : '') + '">' + q.length + '</em></span>' + (q.length ? '<p class="v-qsum">' + esc(sum.text) + '</p><div class="v-qrows">' + q.slice(0, 4).map(row).join('') + '</div>' : '<p class="v-calm">You’re clear.' + (nextDue() ? ' Next: ' + esc(nextDue()) + '.' : '') + '</p>') + '<p class="v-tile-foot"><a class="v-tile-link" href="' + HOME + '#feed">Open your feed →</a>' + (wait ? '<a class="v-tile-link quiet" href="' + HOME + '#feed/waiting">' + wait + ' waiting on others</a>' : '') + '</p></section>';
   }
   function dueTile() {
     var list = requests(function (r) { return rqTo(r).id === me().id; }).sort(function (a, b) { return day(rqDue(a)) - day(rqDue(b)); });
@@ -976,7 +977,7 @@
     engines: { label: 'AI answers by engine', note: 'ChatGPT, Perplexity, Gemini', lens: 'web', html: function () { return webTiles()[0].split(SEPX)[1]; } },
     questions: { label: 'Buyer questions to win', note: 'Every tracked question', size: 'full', lens: 'web', html: function () { return webTiles()[1]; } },
     plan: { label: 'Initiatives', note: 'Overview, timeline or grid', size: 'full', html: function () { return gantt(null); } },
-    queue: { label: 'Your queue', note: 'Decide, do and review, with time', html: function () { return queueTile(); } },
+    queue: { label: 'Your feed', note: 'Decide, do and review, with time', html: function () { return queueTile(); } },
     due: { label: 'Due from you', note: 'Requests from teammates, by date', html: function () { return dueTile(); } },
     fund: { label: 'What to fund next', note: 'Mojo’s funding calls', lens: 'cmo', html: function () { return fundTile(); } },
     cwork: { label: 'What’s working', note: 'Content verdicts and what to fix', lens: 'content', html: function () { return cworkTile(); } },
@@ -1311,7 +1312,7 @@
     setTabs([[HOME + '#i/' + id, 'canvas', 'Summary'], [HOME + '#i/' + id + '/journey', 'journey', 'Journey'], [HOME + '#i/' + id + '/flow', 'flow', 'Results'], [HOME + '#i/' + id + '/plan', 'plan', 'Timeline']], tab, '');
     var m = i.metric, owner = routeTo(i.owner, id);
     var team = []; i.bars.forEach(function (b) { var p = holderFor(b[5], id); if (p && team.indexOf(p) < 0) team.push(p); });
-    var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '</span><h2>' + esc(i.goal) + '</h2><p>' + ownBtn(id, i.owner, 'this initiative', av(owner, 'xs') + '<span>' + esc(first(owner.name)) + ' owns it</span>') + '<span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span>' + (dn ? '<span class="v-dotsep">·</span><a class="v-idec" href="' + HOME + '#feed/' + (openDecisions(function (d) { return d.initiative === id && mine(d); }).length ? 'you' : 'team') + '?i=' + id + '"><i></i>' + dn + (dn === 1 ? ' decision' : ' decisions') + ' in the queue →</a>' : '') + '</p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
+    var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '</span><h2>' + esc(i.goal) + '</h2><p>' + ownBtn(id, i.owner, 'this initiative', av(owner, 'xs') + '<span>' + esc(first(owner.name)) + ' owns it</span>') + '<span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span>' + (dn ? '<span class="v-dotsep">·</span><a class="v-idec" href="' + HOME + '#feed/' + (openDecisions(function (d) { return d.initiative === id && mine(d); }).length ? 'you' : 'team') + '?i=' + id + '"><i></i>' + dn + (dn === 1 ? ' decision' : ' decisions') + ' in the feed →</a>' : '') + '</p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
     if (tab === 'plan') h += gantt(id);
     else if (tab === 'journey') h += journey(i);
     else if (tab === 'flow') h += flow(i);
@@ -2092,7 +2093,7 @@
   function teamPop(anchor) {
     var i = building.i, seatsUsed = [];
     i.bars.forEach(function (b) { if (seatsUsed.indexOf(b[5]) < 0) seatsUsed.push(b[5]); });
-    var h = '<div class="vn-popl"><b>Who’s on it</b><p>Mojo staffed it from your team. Change anyone; they’ll see their part in their queue.</p>' + seatsUsed.map(function (k) {
+    var h = '<div class="vn-popl"><b>Who’s on it</b><p>Mojo staffed it from your team. Change anyone; they’ll see their part in their feed.</p>' + seatsUsed.map(function (k) {
       var cur = holderFor(k, i.id), opts = people().map(function (p) { return '<option value="' + p.id + '"' + (cur && cur.id === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '<option value="mojo"' + (!cur ? ' selected' : '') + '>Mojo covers it</option>';
       return '<label class="vn-seat">' + av(cur, 'xs') + '<span>' + esc(D.seats[k].name) + '</span><select data-seat="' + k + '">' + opts + '</select></label>';
     }).join('') + '</div>';
@@ -2107,7 +2108,7 @@
   function sharePop(anchor) {
     var i = building.i, staffed = [];
     i.bars.forEach(function (b) { var p = holderFor(b[5], i.id); if (p && p.id !== me().id && staffed.indexOf(p.id) < 0) staffed.push(p.id); });
-    var h = '<div class="vn-popl"><b>Share for review</b><p>Reviewers get it at the top of their queue and can comment on any card.</p>' + people().filter(function (p) { return p.id !== me().id; }).map(function (p) { return '<label class="vn-prow"><input type="checkbox" value="' + p.id + '"' + (staffed.indexOf(p.id) >= 0 || p.id === org().lead ? ' checked' : '') + '>' + av(p, 'xs') + '<span>' + esc(p.name) + '<small>' + (staffed.indexOf(p.id) >= 0 ? 'Staffed on this' : esc(p.title)) + '</small></span></label>'; }).join('') +
+    var h = '<div class="vn-popl"><b>Share for review</b><p>Reviewers get it at the top of their feed and can comment on any card.</p>' + people().filter(function (p) { return p.id !== me().id; }).map(function (p) { return '<label class="vn-prow"><input type="checkbox" value="' + p.id + '"' + (staffed.indexOf(p.id) >= 0 || p.id === org().lead ? ' checked' : '') + '>' + av(p, 'xs') + '<span>' + esc(p.name) + '<small>' + (staffed.indexOf(p.id) >= 0 ? 'Staffed on this' : esc(p.title)) + '</small></span></label>'; }).join('') +
       '<textarea class="vn-note" rows="2">Can you look at the plan for ' + esc(i.name) + ' before I add it? Mainly the message and budget.</textarea><div class="vn-popa"><button type="button" class="vn-copy" data-vn-copy>Copy link</button><button type="button" class="aud-feed-primary" data-vn-send>Send</button></div></div>';
     openPop(anchor, h, 360);
     $('[data-vn-copy]').addEventListener('click', function (e) { try { navigator.clipboard.writeText(location.href); } catch (x) {} e.target.textContent = 'Link copied'; });
@@ -2116,7 +2117,7 @@
       closePop(true);
       ids.forEach(function (id) { building.reviewers[id] = 'wait'; });
       renderNew();
-      chatSay('Sent to ' + ids.map(function (id) { return '<b>' + esc(first(person(id).name)) + '</b>'; }).join(', ') + '. It’s at the top of their queue.');
+      chatSay('Sent to ' + ids.map(function (id) { return '<b>' + esc(first(person(id).name)) + '</b>'; }).join(', ') + '. It’s at the top of their feed.');
       ids.slice(0, 2).forEach(function (id, n) {
         setTimeout(function () {
           if (!building) return; var p = person(id), note = n === 0 && p.seats.indexOf('content') >= 0;
@@ -2130,7 +2131,7 @@
   function launch() {
     var i = building.i; S.custom = (S.custom || []).concat([i]); S.open[i.id] = true; S.view = 'initiative'; S.mine = false; save();
     var who = staffNames(i); building = null;
-    chatSay('Added <b>' + esc(i.name) + '</b> to the plan. ' + esc(who) + ' can see their parts in their queue.');
+    chatSay('Added <b>' + esc(i.name) + '</b> to the plan. ' + esc(who) + ' can see their parts in their feed.');
     location.hash = '#plan';
     setTimeout(function () { var rows = $$('.vg-group'); var last = rows[rows.length - 1]; if (last) { last.classList.add('v-new'); last.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 150);
   }
@@ -2204,15 +2205,15 @@
     if (/changed last week/.test(t)) { var bb = D.brief[lens()]; return bb.last.map(function (x) { return '· ' + esc(x); }).join('<br>') + see('Your brief', '#plan'); }
     if (/ready for tomorrow/.test(t)) { var nx = []; Object.keys(D.touches || {}).forEach(function (iid) { (D.touches[iid] || []).forEach(function (l) { l.items.forEach(function (it) { if (day(it[0]) === TODAY + 864e5) nx.push(it[1] + ' (' + initiative(iid).name + ')'); }); }); }); return (nx.length ? '<b>' + nx.length + ' go out tomorrow</b>, all approved:<br>' + nx.map(function (x) { return '· ' + esc(x); }).join('<br>') : 'Nothing goes out tomorrow.') + see('What goes out', '#w/campaigns'); }
     if (/at risk/.test(t)) return 'Two things: <b>win-back</b> is at 82% of pace, and media spend is 34 points ahead of the calendar.' + see('Risks on your plan', '#plan');
-    if (/overloaded/.test(t)) return '<b>Sam</b> has about 3 hours of requests and decisions, the most on the team. Jordan has 5 things to do. Everyone else is light.' + see('Team queues', '#feed/team');
+    if (/overloaded/.test(t)) return '<b>Sam</b> has about 3 hours of requests and decisions, the most on the team. Jordan has 5 things to do. Everyone else is light.' + see('Team feeds', '#feed/team');
     if (/goes out this week/.test(t)) return '<b>' + weekTouches(TODAY, TODAY + 4 * 864e5) + ' touches</b> reach buyers through Saturday, across healthcare, win-back and the launch.' + see('Campaigns overview', '#w/campaigns');
-    if (/handoffs? slipped/.test(t)) return '3 sales-ready healthcare accounts waited over 6 hours for an SDR. Everything else was on time.' + see('Your queue', '#feed');
+    if (/handoffs? slipped/.test(t)) return '3 sales-ready healthcare accounts waited over 6 hours for an SDR. Everything else was on time.' + see('Your feed', '#feed');
     if (/next dollar/.test(t)) return 'LinkedIn: <b>$1,900</b> per opportunity for healthcare, against $7,100 on Google. I’d move $18k.' + see('What to fund next', '#w/pipeline/improve');
     if (/ads? (are )?tired|tired ads/.test(t)) return '<b>“Every buyer. One flow.”</b> is shown 7.2 times per person and clicks fell 60%. “Keep momentum” is slipping too.' + see('Media, Improve', '#w/media/improve');
-    if (/due from me/.test(t)) { var mine2 = requests(function (r2) { return rqTo(r2).id === me().id; }); return (mine2.length ? mine2.map(function (r2) { return '· ' + esc(r2.title) + ', ' + esc(dueText(rqDue(r2))); }).join('<br>') : 'Nothing is due from you.') + see('Your queue', '#feed'); }
+    if (/due from me/.test(t)) { var mine2 = requests(function (r2) { return rqTo(r2).id === me().id; }); return (mine2.length ? mine2.map(function (r2) { return '· ' + esc(r2.title) + ', ' + esc(dueText(rqDue(r2))); }).join('<br>') : 'Nothing is due from you.') + see('Your feed', '#feed'); }
     if (/can.t buyers find|gaps?/.test(t)) return 'The <b>CIO</b> has nothing live at the decide stage, and <b>Procurement</b> has nothing before it. Both show up late in deals.' + see('Content, Improve', '#w/content/improve');
     if (/costing us ai|pages.*ai answers/.test(t)) return 'The <b>pricing page</b>: engines quote last year’s prices in 3 of 4 answers. HIPAA scope is next.' + see('Content, Improve', '#w/content/improve');
-    if (/waiting on me/.test(t)) { var wm = requests(function (r2) { return rqTo(r2).id === me().id; }); return (wm.length ? wm.map(function (r2) { return '· ' + esc(first(rqFrom(r2).name)) + ': ' + esc(r2.title); }).join('<br>') : 'No one is waiting on you.') + see('Your queue', '#feed'); }
+    if (/waiting on me/.test(t)) { var wm = requests(function (r2) { return rqTo(r2).id === me().id; }); return (wm.length ? wm.map(function (r2) { return '· ' + esc(first(rqFrom(r2).name)) + ': ' + esc(r2.title); }).join('<br>') : 'No one is waiting on you.') + see('Your feed', '#feed'); }
     if (/block|waiting|whom|status/.test(t)) {
       var o = openDecisions(function (d) { return !i || d.initiative === i.id; });
       if (!o.length) return 'Nothing is blocked. Everything else is running.';
