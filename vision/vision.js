@@ -172,7 +172,7 @@
     var h = '<div class="mojo-nav-header"><a class="mojo-board-reset" href="' + HOME + '#plan" aria-label="Mojo"><img class="mojo-nav-mark" src="assets/moj-mdot.svg" alt="" aria-hidden="true"><img class="mojo-nav-wordmark" src="assets/moj-wordmark-black.svg" alt="Mojo"></a><button type="button" class="mojo-nav-toggle" aria-label="Collapse navigation" data-v-navtoggle>' + I.collapse + '</button></div>';
     h += item(HOME + '#plan', 'Plan', I.plan, r.page === 'plan');
     h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
-    if (lens() === 'cmo' || lens() === 'demand') h += item(HOME + '#system', 'System view', I.system, r.page === 'system');
+    if (lens() === 'cmo' || lens() === 'demand') h += item(HOME + '#system', 'Big picture', I.system, r.page === 'system');
     h += '<span class="v-nav-sec">Initiatives</span><div class="mojo-pinned-apps">';
     initiatives().forEach(function (i) {
       h += '<a class="mojo-pinned-app' + (r.page === 'i' && r.a === i.id ? ' mojo-nav-active' : '') + '" href="' + HOME + '#i/' + i.id + '"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><span class="mojo-nav-label">' + esc(i.name) + '</span>' + (i.metric.pace != null && i.metric.pace < 90 ? '<span class="v-nav-risk" title="Behind pace">!</span>' : '') + '</a>';
@@ -633,7 +633,7 @@
       return '<div class="vcp-tr" data-progjump="' + esc('#w/campaigns?go=prog-' + slugify(r.p.name) + '&from=' + r.i.id) + '" tabindex="0" role="button" title="' + esc(r.f[4]) + '"><span class="vcp-name"><span class="vpg-ic" style="color:' + t[1] + '">' + t[2] + '</span><span><b>' + esc(r.p.name) + '</b><small><span class="v-nav-dot" style="background:' + hue(r.i.id) + '"></span>' + esc(r.i.name) + ' · ' + esc(r.p.type) + '</small></span></span><span class="vcp-st">' + esc(r.p.size) + '</span><span class="vcp-st">' + esc(r.p.metric) + '</span><span class="vcp-num">' + (r.f[0] || '—') + '</span><span class="vcp-num">' + (r.f[1] ? '$' + (r.f[1] >= 1000 ? (r.f[1] / 1000).toFixed(1) + 'M' : r.f[1] + 'k') : '—') + '</span><span class="vcp-num">' + esc(r.f[2]) + '</span><span>' + verdChip(r.f[3]) + '</span></div>';
     }).join('') + '</div></section>';
   }
-  /* ---------- System view: the six areas as one flow, and this week's bottleneck ---------- */
+  /* ---------- Big picture: the six areas as one flow, and this week's bottleneck ---------- */
   function areaStats() {
     var all = allAssets(), notW = all.filter(function (a) { return a.p && a.p[9] === 'not'; }), g = D.goal, gm = goalModel(), mix = D.pipelineMix || {};
     var progs = 0, live = 0; initiatives().forEach(function (i) { var j = assetsFor(i.id).journey; (j && j.programs || []).forEach(function (p) { progs++; if (p.status === 'live') live++; }); });
@@ -668,8 +668,8 @@
     return h;
   }
   function renderSystem() {
-    $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#plan">Plan</a><span class="v-crumb-sep">/</span><span class="v-cur">System view</span>';
-    document.title = 'System view · Mojo';
+    $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#plan">Plan</a><span class="v-crumb-sep">/</span><span class="v-cur">Big picture</span>';
+    document.title = 'Big picture · Mojo';
     $('#v-tabs').innerHTML = '';
     var h = '<div class="v-ns vsys-page"><div class="vsys-intro"><h2>How it all fits together</h2><p>Who you reach, what you say, how and where it reaches them, and what it produces. Every initiative, at once. Click an area to work in it.</p></div>' + systemFlow(false);
     h += '<section class="vsys-by"><h3 class="v-sub-h">By initiative <small>Each initiative across the same six areas</small></h3>' + statusGrid(initiatives()) + '</section></div>';
@@ -981,7 +981,7 @@
     due: { label: 'Due from you', note: 'Requests from teammates, by date', html: function () { return dueTile(); } },
     fund: { label: 'What to fund next', note: 'Mojo’s funding calls', lens: 'cmo', html: function () { return fundTile(); } },
     cwork: { label: 'What’s working', note: 'Content verdicts and what to fix', lens: 'content', html: function () { return cworkTile(); } },
-    system: { label: 'How it all fits together', note: 'The six areas as one flow, and the bottleneck', size: 'full', html: function () { return '<section class="v-tile vsys-tile"><span class="v-tile-k">How it all fits together <a class="v-tile-link" href="' + HOME + '#system">System view →</a></span>' + systemFlow(true) + '</section>'; } }
+    system: { label: 'How it all fits together', note: 'The six areas as one flow, and the bottleneck', size: 'full', html: function () { return '<section class="v-tile vsys-tile"><span class="v-tile-k">How it all fits together <a class="v-tile-link" href="' + HOME + '#system">Big picture →</a></span>' + systemFlow(true) + '</section>'; } }
   };
   var HOME_DEFAULT = { cmo: ['queue', 'blockers', 'risks', 'spend', 'system', 'goal', 'fund', 'plan'], demand: ['queue', 'handoffs', 'goingout', 'system', 'myinits', 'plan'], paid: ['queue', 'spend', 'due', 'channels', 'plan'], content: ['queue', 'due', 'assetboard', 'cwork', 'messages'], web: ['queue', 'due', 'questions', 'aishare', 'engines'] };
   function homeList() { var L = lens(); S.home = S.home || {}; return (S.home[L] || HOME_DEFAULT[L]).filter(function (k, n, arr) { return MODS[k] && arr.indexOf(k) === n; }); }
