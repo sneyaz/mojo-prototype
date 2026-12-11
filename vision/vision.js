@@ -1428,7 +1428,7 @@
     h += '<section class="vp-card vp-big"><span class="vp-l">The big thing this week</span>';
     if (done) h += '<h2 class="vb-h">' + I.check + 'You’ve handled the big one this week.</h2><p class="vb-why"><b>Done:</b> ' + esc(b.rec[0]) + '. Nothing else needs a call from you today.</p>';
     else h += '<h2 class="vb-h">' + esc(b.head || b.rec[0]) + '</h2><p class="vb-why"><b>Why it matters:</b> ' + esc(b.rec[1]) + '</p>' + (d ? '<button type="button" class="vb-go" data-v-dec="' + d.id + '">' + (mineDec ? esc(b.rec[0]) : 'See it, and nudge ' + esc(first(routeTo(d.seat, d.initiative).name))) + ' →</button>' : '');
-    h += '<details class="vp-lw"><summary>What happened last week</summary><ul>' + b.last.map(function (x, k) { return '<li><span class="vb-tag">' + esc((b.tags || [])[k] || '') + '</span>' + esc(x) + '</li>'; }).join('') + '</ul></details></section>';
+    h += '<details class="vp-lw"><summary><span>What happened last week</span><em>' + b.last.length + ' updates</em><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></summary><ul>' + b.last.map(function (x, k) { return '<li><span class="vb-tag">' + esc((b.tags || [])[k] || '') + '</span><span class="vp-lw-t">' + esc(x) + '</span></li>'; }).join('') + '</ul></details></section>';
     h += '<a class="vp-card vp-num" href="' + HOME + n.href + '"><span class="vp-l">' + esc(n.label) + '</span><span class="vp-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + '<span class="vp-num-f">' + (n.pace != null ? '<em class="' + (n.pace >= 95 ? 'ok' : 'warn') + '">' + n.pace + '% of pace</em>' : n.delta ? '<em class="ok">' + esc(n.delta) + '</em>' : '') + bspark(n.spark, n.down) + '</span><span class="vp-num-n">' + esc(n.note) + '</span></a>';
     h += '</div></div>';
     return h;
@@ -1789,9 +1789,30 @@
     $$('[data-v-bar]', root).forEach(function (b) { b.addEventListener('click', function (e) {
       e.stopPropagation();
       var k = b.getAttribute('data-v-bar').split(':'), i = initiative(k[0]), bar = i.bars[+k[1]], d = barDecision(bar), w = ws(bar[0]), who = holderFor(bar[5], i.id), st = barStatus(bar);
-      if (d) return openDecisionPop(b, d.id);
-      openPop(b, '<div class="vg-pop-head"><span class="aud-feed-type">' + esc(w.label) + '</span><a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a></div><h4>' + esc(bar[1]) + '</h4><p class="vg-pop-meta">' + av(who, 'xs') + ' ' + esc(who ? who.name : 'Mojo, covering') + ' · ' + fmtDate(bar[2]) + ' – ' + fmtDate(bar[3]) + '</p><p class="vg-pop-run">' + (st === 'done' ? 'Done.' : st === 'planned' ? 'Planned. Mojo drafts it when it starts.' : 'Mojo is running this inside your rules.') + '</p><div class="vg-pop-links"><a href="' + HOME + '#i/' + i.id + '">Open initiative →</a><a href="' + w.href + '?from=' + i.id + '">Open in ' + esc(w.label) + ' →</a></div>', 360);
+      openPop(b, itemPop(i, bar, d, w, who, st), 540);
     }); });
+  }
+
+
+  var DOES = {
+    audiences: 'Who this initiative goes after. Mojo refreshes the list daily from intent and CRM.',
+    content: 'The message and creative every program in this initiative uses.',
+    campaigns: 'The touches that go out to accounts, in order, across channels.',
+    paid: 'Where the media budget runs and how it is split across channels.',
+    aeo: 'How AI answer engines describe you to buyers in this space.',
+    pipeline: 'Budget and readouts tied to the pipeline goal.'
+  };
+  function itemPop(i, bar, d, w, who, st) {
+    var STL = { decision: ['Waiting on a decision', 'warn'], active: ['Running', 'run'], done: ['Done', 'done'], planned: ['Planned', 'plan'] }[st] || ['Running', 'run'];
+    var h = '<div class="v-ip"><div class="v-ip-head"><span class="v-ip-ws">' + esc(w.label) + '</span><i>·</i><a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a></div>';
+    h += '<h3 class="v-ip-t">' + esc(bar[1]) + '</h3><p class="v-ip-does">' + esc(DOES[bar[0]] || '') + '</p>';
+    h += '<dl class="v-ip-kv"><div><dt>Owner</dt><dd>' + av(who, 'xs') + esc(who ? who.name : 'Mojo, covering') + '</dd></div><div><dt>When</dt><dd>' + fmtDate(bar[2]) + ' – ' + fmtDate(bar[3]) + '</dd></div><div><dt>Status</dt><dd><span class="v-ip-st ' + STL[1] + '">' + STL[0] + '</span></dd></div></dl>';
+    if (d) {
+      var o = routeTo(d.seat, d.initiative), mineD = o.id === me().id;
+      h += '<div class="v-ip-need"><span class="v-ip-nl">' + (mineD ? 'Needs your call' : 'Needs ' + esc(first(o.name)) + '’s call') + '</span>' + feedWrap(decisionCard(d)) + '</div>';
+    } else h += '<div class="v-ip-need quiet"><span class="v-ip-nl">Needs</span><p>' + (st === 'done' ? 'Nothing. This is finished.' : st === 'planned' ? 'Nothing yet. Mojo drafts it when it starts and asks before anything goes out.' : 'Nothing from you. Mojo is running it inside your rules.') + '</p></div>';
+    h += '<div class="v-ip-links"><a href="' + w.href + '?from=' + i.id + '">Open in ' + esc(w.label) + ' →</a><a href="' + HOME + '#i/' + i.id + '">Open initiative →</a></div></div>';
+    return h;
   }
 
   /* ---------- Initiative workspace: canvas ---------- */
@@ -2804,7 +2825,7 @@
     var dayChip = wd <= 2 ? 'What changed last week?' : wd >= 4 ? 'Is everything ready for tomorrow’s sends?' : 'What’s at risk this week?';
     chips([dayChip].concat(ROLE_CHIPS[lens()] || []));
   }
-  function syncChat() { var r = route(); if (r.page === 'i' && initiative(r.a)) teamThread(r.a); else if (r.page === 'new') { if (!building) newChat(); } else homeChat(); }
+  function syncChat() { setTimeout(chatWith, 0); atClose(); var r = route(); if (r.page === 'i' && initiative(r.a)) teamThread(r.a); else if (r.page === 'new') { if (!building) newChat(); } else homeChat(); }
   function reply(q) {
     var t = q.toLowerCase(), r = route(), i = r.page === 'i' ? initiative(r.a) : null;
     if (r.page === 'new' && !building) { startAsk(q, []); return null; }
@@ -2853,9 +2874,75 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault(); e.stopImmediatePropagation();
       var f = $('textarea', form), q = f.value.trim(); if (!q) return;
-      msg('me', q); f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true }));
+      var el = msg('me', q), at = mentionsIn(q); f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true })); atClose();
+      if (el && at.length) el.querySelector('p').innerHTML = esc(q).replace(/@([A-Z][a-z]+(?: [A-Z][a-z]+)?)/g, function (m, n) { return at.some(function (p) { return p.name === n || first(p.name) === n; }) ? '<span class="v-at">@' + n + '</span>' : m; });
+      if (at.length) { pullIn(at, q); return; }
       setTimeout(function () { var a = reply(q); if (a) chatSay(a); }, 420);
     }, true);
+    var f = $('textarea', form);
+    f.placeholder = 'Ask Mojo anything, or @ a teammate…';
+    f.addEventListener('input', function () { atCheck(f); });
+    f.addEventListener('click', function () { atCheck(f); });
+    f.addEventListener('keydown', function (e) {
+      var m = $('.v-atmenu'); if (!m) return;
+      var items = $$('[data-at]', m), k = items.findIndex(function (x) { return x.classList.contains('on'); });
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items.forEach(function (x) { x.classList.remove('on'); }); k = (k + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items[k].classList.add('on'); items[k].scrollIntoView({ block: 'nearest' }); }
+      else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); if (items[k]) atPick(f, items[k].getAttribute('data-at')); }
+      else if (e.key === 'Escape') { e.preventDefault(); atClose(); }
+    }, true);
+    window.addEventListener('resize', atClose);
+  }
+
+  /* ---------- Chat: @mention teammates and bring them into the thread ---------- */
+  var CHAT_WITH = {};
+  function chatKey() { var r = route(); return r.page === 'i' ? 'i:' + r.a : 'home'; }
+  function mentionsIn(q) { return people().filter(function (p) { return p.id !== me().id && (q.indexOf('@' + p.name) > -1 || new RegExp('@' + first(p.name) + '\\b').test(q)); }); }
+  function atClose() { $$('.v-atmenu').forEach(function (m) { m.remove(); }); }
+  function atCheck(f) {
+    var pre = f.value.slice(0, f.selectionStart), m = pre.match(/(^|\s)@([A-Za-z]*)$/);
+    if (!m) return atClose();
+    var q = m[2].toLowerCase(), r = route(), here = r.page === 'i' ? initiative(r.a) : null;
+    var list = people().filter(function (p) { return p.id !== me().id && (!q || p.name.toLowerCase().split(' ').some(function (w) { return w.indexOf(q) === 0; })); });
+    if (here) list.sort(function (a, b) { return (onIni(b, here) ? 1 : 0) - (onIni(a, here) ? 1 : 0); });
+    if (!list.length) return atClose();
+    var menu = $('.v-atmenu'); if (!menu) { menu = document.createElement('div'); menu.className = 'v-atmenu'; menu.setAttribute('role', 'listbox'); document.body.appendChild(menu); }
+    menu.innerHTML = '<div class="v-atmenu-h">' + (here ? 'People on ' + esc(here.name) + ' first' : 'Bring someone into this chat') + '</div>' + list.slice(0, 7).map(function (p, n) { return '<button type="button" role="option" class="v-atmenu-i' + (n === 0 ? ' on' : '') + '" data-at="' + p.id + '">' + av(p, 'sm') + '<span><b>' + esc(p.name) + '</b><small>' + esc(p.title) + (here && onIni(p, here) ? ' · on this initiative' : '') + '</small></span></button>'; }).join('');
+    var rc = f.closest('.aud-chat-composer, .chatfoot').getBoundingClientRect();
+    menu.style.left = rc.left + 'px'; menu.style.width = Math.min(rc.width, 340) + 'px'; menu.style.bottom = (window.innerHeight - rc.top + 8) + 'px';
+    $$('[data-at]', menu).forEach(function (b) { b.addEventListener('mousedown', function (e) { e.preventDefault(); atPick(f, b.getAttribute('data-at')); }); b.addEventListener('mouseenter', function () { $$('[data-at]', menu).forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); }); });
+  }
+  function onIni(p, i) { return (i.bars || []).some(function (b) { var h = holderFor(b[5], i.id); return h && h.id === p.id; }) || (i.owner === p.id); }
+  function atPick(f, id) {
+    var p = person(id), pos = f.selectionStart, pre = f.value.slice(0, pos).replace(/@([A-Za-z]*)$/, '@' + first(p.name) + ' ');
+    f.value = pre + f.value.slice(pos); f.focus(); f.setSelectionRange(pre.length, pre.length); f.dispatchEvent(new Event('input', { bubbles: true })); atClose();
+  }
+  function pullIn(list, q) {
+    var k = chatKey(), w = CHAT_WITH[k] = CHAT_WITH[k] || [], fresh = list.filter(function (p) { return w.indexOf(p.id) < 0; });
+    fresh.forEach(function (p) { w.push(p.id); });
+    chatWith();
+    if (fresh.length) { var n = sysLine(fresh.map(function (p) { return first(p.name); }).join(' and ') + (fresh.length > 1 ? ' were' : ' was') + ' added to this chat. They’ll also get it in Slack.'); }
+    list.forEach(function (p, n) {
+      setTimeout(function () {
+        var t = msg(p.id, '…'); if (!t) return; t.classList.add('v-typing'); t.querySelector('small').textContent = p.name;
+        setTimeout(function () { t.classList.remove('v-typing'); t.querySelector('small').textContent = p.name + ' · now'; t.querySelector('p').textContent = mateReply(p, q); var b = chatBody(); b.scrollTop = b.scrollHeight; }, 1400);
+      }, 700 + n * 1300);
+    });
+  }
+  function sysLine(text) { var b = chatBody(); if (!b) return; var el = document.createElement('div'); el.className = 'v-chatsys'; el.textContent = text; b.append(el); b.scrollTop = b.scrollHeight; return el; }
+  function mateReply(p, q) {
+    var r = route(), d = openDecisions(function (x) { return routeTo(x.seat, x.initiative).id === p.id && (r.page !== 'i' || x.initiative === r.a); })[0];
+    if (/\?\s*$/.test(q) && !d) return 'Good question. Let me check and get back to you in a few minutes.';
+    if (d) return 'Saw it. I’m on “' + d.title.replace(/\.$/, '') + '” and will decide by end of day.';
+    return 'Got it, thanks. I’ll take a look this afternoon.';
+  }
+  function chatWith() {
+    var pane = $('.chatpane'), form = $('#aud-chat-form'); if (!pane || !form) return;
+    var el = $('.v-chatwith', pane), ids = CHAT_WITH[chatKey()] || [];
+    if (!ids.length) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.className = 'v-chatwith'; form.parentNode.insertBefore(el, form); }
+    var ppl = ids.map(person).filter(Boolean);
+    el.innerHTML = '<span class="v-team">' + ppl.map(function (p) { return av(p, 'xs'); }).join('') + '</span><span class="v-chatwith-t">You, Mojo and ' + esc(ppl.map(function (p) { return first(p.name); }).join(', ')) + '</span><button type="button" class="v-chatwith-add" data-v-atadd>+ Add</button>';
+    $('[data-v-atadd]', el).addEventListener('click', function () { var f = $('textarea', form); f.value = (f.value && !/\s$/.test(f.value) ? f.value + ' ' : f.value) + '@'; f.focus(); f.setSelectionRange(f.value.length, f.value.length); atCheck(f); });
   }
   function openChat(text, send) {
     var box = $('#chatOn'); if (box && !box.checked) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); }
