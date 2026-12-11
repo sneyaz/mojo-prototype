@@ -169,7 +169,7 @@
     var had = $$('.vg-pop').length; $$('.vg-pop').forEach(function (p) { p.remove(); });
     if (had && dirty && !quiet) { var c = $('.canvaspane'), sc = c.scrollTop; render(); c.scrollTop = sc; }
   }
-  function openDecisionPop(anchor, id) { openPop(anchor, feedWrap(decisionCard(decision(id))), 820); }
+  function openDecisionPop(anchor, id) { openPop(anchor, '<div class="v-decpop">' + feedWrap(decisionCard(decision(id))) + '</div>', 600); }
 
   /* ---------- Nav (v2 nav markup, Vision items) ---------- */
   /* Hover labels for the collapsed sidebar (fixed-position, so the rail's scrolling never clips them) */

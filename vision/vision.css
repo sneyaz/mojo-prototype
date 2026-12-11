@@ -2952,3 +2952,9 @@ html body.vision-body .v-lvl .v-lvl-h .v-lst b{font:600 17px Inter,sans-serif!im
 html body.vision-body .v-lvl .v-lvl-h .v-lst.warn b{color:#b4581a!important}
 html body.vision-body .v-lvl .v-lvl-h .v-lst.ok b{color:#1d7a4c!important}
 html body.vision-body .v-lvl .v-lvl-h .v-lst small{font:400 12px Inter,sans-serif!important;color:#8a8494}
+/* Decision pop: same proportions as a feed card, visual stacked below */
+html body.vision-body .v-decpop .aud-feed-item{display:flex!important;flex-direction:column!important;gap:16px!important}
+html body.vision-body .v-decpop .aud-feed-visual{width:100%!important;max-width:none!important;order:2}
+html body.vision-body .v-decpop .aud-feed-main{width:100%!important;order:1}
+html body.vision-body .v-decpop h2,html body.vision-body .v-decpop .aud-feed-title{font-size:24px!important;line-height:1.25!important}
+html body.vision-body .vg-pop fieldset{border:0;padding:0;margin:0 0 4px}html body.vision-body .vg-pop fieldset legend{padding:0 0 8px;font:600 13px Inter,sans-serif;color:var(--v-ink)}
