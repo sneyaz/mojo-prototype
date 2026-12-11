@@ -3593,3 +3593,18 @@ a.vac-r:hover .vac-go{opacity:1}
 .vac-t.mini .vac-a small{overflow:hidden;text-overflow:ellipsis}
 .vac-t.mini .vac-surge{display:none}
 .vacp-who em{margin-left:42px;margin-top:-2px}
+/* connect step: floating action bar */
+.fx-foot.fx-float{position:sticky;bottom:18px;z-index:5;margin:28px auto 0;padding:10px 10px 10px 18px;max-width:760px;border:1px solid #e9e4ee;border-radius:16px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);box-shadow:0 14px 36px rgba(40,25,60,.14)}
+.fx-float-n{font:400 13px Inter,sans-serif;color:#6b6574}
+.fx-float-n b{font-weight:600;color:var(--v-ink)}
+html body.vision-body .fx-float .fx-allb{margin-left:auto;height:40px;padding:0 16px;border:1px solid #d9cfe6;border-radius:11px;background:#fff;font:600 13.5px Inter,sans-serif;color:#4e3590}
+html body.vision-body .fx-float .fx-allb:hover{border-color:#5b3fa0;background:#faf8ff}
+html body.vision-body .fx-float .fx-allb + .fx-go{margin-left:0}
+html body.vision-body .fx-float .fx-go{height:40px}
+.fx-foot.fx-float{max-width:none;margin-left:0;margin-right:0;gap:14px}
+.fx-float-n{display:flex;flex-direction:column;min-width:0}
+.fx-float-n small{font:400 12px Inter,sans-serif;color:#8a8494}
+html body.vision-body .fx-float .fx-allb,html body.vision-body .fx-float .fx-go{flex:none;white-space:nowrap}
+.fx-gbub{transition:opacity .4s,transform .4s}
+.fx-gbub.tuck{opacity:0;transform:translateY(8px) scale(.96);pointer-events:none}
+.mojo-companion:hover .fx-gbub.tuck{opacity:1;transform:none;pointer-events:auto}
