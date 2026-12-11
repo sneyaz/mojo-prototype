@@ -268,7 +268,7 @@
       add('ini', i.name, metricText(i.metric) + ' · ' + paceText(i.metric.pace), '#i/' + i.id, [['Owner', own ? own.name : 'Mojo'], ['Due', fmtDate(i.to)], ['Open decisions', String(openDecisions(function (d) { return d.initiative === i.id; }).length)]]);
       ((A.journey || {}).programs || []).forEach(function (pg) { add('prog', pg.name, pg.type + ' · ' + i.name, function () { programDrawer(i.id, pg.name); }, [['Status', pg.status], ['Reaches', pg.size || '—'], ['Result', pg.metric || '—']]); });
       ((A.audiences || {}).lists || []).forEach(function (l) { add('aud', l[0], Number(l[2]).toLocaleString() + ' accounts · ' + i.name, '#w/audiences?go=' + audGo(l[0]), [['Kind', l[1]], ['Contacts', l[3]], ['Used by', l[4]], ['Freshness', l[5]]]); });
-      ((A.audiences || {}).accounts || []).forEach(function (a) { if (!out.some(function (o) { return o.t === 'acct' && o.name === a[0]; })) add('acct', a[0], (a[1] ? 'Surging now · ' : '') + i.name, '#w/audiences', [['Initiative', i.name], ['Intent', a[1] ? 'Surging this week' : 'Steady']]); });
+      ((A.audiences || {}).accounts || []).forEach(function (a) { if (!out.some(function (o) { return o.t === 'acct' && o.name === a[0]; })) add('acct', a[0], (a[1] ? 'Surging now · ' : '') + i.name, '#acct/' + slugify(a[0]), [['Initiative', i.name], ['Intent', a[1] ? 'Surging this week' : 'Steady']]); });
     });
     allAssets().forEach(function (a) { add('content', a.it.name, (a.it.kind || 'Asset') + ' · ' + a.i.name, '#w/content?go=' + a.key, [['Status', a.it.status || '—'], ['Initiative', a.i.name], ['Working?', a.p ? ({ working: 'Yes', not: 'No', watch: 'Watching' }[a.p[9]] || '—') : '—']]); });
     people().forEach(function (pp) { add('person', pp.name, pp.title, '#feed/team', [['Seats', pp.seats.map(function (k) { return D.seats[k] ? D.seats[k].name : k; }).join(', ') || '—'], ['Waiting on them', String(openDecisions(function (d) { return routeTo(d.seat, d.initiative).id === pp.id; }).length + requests(function (r) { return rqTo(r).id === pp.id; }).length)]]); });
@@ -423,6 +423,7 @@
     else if (r.page === 'new') renderNew();
     else if (r.page === 'system') renderSystem();
     else if (r.page === 'reports') renderReports(r.a);
+    else if (r.page === 'acct') renderAccount(r.a);
     else renderPlan();
     wireCards($('#v-root'));
   }
@@ -633,12 +634,12 @@
     if (id === 'content' && q.go) sub = /^a-/.test(q.go) ? 'results' : 'build';
     var AUD = 'AppWorkspace.html?app=audience-builder', AEO = 'AppWorkspace.html?app=aeo';
     var TABS = {
-      audiences: [['', 'Overview', AUD + '#dashboards'], ['build', 'Build', AUD + '#build'], ['improve', 'Improve', AUD + '#strategy'], ['results', 'Results', null]],
+      audiences: [['', 'Overview', AUD + '#dashboards'], ['accounts', 'Accounts', null], ['build', 'Build', AUD + '#build'], ['improve', 'Improve', AUD + '#strategy'], ['results', 'Results', null]],
       content: [['', 'Overview', null], ['build', 'Build', 'Creatives.html#library'], ['improve', 'Improve', null], ['results', 'Results', null]],
       campaigns: [['', 'Overview', null], ['plan', 'Plan', 'Strategy.html'], ['build', 'Build', 'CampaignLifecycle.html?view=build'], ['optimize', 'Optimize', null], ['report', 'Report', 'Portfolio.html#campaigns']],
       media: [['', 'Overview', null], ['build', 'Build', null], ['improve', 'Improve', null], ['results', 'Results', null]],
       aeo: [['', 'Overview', AEO + '#dashboards'], ['build', 'Build', AEO + '#build'], ['improve', 'Improve', AEO + '#strategy'], ['results', 'Results', null]],
-      pipeline: [['', 'Overview', null], ['improve', 'Improve', null], ['results', 'Results', null, [['', 'This quarter', null], ['review', 'Last quarter', 'Portfolio.html']]]]
+      pipeline: [['', 'Overview', null], ['handoffs', 'Sales handoffs', null], ['improve', 'Improve', null], ['results', 'Results', null, [['', 'This quarter', null], ['review', 'Last quarter', 'Portfolio.html']]]]
     }, tabs = TABS[id], cur = null, tabSrc = null, subNav = '', curSub = null;
     if (tabs) {
       cur = tabs.filter(function (t) { return t[0] === (sub || ''); })[0] || tabs[0];
@@ -656,7 +657,7 @@
     }
     if (tabs && !tabSrc && !(id === 'campaigns' && !cur[0])) {
       document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace');
-      root.innerHTML = wsScope(id, fromI) + subNav + nativeTab(id, cur[0], q); wireScope(root); if (cur[0] === "optimize") wireCards(root);
+      root.innerHTML = wsScope(id, fromI) + subNav + nativeTab(id, cur[0], q); wireScope(root); if (cur[0] === "optimize") wireCards(root); wireAccounts(root);
       if (id === 'content') { wireContent(); if (q.go && /^a-/.test(q.go)) setTimeout(function () { openAsset(q.go); var r0 = $('.vcp-tr[data-asset="' + q.go + '"]'); if (r0) r0.scrollIntoView({ block: 'center' }); }, 40); }
       $$('[data-v-dec]', root).forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
       $$('[data-progjump]', root).forEach(function (r0) { var go3 = function () { location.hash = r0.getAttribute('data-progjump'); }; r0.addEventListener('click', go3); r0.addEventListener('keydown', function (e) { if (e.key === 'Enter') go3(); }); });
@@ -905,6 +906,8 @@
   /* ---------- Native tabs for the four-tab workspaces ---------- */
   function nativeTab(id, key, q) {
     if (id === 'content') return key ? nativeContent(q, key) : contentOverview();
+    if (id === 'audiences' && key === 'accounts') return accountsList(q);
+    if (id === 'pipeline' && key === 'handoffs') return handoffList(q);
     if (id === 'pipeline') return nativePipeline(key || 'overview');
     if (id === 'campaigns' && key === 'optimize') return areaQueue(id, q);
     if (id === 'campaigns' && key === 'results') return '<div class="v-ns">' + programTable() + '</div>';
@@ -1635,7 +1638,7 @@
     var mineI = myInits(), hand = [];
     mineI.forEach(function (i) { var j = assetsFor(i.id).journey; (j && j.handoffs || []).forEach(function (x) { hand.push([i, x]); }); });
     var h = '<section class="v-tile"><span class="v-tile-k">Your initiatives</span><div class="v-myi">' + mineI.slice(0, 4).map(function (i) { return '<a href="' + HOME + '#i/' + i.id + '"><span class="v-myi-n"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span>' + esc(i.name) + '</span><span class="vg-pace ' + paceCls(i.metric.pace) + '">' + paceWord(i.metric.pace) + '</span><div class="v-goalbar sm"><i style="width:' + pct(i.metric) + '%;background:' + hue(i.id) + '"></i></div><small>' + esc(metricText(i.metric)) + '</small></a>'; }).join('') + '</div></section>';
-    h += '<!--§-->' + '<section class="v-tile"><span class="v-tile-k">Handoffs to sales</span>' + bars(hand.slice(0, 4).map(function (p) { return { l: p[1].from + ' → ' + p[1].to, v: p[1].met, dot: hue(p[0].id), cls: p[1].warn ? 'bad' : 'good' }; }), function (r) { return r.v + '%'; }) + '<p class="v-tile-foot">Share handed off on time. Misses go straight to your feed.</p></section>';
+    h += '<!--§-->' + '<section class="v-tile"><span class="v-tile-k">Handoffs to sales</span>' + bars(hand.slice(0, 4).map(function (p) { return { l: p[1].from + ' → ' + p[1].to, v: p[1].met, dot: hue(p[0].id), cls: p[1].warn ? 'bad' : 'good' }; }), function (r) { return r.v + '%'; }) + '<p class="v-tile-foot">Share handed off on time. Misses go straight to your feed.</p><a class="v-tile-more" href="' + HOME + '#w/pipeline/handoffs">Open sales handoffs →</a></section>';
     return h + '<!--§-->' + needsTile();
   }
   function goingOut() {
@@ -1820,7 +1823,7 @@
     var bad = all.filter(function (a) { return a.p && a.p[9] === 'not'; });
     return '<section class="v-tile"><span class="v-tile-k">What’s working</span><div class="v-cw"><span class="ok"><b>' + c.working + '</b>working</span><span class="warn"><b>' + c.watch + '</b>to watch</span><span class="bad"><b>' + c.not + '</b>not working</span></div><div class="v-block">' + bad.slice(0, 3).map(function (a) { return '<a class="v-block-r" href="' + HOME + '#w/content?go=' + a.key + '"><span class="v-nav-dot" style="background:' + hue(a.i.id) + '"></span><span><b>' + esc(a.it.name) + '</b><small>' + esc(a.p[11]) + '</small></span></a>'; }).join('') + '</div><p class="v-tile-foot"><a class="v-tile-link" href="' + HOME + '#w/content">Content performance →</a></p></section>';
   }
-  var LVL = { queue: 'now', needs: 'now', blockers: 'now', handoffs: 'now', risks: 'week', spend: 'week', goingout: 'week', due: 'week', assets: 'week', assetboard: 'week', questions: 'week', goal: 'quarter', eff: 'quarter', fund: 'quarter', myinits: 'quarter', channels: 'quarter', messages: 'quarter', cwork: 'quarter', aishare: 'quarter', engines: 'quarter', plan: 'quarter', system: 'quarter' };
+  var LVL = { accounts: 'now', queue: 'now', needs: 'now', blockers: 'now', handoffs: 'now', risks: 'week', spend: 'week', goingout: 'week', due: 'week', assets: 'week', assetboard: 'week', questions: 'week', goal: 'quarter', eff: 'quarter', fund: 'quarter', myinits: 'quarter', channels: 'quarter', messages: 'quarter', cwork: 'quarter', aishare: 'quarter', engines: 'quarter', plan: 'quarter', system: 'quarter' };
   var LEVELS = [['now', 'Now', 'What needs you today'], ['week', 'This week', 'What goes out and what’s due'], ['quarter', 'This quarter', 'Progress and the bigger calls']];
   var MODS = {
     goal: { label: 'On track?', note: 'Pipeline vs pace, projected finish', size: 'big', lens: 'cmo', html: function () { return goalTile(true); } },
@@ -1829,6 +1832,7 @@
     needs: { label: 'Needs you', note: 'Your open decisions', html: function () { return needsTile(); } },
     blockers: { label: 'Waiting on people', note: 'Open decisions by teammate', html: function () { return blockersTile(); } },
     myinits: { label: 'Your initiatives', note: 'Progress on what you own', lens: 'demand', html: function () { return demandTiles().split(SEPX)[0]; } },
+    accounts: { label: 'Accounts to go after', note: 'Ranked by intent and engagement', lens: 'demand', html: function () { return accountsTile(); } },
     handoffs: { label: 'Handoffs to sales', note: 'On-time rate per handoff', lens: 'demand', html: function () { return demandTiles().split(SEPX)[1]; } },
     goingout: { label: 'What reaches buyers next', note: 'Every touch, next 3 weeks', size: 'full', lens: 'demand', html: function () { return goingOut(); } },
     spend: { label: 'Spend pacing', note: 'Spent vs budget vs quarter', lens: 'paid', html: function () { return paidTiles().split(SEPX)[0]; } },
@@ -1846,7 +1850,7 @@
     cwork: { label: 'What’s working', note: 'Content verdicts and what to fix', lens: 'content', html: function () { return cworkTile(); } },
     system: { label: 'How it all fits together', note: 'The six areas as one flow, and the bottleneck', size: 'full', html: function () { return '<section class="v-tile vsys-tile"><span class="v-tile-k">How it all fits together <a class="v-tile-link" href="' + HOME + '#system">Big picture →</a></span>' + systemFlow(true) + '</section>'; } }
   };
-  var HOME_DEFAULT = { cmo: ['queue', 'blockers', 'risks', 'spend', 'system', 'goal', 'fund', 'plan'], demand: ['queue', 'handoffs', 'goingout', 'system', 'myinits', 'plan'], paid: ['queue', 'spend', 'due', 'channels', 'plan'], content: ['queue', 'due', 'assetboard', 'cwork', 'messages'], web: ['queue', 'due', 'questions', 'aishare', 'engines'] };
+  var HOME_DEFAULT = { cmo: ['queue', 'blockers', 'risks', 'spend', 'system', 'goal', 'fund', 'plan'], demand: ['queue', 'accounts', 'handoffs', 'goingout', 'system', 'myinits', 'plan'], paid: ['queue', 'spend', 'due', 'channels', 'plan'], content: ['queue', 'due', 'assetboard', 'cwork', 'messages'], web: ['queue', 'due', 'questions', 'aishare', 'engines'] };
   function homeList() { var L = lens(); S.home = S.home || {}; return (S.home[L] || HOME_DEFAULT[L]).filter(function (k, n, arr) { return MODS[k] && arr.indexOf(k) === n; }); }
   function setHome(list) { S.home = S.home || {}; S.home[lens()] = list; save(); renderPlan(); }
   function renderPlan() {
@@ -2151,6 +2155,99 @@
   }
 
 
+  /* ---------- Accounts: ranked list, account pages, sales handoffs ---------- */
+  function hsh(s) { var h = 2166136261; for (var k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return h >>> 0; }
+  var ACCT_FIRST = ['Elena', 'Marcus', 'Priya', 'David', 'Sarah', 'Tom', 'Aisha', 'Kevin', 'Laura', 'Raj', 'Monica', 'Greg', 'Nadia', 'Owen', 'Julia', 'Hector'];
+  var ACCT_LAST = ['Okafor', 'Brennan', 'Shah', 'Lindgren', 'Morales', 'Whitaker', 'Cho', 'Patel', 'Dubois', 'Reyes', 'Hartley', 'Nguyen', 'Castillo', 'Weber', 'Adeyemi', 'Foster'];
+  var AES = ['Chris Alvarez', 'Hannah Lee', 'Ben Torres', 'Grace Kim'];
+  var STAGES = ['Aware', 'Engaged', 'Considering', 'Sales-ready', 'Opportunity'];
+  var acctCache = null;
+  function acctAll() {
+    if (acctCache) return acctCache;
+    var map = {};
+    D.initiatives.forEach(function (i) { var A = D.assets[i.id] || {}, au = A.audiences || {}; (au.accounts || []).forEach(function (a) { var key = slugify(a[0]); if (!map[key]) map[key] = { slug: key, name: a[0], surging: !!a[1], inis: [], roles: [] }; else map[key].surging = map[key].surging || !!a[1]; map[key].inis.push(i.id); (au.roles || []).forEach(function (r) { if (map[key].roles.indexOf(r[0]) < 0 && /[A-Z]/.test(r[0]) && !/questions/.test(r[0])) map[key].roles.push(r[0]); }); }); });
+    acctCache = Object.keys(map).map(function (k) {
+      var a = map[k], h = hsh(a.name), sc = (a.surging ? 70 : 38) + (h % 27);
+      a.score = Math.min(97, sc);
+      a.stage = a.score >= 90 ? 'Opportunity' : a.score >= 82 ? 'Sales-ready' : a.score >= 70 ? 'Considering' : a.score >= 55 ? 'Engaged' : 'Aware';
+      a.trend = a.score >= 82 ? 'up' : a.surging ? (h % 3 === 0 ? 'cooling' : 'up') : (h % 2 ? 'flat' : 'cooling');
+      a.ae = AES[h % AES.length];
+      a.i = initiative(a.inis[0]) || D.initiatives[0];
+      var roles = a.roles.length ? a.roles : ['CFO', 'VP Revenue Cycle', 'CIO'];
+      var tw = []; ((D.touches || {})[a.i.id] || []).forEach(function (l) { l.items.forEach(function (it) { if (day(it[0]) <= TODAY) tw.push({ d: it[0], t: it[1], logo: it[2], prog: l.program }); }); });
+      tw.sort(function (x, y) { return day(y.d) - day(x.d); });
+      a.people = roles.slice(0, 5).map(function (r, n) {
+        var hp = hsh(a.name + r), lvl = n === 0 && a.surging ? 'hot' : ['hot', 'warm', 'warm', 'cold'][hp % 4];
+        var saw = tw.filter(function (x, m) { return (hp >>> m) & 1; }).slice(0, 3); if (!saw.length && tw.length) saw = [tw[hp % tw.length]];
+        var step = /CFO|Finance/.test(r) ? ['Email', 'A one-page denials cost model, using ' + a.name + '’s claim volume'] : /CIO/.test(r) ? ['LinkedIn', 'The integration checklist ad, shown only to ' + a.name + '’s IT team'] : /Rev|champion/i.test(r) ? ['AE call', 'A call with ' + a.ae.split(' ')[0] + ', with talking points from 3 won deals like theirs'] : /Procure/.test(r) ? ['Email', 'Security and pricing pack, before they ask'] : ['Email', 'The patient access case study from a system their size'];
+        return { name: ACCT_FIRST[hp % 16] + ' ' + ACCT_LAST[(hp >>> 4) % 16], role: r, lvl: lvl, saw: saw, step: step, id: slugify(a.name + '-' + r) };
+      });
+      var hot = a.people.filter(function (p) { return p.lvl !== 'cold'; }).length;
+      a.engaged = hot + ' of ' + a.people.length;
+      a.why = a.trend === 'cooling' ? 'Engagement dropped this week after a strong start' : a.surging ? (h % 2 ? 'Read the denials guide ' + (2 + h % 3) + '× this week, ' + hot + ' people active' : 'Pricing page visits from ' + a.people[0].role + ' and ' + (a.people[1] || a.people[0]).role) : 'Opened emails, no site visits yet';
+      a.last = tw[0] || null;
+      a.opp = a.stage === 'Opportunity' ? (80 + h % 140) + 'k' : null;
+      a.waitH = a.stage === 'Sales-ready' ? 2 + h % 9 : 0;
+      return a;
+    }).sort(function (x, y) { return y.score - x.score; });
+    return acctCache;
+  }
+  function acctBy(slug) { return acctAll().filter(function (a) { return a.slug === slug; })[0]; }
+  function acctLogo(a) { return window.MojoAcctLogo ? window.MojoAcctLogo(a.name) : ''; }
+  function stagePill(st) { return '<span class="vac-st s-' + slugify(st) + '">' + esc(st) + '</span>'; }
+  function accountsList(q, limit) {
+    var f = (q && q.af) || 'all', list = acctAll().filter(function (a) { return !q || !q.from || a.inis.indexOf(q.from) > -1; });
+    var cnt = { all: list.length, surging: list.filter(function (a) { return a.surging; }).length, ready: list.filter(function (a) { return a.stage === 'Sales-ready' || a.stage === 'Opportunity'; }).length, cooling: list.filter(function (a) { return a.trend === 'cooling'; }).length };
+    var rows = list.filter(function (a) { return f === 'all' || (f === 'surging' && a.surging) || (f === 'ready' && (a.stage === 'Sales-ready' || a.stage === 'Opportunity')) || (f === 'cooling' && a.trend === 'cooling'); });
+    if (limit) rows = rows.slice(0, limit);
+    var h = limit ? '' : '<div class="v-ns vac"><header class="vopt-h"><div><h2>Accounts to go after</h2><p>Ranked by Mojo from intent, engagement and where they are in the journey. Open one to see who’s involved and what Mojo drafted for each person.</p></div></header><nav class="vac-f">' + [['all', 'All'], ['surging', 'Surging'], ['ready', 'Ready for sales'], ['cooling', 'Going cold']].map(function (x) { return '<a href="' + HOME + '#w/audiences/accounts?af=' + x[0] + (q && q.from ? '&from=' + q.from : '') + '"' + (f === x[0] ? ' class="on"' : '') + '>' + x[1] + ' <span>' + cnt[x[0]] + '</span></a>'; }).join('') + '</nav>';
+    h += '<div class="vac-t' + (limit ? ' mini' : '') + '">' + (limit ? '' : '<div class="vac-r vac-h"><span>#</span><span>Account</span><span>Score</span><span>Stage</span><span>Why now</span><span>Buying group</span><span></span></div>') + rows.map(function (a, n) {
+      return '<a class="vac-r" href="' + HOME + '#acct/' + a.slug + '"><span class="vac-n">' + (n + 1) + '</span><span class="vac-a">' + acctLogo(a) + '<span><b>' + esc(a.name) + '</b><small><span class="v-nav-dot" style="background:' + hue(a.i.id) + '"></span>' + esc(a.i.name) + (a.surging ? '<em class="vac-surge"> · Surging</em>' : '') + '</small></span></span><span class="vac-sc"><b>' + a.score + '</b><i><s style="width:' + a.score + '%"></s></i><em class="t-' + a.trend + '">' + (a.trend === 'up' ? '↑' : a.trend === 'cooling' ? '↓' : '–') + '</em></span>' + stagePill(a.stage) + '<span class="vac-why">' + esc(a.why) + '</span><span class="vac-bg">' + a.engaged + ' active</span><span class="vac-go">Open →</span></a>';
+    }).join('') + '</div>';
+    return limit ? h : h + '</div>';
+  }
+  function accountsTile() {
+    return '<section class="v-tile vt-quiet"><div class="vt-head"><span class="v-tile-k">Accounts to go after</span><span class="vt-meta">Ranked by Mojo</span></div>' + accountsList(null, 5) + '<a class="v-tile-more" href="' + HOME + '#w/audiences/accounts">All ' + acctAll().length + ' accounts →</a></section>';
+  }
+  function renderAccount(slug) {
+    var a = acctBy(slug); if (!a) { location.hash = '#w/audiences/accounts'; return; }
+    S.acctSent = S.acctSent || {}; S.hand = S.hand || {};
+    $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences/accounts">Accounts</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(a.name) + '</span>';
+    document.title = a.name + ' · Mojo'; $('#v-tabs').innerHTML = '';
+    var hs = S.hand[a.slug], ready = a.stage === 'Sales-ready' || a.stage === 'Opportunity';
+    var h = '<div class="v-ns vacp"><header class="vacp-h"><div class="vacp-id">' + acctLogo(a) + '<div><h2>' + esc(a.name) + '</h2><p>' + a.inis.map(function (iid) { var i = initiative(iid); return i ? '<a href="' + HOME + '#i/' + iid + '"><span class="v-nav-dot" style="background:' + hue(iid) + '"></span>' + esc(i.name) + '</a>' : ''; }).join('') + '<span>AE: ' + esc(a.ae) + '</span></p></div></div>';
+    h += '<div class="vacp-act">' + (hs ? '<span class="vacp-handed">' + I.check + (hs === 'sent' ? 'Sent to ' + esc(a.ae.split(' ')[0]) : hs === 'accepted' ? 'Accepted by ' + esc(a.ae.split(' ')[0]) : 'Back in nurture') + '</span>' : ready ? '<button type="button" class="vt-btn primary" data-hand="' + a.slug + '">Hand to ' + esc(a.ae.split(' ')[0]) + '</button>' : '<button type="button" class="vt-btn" data-acct-play>Start a play</button>') + '</div></header>';
+    h += '<div class="vacp-kpi"><div><span>Mojo score</span><b>' + a.score + '<em class="t-' + a.trend + '">' + (a.trend === 'up' ? '↑ rising' : a.trend === 'cooling' ? '↓ cooling' : 'steady') + '</em></b></div><div><span>Stage</span><b>' + stagePill(a.stage) + '</b></div><div><span>Buying group</span><b>' + a.engaged + ' active</b></div><div><span>' + (a.opp ? 'Open opportunity' : 'Last touch') + '</span><b>' + (a.opp ? '$' + a.opp : a.last ? esc(a.last.t) + ' <small>' + fmtDate(a.last.d) + '</small>' : '—') + '</b></div></div>';
+    h += '<section class="vacp-why"><span class="vr-lab">Why Mojo ranks them here</span><p>' + esc(a.why) + '. ' + (ready ? 'They match the pattern of your last 6 won deals at this point.' : a.trend === 'cooling' ? 'Mojo suggests a different angle before they go quiet.' : 'Worth one more touch before sales gets involved.') + '</p></section>';
+    h += '<section class="vacp-bg"><div class="v-ns-h"><b class="vpp-t">The buying group, and what’s next for each</b><small>Mojo drafted every next step from what each person has seen. Nothing goes out until you approve it.</small></div>' + a.people.map(function (p) {
+      var sent = S.acctSent[p.id];
+      return '<div class="vacp-p"><div class="vacp-who"><span class="vg-av sm" style="--avc:' + avColor(p.name) + '">' + esc(initials(p.name)) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.role) + '</small></span><em class="lvl-' + p.lvl + '">' + ({ hot: 'Very active', warm: 'Some activity', cold: 'Quiet' }[p.lvl]) + '</em></div>' +
+        '<div class="vacp-saw"><span>What they’ve seen</span>' + (p.saw.length ? p.saw.map(function (x) { return '<div>' + (x.logo ? '<img src="assets/' + x.logo + '" alt="">' : '<i class="vacp-mail"></i>') + '<span>' + esc(x.t) + '</span><small>' + fmtDate(x.d) + '</small></div>'; }).join('') : '<div><span>Nothing yet</span></div>') + '</div>' +
+        '<div class="vacp-next' + (sent ? ' sent' : '') + '"><span>Next step Mojo drafted</span><b><em>' + esc(p.step[0]) + '</em>' + esc(p.step[1]) + '</b>' + (sent ? '<p class="vacp-ok">' + I.check + 'Approved. Goes out ' + (p.step[0] === 'AE call' ? 'as a call brief to ' + esc(a.ae.split(' ')[0]) : 'tomorrow at 9am their time') + '</p>' : '<div class="vacp-btns"><button type="button" class="vacp-ap" data-acct-send="' + p.id + '">Approve</button><button type="button" class="vacp-ed" data-acct-ask="' + esc(p.name + ' (' + p.role + ') at ' + a.name) + '">Change it</button></div>') + '</div></div>';
+    }).join('') + '</section>';
+    h += '<section class="vpp-card vacp-tailor"><h3 class="v-sub-h">What Mojo tailored for ' + esc(a.name) + ' <small>Running now, inside your rules</small></h3>' + [['linkedin.png', 'LinkedIn ads that name their claim volume', 'Shown to 11 people there'], ['moj-mdot.svg', 'A landing page at /for/' + a.slug, (2 + hsh(a.slug) % 6) + ' visits this week'], ['salesforce.png', 'AE talking points in Salesforce', 'Updated after every touch']].map(function (x) { return '<div class="vopt-r"><img src="assets/' + x[0] + '" alt=""><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></span></div>'; }).join('') + '</section>';
+    $('#v-root').innerHTML = h + '</div>';
+    $$('[data-acct-send]').forEach(function (b) { b.addEventListener('click', function () { S.acctSent[b.getAttribute('data-acct-send')] = 1; save(); renderAccount(slug); }); });
+    $$('[data-acct-ask]').forEach(function (b) { b.addEventListener('click', function () { askChat('Change the next step for ' + b.getAttribute('data-acct-ask')); }); });
+    var hb = $('[data-hand]'); if (hb) hb.addEventListener('click', function () { S.hand[a.slug] = 'sent'; save(); renderAccount(slug); chatSay('Sent <b>' + esc(a.name) + '</b> to ' + esc(a.ae) + ' in Slack and Salesforce, with the buying group and talking points.'); });
+    var pl = $('[data-acct-play]'); if (pl) pl.addEventListener('click', function () { askChat('Start a play for ' + a.name); });
+  }
+  function handoffList(q) {
+    S.hand = S.hand || {};
+    var list = acctAll().filter(function (a) { return (a.stage === 'Sales-ready' || a.stage === 'Opportunity') && (!q || !q.from || a.inis.indexOf(q.from) > -1); });
+    var waiting = list.filter(function (a) { return !S.hand[a.slug] && a.stage === 'Sales-ready'; }), late = waiting.filter(function (a) { return a.waitH > 4; });
+    var h = '<div class="v-ns vac"><header class="vopt-h"><div><h2>Sales handoffs</h2><p>Accounts Mojo thinks are ready for sales, and how long each has waited. The goal is under 4 hours. Each one goes to the AE in Slack and Salesforce with the buying group and talking points.</p></div></header>';
+    h += '<div class="vho-sum"><div><b>' + waiting.length + '</b><span>waiting for an AE</span></div><div class="' + (late.length ? 'warn' : '') + '"><b>' + late.length + '</b><span>over 4 hours</span></div><div><b>92%</b><span>on time this quarter</span></div><div><b>52</b><span>meetings accepted</span></div></div>';
+    h += '<div class="vac-t vho"><div class="vac-r vac-h"><span></span><span>Account</span><span>Why it’s ready</span><span>AE</span><span>Waiting</span><span></span></div>' + list.map(function (a) {
+      var st = S.hand[a.slug] || (a.stage === 'Opportunity' ? 'accepted' : '');
+      return '<div class="vac-r"><span></span><a class="vac-a" href="' + HOME + '#acct/' + a.slug + '">' + acctLogo(a) + '<span><b>' + esc(a.name) + '</b><small>' + stagePill(a.stage) + ' ' + a.engaged + ' active</small></span></a><span class="vac-why">' + esc(a.why) + '</span><span class="vho-ae">' + esc(a.ae) + '</span><span class="vho-w' + (!st && a.waitH > 4 ? ' late' : '') + '">' + (st ? '—' : a.waitH + 'h') + '</span><span class="vho-a">' + (st === 'accepted' ? '<em class="ok">' + I.check + 'Accepted</em>' : st === 'sent' ? '<em>' + I.check + 'Sent</em>' : st === 'nurture' ? '<em>Back in nurture</em>' : '<button type="button" class="vt-btn primary" data-ho-send="' + a.slug + '">Send to ' + esc(a.ae.split(' ')[0]) + '</button><button type="button" class="vr-link" data-ho-back="' + a.slug + '">Not yet</button>') + '</span></div>';
+    }).join('') + '</div><p class="v-ns-pointer">Closed-lost deals come back to Mojo after 7 days and go into nurture. <a href="' + HOME + '#w/rules">See the rules →</a></p></div>';
+    return h;
+  }
+  function wireAccounts(root) {
+    $$('[data-ho-send]', root).forEach(function (b) { b.addEventListener('click', function () { var a = acctBy(b.getAttribute('data-ho-send')); S.hand[a.slug] = 'sent'; save(); render(); chatSay('Sent <b>' + esc(a.name) + '</b> to ' + esc(a.ae) + ' in Slack and Salesforce, with the buying group and talking points.'); }); });
+    $$('[data-ho-back]', root).forEach(function (b) { b.addEventListener('click', function () { S.hand[b.getAttribute('data-ho-back')] = 'nurture'; save(); render(); }); });
+  }
   /* ---------- Calendar: the marketing calendar, by day ---------- */
   function calItems(list) {
     var out = [], ids = list.map(function (i) { return i.id; }), f = S.calF || { touch: 1, ms: 1, due: 1 };
