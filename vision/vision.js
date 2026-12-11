@@ -1260,7 +1260,7 @@
   function briefBlock() {
     var L = lens(), b = (D.brief || {})[L]; if (!b) return '';
     var d = decision(b.rec[2]), done = d && !isOpen(d), mineDec = d && mine(d), n = myNumber();
-    var h = '<div class="vp-top"><header class="vp-kick"><span>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</span><span class="vb-dot">·</span><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + '</span></header>';
+    var h = '<div class="vp-top"><header class="vp-kick"><h1>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</h1><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + '</span></header>';
     h += S.wrapPosted ? '<div class="vp-wrapbar done">' + I.check + '<span><b>Friday wrap posted</b> to #marketing. Replies show up here.</span><button type="button" class="vp-wrapbar-l" data-v-wrap>View it</button></div>' : '<div class="vp-wrapbar"><span class="vp-wrapbar-ic">' + I.brief + '</span><span><b>Your Friday wrap is ready.</b> Mojo drafted this week’s update from your work. Review it, then post it to #marketing.</span><button type="button" class="vt-btn primary" data-v-wrap>Review and post</button></div>';
     h += '<div class="vp-grid">';
     h += '<section class="vp-card vp-big"><span class="vp-l">The big thing this week</span>';

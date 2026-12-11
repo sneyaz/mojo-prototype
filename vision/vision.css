@@ -2590,3 +2590,10 @@ html body.vision-body:not(.mojo-nav-expanded) .rail .v-nav-sec{height:1px!import
 html body.vision-body:not(.mojo-nav-expanded) .rail .mojo-nav-divider{margin:6px auto!important}
 html body.vision-body:not(.mojo-nav-expanded) .rail .mojo-nav-divider{display:block!important;height:1px!important;width:20px!important;margin:8px auto!important;background:#d9d2e3!important;border:0!important}
 html body.vision-body:not(.mojo-nav-expanded) .rail .v-nav-sec{display:none!important}
+/* Greeting as a heading; no colored edge; plain wrap icon */
+.vp-kick{display:block;margin:4px 2px 16px}
+.vp-kick h1{margin:0 0 2px;font:400 30px/1.2 Lora,Georgia,serif;color:var(--v-ink);letter-spacing:-.01em}
+.vp-kick span{font:400 14px Inter,sans-serif;color:#8a8494}
+.vp-big{border-left:1px solid var(--v-line)!important;padding-left:22px!important}
+.vp-wrapbar-ic{width:auto;height:auto;background:none!important;color:#5b3fa0!important;border-radius:0}
+.vp-wrapbar-ic svg{width:22px;height:22px}
