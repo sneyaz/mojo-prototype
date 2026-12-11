@@ -201,9 +201,13 @@
     var zoom = ((lens() === 'cmo' || lens() === 'demand') ? item(HOME + '#system', 'Big picture', I.system, r.page === 'system') : '') + item(HOME + '#reports', 'Reports', I.reports, r.page === 'reports');
     if (lens() === 'cmo') h += zoom;
     h += '<span class="v-nav-sec">Initiatives</span><div class="mojo-pinned-apps">';
-    initiatives().forEach(function (i) {
+    var inis = initiatives(), iniTop = inis.slice(0, 3), iniRest = inis.slice(3);
+    if (r.page === 'i' && iniRest.some(function (i) { return i.id === r.a; })) { iniTop.push(iniRest.filter(function (i) { return i.id === r.a; })[0]); iniRest = iniRest.filter(function (i) { return i.id !== r.a; }); }
+    var iniOpen = !!S.iniMore;
+    iniTop.concat(iniOpen ? iniRest : []).forEach(function (i) {
       h += '<a class="mojo-pinned-app' + (r.page === 'i' && r.a === i.id ? ' mojo-nav-active' : '') + '" href="' + HOME + '#i/' + i.id + '" data-tip="' + esc(i.name) + (i.metric.pace != null && i.metric.pace < 90 ? ' · behind pace' : '') + '"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase()) + '</span><span class="mojo-nav-label">' + esc(i.name) + '</span>' + (i.metric.pace != null && i.metric.pace < 90 ? '<span class="v-nav-risk" title="Behind pace">!</span>' : '') + '</a>';
     });
+    if (iniRest.length) h += '<button type="button" class="mojo-pinned-app v-nav-more v-nav-inimore" data-v-inimore data-tip="' + (iniOpen ? 'Show fewer' : iniRest.length + ' more initiatives') + '" aria-expanded="' + iniOpen + '">' + I.chev + '<span class="v-more-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mojo-nav-label">' + (iniOpen ? 'Show fewer' : iniRest.length + ' more') + '</span></button>';
     h += '<a class="mojo-pinned-app v-nav-new' + (r.page === 'new' ? ' mojo-nav-active' : '') + '" href="' + HOME + '#new" data-tip="New initiative">' + I.plus + '<span class="mojo-nav-label">New initiative</span></a></div>';
     var WSL = { audiences: ['Audiences', I.audiences], content: ['Content', I.content], campaigns: ['Campaigns', I.campaigns], media: ['Media', I.paid], aeo: ['AEO', I.aeo], pipeline: ['Pipeline', I.pipeline] };
     var pins = PINS[lens()] || Object.keys(WSL), rest = Object.keys(WSL).filter(function (k) { return pins.indexOf(k) < 0; });
@@ -216,6 +220,9 @@
     h += '<span class="mojo-nav-spacer" aria-hidden="true"></span><div class="v-me-wrap"><button type="button" class="v-me" data-v-me data-tip="' + esc(me().name) + ', ' + esc(LENSES[lens()].label) + ' view" aria-expanded="false">' + av(me()) + '<span class="mojo-nav-label"><b>' + esc(me().name) + '</b><small>' + esc(LENSES[lens()].label) + ' view · switch</small></span></button>' + meMenu() + '</div>';
     rail.innerHTML = h;
     $('[data-v-navtoggle]', rail).addEventListener('click', function (e) { document.body.classList.toggle('mojo-nav-expanded'); hideTip(); e.currentTarget.setAttribute('data-tip', document.body.classList.contains('mojo-nav-expanded') ? 'Collapse sidebar' : 'Expand sidebar'); });
+    var im = $('[data-v-inimore]', rail); if (im) im.addEventListener('click', function () {
+      if (!document.body.classList.contains('mojo-nav-expanded') && !S.iniMore) { hideTip(); openPop(im, '<div class="vn-popl v-navfly"><b>More initiatives</b>' + iniRest.map(function (i) { return '<a href="' + HOME + '#i/' + i.id + '"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.charAt(0).toUpperCase()) + '</span><span>' + esc(i.name) + '</span></a>'; }).join('') + '</div>', 240); $$('.vg-pop .v-navfly a').forEach(function (a) { a.addEventListener('click', function () { closePop(true); }); }); return; }
+      S.iniMore = !S.iniMore; save(); renderNav(); });
     var nm = $('[data-v-navmore]', rail); if (nm) nm.addEventListener('click', function () {
       if (!document.body.classList.contains('mojo-nav-expanded')) { hideTip(); openPop(nm, '<div class="vn-popl v-navfly"><b>More workspaces</b>' + rest.map(function (k) { return '<a href="' + HOME + '#w/' + k + '">' + WSL[k][1] + '<span>' + WSL[k][0] + '</span></a>'; }).join('') + '</div>', 220); $$('.vg-pop .v-navfly a').forEach(function (a) { a.addEventListener('click', function () { closePop(true); }); }); return; }
       S.navMore = !S.navMore; save(); renderNav(); });

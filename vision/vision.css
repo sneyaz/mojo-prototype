@@ -3197,3 +3197,4 @@ html body.vision-body .fx-iown button{font:500 13.5px Inter,sans-serif!important
 .fx-sorted em .v-ini,.fx-sorto .v-ini,.fx-iname .v-ini{display:inline-grid;place-items:center;line-height:1}
 .fx-opt-ppl{width:132px}
 .fx-confetti{left:64px;top:70px}
+.v-navfly .v-ini{width:20px;height:20px;border-radius:5px;display:inline-grid;place-items:center;font:600 10.5px Inter,sans-serif;color:#fff;background:var(--c)}
