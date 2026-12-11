@@ -2909,3 +2909,7 @@ html body.vision-body .vg-av:not(.mojo){box-shadow:0 0 0 2px #fff}
 html body.vision-body .v-team .vg-av{margin-left:-3px!important}
 html body.vision-body .v-team .vg-av:first-child{margin-left:0!important}
 html body.vision-body .v-team{display:inline-flex;align-items:center;padding-left:2px}
+/* Friday wrap card: no border, soft warm gradient */
+html body.vision-body .vp-top .vjc{border:0!important;background:linear-gradient(115deg,#f3eefa 0%,#f7f0f4 48%,#fbf1e8 100%)!important;padding:20px 22px!important}
+html body.vision-body .vp-top .vjc .vjc-av{border-color:#f4eff8}
+html body.vision-body .vp-top .vjc.done{background:linear-gradient(115deg,#ecf6f0 0%,#f3f6ee 55%,#f8f5ea 100%)!important}
