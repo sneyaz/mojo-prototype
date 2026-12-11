@@ -193,7 +193,7 @@
   function renderNav() {
     var rail = $('.rail'), r = route(), n = queueItems().length;
     var item = function (href, label, icon, on, extra) { return '<a href="' + href + '" class="' + (on ? 'mojo-nav-active' : '') + '" data-tip="' + esc(label) + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + icon + '<span class="mojo-nav-label">' + esc(label) + '</span>' + (extra || '') + '</a>'; };
-    var h = '<div class="mojo-nav-header"><a class="mojo-board-reset" href="' + HOME + '#plan" aria-label="Mojo"><img class="mojo-nav-mark" src="assets/moj-mdot.svg" alt="" aria-hidden="true"><img class="mojo-nav-wordmark" src="assets/moj-wordmark-black.svg" alt="Mojo"></a><button type="button" class="mojo-nav-toggle" aria-label="Collapse navigation" data-v-navtoggle>' + I.collapse + '</button></div>';
+    var h = '<div class="mojo-nav-header"><a class="mojo-board-reset" href="' + HOME + '#start" aria-label="Run first-time setup" data-tip="Run first-time setup" data-v-logosetup><img class="mojo-nav-mark" src="assets/moj-mdot.svg" alt="" aria-hidden="true"><img class="mojo-nav-wordmark" src="assets/moj-wordmark-black.svg" alt="Mojo"></a><button type="button" class="mojo-nav-toggle" aria-label="Collapse navigation" data-v-navtoggle>' + I.collapse + '</button></div>';
     var chatOn = !!($('#chatOn') || {}).checked;
     h += '<a href="#" role="button" class="v-chatnav' + (chatOn ? ' mojo-nav-active' : '') + '" data-v-chatnav data-tip="Chat" aria-label="Chat" aria-pressed="' + chatOn + '">' + I.chatnav + '<span class="mojo-nav-label">Chat</span></a>';
     h += item(HOME + '#plan', 'Plan', I.plan, r.page === 'plan');
@@ -220,6 +220,7 @@
       if (!document.body.classList.contains('mojo-nav-expanded')) { hideTip(); openPop(nm, '<div class="vn-popl v-navfly"><b>More workspaces</b>' + rest.map(function (k) { return '<a href="' + HOME + '#w/' + k + '">' + WSL[k][1] + '<span>' + WSL[k][0] + '</span></a>'; }).join('') + '</div>', 220); $$('.vg-pop .v-navfly a').forEach(function (a) { a.addEventListener('click', function () { closePop(true); }); }); return; }
       S.navMore = !S.navMore; save(); renderNav(); });
     $('[data-v-navtoggle]', rail).setAttribute('data-tip', document.body.classList.contains('mojo-nav-expanded') ? 'Collapse sidebar' : 'Expand sidebar');
+    var lg = $('[data-v-logosetup]', rail); if (lg) lg.addEventListener('click', function (e) { e.preventDefault(); S.setup = null; S.needsSetup = false; save(); if (location.hash === '#start') render(); else location.hash = '#start'; });
     wireTips(rail);
     setupLight();
     var cn = $('[data-v-chatnav]', rail); if (cn) cn.addEventListener('click', function (e) { e.preventDefault(); var box = $('#chatOn'); if (!box) return; box.checked = !box.checked; box.dispatchEvent(new Event('change', { bubbles: true })); });
