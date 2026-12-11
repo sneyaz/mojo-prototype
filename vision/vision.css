@@ -3451,3 +3451,9 @@ body:not(.mojo-nav-expanded) .rail a.v-searchnav kbd{display:none}
 .vhl-btn.ok{border-color:#cfe6d8;color:#1d7a4c;background:#fbfefc}
 .vhl-f{padding:14px 26px 20px;border-top:1px solid #f0ecf3;font:400 13px Inter,sans-serif;color:#6b6574}
 .vhl-f a{color:#5b3fa0;font-weight:600;text-decoration:none}
+/* search filters: underline tabs like the rest of the app */
+.vsr-tabs{gap:18px;padding:0 20px;border-bottom:1px solid #ece8f0}
+.vsr-tabs button{position:relative;height:38px;padding:0;border-radius:0;background:none!important;font:500 13px Inter,sans-serif;color:#6b6574}
+.vsr-tabs button:hover{color:var(--v-ink)}
+.vsr-tabs button.on{background:none;color:#4e3590}
+.vsr-tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#5b3fa0}
