@@ -1381,7 +1381,8 @@
     if (fxLine && b.getAttribute('data-html') !== fxLine.html) {
       b.setAttribute('data-html', fxLine.html); b.hidden = false;
       b.innerHTML = '<p>' + fxLine.html + '</p><button type="button" class="fx-gbub-x" aria-label="Hide Mojo’s tip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>';
-      b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
+      b.classList.remove('in', 'tuck'); void b.offsetWidth; b.classList.add('in');
+      clearTimeout(fxDock.tuck); if (!$('#v-root > .fx.fx-ask')) fxDock.tuck = setTimeout(function () { b.classList.add('tuck'); }, 7000);
       $('.fx-gbub-x', b).addEventListener('click', function (e) { e.stopPropagation(); b.hidden = true; });
     }
     if (!fxPrev) fxPrev = { left: c.style.left, top: c.style.top, right: c.style.right, bottom: c.style.bottom };
@@ -1410,12 +1411,21 @@
     document.body.appendChild(tip);
     clearTimeout(fxPoint.t); fxPoint.t = setTimeout(function () { tip.remove(); a.classList.remove('fx-pointed'); }, hold || 2600);
   }
+  var GOAL_M = [['pipe', 'Q1 pipeline', 'e.g. $12M or $250k', '$12M', '$'], ['rev', 'Q1 revenue', 'e.g. $3M or $400k', '$3M', '$'], ['opps', 'New opportunities', 'e.g. 120', '120', ''], ['mtgs', 'Meetings booked', 'e.g. 300', '300', ''], ['seats', 'Event seats filled', 'e.g. 300', '300', '']];
+  function goalParse(raw) { var m = String(raw || '').replace(/[,\s$]/g, '').match(/^(\d*\.?\d+)([kmb])?/i); if (!m) return 0; var n = parseFloat(m[1]), u = (m[2] || '').toLowerCase(); return n * (u === 'k' ? 1e3 : u === 'm' ? 1e6 : u === 'b' ? 1e9 : 1); }
+  function goalNote(st) {
+    var g = GOAL_M.filter(function (x) { return x[0] === (st.gm || 'pipe'); })[0], v = goalParse(st.goalRaw || g[3]);
+    if (!v) return 'Type an amount like ' + esc(g[3]) + '. Thousands or millions both work.';
+    var nice = g[4] ? '$' + (v >= 1e6 ? (Math.round(v / 1e5) / 10) + ' million' : v >= 1e3 ? Math.round(v / 1e3).toLocaleString() + ' thousand' : v.toLocaleString()) : Math.round(v).toLocaleString();
+    if (g[0] === 'pipe') { var proj = goalModel().proj * 1e6, pc = Math.round(proj / v * 100); return '<b>' + nice + '</b>. At today’s pace you’d reach ' + rfmt(proj / 1e6, '$M') + ', ' + (pc >= 100 ? 'which clears it.' : 'about ' + pc + '% of it.') + ' Salesforce says you have ' + rfmt(D.goal.now, '$M') + ' so far.'; }
+    return '<b>' + nice + '</b>. Mojo tracks this from ' + (g[0] === 'rev' ? 'closed-won deals in Salesforce' : g[0] === 'seats' ? 'event registrations' : 'Salesforce') + ' and tells you each week if you’re on pace.';
+  }
   function renderSetup() {
     var st = setupS(), step = st.step, L = lens();
     setupChat(true);
     $('.wtitle').innerHTML = '<span class="v-cur">Set up Mojo</span>'; document.title = 'Set up · Mojo'; $('#v-tabs').innerHTML = '';
     var q = st.q || 0, pct = step === 0 ? (q ? 20 : 8) : step === 1 ? 42 : step === 2 ? 64 : 86;
-    var bar = '<div class="fx-top"><button type="button" class="fx-x" data-fx-skip aria-label="Skip setup and use a demo account" data-tip="Skip setup"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button><div class="fx-prog" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div><span class="fx-prog-n">' + ['You', 'Connect', 'Initiatives', 'Big picture'][Math.min(step, 3)] + '</span></div>';
+    var bar = '<div class="fx-top fx-stepper"><ol>' + ['You', 'Connect tools', 'Initiatives', 'Big picture'].map(function (t, k) { return '<li class="' + (k < step ? 'done' : k === step ? 'on' : '') + '"><i>' + (k < step ? I.check : k + 1) + '</i><span>' + t + '</span></li>'; }).join('') + '</ol><button type="button" class="fx-skipx" data-fx-skip>Skip setup</button></div>';
     var h = '<div class="fx' + (step === 1 || step >= 4 ? ' wide' : '') + (step === 0 ? ' fx-ask' : '') + '">' + (step < 4 ? bar : '');
     if (step === 0 && !q) {
       var picked = st.rolePicked, nm = first(me().name); if (picked && st.roles && !st.roles.length) picked = 1;
@@ -1443,7 +1453,7 @@
       st.order = (st.order || []).concat(CONNECT.filter(function (c) { return st.conn[c[0]] === 2 && (st.order || []).indexOf(c[0]) < 0; }).map(function (c) { return c[0]; }));
       h += st.order.map(function (id) { return CONNECT.filter(function (c) { return c[0] === id; })[0]; }).filter(function (c) { return c && st.conn[c[0]] === 2; }).map(function (c) { return fxFind(c); }).join('') + readRows;
       h += '</div></aside></div>';
-      h += '<footer class="fx-foot fx-float"><button type="button" class="fx-back" data-fx-back>Back</button><span class="fx-float-n"><b>' + done.length + ' of ' + CONNECT.length + '</b> connected' + (ready ? '' : '<small>Demandbase and Salesforce are needed to continue</small>') + '</span>' + (recLeft ? '<button type="button" class="vt-btn fx-allb" data-fx-all>Connect all ' + recLeft + '</button>' : '') + '<button type="button" class="vt-btn primary fx-go" data-fx-next' + (ready ? '' : ' disabled') + '>Continue</button></footer>';
+      h += '<footer class="fx-foot fx-float"><button type="button" class="fx-back" data-fx-back>Back</button><span class="fx-float-n"><span><b>' + done.length + ' of ' + CONNECT.length + '</b> connected</span>' + (ready ? '' : '<small>Demandbase and Salesforce are needed to continue</small>') + '</span>' + (recLeft ? '<button type="button" class="vt-btn fx-allb" data-fx-all>Connect all ' + recLeft + '</button>' : '') + '<button type="button" class="vt-btn primary fx-go" data-fx-next' + (ready ? '' : ' disabled') + '>Continue</button></footer>';
     } else if (step === 2) {
       var ed = S.iniEdit || {}, all = D.initiatives, many = all.length > 6, showAll = st.iniAll || !many, kept = all.filter(function (i) { return !(ed[i.id] || {}).drop; }).length;
       h += '<h1>I grouped two quarters of campaigns into ' + all.length + ' initiatives.</h1><p class="fx-sub">Give them a once-over. Rename, reassign or drop anything that isn’t right.</p>';
@@ -1467,7 +1477,7 @@
     } else if (step === 3) {
       var gm = goalModel();
       h += '<h1>Here’s the big picture. Does it look right?</h1><p class="fx-sub">Check the goal, how the work connects, and what Mojo may do on its own.</p>';
-      h += '<section class="fx-sec fx-goal"><h3>The goal everything rolls up to</h3><div class="fx-goalrow"><span>Q1 pipeline of</span><label class="fx-money"><span class="fx-money-c">$</span><input type="text" inputmode="decimal" data-fx-goal value="' + esc(st.goal || D.goal.target) + '"><span class="fx-money-u">million</span></label><span>by Mar 31</span></div><p class="fx-note">At today’s pace you’d finish near ' + esc(rfmt(gm.proj, '$M')) + '. You have ' + rfmt(D.goal.now, '$M') + ' so far.</p></section>';
+      h += '<section class="fx-sec fx-goal"><h3>The goal everything rolls up to</h3><div class="fx-goalrow"><label class="fx-gsel"><select data-fx-gm aria-label="What you measure">' + GOAL_M.map(function (g) { return '<option value="' + g[0] + '"' + ((st.gm || 'pipe') === g[0] ? ' selected' : '') + '>' + g[1] + '</option>'; }).join('') + '</select></label><span>of</span><label class="fx-money"><input type="text" data-fx-goal value="' + esc(st.goalRaw || '$12M') + '" placeholder="' + (GOAL_M.filter(function (g) { return g[0] === (st.gm || 'pipe'); })[0][2]) + '" aria-label="Goal amount"></label><span>by Mar 31</span></div><p class="fx-note fx-gnote" data-fx-gnote>' + goalNote(st) + '</p></section>';
       h += '<section class="fx-sec"><h3>How the work connects</h3><div class="fx-flow">' + systemFlow(true) + '</div></section>';
       h += '<section class="fx-sec"><h3>Who does what</h3><p class="fx-note fx-team-why">I matched your team from the tools you connected. Each person shows where I found them, so you can check me.</p><div class="fx-team2">' + fxSeats().map(function (k, n) { var p = holderFor(k), src = SEAT_SRC[k]; return '<div class="fx-mate" style="animation-delay:' + (n * 120) + 'ms"><span class="fx-mate-seat">' + esc(D.seats[k].name) + '</span>' + (p ? '<span class="fx-mate-p">' + av(p, 'sm') + '<span><b>' + esc(p.name) + '</b><small><img src="assets/' + src[0] + '" alt="">' + esc(src[1]) + '</small></span></span>' : '<span class="fx-mate-p none"><span class="vg-av mojo sm">M</span><span><b>Nobody yet</b><small>Mojo covers this seat and asks you before anything goes out</small></span></span>') + '</div>'; }).join('') + '</div><p class="fx-note">Someone wrong or missing? You can fix it any time in <button type="button" class="fx-pointer" data-fx-point="company">Company</button>, in the left menu.</p></section>';
       h += '<section class="fx-sec"><h3>What Mojo can do without asking</h3><div class="fx-rules">' + SETUP_RULES.map(function (r) { var on = st.rules[r[0]]; return '<label class="fx-rule"><span><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></span>' + (r[0] === 'launch' ? '<span class="fx-always">' + I.check + 'Always asks</span>' : '<span class="fx-swl"><input type="checkbox" class="fx-cb" data-fx-rule="' + r[0] + '"' + (on ? ' checked' : '') + '><span class="fx-swi" aria-hidden="true"></span></span>') + '</label>'; }).join('') + '</div></section>';
@@ -1534,7 +1544,8 @@
     var ia = $('[data-fx-iall]', root); if (ia) ia.addEventListener('click', function () { st.iniAll = 1; save(); renderSetup(); });
     function fxSortTo(v) { var c = $('.fx-sortcard', root); st.place[st.sortK || 0] = v; st.sortK = (st.sortK || 0) + 1; st.sortMax = Math.max(st.sortMax || 0, st.sortK); save(); if (c) { c.classList.add('out'); setTimeout(function () { var y = window.scrollY, cp = $('.canvaspane'), sc = cp && cp.scrollTop; renderSetup(); if (cp) cp.scrollTop = sc; var n = $('.fx-sortcard, .fx-sorted'); if (n) n.classList.add('in'); }, 260); } else renderSetup(); }
     $$('[data-fx-place]', root).forEach(function (sel) { sel.addEventListener('change', function () { st.place[sel.getAttribute('data-fx-place')] = sel.value; save(); }); });
-    var gi = $('[data-fx-goal]', root); if (gi) gi.addEventListener('change', function () { var v = parseFloat(gi.value); st.goal = v > 0 ? v : null; save(); });
+    var gi = $('[data-fx-goal]', root); if (gi) { var gn = $('[data-fx-gnote]', root); gi.addEventListener('input', function () { st.goalRaw = gi.value; var v = goalParse(gi.value); st.goal = v && (st.gm || 'pipe') === 'pipe' ? v / 1e6 : null; save(); if (gn) gn.innerHTML = goalNote(st); }); }
+    var gm2 = $('[data-fx-gm]', root); if (gm2) gm2.addEventListener('change', function () { st.gm = gm2.value; var g = GOAL_M.filter(function (x) { return x[0] === st.gm; })[0]; st.goalRaw = g[3]; save(); renderSetup(); });
     $$('[data-fx-rule]', root).forEach(function (c) { c.addEventListener('change', function () { st.rules[c.getAttribute('data-fx-rule')] = c.checked; save(); }); });
     if (st.step === 4) {
       var NAVK = ['#plan', '#feed', '#plan', '#system', '#reports'];
@@ -2456,10 +2467,16 @@
     launch: [['In-app tour', null, .55, 1.1, 0], ['Launch emails', null, .3, .9, 0], ['CSM nudge', 'slack.svg', .15, 1.3, 0]]
   };
   var FLOW_C = ['#6147ad', '#2f7a9e', '#3f8f6b', '#c2741f', '#a3417a'];
+  function flowEmpty(i, st) {
+    var first = (i.bars || []).map(function (b) { return b[2]; }).sort()[0];
+    return '<section class="vfl-empty"><div class="vfl-e-h"><b>No results yet</b><p>' + esc(i.name) + ' is just starting. Results show up here once accounts start engaging' + (first ? ', after the first touch on ' + fmtDate(first) : '') + '.</p></div><div class="vfl-e-steps">' + st.map(function (s, k) { return '<div class="' + (k === 0 ? 'on' : '') + '"><b>' + (k === 0 ? Number(s[1]).toLocaleString() : '—') + '</b><span>' + esc(s[0]) + '</span></div>'; }).join('<i aria-hidden="true"></i>') + '</div><p class="vfl-e-n">Until then, the <a href="' + HOME + '#i/' + i.id + '/journey">Journey</a> shows what goes out and when.</p></section>';
+  }
   function flow(i) {
     var A = assetsFor(i.id), st = (A.journey && A.journey.stages) || (A.results && A.results.funnel);
     if (!st || st.length < 3) return '<div class="aud-feed-empty"><strong>Not enough results yet.</strong><p>The flow fills in as accounts engage.</p></div>';
-    var stages = st.filter(function (s, k) { return k === 0 || s[1] > 0; }); if (stages.length > 5) stages = [stages[0], stages[1], stages[2], stages[stages.length - 2], stages[stages.length - 1]];
+    var stages = st.filter(function (s, k) { return k === 0 || s[1] > 0; });
+    if (stages.length < 3) return flowEmpty(i, st);
+    if (stages.length > 5) stages = [stages[0], stages[1], stages[2], stages[stages.length - 2], stages[stages.length - 1]];
     var src = FLOW_SRC[i.id] || [['Paid', 'linkedin.png', .5, 1.05, 0], ['Email', null, .3, 1, 0], ['Other', null, .2, .95, 0]];
     var K = stages.length, S2 = src.length;
     // allocate per source per stage
