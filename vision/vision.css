@@ -3457,3 +3457,4 @@ body:not(.mojo-nav-expanded) .rail a.v-searchnav kbd{display:none}
 .vsr-tabs button:hover{color:var(--v-ink)}
 .vsr-tabs button.on{background:none;color:#4e3590}
 .vsr-tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#5b3fa0}
+.vsr-in,.vsr-tabs,.vsr-foot{flex:none}.vsr-tabs{min-height:40px;align-items:stretch;overflow-y:hidden}.vsr-tabs button{height:40px;flex:none}
