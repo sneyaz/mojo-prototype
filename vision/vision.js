@@ -2374,8 +2374,8 @@
     var staff = []; seatsUsed.forEach(function (k) { var p = holderFor(k, i.id); if (staff.indexOf(p) < 0) staff.push(p); });
     var bud = A.media ? A.media.budget.total : 0;
     return '<div class="vn-dock"><button type="button" class="vn-dk vn-team" data-vn-team><small>Team</small><span class="vn-stack">' + staff.map(function (p) { return av(p, 'xs'); }).join('') + '</span><span class="vn-dk-v">' + esc(staffNames(i)) + '</span></button>' +
-      '<div class="vn-dk"><small>Media budget</small><div class="vn-range"><input type="range" min="0" max="300" step="5" value="' + bud + '" data-vn-budget aria-label="Media budget"><b>$' + bud + 'k</b></div><span class="vn-dk-v" data-vn-est>≈ ' + budgetEst(bud) + ' opportunities at $2,950 each</span></div>' +
-      '<div class="vn-dk"><small>Runs</small>' + miniTimeline(i) + '<span class="vn-dk-v">' + fmtDate(i.from) + ' → ' + fmtDate(i.to) + '</span></div>' +
+      '<div class="vn-dk vn-dk-bud"><span class="vn-dk-h"><small>Media budget</small><b data-vn-budv>$' + bud + 'k</b></span><input type="range" min="0" max="300" step="5" value="' + bud + '" data-vn-budget aria-label="Media budget"><span class="vn-dk-v" data-vn-est>' + (bud ? '≈ ' + budgetEst(bud) + ' opportunities' : 'No paid media') + '</span></div>' +
+      '<div class="vn-dk vn-dk-runs"><small>Runs</small><b class="vn-dk-b">' + fmtDate(i.from) + ' – ' + fmtDate(i.to) + '</b><span class="vn-dk-v">' + Math.round((day(i.to) - day(i.from)) / 6048e5) + ' weeks</span></div>' +
       '<div class="vn-dk-actions"><button type="button" class="vn-share" data-vn-share>' + I.person + 'Share for review</button><button type="button" class="aud-feed-primary" data-v-launch>Add to plan</button></div></div>';
   }
   function wireBuilding() {
@@ -2384,8 +2384,8 @@
     $$('[data-vn-tok]').forEach(function (b) { b.addEventListener('click', function () { tokPop(b, b.getAttribute('data-vn-tok')); }); });
     var r = $('[data-vn-budget]');
     if (r) r.addEventListener('input', function () {
-      var v = +r.value; building.A.media.budget.total = v; r.nextElementSibling.textContent = '$' + v + 'k';
-      $('[data-vn-est]').textContent = v ? '≈ ' + budgetEst(v) + ' opportunities at $2,950 each' : 'No paid media. Programs and AI answers only';
+      var v = +r.value; building.A.media.budget.total = v; $('[data-vn-budv]').textContent = '$' + v + 'k';
+      $('[data-vn-est]').textContent = v ? '≈ ' + budgetEst(v) + ' opportunities' : 'No paid media';
       var node = $('[data-v-node="paid"]'); if (node) { var tmp = document.createElement('div'); tmp.innerHTML = nodeHtml(i, NODES[3], building.A); node.replaceWith(tmp.firstChild); var nn = $('[data-v-node="paid"]'); nn.addEventListener('click', function () { openDrawer(i, 'paid'); }); }
     });
     if (r) r.addEventListener('change', function () { chatSay('Media budget set to <b>$' + r.value + 'k</b>. ' + (+r.value ? 'That buys about ' + budgetEst(+r.value) + ' opportunities at today’s LinkedIn cost.' : 'I’ll lean on programs and AI answers instead.')); });

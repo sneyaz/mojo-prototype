@@ -2413,3 +2413,20 @@ html body.vision-body a[data-tip],html body.vision-body button[data-tip],html bo
 .vn2-go{background:#5b3fa0}
 .vn2-go:hover:not(:disabled){background:#4e3590}
 .vn2-go:disabled{background:#d9d0e8}
+/* Draft dock: three clean columns, no overlap */
+.vision-body .vn-dock{flex-wrap:nowrap;border-radius:14px}
+.vision-body .vn-dk{flex:0 1 auto;gap:4px;padding:12px 20px}
+.vision-body .vn-dk small{font:500 12px Inter,sans-serif;letter-spacing:0;text-transform:none;color:#8a8494}
+.vision-body .vn-dk-v{font:400 12px Inter,sans-serif;color:#8a8494}
+.vision-body .vn-team{min-width:150px;max-width:220px}
+.vision-body .vn-dk-bud{flex:1 1 220px;min-width:200px;max-width:320px}
+.vn-dk-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.vn-dk-h b,.vn-dk-b{font:600 14px Inter,sans-serif;color:var(--v-ink);white-space:nowrap}
+.vn-dk-bud input{width:100%;margin:2px 0;accent-color:#5b3fa0}
+.vision-body .vn-dk-runs{flex:0 0 auto;min-width:130px}
+.vision-body .vn-dk-actions{flex:none;padding:12px 16px}
+@media (max-width:1100px){.vision-body .vn-dock{flex-wrap:wrap}.vision-body .vn-dk-actions{width:100%;justify-content:flex-end;border-top:1px solid #f0ebf4}}
+.vision-body .vn-dock{flex-wrap:wrap}
+.vision-body .vn-dk-bud{min-width:180px}
+.vision-body .vn-dk-actions{margin-left:auto;border-top:0}
+.vision-body .vn-dk-runs{border-right:0}
