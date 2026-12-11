@@ -1370,7 +1370,8 @@
     var flush = function () { if (grid.length) { h += '<div class="v-home-grid">' + grid.join('') + '</div>'; grid = []; } };
     LEVELS.forEach(function (lv) {
       var mods = list.filter(function (k) { return (LVL[k] || 'quarter') === lv[0]; }); if (!mods.length) return;
-      h += '<div class="v-lvl" data-lvl="' + lv[0] + '"><div class="v-lvl-h"><b>' + lv[1] + '</b><small>' + lv[2] + '</small></div>';
+      var shut = lv[0] !== 'now' && !(S.lvlOpen || {})[lv[0]];
+      h += '<div class="v-lvl' + (shut ? ' v-lvl-shut' : '') + '" data-lvl="' + lv[0] + '"><button type="button" class="v-lvl-h" data-lvl-t="' + lv[0] + '"' + (lv[0] === 'now' ? ' disabled' : ' aria-expanded="' + !shut + '"') + '><b>' + lv[1] + '</b><small>' + lv[2] + '</small>' + (lv[0] !== 'now' ? '<span class="v-lvl-sum">' + lvlSummary(lv[0]) + '</span><span class="v-lvl-tg">' + (shut ? 'Show' : 'Hide') + '</span>' : '') + '</button>';
       mods.forEach(function (k) {
         var m = MODS[k], html = m.html() || '';
         if (m.size === 'full') { flush(); h += '<div class="v-mod-full" data-mod="' + k + '">' + html + '</div>'; }
@@ -1386,7 +1387,17 @@
     var wsd = $('[data-w-send]'); if (wsd) wsd.addEventListener('click', function () { S.winSent = S.winSent || {}; S.winSent[lens()] = 1; save(); renderPlan(); var bo = routeTo('cmo'); chatSay('Shared your win with ' + esc(lens() === 'cmo' ? 'the exec team' : bo.id === me().id ? '#marketing' : first(bo.name)) + ' in Slack, with the numbers and a link.'); });
     var wwp = $('[data-w-wrap]'); if (wwp) wwp.addEventListener('click', function () { S.winWrap = S.winWrap || {}; S.winWrap[lens()] = 1; save(); renderPlan(); });
     $$('[data-nudge]').forEach(function (b) { b.addEventListener('click', function () { var p = person(b.getAttribute('data-nudge')); b.textContent = 'Nudged'; b.disabled = true; chatSay('I nudged <b>' + esc(first(p.name)) + '</b> in Slack with a link to their decisions.'); }); });
+    $$('[data-lvl-t]').forEach(function (b) { if (b.disabled) return; b.addEventListener('click', function () { var k = b.getAttribute('data-lvl-t'); S.lvlOpen = S.lvlOpen || {}; S.lvlOpen[k] = !S.lvlOpen[k]; save(); renderPlan(); }); });
     wireGantt($('#v-root'));
+  }
+  function lvlSummary(k) {
+    var g = D.goal, gm = goalModel(), inits = initiatives(), behind = inits.filter(function (i) { return i.metric.pace != null && i.metric.pace < 90; });
+    if (k === 'week') {
+      var t = weekTouches(TODAY, TODAY + 6 * 864e5), sp = 0, tot = 0; inits.forEach(function (i) { var m = assetsFor(i.id).media; if (m) { sp += m.budget.spent; tot += m.budget.total; } });
+      var ahead = Math.round((sp / tot - gm.f) * 100);
+      return [t + ' touches go out', behind.length ? '<em class="warn">' + behind.length + ' behind pace</em>' : 'nothing behind pace', ahead > 10 ? '<em class="warn">spend ' + ahead + ' pts ahead</em>' : 'spend on pace'].join('<i>·</i>');
+    }
+    return ['$' + g.now + 'M of $' + g.target + 'M', '<em class="' + (g.pace >= 95 ? 'ok' : 'warn') + '">' + g.pace + '% of pace</em>', inits.length + ' initiatives'].join('<i>·</i>');
   }
   var ASK_MAP = [[/spend|budget|media|paid|channel|cost/i, ['spend', 'channels']], [/ai|aeo|answer|chatgpt|engine/i, ['aishare', 'engines']], [/question/i, ['questions']], [/asset|creative|content|ad\b|ads\b/i, ['assets', 'assetboard']], [/message|angle/i, ['messages']], [/risk|behind|stuck/i, ['risks']], [/handoff|sla|sales/i, ['handoffs']], [/touch|journey|buyer|next|calendar/i, ['goingout']], [/track|goal|pipeline|pace|quarter/i, ['goal']], [/roi|efficien|per \$/i, ['eff']], [/decision|need|me\b/i, ['needs']], [/initiative|plan|roadmap|gantt/i, ['plan']], [/mine|my /i, ['myinits']]];
   function customizePop(anchor) {

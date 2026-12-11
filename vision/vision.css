@@ -2620,3 +2620,17 @@ html body.vision-body .vp-grid{gap:20px!important}
 .vp-big .vb-go{margin-top:16px!important;padding-top:0!important}
 @media (max-width:1180px){.vp-grid{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"num" "big"!important}}
 html body.vision-body .vp-top{margin-bottom:44px!important}
+/* Levels: Now open, the rest as one-line summaries */
+.vision-body .v-lvl-h{display:flex;align-items:baseline;gap:12px;width:100%;padding:0 0 12px;border:0;border-bottom:1px solid #ebe6ef;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.vision-body .v-lvl-h:disabled{cursor:default}
+.vision-body .v-lvl-h:not(:disabled):hover .v-lvl-tg{text-decoration:underline}
+.v-lvl-sum{margin-left:auto;display:flex;align-items:baseline;gap:8px;font:400 13px Inter,sans-serif;color:#6b6574;white-space:nowrap}
+.v-lvl-sum i{font-style:normal;color:#c3bdca}
+.v-lvl-sum em{font-style:normal;font-weight:500}
+.v-lvl-sum em.warn{color:#b4581a}.v-lvl-sum em.ok{color:#1d7a4c}
+.v-lvl-tg{flex:none;margin-left:14px;font:600 13px Inter,sans-serif;color:#5b3fa0}
+.v-lvl.v-lvl-shut > :not(.v-lvl-h){display:none!important}
+.v-lvl.v-lvl-shut{margin-bottom:8px}
+.v-lvl.v-lvl-shut .v-lvl-h{border-bottom-color:transparent;padding:16px 20px;border:1px solid var(--v-line);border-radius:12px;background:#fff}
+.v-lvl.v-lvl-shut .v-lvl-h b{font-size:22px}
+@media (max-width:1100px){.v-lvl-sum{display:none}}
