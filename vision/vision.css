@@ -3304,3 +3304,40 @@ html body.vision-body .fx-log .fx-chip.on{opacity:1;filter:none;animation:fx-str
 .fx-log .fx-chip small{font:400 12.5px/1.4 Inter,sans-serif;color:#a99fc0}
 @media (max-width:1100px){.fx-build{grid-template-columns:1fr}.fx-log{position:static}}
 .fx-itab-h,.fx-irow{grid-template-columns:minmax(0,1.55fr) minmax(0,.8fr) minmax(0,.75fr) minmax(0,1.3fr) 44px!important}
+/* scope bar: what am I looking at */
+.v-scope{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:14px 0 0;font:400 13px Inter,sans-serif;color:#6b6574}
+.v-scope-l{font-weight:500;color:#8a8494}
+.v-scope-sep{color:#c9c2d1}
+.v-scope-b{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px 0 12px;border:1px solid #e4e0e8;border-radius:9px;background:#fff;font:500 13px Inter,sans-serif;color:var(--v-ink);cursor:pointer;transition:border-color .15s}
+.v-scope-b:hover{border-color:#cfc5dc}
+.v-scope-b small{font:400 12px Inter,sans-serif;color:#8a8494}
+.v-scope-b svg{width:11px;height:11px;fill:none;stroke:#8a8494;stroke-width:1.6;stroke-linecap:round}
+.v-scope-b .v-nav-dot{width:8px;height:8px;border-radius:3px}
+.v-scope-n{margin-left:6px;font:400 12.5px Inter,sans-serif;color:#8a8494}
+.vsys-intro .v-scope{margin-top:16px}
+.vr-lib > .v-scope,.vr-page > .v-scope{margin:0 0 22px}
+.v-scope-pop .vn-opt{display:flex;align-items:center;gap:10px}
+.v-scope-pop .vn-opt span{display:flex;flex-direction:column}
+.v-scope-pop .vn-opt em{margin-left:auto;font-style:normal;color:#5b3fa0}
+/* workspace pages: scope bar above tabs content and iframes */
+#v-root > .v-scope{margin:14px 24px 4px}
+.v-nativespace #v-root > .v-scope{margin:0 0 18px}
+.v-spacepage #v-root:has(> .v-scope){display:flex;flex-direction:column;height:calc(100vh - 56px)}
+.v-spacepage #v-root:has(> .v-scope) iframe.v-space{flex:1;min-height:0;height:auto}
+/* Optimize = the feed, filtered */
+.vopt-h{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:20px}
+.vopt-h h2{margin:0 0 6px;font:400 28px Lora,Georgia,serif;color:var(--v-ink)}
+.vopt-h p{margin:0;max-width:560px;font:400 14px/1.5 Inter,sans-serif;color:#6b6574}
+.vopt-feed{flex:none;font:600 13.5px Inter,sans-serif;color:#5b3fa0;text-decoration:none}
+.vopt-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f1eef4}
+.vopt-r:first-of-type{border-top:0}
+.vopt-r svg{width:16px;height:16px;flex:none;fill:none;stroke:#2f9a62;stroke-width:2.2}
+.vopt-r span{flex:1;display:flex;flex-direction:column}
+.vopt-r b{font:500 14px Inter,sans-serif;color:var(--v-ink)}.vopt-r small{font:400 12.5px Inter,sans-serif;color:#8a8494}
+.vopt-did{margin-top:22px}
+/* item pop: where the dates come from */
+.v-ip-src{display:flex;align-items:center;gap:7px;margin:10px 0 0;font:400 12.5px Inter,sans-serif;color:#7a7385}
+.v-ip-src img{width:14px;height:14px;object-fit:contain}
+html body.vision-body .v-scope-pop .vn-opt{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:0;padding:9px 12px!important;text-align:left}
+.v-scope-pop .vn-opt .v-nav-dot{width:9px;height:9px;flex:none;border-radius:3px}
+.v-scope-pop .vn-opt b{font:500 13.5px Inter,sans-serif;color:var(--v-ink)}.v-scope-pop .vn-opt small{font:400 12px Inter,sans-serif;color:#8a8494}
