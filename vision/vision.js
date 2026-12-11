@@ -1218,10 +1218,11 @@
     var due = requests(function (r) { return rqTo(r).id === me().id; }), waiting = requests(function (r) { return rqFrom(r).id === me().id; }).length + (me().seats.indexOf('cmo') > -1 ? openDecisions(function (x) { return !mine(x); }).length : 0);
     var wkEnd = TODAY + (6 - new Date(TODAY).getUTCDay()) * 864e5, out = weekTouches(TODAY, wkEnd + 864e5);
     var h = '<article class="vb"><header class="vb-k"><span>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</span><span class="vb-dot">·</span><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + '</span><span class="vb-dot">·</span><span>1 min read</span><button type="button" class="vb-wrap" data-v-wrap>Friday wrap →</button></header>';
+    h += '<div class="vb-body"><div class="vb-main">';
     if (done) h += '<h2 class="vb-h">' + I.check + 'You’ve handled the big one this week.</h2><p class="vb-why"><b>Done:</b> ' + esc(b.rec[0]) + '. Nothing else needs a call from you today.</p>';
-    else h += '<span class="vb-label">The big thing</span><h2 class="vb-h">' + esc(b.head || b.rec[0]) + '</h2><p class="vb-why"><b>Why it matters:</b> ' + esc(b.rec[1]) + '</p>' + (d ? '<button type="button" class="vb-go" data-v-dec="' + d.id + '">' + (mineDec ? esc(b.rec[0]) : 'See it, and nudge ' + esc(first(routeTo(d.seat, d.initiative).name))) + ' →</button>' : '');
-    h += '<section class="vb-also"><span class="vb-label">Last week</span><div class="vb-items">' + b.last.map(function (x, n) { return '<div class="vb-item"><span class="vb-tag">' + esc((b.tags || [])[n] || '') + '</span><p>' + esc(x) + '</p></div>'; }).join('') + '</div></section>';
-    h += '<footer class="vb-nums"><span class="vb-label">By the numbers</span><a href="' + HOME + '#feed"><b>' + q.length + '</b>in your feed' + (sum.m ? '<small>about ' + mins(sum.m) + '</small>' : '') + '</a><a href="' + HOME + '#feed"><b>' + due.length + '</b>due from you' + (due[0] ? '<small>' + esc(dueText(rqDue(due[0]))) + '</small>' : '') + '</a><a href="' + HOME + '#feed/waiting"><b>' + waiting + '</b>waiting on others</a><a href="' + HOME + '#w/campaigns"><b>' + out + '</b>touches reach buyers<small>through Saturday</small></a></footer></article>';
+    else h += '<h2 class="vb-h">' + esc(b.head || b.rec[0]) + '</h2><p class="vb-why"><b>Why it matters:</b> ' + esc(b.rec[1]) + '</p>' + (d ? '<button type="button" class="vb-go" data-v-dec="' + d.id + '">' + (mineDec ? esc(b.rec[0]) : 'See it, and nudge ' + esc(first(routeTo(d.seat, d.initiative).name))) + ' →</button>' : '');
+    h += '</div><aside class="vb-also"><h4>Last week</h4><ul>' + b.last.map(function (x, n) { return '<li><span class="vb-tag">' + esc((b.tags || [])[n] || '') + '</span>' + esc(x) + '</li>'; }).join('') + '</ul></aside></div>';
+    h += '<footer class="vb-nums"><a href="' + HOME + '#feed"><b>' + q.length + '</b>in your feed' + (sum.m ? '<small>about ' + mins(sum.m) + '</small>' : '') + '</a><a href="' + HOME + '#feed"><b>' + due.length + '</b>due from you' + (due[0] ? '<small>next ' + esc(dueText(rqDue(due[0])).replace(/^due /, '')) + '</small>' : '') + '</a><a href="' + HOME + '#feed/waiting"><b>' + waiting + '</b>waiting on others</a><a href="' + HOME + '#w/campaigns"><b>' + out + '</b>touches reach buyers<small>through Saturday</small></a></footer></article>';
     return h;
   }
   function wrapText() {
@@ -2236,13 +2237,40 @@
     var cur = b.qs[b.qi]; rows.forEach(function (r) { if (cur && r[3] === cur.k) r[2] = 'now'; });
     return rows;
   }
+  /* The brief as one sentence, like the campaign builder: every blank is clickable */
+  var VERB = { ai: ['Get named in', ' of AI answers'], event: ['Fill', ''], cost: ['Bring cost per opportunity to', ''], winback: ['Re-engage', ''], expand: ['Build', ' in expansion pipeline'], adopt: ['Reach', ' adoption'], meetings: ['Book', ''], pipeline: ['Build', ' in pipeline'] };
+  function vnBlank(k, val, ph, cur) { return '<button type="button" class="vn5-b' + (val ? '' : ' empty') + (cur ? ' cur' : '') + '" data-vn-blank="' + k + '">' + esc(val || ph) + '</button>'; }
+  function vnSentence(b) {
+    var g = b.g, A = b.ans, cur = b.qs[b.qi] ? b.qs[b.qi].k : null, v = VERB[g.kind] || ['Hit', ''];
+    var tgt = g.target || A.target || '', seg = g.segment || A.segment || '', by = g.by ? fmtDate(g.by) : (A.by || '');
+    var s = esc(v[0]) + ' ' + vnBlank('target', tgt.replace(/ pipeline$/, ''), 'how much?', cur === 'target') + esc(v[1]);
+    s += ' ' + (g.kind === 'event' ? 'for' : 'from') + ' ' + vnBlank('segment', seg, 'which accounts?', cur === 'segment');
+    s += ' by ' + vnBlank('by', by, 'when?', cur === 'by') + '. ';
+    var bud = A.budget, re = A.reuse, tm = A.team;
+    s += bud === 'No paid media' ? 'Use ' + vnBlank('budget', 'no paid media') : bud === 'Suggest one' ? 'Let Mojo ' + vnBlank('budget', 'size the budget') : 'Spend ' + vnBlank('budget', bud || '', 'how much?', cur === 'budget') + ' on media';
+    s += ', starting ' + (re === 'Start fresh' ? vnBlank('reuse', 'fresh') : 'from ' + vnBlank('reuse', re ? 'the ' + re.charAt(0).toLowerCase() + re.slice(1) : '', 'what?', cur === 'reuse'));
+    s += ', with ' + vnBlank('team', !tm ? '' : tm === 'Just me and Mojo' ? 'just me and Mojo' : /choose/.test(tm) ? 'people I’ll pick' : 'the usual team', 'who?', cur === 'team') + '.';
+    return '<p class="vn5">' + s + '</p>';
+  }
+  function vnBlankPop(x) {
+    var b = building, k = x.getAttribute('data-vn-blank'), q = b.qs.filter(function (y) { return y.k === k; })[0];
+    if (q) {
+      openPop(x, '<div class="vn-popl"><b>' + esc(q.q) + '</b><p>' + esc(q.why) + '</p>' + q.opts.map(function (o) { return '<button type="button" class="vn-opt" data-v="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b><small>' + esc(o[1] || '') + '</small></button>'; }).join('') + '</div>', 300);
+      $$('.vg-pop .vn-opt').forEach(function (o) { o.addEventListener('click', function () { var was = b.qs[b.qi] === q; closePop(true); if (was) { msg('me', o.getAttribute('data-v')); answerQ(o.getAttribute('data-v')); } else answerQ(o.getAttribute('data-v'), k); }); });
+      return;
+    }
+    var raw = k === 'target' ? b.g.target : k === 'segment' ? b.g.segment : b.g.byText;
+    openPop(x, '<div class="vn-popl"><b>' + ({ target: 'Target', segment: 'Who it’s for', by: 'By when' })[k] + '</b><p>Mojo read this from what you typed.</p><input type="text" class="vn5-in" value="' + esc(raw || '') + '"><div class="v-wrap-a"><button type="button" class="vt-btn primary" data-vn5-save>Save</button></div></div>', 300);
+    var inp = $('.vg-pop .vn5-in'); inp.focus(); inp.select();
+    var go = function () { var nv = inp.value.trim(); closePop(true); if (!nv || nv === raw) return; b.text = raw && b.text.indexOf(raw) > -1 ? b.text.replace(raw, nv) : b.text + (k === 'by' ? ' by ' : ' for ') + nv; var keep = b.ans; b.g = parseGoal(b.text); b.qs = questionsFor(b.g); b.ans = keep; b.qi = b.qs.map(function (y) { return !!b.ans[y.k]; }).indexOf(false); if (b.qi < 0) { b.qi = b.qs.length; b.stage = 'ready'; } renderNew(); };
+    $('.vg-pop [data-vn5-save]').addEventListener('click', go); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+  }
   function renderAsk() {
     var b = building, g = b.g, ready = b.stage === 'ready', cur = b.qs[b.qi];
     var heard = [g.kindL, g.target, g.segment, g.by ? 'by ' + fmtDate(g.by) : null].filter(Boolean);
-    var h = '<div class="vn2 vn2-ask"><div class="vn2-main"><span class="vn2-kick">New initiative · Brief</span><h2 class="vn2-title sm">' + esc(b.text.charAt(0).toUpperCase() + b.text.slice(1)) + '</h2>';
-    if (heard.length) h += '<p class="vn4-heard"><span class="vn4-ok">✓</span>Mojo understood <b>' + heard.map(esc).join('</b><span>·</span><b>') + '</b></p>';
+    var h = '<div class="vn2 vn2-ask"><div class="vn2-main"><span class="vn2-kick">New initiative · Brief</span>' + vnSentence(b) + '<p class="vn5-said">You asked: “' + esc(b.text.charAt(0).toUpperCase() + b.text.slice(1)) + '”. Click any part to change it.</p>';
     var done = b.qs.filter(function (q) { return b.ans[q.k]; }).length;
-    h += '<section class="vn4-q"><div class="vn4-qh"><span>' + (ready ? 'Brief is complete' : b.qs.length + ' questions before Mojo drafts') + '</span><span class="vn4-dots">' + b.qs.map(function (q, n) { return '<i class="' + (b.ans[q.k] ? 'd' : n === b.qi ? 'c' : '') + '"></i>'; }).join('') + '</span><small>' + done + ' of ' + b.qs.length + '</small></div>';
+    h += '<section class="vn4-q' + (ready ? ' vn5-done' : '') + '"><div class="vn4-qh"><span>' + (ready ? 'Brief is complete' : b.qs.length + ' questions before Mojo drafts') + '</span><span class="vn4-dots">' + b.qs.map(function (q, n) { return '<i class="' + (b.ans[q.k] ? 'd' : n === b.qi ? 'c' : '') + '"></i>'; }).join('') + '</span><small>' + done + ' of ' + b.qs.length + '</small></div>';
     b.qs.forEach(function (q, n) {
       var a = b.ans[q.k];
       if (cur && q === cur) h += '<div class="vn4-cur"><span class="vn4-n">' + (n + 1) + '</span><div><b>' + esc(q.q) + '</b><p>' + esc(q.why) + '</p><div class="vn4-opts">' + q.opts.map(function (o) { return '<button type="button" data-vn-ans="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b>' + (o[1] ? '<span>' + esc(o[1]) + '</span>' : '') + '</button>'; }).join('') + '</div><small class="vn4-alt">Or type your own answer in the chat.</small></div></div>';
@@ -2253,6 +2281,7 @@
     $('#v-root').innerHTML = h;
     $$('[data-vn-ans]').forEach(function (x) { x.addEventListener('click', function () { var v = x.getAttribute('data-vn-ans'); msg('me', v); answerQ(v); }); });
     $$('[data-vn-chg]').forEach(function (x) { x.addEventListener('click', function () { var k = x.getAttribute('data-vn-chg'), q = b.qs.filter(function (y) { return y.k === k; })[0]; openPop(x, '<div class="vn-popl"><b>' + esc(q.q) + '</b><p>' + esc(q.why) + '</p>' + q.opts.map(function (o) { return '<button type="button" class="vn-opt" data-v="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b><small>' + esc(o[1]) + '</small></button>'; }).join('') + '</div>', 300); $$('.vg-pop .vn-opt').forEach(function (o) { o.addEventListener('click', function () { closePop(true); answerQ(o.getAttribute('data-v'), k); chatSay('Updated: <b>' + esc(o.getAttribute('data-v')) + '</b>.'); }); }); }); });
+    $$('[data-vn-blank]').forEach(function (x) { x.addEventListener('click', function () { vnBlankPop(x); }); });
     var d = $('[data-vn-draft]'); if (d) d.addEventListener('click', draftFromBrief);
     $('[data-vn-skip]').addEventListener('click', function () { if (ready) { building = null; newChat(); renderNew(); return; } b.qs.forEach(function (q) { if (!b.ans[q.k]) b.ans[q.k] = q.opts[q.k === 'budget' ? 3 : 0][0]; }); b.qi = b.qs.length; askNext(); });
   }
