@@ -2582,3 +2582,11 @@ html body.vision-body.mojo-nav-expanded .rail .mojo-nav-header{margin-bottom:6px
 .vp-last{background:transparent!important;border-color:transparent!important;box-shadow:none!important;padding:6px 4px!important}
 .vp-last .vp-l{color:#5d5668}
 @media (max-width:1180px){.vp-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"num" "big" "win" "last"}.vp-wrapbar{flex-wrap:wrap}}
+/* Collapsed nav: same icon sizes as expanded */
+html body.vision-body:not(.mojo-nav-expanded) .rail > a svg,html body.vision-body:not(.mojo-nav-expanded) .rail .mojo-pinned-app svg,html body.vision-body:not(.mojo-nav-expanded) .rail button svg{width:17px!important;height:17px!important}
+html body.vision-body:not(.mojo-nav-expanded) .rail .v-ini{width:20px!important;height:20px!important;font-size:11px!important;border-radius:6px!important}
+html body.vision-body:not(.mojo-nav-expanded) .rail > a,html body.vision-body:not(.mojo-nav-expanded) .rail .mojo-pinned-app{width:36px!important;height:36px!important;min-height:36px!important}
+html body.vision-body:not(.mojo-nav-expanded) .rail .v-nav-sec{height:1px!important;min-height:0!important;width:20px!important;margin:6px auto!important;padding:0!important;font-size:0!important;background:#d9d2e3!important;overflow:hidden}
+html body.vision-body:not(.mojo-nav-expanded) .rail .mojo-nav-divider{margin:6px auto!important}
+html body.vision-body:not(.mojo-nav-expanded) .rail .mojo-nav-divider{display:block!important;height:1px!important;width:20px!important;margin:8px auto!important;background:#d9d2e3!important;border:0!important}
+html body.vision-body:not(.mojo-nav-expanded) .rail .v-nav-sec{display:none!important}
