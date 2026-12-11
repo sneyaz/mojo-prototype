@@ -249,7 +249,14 @@
   function setTabs(items, active, right) {
     $('#v-tabs').innerHTML = items.map(function (t) { return '<a href="' + t[0] + '"' + (t[1] === active ? ' class="on" aria-current="page"' : '') + '>' + esc(t[2]) + '</a>'; }).join('') + (right || '');
   }
+  function chatCloseBtn() {
+    var head = $('.chatpane .chathead'); if (!head || $('.v-chat-x', head)) return;
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'v-chat-x'; x.setAttribute('aria-label', 'Close chat'); x.title = 'Close chat'; x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    x.addEventListener('click', function () { var box = $('#chatOn'); if (box && box.checked) { box.checked = false; box.dispatchEvent(new Event('change', { bubbles: true })); } });
+    head.appendChild(x);
+  }
   function render() {
+    setTimeout(chatCloseBtn, 0); setTimeout(chatCloseBtn, 600);
     wireOwn(); wireGo(); document.body.classList.remove('v-hastabs');
     document.body.classList.remove("v-wide");
     clearInterval(ghostTimer);

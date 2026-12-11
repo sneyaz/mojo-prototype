@@ -2486,3 +2486,6 @@ html body.vision-body.mojo-nav-expanded .rail .mojo-pinned-apps{gap:2px!importan
 html body.vision-body.mojo-nav-expanded .rail .v-nav-sec{margin:10px 0 4px 14px!important}
 html body.vision-body.mojo-nav-expanded .rail .mojo-nav-divider{margin:4px 0!important}
 html body.vision-body.mojo-nav-expanded .rail .mojo-nav-header{margin-bottom:6px}
+.vision-body .chathead .v-chat-x{display:grid;place-items:center;width:28px;height:28px;margin-left:4px;border:0;border-radius:7px;background:none;color:#6b6574;cursor:pointer;flex:none}
+.vision-body .chathead .v-chat-x:hover{background:#efeaf4;color:var(--v-ink)}
+.vision-body .chathead .v-chat-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
