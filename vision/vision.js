@@ -1931,11 +1931,12 @@
     var list = only ? [initiative(only)] : initiatives();
     if (S.mine && !only) list = list.filter(function (i) { return onInitiative(i); });
     var people_ = S.view === 'person' && !only;
-    var MENU = { view: [['initiative', 'By initiative'], ['person', 'By person']], mine: [['0', 'Everyone'], ['1', 'Just mine']], layout: [['overview', 'Overview'], ['timeline', 'Timeline'], ['grid', 'Grid']], zoom: [['6w', 'Next 6 weeks'], ['q', 'This quarter']] };
+    var MENU = { view: [['initiative', 'By initiative'], ['person', 'By person']], mine: [['0', 'Everyone'], ['1', 'Just mine']], layout: [['overview', 'Overview'], ['timeline', 'Timeline'], ['calendar', 'Calendar'], ['grid', 'Grid']], zoom: [['6w', 'Next 6 weeks'], ['q', 'This quarter']] };
     var cur = { view: S.view === 'person' ? 'person' : 'initiative', mine: String(+!!S.mine), layout: S.layout || 'timeline', zoom: S.zoom === 'q' ? 'q' : '6w' };
     var menuBtn = function (k) { var o = MENU[k].filter(function (m) { return m[0] === cur[k]; })[0]; return '<button type="button" class="vg2-menu" data-v-menu="' + k + '">' + esc(o[1]) + I.chev + '</button>'; };
-    var h = '<div class="v-gantt-head vg2-head"><h3>' + (only ? 'Plan' : 'Initiatives') + '</h3><div class="vg2-tools">' + (only ? menuBtn('zoom') : menuBtn('view') + menuBtn('mine') + menuBtn('layout') + (S.layout === 'grid' || S.layout === 'overview' ? '' : menuBtn('zoom'))) + '</div></div>';
+    var h = '<div class="v-gantt-head vg2-head"><h3>' + (only ? 'Plan' : 'Initiatives') + '</h3><div class="vg2-tools">' + (only ? menuBtn('zoom') : menuBtn('view') + menuBtn('mine') + menuBtn('layout') + (S.layout === 'grid' || S.layout === 'overview' || S.layout === 'calendar' ? '' : menuBtn('zoom'))) + '</div></div>';
     if (S.layout === 'grid' && !only) return h + statusGrid(list);
+    if (S.layout === 'calendar' && !only) return h + calView(list);
     if (S.layout === 'overview' && !only && !people_) return h + overview(list);
     var ticks = [], tx = x(D.timeline.today);
     if (S.zoom === 'q') ticks = [['Nov', '2026-11-01'], ['Dec', '2026-12-01'], ['Jan', '2027-01-01'], ['Feb', '2027-02-01'], ['Mar', '2027-03-01']];
@@ -2097,8 +2098,13 @@
     $$('[data-gf]', root).forEach(function (b) { b.addEventListener('click', function () { S.gf = b.getAttribute('data-gf'); save(); render(); }); });
     var tbl = $('.vg3 table', root);
     if (tbl) { tbl.addEventListener('mouseover', function (e) { var td = e.target.closest('[data-col]'); $$('.vg3 .col-hl', root).forEach(function (x) { x.classList.remove('col-hl'); }); if (td) $$('.vg3 [data-col="' + td.getAttribute('data-col') + '"]', root).forEach(function (x) { x.classList.add('col-hl'); }); }); tbl.addEventListener('mouseleave', function () { $$('.vg3 .col-hl', root).forEach(function (x) { x.classList.remove('col-hl'); }); }); }
+    $$('[data-cal]', root).forEach(function (b) { b.addEventListener('click', function () { var d = +b.getAttribute('data-cal'), base = new Date(TODAY), y = S.calY != null ? S.calY : base.getUTCFullYear(), mo = S.calM != null ? S.calM : base.getUTCMonth(); if (!d) { S.calY = null; S.calM = null; } else { mo += d; if (mo < 0) { mo = 11; y--; } if (mo > 11) { mo = 0; y++; } S.calY = y; S.calM = mo; } save(); render(); }); });
+    $$('[data-calf]', root).forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-calf'); S.calF = Object.assign({ touch: 1, ms: 1, due: 1 }, S.calF || {}); S.calF[k] = S.calF[k] ? 0 : 1; save(); render(); }); });
+    var calFind = function (key) { var p2 = key.split('|'); return calItems(initiatives()).filter(function (x) { return x.d === p2[0] && x.k === p2[1] && x.t === p2.slice(2).join('|'); })[0]; };
+    $$('[data-calit]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); var x = calFind(b.getAttribute('data-calit')); if (x) calPop(b, x); }); });
+    $$('[data-calday]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); var iso = b.getAttribute('data-calday'), its = calItems(initiatives()).filter(function (x) { return x.d === iso; }); openPop(b, '<div class="vcal-daypop"><b>' + fmtDate(iso) + '</b>' + its.map(function (x) { return calChip(x, iso); }).join('') + '</div>', 280); $$('.vg-pop [data-calit]').forEach(function (c) { c.addEventListener('click', function (e2) { e2.stopPropagation(); var x = calFind(c.getAttribute('data-calit')); if (x) calPop(b, x); }); }); }); });
     $$('[data-v-menu]', root).forEach(function (b) { b.addEventListener('click', function () {
-      var k = b.getAttribute('data-v-menu'), opts = { view: [['initiative', 'By initiative'], ['person', 'By person']], mine: [['0', 'Everyone'], ['1', 'Just mine']], layout: [['overview', 'Overview', 'One card per initiative'], ['timeline', 'Timeline', 'Bars over time'], ['grid', 'Grid', 'Status of every workstream']], zoom: [['6w', 'Next 6 weeks'], ['q', 'This quarter']] }[k];
+      var k = b.getAttribute('data-v-menu'), opts = { view: [['initiative', 'By initiative'], ['person', 'By person']], mine: [['0', 'Everyone'], ['1', 'Just mine']], layout: [['overview', 'Overview', 'One card per initiative'], ['timeline', 'Timeline', 'Bars over time'], ['calendar', 'Calendar', 'What reaches buyers, by day'], ['grid', 'Grid', 'Status of every workstream']], zoom: [['6w', 'Next 6 weeks'], ['q', 'This quarter']] }[k];
       var curV = { view: S.view === 'person' ? 'person' : 'initiative', mine: String(+!!S.mine), layout: S.layout || 'timeline', zoom: S.zoom === 'q' ? 'q' : '6w' }[k];
       openPop(b, '<div class="v-fopts">' + opts.map(function (o) { return '<button type="button" class="v-fopt' + (o[0] === curV ? ' on' : '') + '" data-mv="' + o[0] + '"><span>' + esc(o[1]) + (o[2] ? '<small>' + esc(o[2]) + '</small>' : '') + '</span>' + (o[0] === curV ? '<b>✓</b>' : '') + '</button>'; }).join('') + '</div>', 230);
       $$('.vg-pop [data-mv]').forEach(function (o) { o.addEventListener('click', function () { var v = o.getAttribute('data-mv'); closePop(true); if (k === 'view') S.view = v; if (k === 'mine') S.mine = v === '1'; if (k === 'layout') S.layout = v; if (k === 'zoom') S.zoom = v; save(); render(); }); });
@@ -2144,6 +2150,48 @@
     return h;
   }
 
+
+  /* ---------- Calendar: the marketing calendar, by day ---------- */
+  function calItems(list) {
+    var out = [], ids = list.map(function (i) { return i.id; }), f = S.calF || { touch: 1, ms: 1, due: 1 };
+    list.forEach(function (i) {
+      if (f.touch) (D.touches[i.id] || []).forEach(function (l) { l.items.forEach(function (it) { out.push({ d: it[0], k: 'touch', t: it[1], i: i, prog: l.program, logo: it[2], n: it[3], st: it[4] }); }); });
+      if (f.ms) (i.milestones || []).forEach(function (m) { out.push({ d: m[0], k: 'ms', t: m[1], i: i }); });
+    });
+    if (f.due) requests(function (r) { return ids.indexOf(r.initiative) > -1; }).forEach(function (r) { var dd = rqDue(r); if (dd) out.push({ d: dd, k: 'due', t: r.title, i: initiative(r.initiative), who: rqTo(r), r: r }); });
+    return out;
+  }
+  function calView(list) {
+    var base = new Date(TODAY), y = S.calY != null ? S.calY : base.getUTCFullYear(), m = S.calM != null ? S.calM : base.getUTCMonth();
+    var first = Date.UTC(y, m, 1), start = first - new Date(first).getUTCDay() * 864e5, items = calItems(list), f = S.calF || { touch: 1, ms: 1, due: 1 };
+    var byDay = {}; items.forEach(function (x) { (byDay[x.d] = byDay[x.d] || []).push(x); });
+    var ml = new Date(first).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    var inMonth = items.filter(function (x) { var t = day(x.d); return t >= first && t < Date.UTC(y, m + 1, 1); });
+    var h = '<div class="vcal"><div class="vcal-top"><div class="vcal-nav"><button type="button" class="vcal-arr" data-cal="-1" aria-label="Previous month"><svg viewBox="0 0 16 16"><path d="m10 3-5 5 5 5"/></svg></button><b>' + ml + '</b><button type="button" class="vcal-arr" data-cal="1" aria-label="Next month"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button><button type="button" class="vcal-today" data-cal="0">Today</button></div>';
+    h += '<div class="vcal-f">' + [['touch', 'Sends and launches'], ['ms', 'Milestones'], ['due', 'Team due dates']].map(function (x) { return '<button type="button" class="vcal-ft k-' + x[0] + (f[x[0]] ? ' on' : '') + '" data-calf="' + x[0] + '" aria-pressed="' + !!f[x[0]] + '"><i></i>' + x[1] + '</button>'; }).join('') + '</div></div>';
+    h += '<p class="vcal-sum">' + inMonth.filter(function (x) { return x.k === 'touch'; }).length + ' touches reach buyers in ' + ml.split(' ')[0] + ', ' + inMonth.filter(function (x) { return x.k === 'ms'; }).length + ' milestones, ' + inMonth.filter(function (x) { return x.k === 'due'; }).length + ' team due dates. <span>Dates sync from LinkedIn, Salesforce, your email tool and Asana.</span></p>';
+    h += '<div class="vcal-grid"><div class="vcal-wd">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div><div class="vcal-days">';
+    for (var k = 0; k < 42; k++) {
+      var t = start + k * 864e5, iso = new Date(t).toISOString().slice(0, 10), dd = new Date(t).getUTCDate(), its = byDay[iso] || [], out = new Date(t).getUTCMonth() !== m, wk = new Date(t).getUTCDay() % 6 === 0;
+      if (k === 35 && out) break;
+      its.sort(function (a, b) { return ({ ms: 0, touch: 1, due: 2 }[a.k]) - ({ ms: 0, touch: 1, due: 2 }[b.k]); });
+      h += '<div class="vcal-d' + (out ? ' out' : '') + (wk ? ' wk' : '') + (t === TODAY ? ' today' : '') + (t < TODAY ? ' past' : '') + '"><span class="vcal-n">' + dd + '</span>' + its.slice(0, 3).map(function (x) { return calChip(x, iso); }).join('') + (its.length > 3 ? '<button type="button" class="vcal-more" data-calday="' + iso + '">+' + (its.length - 3) + ' more</button>' : '') + '</div>';
+    }
+    h += '</div></div><div class="vcal-leg">' + list.map(function (i) { return '<span><i style="background:' + hue(i.id) + '"></i>' + esc(i.name) + '</span>'; }).join('') + '</div></div>';
+    return h;
+  }
+  function calChip(x, iso) {
+    var key = iso + '|' + x.k + '|' + x.t;
+    return '<button type="button" class="vcal-c k-' + x.k + (x.st === 'planned' ? ' planned' : '') + '" style="--c:' + hue(x.i.id) + '" data-calit="' + esc(key) + '" title="' + esc(x.t + ' · ' + x.i.name) + '">' + (x.k === 'ms' ? '<i class="vcal-dia"></i>' : x.k === 'due' ? av(x.who, 'xs') : '<i class="vcal-dot"></i>') + '<span>' + esc(x.t) + '</span></button>';
+  }
+  function calPop(anchor, x) {
+    var src = x.logo ? '<img src="assets/' + x.logo + '" alt="">' : '', kind = x.k === 'ms' ? 'Milestone' : x.k === 'due' ? 'Due from ' + first(x.who.name) : (x.prog || 'Touch');
+    var h = '<div class="v-ip vcal-pop"><div class="v-ip-head"><span class="v-ip-ws" style="background:color-mix(in srgb,' + hue(x.i.id) + ' 14%,#fff);color:' + hue(x.i.id) + '">' + esc(kind) + '</span><i>·</i><a href="' + HOME + '#i/' + x.i.id + '">' + esc(x.i.name) + '</a></div><h3 class="v-ip-t">' + esc(x.t) + '</h3>';
+    h += '<dl class="v-ip-kv"><div><dt>When</dt><dd>' + fmtDate(x.d) + '</dd></div>' + (x.k === 'touch' ? '<div><dt>' + (x.st === 'planned' ? 'Status' : 'Result') + '</dt><dd>' + (x.n != null ? Number(x.n).toLocaleString() + ' ' + esc(x.st) : esc(x.st === 'planned' ? 'Planned' : x.st || '—')) + '</dd></div>' : '') + (x.k === 'due' ? '<div><dt>Owner</dt><dd>' + av(x.who, 'xs') + esc(x.who.name) + '</dd></div>' : '') + '</dl>';
+    h += '<p class="v-ip-src">' + (src || '<img src="assets/' + (x.k === 'due' ? 'asana-clean.svg' : 'moj-mdot.svg') + '" alt="">') + (x.k === 'due' ? 'Synced with Asana' : x.k === 'ms' ? 'Set in the initiative plan' : 'Mojo runs this, dates synced from the channel') + '</p>';
+    h += '<div class="v-ip-links"><a href="' + HOME + '#i/' + x.i.id + '/journey">Open in journey →</a>' + (x.k === 'due' ? '<a href="' + HOME + '#feed">Open in feed →</a>' : '') + '</div></div>';
+    openPop(anchor, h, 380);
+  }
   /* ---------- Initiative workspace: canvas ---------- */
   var NODES = [
     { id: 'audiences', key: 'audiences', label: 'Audiences', sub: 'Target accounts, buying groups and intent', icon: 'audiences' },

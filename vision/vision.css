@@ -3458,3 +3458,45 @@ body:not(.mojo-nav-expanded) .rail a.v-searchnav kbd{display:none}
 .vsr-tabs button.on{background:none;color:#4e3590}
 .vsr-tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#5b3fa0}
 .vsr-in,.vsr-tabs,.vsr-foot{flex:none}.vsr-tabs{min-height:40px;align-items:stretch;overflow-y:hidden}.vsr-tabs button{height:40px;flex:none}
+/* ============ Calendar ============ */
+.vcal{margin-top:6px}
+.vcal-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.vcal-nav{display:flex;align-items:center;gap:8px}
+.vcal-nav b{min-width:150px;text-align:center;font:400 22px Lora,Georgia,serif;color:var(--v-ink)}
+.vcal-arr{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid #e6e1ea;border-radius:8px;background:#fff;cursor:pointer}
+.vcal-arr svg{width:13px;height:13px;fill:none;stroke:#4a4453;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vcal-arr:hover{border-color:#cfc5dc}
+.vcal-today{height:30px;margin-left:4px;padding:0 12px;border:1px solid #e6e1ea;border-radius:8px;background:#fff;font:500 12.5px Inter,sans-serif;color:var(--v-ink);cursor:pointer}
+.vcal-f{display:flex;gap:16px}
+.vcal-ft{display:inline-flex;align-items:center;gap:7px;padding:0;border:0;background:none;font:500 12.5px Inter,sans-serif;color:#a39cad;cursor:pointer}
+.vcal-ft i{width:14px;height:14px;border-radius:4px;border:1.5px solid #d6cfde;background:#fff;transition:all .15s}
+.vcal-ft.on{color:var(--v-ink)}.vcal-ft.on i{border-color:#5b3fa0;background:#5b3fa0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/10px no-repeat}
+.vcal-sum{margin:0 0 14px;font:400 13px Inter,sans-serif;color:#4a4453}
+.vcal-sum span{color:#8a8494}
+.vcal-grid{border:1px solid #ebe8ee;border-radius:14px;overflow:hidden;background:#fff}
+.vcal-wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid #ebe8ee;background:#fbfafc}
+.vcal-wd span{padding:8px 10px;font:500 11.5px Inter,sans-serif;color:#8a8494}
+.vcal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.vcal-d{min-height:112px;padding:6px 6px 8px;border-right:1px solid #f1eff3;border-bottom:1px solid #f1eff3;display:flex;flex-direction:column;gap:3px;min-width:0}
+.vcal-d:nth-child(7n){border-right:0}
+.vcal-d.wk{background:#fcfcfd}
+.vcal-d.out{background:#fafafa}.vcal-d.out .vcal-n{color:#c4bfca}
+.vcal-n{align-self:flex-start;display:grid;place-items:center;min-width:24px;height:24px;margin-bottom:2px;padding:0 5px;border-radius:999px;font:500 12px Inter,sans-serif;color:#6b6574}
+.vcal-d.today .vcal-n{background:#5b3fa0;color:#fff}
+.vcal-c{display:flex;align-items:center;gap:6px;width:100%;min-width:0;padding:3px 6px;border:0;border-radius:6px;background:color-mix(in srgb,var(--c) 9%,#fff);text-align:left;cursor:pointer;transition:background .12s}
+.vcal-c:hover{background:color-mix(in srgb,var(--c) 17%,#fff)}
+.vcal-c span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 11.5px Inter,sans-serif;color:#2f2838}
+.vcal-dot{width:6px;height:6px;flex:none;border-radius:50%;background:var(--c)}
+.vcal-c.planned{background:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,#fff)}
+.vcal-c.planned .vcal-dot{background:#fff;box-shadow:inset 0 0 0 1.5px var(--c)}
+.vcal-c.k-ms{background:var(--c)}.vcal-c.k-ms span{color:#fff;font-weight:600}
+.vcal-dia{width:7px;height:7px;flex:none;background:#fff;transform:rotate(45deg)}
+.vcal-c.k-due{background:#fff;box-shadow:inset 0 0 0 1px #ece8f0}
+.vcal-c .vg-av.xs{width:15px;height:15px;font-size:7px;flex:none}
+.vcal-d.past .vcal-c:not(.k-ms){opacity:.62}
+.vcal-more{align-self:flex-start;padding:2px 6px;border:0;border-radius:6px;background:none;font:500 11.5px Inter,sans-serif;color:#5b3fa0;cursor:pointer}
+.vcal-more:hover{background:#f4f0fa}
+.vcal-leg{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font:400 12.5px Inter,sans-serif;color:#6b6574}
+.vcal-leg span{display:inline-flex;align-items:center;gap:6px}.vcal-leg i{width:9px;height:9px;border-radius:3px}
+.vcal-daypop{display:flex;flex-direction:column;gap:4px}
+.vcal-daypop b{margin-bottom:6px;font:600 13.5px Inter,sans-serif}
