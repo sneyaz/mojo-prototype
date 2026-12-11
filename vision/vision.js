@@ -427,7 +427,7 @@
   }
 
   /* ---------- Workspaces: the v2 apps inside the Vision shell ---------- */
-  var SPACE_CSS = '.rail,.topbar,.chatpane,.mojo-companion,.v2-mark,.mojo-nav-flyout{display:none!important}' +
+  var SPACE_CSS = 'html body .mcp-structure-label,html body .mg-drag-handle,html body .mg-pool-columns,html body .mg-pool-columns *,html body .mcp-col-head span,html body [class*=group-head] span{text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-size:12px!important;color:#7a64b0!important}html body .ml-area{text-transform:none!important;letter-spacing:0!important;background:none!important;padding:0!important;font:600 12px Inter,sans-serif!important;color:#5b3fa0!important}.rail,.topbar,.chatpane,.mojo-companion,.v2-mark,.mojo-nav-flyout{display:none!important}' +
     '[data-tip],.mpa-drift,.mpa-did,.mpe-chlist small,.mpa-ch-pending,.pd-tip,.map-info,.mce-picked,.dbo-tip,.dba-table thead th span[data-tip]{cursor:inherit!important}a[data-tip],button[data-tip]{cursor:pointer!important}' +
     'html body .modulenav .mojo-create-cta,html body .modulenav .aud-create-cta{margin-left:auto!important;margin-right:0!important;background:#fff!important;color:#4e3590!important;border:1px solid #dcd2e6!important;box-shadow:none!important}' +
     'html body .modulenav .mojo-create-cta:hover,html body .modulenav .aud-create-cta:hover{background:#f8f5fb!important;border-color:#c7b6d9!important;color:#4e3590!important}' +
@@ -445,9 +445,9 @@
     var t = null;
     if (/^(Home|FirstRun)\.html$/.test(file)) t = ['plan'];
     else if (file === 'HomeSystem.html') t = /#feed/.test(href) && id !== 'company' ? ['feed/you'] : ['w', 'campaigns', ''];
-    else if (file === 'Strategy.html') t = ['w', 'campaigns', 'build', 'ideas'];
-    else if (file === 'CampaignLifecycle.html') t = ['w', 'campaigns', /view=optimize/.test(href) ? 'improve' : 'build'];
-    else if (file === 'Portfolio.html') t = id === 'pipeline' ? ['w', 'pipeline', 'results', 'review'] : ['w', 'campaigns', 'results', 'report'];
+    else if (file === 'Strategy.html') t = ['w', 'campaigns', 'plan'];
+    else if (file === 'CampaignLifecycle.html') t = ['w', 'campaigns', /view=optimize/.test(href) ? 'optimize' : 'build'];
+    else if (file === 'Portfolio.html') t = id === 'pipeline' ? ['w', 'pipeline', 'results', 'review'] : ['w', 'campaigns', 'report'];
     else if (file === 'Creatives.html') t = ['w', 'content', 'build'];
     else if (file === 'AppWorkspace.html') { var hk = /#build/.test(href) ? 'build' : /#strategy/.test(href) ? 'improve' : ''; t = /app=aeo/.test(href) ? ['w', 'aeo', hk] : /app=audience/.test(href) ? ['w', 'audiences', hk] : null; }
     else if (file === 'BestPractices.html') t = ['w', 'rules', ''];
@@ -478,14 +478,16 @@
     var root = $('#v-root');
     document.body.classList.remove('v-hastabs');
     /* Every workspace: Overview (this week) · Build (make and launch) · Improve (fix) · Results (what's working). Old tab names still resolve. */
-    var ALIAS = { 'content/library': ['build'], 'campaigns/plan': ['build', 'ideas'], 'campaigns/optimize': ['improve'], 'campaigns/report': ['results', 'report'], 'pipeline/review': ['results', 'review'] };
+    var ALIAS = { 'content/library': ['build'], 'campaigns/improve': ['optimize'], 'pipeline/review': ['results', 'review'] };
+    if (id === 'campaigns' && sub === 'build' && q.s === 'ideas') { sub = 'plan'; delete q.s; }
+    if (id === 'campaigns' && sub === 'results') { sub = q.s === 'report' ? 'report' : ''; delete q.s; }
     var al = ALIAS[id + '/' + (sub || '')]; if (al) { sub = al[0]; if (al[1]) q.s = al[1]; }
     if (id === 'content' && q.go) sub = /^a-/.test(q.go) ? 'results' : 'build';
     var AUD = 'AppWorkspace.html?app=audience-builder', AEO = 'AppWorkspace.html?app=aeo';
     var TABS = {
       audiences: [['', 'Overview', AUD + '#dashboards'], ['build', 'Build', AUD + '#build'], ['improve', 'Improve', AUD + '#strategy'], ['results', 'Results', null]],
       content: [['', 'Overview', null], ['build', 'Build', 'Creatives.html#library'], ['improve', 'Improve', null], ['results', 'Results', null]],
-      campaigns: [['', 'Overview', null], ['build', 'Build', 'CampaignLifecycle.html?view=build', [['', 'Launch queue', 'CampaignLifecycle.html?view=build'], ['ideas', 'Ideas from the plan', 'Strategy.html']]], ['improve', 'Improve', 'CampaignLifecycle.html?view=optimize#performance'], ['results', 'Results', null, [['', 'Programs this quarter', null], ['report', 'Last quarter’s report', 'Portfolio.html']]]],
+      campaigns: [['', 'Overview', null], ['plan', 'Plan', 'Strategy.html'], ['build', 'Build', 'CampaignLifecycle.html?view=build'], ['optimize', 'Optimize', 'CampaignLifecycle.html?view=optimize#performance'], ['report', 'Report', 'Portfolio.html#campaigns']],
       media: [['', 'Overview', null], ['build', 'Build', null], ['improve', 'Improve', null], ['results', 'Results', null]],
       aeo: [['', 'Overview', AEO + '#dashboards'], ['build', 'Build', AEO + '#build'], ['improve', 'Improve', AEO + '#strategy'], ['results', 'Results', null]],
       pipeline: [['', 'Overview', null], ['improve', 'Improve', null], ['results', 'Results', null, [['', 'This quarter', null], ['review', 'Last quarter', 'Portfolio.html']]]]
@@ -781,7 +783,7 @@
     var decs = openDecisions(function (d) { return SPACE_WS[id].indexOf(d.ws) >= 0; });
     if (decs.length) h += '<section class="vc-decs2 v-ns-decs">' + decs.map(function (d) { var p2 = routeTo(d.seat, d.initiative); return '<div class="vc-drow"><span class="vc-dec-dot"></span>' + av(p2, 'xs') + '<span class="vc-dec-who">' + esc(p2.id === me().id ? 'You decide' : first(p2.name) + ' to decide') + '</span><span class="vc-dec-t">' + esc(d.title) + ' <small>· ' + esc(initiative(d.initiative).name) + '</small></span><button type="button" class="vc-dec-go" data-v-dec="' + d.id + '">' + (p2.id === me().id ? 'Decide' : 'View') + '</button></div>'; }).join('') + '</section>';
     if (id === 'campaigns') {
-      h += goingOut() + '<p class="v-ns-pointer">How each program is doing lives in <a href="' + HOME + '#w/campaigns/results">Results →</a></p>';
+      h += goingOut() + programTable();
       initiatives().forEach(function (i) {
         var j = assetsFor(i.id).journey; if (!j || !j.programs || !j.programs.length) return; GO.from = i.id; GO.native = true;
         h += '<section class="v-ns-sec"><div class="v-ns-h"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><a href="' + HOME + '#i/' + i.id + '/journey">' + esc(i.name) + '</a><small>' + j.programs.length + ' programs</small><a class="v-ns-more" href="' + HOME + '#i/' + i.id + '/journey">See the journey →</a></div>' + progCards(j.programs) + '</section>';
@@ -863,7 +865,7 @@
         read: 'The surging account play is your best program: <b>22 opportunities</b> and $1.3M in three weeks. Personal recaps are the cheapest at $420 per opportunity. Buying-group retargeting is above your $3,000 limit, and webinar registrations need to double by Jan 14.',
         kpis: [['Opportunities from programs', pOpps, 41, 'n', 1], ['Pipeline from programs', pPipe / 1000, 3.4, '$M', 1], ['Programs working', pWork, null, 'n', 0, 'of ' + progs.length + ' programs']],
         table: { title: 'Every program', cols: ['Program', 'Initiative', 'Opps', 'Pipeline', 'Cost per opp', 'Verdict'], num: [2, 3, 4], rows: progs.map(function (x) { return [esc(x[1].name), '<span class="v-nav-dot" style="background:' + hue(x[0].id) + '"></span>' + esc(x[0].name), x[2][0] || '—', x[2][1] ? rfmt(x[2][1], '$k') : '—', esc(x[2][2]), verdChip(x[2][3])]; }), links: progs.map(function (x) { return '#w/campaigns?go=prog-' + slugify(x[1].name) + '&from=' + x[0].id; }) },
-        src: [['Campaigns results', '#w/campaigns/results'], ['Last quarter’s report', '#w/campaigns/results?s=report']] },
+        src: [['Campaigns overview', '#w/campaigns'], ['Campaigns report', '#w/campaigns/report']] },
       { id: 'funnel', name: 'Funnel by stage', area: 'pipeline', roles: ['demand', 'cmo'], owner: 'demand', q: 'Where do accounts drop out?', period: 'Quarter to date vs last quarter', sched: { cad: 'none', to: '' }, sent: [],
         read: 'More accounts are reaching meetings: <b>22%</b> of engaged accounts, up from 20%. The weak step is meeting to opportunity, which slipped to 66%. Most of that is win-back, where meetings aren’t turning into deals yet.',
         kpis: fun.length ? [['Target accounts engaged', rate(fun[1][1], fun[0][1]), rate(fPrev[1], fPrev[0]), '%', 1], ['Engaged to meeting', rate(fun[2][1], fun[1][1]), rate(fPrev[2], fPrev[1]), '%', 1], ['Meeting to opportunity', rate(fun[3][1], fun[2][1]), rate(fPrev[3], fPrev[2]), '%', 1]] : [],
