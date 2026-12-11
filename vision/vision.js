@@ -92,6 +92,7 @@
     paid: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
     aeo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/></svg>',
     pipeline: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8Z"/></svg>',
+    reports: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9.5 17v-2.5M12.5 17v-6M15.5 17v-4"/></svg>',
     collapse: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>'
   };
   function av(p, cls) {
@@ -191,6 +192,7 @@
     h += item(HOME + '#plan', 'Plan', I.plan, r.page === 'plan');
     h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
     if (lens() === 'cmo' || lens() === 'demand') h += item(HOME + '#system', 'Big picture', I.system, r.page === 'system');
+    h += item(HOME + '#reports', 'Reports', I.reports, r.page === 'reports');
     h += '<span class="v-nav-sec">Initiatives</span><div class="mojo-pinned-apps">';
     initiatives().forEach(function (i) {
       h += '<a class="mojo-pinned-app' + (r.page === 'i' && r.a === i.id ? ' mojo-nav-active' : '') + '" href="' + HOME + '#i/' + i.id + '" data-tip="' + esc(i.name) + (i.metric.pace != null && i.metric.pace < 90 ? ' · behind pace' : '') + '"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase()) + '</span><span class="mojo-nav-label">' + esc(i.name) + '</span>' + (i.metric.pace != null && i.metric.pace < 90 ? '<span class="v-nav-risk" title="Behind pace">!</span>' : '') + '</a>';
@@ -260,6 +262,7 @@
     else if (r.page === 'w' && D.spaces[r.a]) renderSpace(r.a, r.b);
     else if (r.page === 'new') renderNew();
     else if (r.page === 'system') renderSystem();
+    else if (r.page === 'reports') renderReports(r.a);
     else renderPlan();
     wireCards($('#v-root'));
   }
@@ -781,6 +784,280 @@
     return h + '</div>';
   }
 
+  /* ---------- Reports: one library; each role sees its own first ---------- */
+  var CAD = { weekly: ['Every Friday', 'Fri Dec 11'], monthly: ['First of the month', 'Fri Jan 1'], quarterly: ['After each quarter', 'Mon Jan 4'], none: ['Not scheduled', ''] };
+  var RAREA = [['pipeline', 'Pipeline'], ['campaigns', 'Campaigns'], ['media', 'Media'], ['content', 'Content'], ['aeo', 'AEO'], ['custom', 'Made by your team']];
+  var RIC = { pipeline: 'pipeline', media: 'paid', campaigns: 'campaigns', content: 'content', aeo: 'aeo', audiences: 'audiences', custom: 'brief' };
+  var PAST_WRAPS = [
+    ['Week of Nov 30', 'Fri Dec 4', 'Marketing update, week of Nov 30\n\nPipeline: $6.9M of the $12M Q1 goal, 97% of pace. On track to finish near $11.2M.\n\nWhat moved\n• Healthcare added $0.6M; the surging account play booked 9 meetings.\n• The personal-recap play went out to 40 closed-lost accounts.\n• Perplexity started citing the healthcare FAQ.\n\nDecided this week\n• Launch the denials nurture to 212 accounts\n• Cap the “Every buyer” ad at 5 views per person\n\nWatching\n• Tier 1 win-back is at 84% of pace\n\nComing up\n• Dec 7: Healthcare retargeting (Healthcare pipeline)\n• Dec 9: Email 2 (Insights launch)'],
+    ['Week of Nov 23', 'Wed Nov 25', 'Marketing update, week of Nov 23\n\nPipeline: $6.2M of the $12M Q1 goal, 96% of pace. On track to finish near $11.0M.\n\nWhat moved\n• Short week. LinkedIn costs fell 12% while competitors paused.\n• The healthcare landing page passed 4% conversion.\n\nDecided this week\n• Move the webinar to Jan 14\n\nWatching\n• Webinar registrations are behind\n\nComing up\n• Nov 30: Personal recaps (Tier 1 win-back)'],
+    ['Week of Nov 16', 'Fri Nov 20', 'Marketing update, week of Nov 16\n\nPipeline: $5.4M of the $12M Q1 goal, 95% of pace. On track to finish near $10.8M.\n\nWhat moved\n• Set the Q1 goal: $12M, with $4.2M from mid-market healthcare.\n• Planned the healthcare audiences, content, campaigns, media and AEO.\n\nDecided this week\n• Start with 212 healthcare accounts\n\nWatching\n• Nothing behind pace\n\nComing up\n• Nov 23: Healthcare landing page (Healthcare pipeline)']
+  ];
+  function rfmt(v, u) {
+    if (v == null || v === '') return '—';
+    if (u === '$M') return '$' + (Math.round(v * 10) / 10) + 'M';
+    if (u === '$k') return v >= 1000 ? '$' + (Math.round(v / 100) / 10) + 'M' : '$' + (Math.round(v * 10) / 10) + 'k';
+    if (u === '$') return '$' + Math.round(v).toLocaleString();
+    if (u === '%') return (v && v < 1 ? v.toFixed(2) : Math.round(v * 10) / 10) + '%';
+    if (u === 'h') return v + ' h';
+    if (u === 'x') return Math.round(v) + '×';
+    return Number(v).toLocaleString();
+  }
+  function rdelta(now, prev, u, better) {
+    if (prev == null || now == null) return '';
+    var d, txt, raw = now - prev;
+    if (u === '%') { d = Math.abs(raw) < 1 ? Math.round(raw * 100) / 100 : Math.round(raw * 10) / 10; txt = (d > 0 ? '+' : '') + d + ' pts'; }
+    else if (!prev) { d = now > 0 ? 1 : 0; txt = d ? 'New' : 'No change'; }
+    else { d = Math.round(raw / prev * 100); txt = (d > 0 ? '+' : '') + d + '%'; }
+    var cls = !better || !d ? 'flat' : (d > 0) === (better > 0) ? 'good' : 'bad';
+    return '<span class="vr-d ' + cls + '">' + (d ? txt : 'No change') + '</span>';
+  }
+  function reportDefs() {
+    var g = D.goal, gm = goalModel(), mix = D.pipelineMix || {}, inits = initiatives();
+    var pv = function (s) { return parseFloat(String(s || '0').replace(/[^0-9.]/g, '')) || 0; };
+    var prevI = { healthcare: 1.7, winback: 1.3, answers: 0.3, launch: 0 };
+    var iniRows = inits.map(function (i) { return [i.name, pv((assetsFor(i.id).results || {}).pipeline), prevI[i.id] != null ? prevI[i.id] : 0, hue(i.id), '#i/' + i.id + '/flow']; }).concat([['Everything else', g.other, 2.8, '#c7c0cd']]);
+    var sp = 0, tot = 0, spRows = []; inits.forEach(function (i) { var m = assetsFor(i.id).media, r = assetsFor(i.id).results || {}; if (m) { sp += m.budget.spent; tot += m.budget.total; spRows.push(['<span class="v-nav-dot" style="background:' + hue(i.id) + '"></span>' + esc(i.name), rfmt(m.budget.spent, '$k'), rfmt(m.budget.total, '$k'), esc(r.pipeline || '—'), esc(r.roi ? r.roi + ' ' + (r.roiNote || '') : '—')]); } });
+    var ahead = Math.round((sp / tot - gm.f) * 100);
+    var progs = []; inits.forEach(function (i) { var j = assetsFor(i.id).journey; (j && j.programs || []).forEach(function (p) { var f = (D.programPerf || {})[p.name]; if (f) progs.push([i, p, f]); }); });
+    progs.sort(function (a, b) { return b[2][1] - a[2][1]; });
+    var pOpps = progs.reduce(function (s, x) { return s + x[2][0]; }, 0), pPipe = progs.reduce(function (s, x) { return s + x[2][1]; }, 0), pWork = progs.filter(function (x) { return x[2][3] === 'working'; }).length;
+    var assets = allAssets().filter(function (a) { return a.p && a.p[6]; }).sort(function (a, b) { return b.p[6] - a.p[6]; });
+    var notW = allAssets().filter(function (a) { return a.p && a.p[9] === 'not'; });
+    var ads = allAssets().filter(function (a) { return a.it.kind === 'ad' && a.p && a.p[4] && a.p[4].length; });
+    var chPrev = { 'LinkedIn': 1.5, 'Sales plays (AE + SDR)': 1.5, 'Website + AI answers': 0.8, 'Email': 0.8, 'Demandbase': 0.6, 'Events': 0.5, 'Google Ads': 0.4 };
+    var PCOL = ['#5b3fa0', '#1d7a4c', '#c2410c', '#2f5f9e'];
+    var fPrev = [2400, 860, 170, 118, 9], fun = mix.funnel || [];
+    var rate = function (a, b) { return Math.round(a / b * 100); };
+    return [
+      { id: 'board', name: 'Monthly board update', area: 'pipeline', roles: ['cmo', 'demand'], owner: 'cmo', q: 'Are we on track for Q1, and what’s driving it?', period: 'Quarter to date vs the same point last quarter', sched: { cad: 'monthly', to: 'Exec team (email)' }, sent: ['Dec 1', 'Nov 1', 'Oct 1'],
+        read: 'Pipeline is <b>' + rfmt(g.now, '$M') + '</b> of the ' + rfmt(g.target, '$M') + ' goal, ' + g.pace + '% of pace, and on track to finish near ' + rfmt(gm.proj, '$M') + '. Healthcare is the reason: <b>$2.6M</b>, up from $1.7M at this point last quarter. Win-back is the soft spot at 82% of pace. Cost per opportunity fell 17% as more budget moved to LinkedIn.',
+        kpis: [['Pipeline', g.now, 6.1, '$M', 1], ['Sourced by marketing', mix.sourced, 2.6, '$M', 1], ['Cost per opportunity', 2.4, 2.9, '$k', -1], ['Win rate', 24, 22, '%', 1]],
+        chart: { type: 'bars', title: 'Pipeline by initiative', note: 'Quarter to date, against the same point last quarter', unit: '$M', nowL: 'This quarter', prevL: 'Last quarter', rows: iniRows },
+        src: [['Pipeline overview', '#w/pipeline'], ['Big picture', '#system']] },
+      { id: 'roi', name: 'Spend and return', area: 'media', roles: ['cmo', 'paid'], owner: 'paid', q: 'Where is the money going, and what is it buying?', period: 'Quarter to date', sched: { cad: 'weekly', to: '#marketing' }, sent: ['Dec 4', 'Nov 27', 'Nov 20'], act: 'd_budget',
+        read: 'You’ve spent <b>' + rfmt(Math.round(sp), '$k') + '</b> of ' + rfmt(tot, '$k') + ', ' + Math.abs(ahead) + ' points ' + (ahead > 0 ? 'ahead of' : 'behind') + ' the calendar. At this rate it runs out before March. Healthcare is the best use of the money at 30× pipeline per dollar. Win-back returns more per dollar, but it’s small.',
+        kpis: [['Media spent', Math.round(sp), 82, '$k', 0], ['Pipeline per $1 spent', g.now * 1000 / sp, 61, 'x', 1], ['Budget used', Math.round(sp / tot * 100), null, '%', 0, 'The calendar is at ' + Math.round(gm.f * 100) + '%']],
+        table: { title: 'By initiative', cols: ['Initiative', 'Spent', 'Budget', 'Pipeline', 'Return'], num: [1, 2, 3], rows: spRows },
+        src: [['Media results', '#w/media/results'], ['What to fund next', '#w/pipeline/improve']] },
+      { id: 'attribution', name: 'Sourced and influenced pipeline', area: 'pipeline', roles: ['cmo', 'demand', 'paid'], owner: 'demand', q: 'Which channels create pipeline, and which help close it?', period: 'Quarter to date vs last quarter', sched: { cad: 'monthly', to: '#marketing' }, sent: ['Dec 1', 'Nov 1'],
+        read: 'LinkedIn is now the top channel at <b>$2.1M</b>, up from $1.5M. Google Ads fell to $0.2M; it reaches the same accounts at a much higher cost. Website and AI answers grew fastest, mostly from the healthcare FAQ and landing page.',
+        kpis: [['Sourced by marketing', mix.sourced, 2.6, '$M', 1], ['Influenced', mix.influenced, 3.5, '$M', 1], ['Share sourced', Math.round(mix.sourced / g.now * 100), 43, '%', 1]],
+        chart: { type: 'bars', title: 'Pipeline by channel', note: 'First and last touch, shared evenly', unit: '$M', nowL: 'This quarter', prevL: 'Last quarter', rows: (mix.channels || []).map(function (c) { return [c[0], c[1], chPrev[c[0]] || 0]; }) },
+        src: [['Pipeline results', '#w/pipeline/results']] },
+      { id: 'programs', name: 'Program performance', area: 'campaigns', roles: ['demand', 'cmo'], owner: 'demand', q: 'Which programs are producing, and which aren’t?', period: 'Quarter to date', sched: { cad: 'weekly', to: '#demand-gen' }, sent: ['Dec 4', 'Nov 27'],
+        read: 'The surging account play is your best program: <b>22 opportunities</b> and $1.3M in three weeks. Personal recaps are the cheapest at $420 per opportunity. Buying-group retargeting is above your $3,000 limit, and webinar registrations need to double by Jan 14.',
+        kpis: [['Opportunities from programs', pOpps, 41, 'n', 1], ['Pipeline from programs', pPipe / 1000, 3.4, '$M', 1], ['Programs working', pWork, null, 'n', 0, 'of ' + progs.length + ' programs']],
+        table: { title: 'Every program', cols: ['Program', 'Initiative', 'Opps', 'Pipeline', 'Cost per opp', 'Verdict'], num: [2, 3, 4], rows: progs.map(function (x) { return [esc(x[1].name), '<span class="v-nav-dot" style="background:' + hue(x[0].id) + '"></span>' + esc(x[0].name), x[2][0] || '—', x[2][1] ? rfmt(x[2][1], '$k') : '—', esc(x[2][2]), verdChip(x[2][3])]; }), links: progs.map(function (x) { return '#w/campaigns?go=prog-' + slugify(x[1].name) + '&from=' + x[0].id; }) },
+        src: [['Campaigns results', '#w/campaigns/results'], ['Last quarter’s report', '#w/campaigns/results?s=report']] },
+      { id: 'funnel', name: 'Funnel by stage', area: 'pipeline', roles: ['demand', 'cmo'], owner: 'demand', q: 'Where do accounts drop out?', period: 'Quarter to date vs last quarter', sched: { cad: 'none', to: '' }, sent: [],
+        read: 'More accounts are reaching meetings: <b>22%</b> of engaged accounts, up from 20%. The weak step is meeting to opportunity, which slipped to 66%. Most of that is win-back, where meetings aren’t turning into deals yet.',
+        kpis: fun.length ? [['Target accounts engaged', rate(fun[1][1], fun[0][1]), rate(fPrev[1], fPrev[0]), '%', 1], ['Engaged to meeting', rate(fun[2][1], fun[1][1]), rate(fPrev[2], fPrev[1]), '%', 1], ['Meeting to opportunity', rate(fun[3][1], fun[2][1]), rate(fPrev[3], fPrev[2]), '%', 1]] : [],
+        chart: { type: 'funnel', title: 'From target account to won', note: 'Each step as a share of the one before', rows: fun.map(function (f, k) { return [f[0], f[1], fPrev[k]]; }) },
+        src: [['Pipeline results', '#w/pipeline/results'], ['Audiences', '#w/audiences/results']] },
+      { id: 'handoffs', name: 'Speed to sales', area: 'campaigns', roles: ['demand', 'cmo'], owner: 'demand', q: 'Are sales-ready accounts followed up fast enough?', period: 'Last 30 days vs the 30 before', sched: { cad: 'weekly', to: '#sales-marketing' }, sent: ['Dec 4', 'Nov 27'],
+        read: '<b>92%</b> of sales-ready accounts got a call within 4 hours, up from 88%. The 3 misses were healthcare accounts that surged overnight and waited 6 hours for an SDR.',
+        kpis: [['Followed up within 4 hours', 92, 88, '%', 1], ['Median time to first call', 2.6, 3.9, 'h', -1], ['Missed the window', 3, 7, 'n', -1]],
+        chart: { type: 'bars', title: 'On time, by handoff', note: 'Share handed off inside the window your rules set', unit: '%', nowL: 'Last 30 days', prevL: 'The 30 before', rows: [['Mojo → SDR', 92, 88], ['SDR → AE', 100, 96], ['AE → Mojo', 100, 100], ['Mojo → AE', 100, 94]] },
+        src: [['Handoff rules', '#w/rules'], ['Your feed', '#feed']] },
+      { id: 'channels', name: 'Channel spend and pacing', area: 'media', roles: ['paid', 'cmo'], owner: 'paid', q: 'Which channels are worth the money this month?', period: 'Dec 1–10 vs Nov 1–10', sched: { cad: 'weekly', to: '#paid-media' }, sent: ['Dec 4', 'Nov 27', 'Nov 20'], act: 'd_shift',
+        read: 'LinkedIn got cheaper: <b>$1,900</b> per opportunity, down from $2,950. Google got more expensive at $7,100 for the same accounts. Moving $18k from Google to LinkedIn is waiting on a call.',
+        kpis: [['Spent this month', 16.1, 14.2, '$k', 0], ['LinkedIn cost per opp', 1900, 2950, '$', -1], ['Google cost per opp', 7100, 6400, '$', -1]],
+        table: { title: 'By channel', cols: ['Channel', 'Spent', 'Opps', 'Cost per opp', 'Frequency', 'Verdict'], num: [1, 2, 3, 4], rows: [['<img class="vr-logo" src="assets/linkedin.png" alt="">LinkedIn', '$7.6k', 4, '$1,900', '3.1', verdChip('working')], ['<img class="vr-logo" src="assets/google-ads.svg" alt="">Google Ads', '$7.1k', 1, '$7,100', '—', verdChip('not')], ['<img class="vr-logo" src="assets/demandbase.png" alt="">Demandbase', '$1.4k', 0, '—', '4.8', verdChip('watch')]] },
+        src: [['Media overview', '#w/media'], ['Rebalance spend', '#w/media/improve']] },
+      { id: 'creative', name: 'Creative health', area: 'media', roles: ['paid', 'content'], owner: 'paid', q: 'Which ads are wearing out?', period: 'Last 8 weeks', sched: { cad: 'weekly', to: '#paid-media' }, sent: ['Dec 4', 'Nov 27'],
+        read: '“Every buyer. One flow.” is worn out: shown 7.2 times per person, with clicks down 60% since October. “Clean handoffs” is holding above benchmark. “Keep momentum” is starting to slip.',
+        kpis: [['Click rate, all ads', 0.33, 0.43, '%', 1], ['Ads above benchmark', 1, 3, 'n', 1], ['Ads worn out', 1, 0, 'n', -1]],
+        chart: { type: 'lines', title: 'Click rate by ad', note: 'Weekly. The dashed line is your benchmark.', unit: '%', goal: 0.35, goalL: 'Benchmark', labels: ['Oct 19', '', '', '', '', '', '', 'Dec 7'], series: ads.map(function (a, k) { return { name: a.it.name, data: a.p[4], color: PCOL[k % 4] }; }) },
+        src: [['Tired creative', '#w/media/improve'], ['Content results', '#w/content/results']] },
+      { id: 'content', name: 'Content that moved pipeline', area: 'content', roles: ['content', 'demand', 'cmo'], owner: 'content', q: 'Which content is actually driving pipeline?', period: 'Quarter to date', sched: { cad: 'monthly', to: '#marketing' }, sent: ['Dec 1', 'Nov 1'],
+        read: (assets[0] ? 'The ' + esc(assets[0].it.name) + ' and ' + esc(assets[1].it.name.toLowerCase()) + ' each touched <b>' + rfmt(assets[0].p[6], '$k') + '</b> in pipeline. ' : '') + (notW.length ? notW.length + ' pieces aren’t working: ' + notW.map(function (a) { return esc(a.it.name.replace(/\.$/, '')); }).join(', ') + '.' : ''),
+        kpis: [['Pieces that touched pipeline', assets.length, null, 'n', 0, 'of ' + allAssets().length + ' pieces'], ['Working', allAssets().filter(function (a) { return a.p && a.p[9] === 'working'; }).length, null, 'n', 0, 'beating their benchmark'], ['Not working', notW.length, null, 'n', 0, 'need a fix or a retire']],
+        table: { title: 'Ranked by pipeline touched', note: 'A deal can count for several pieces', cols: ['Content', 'Initiative', 'Accounts reached', 'Pipeline touched', 'Verdict'], num: [2, 3], rows: assets.slice(0, 8).map(function (a) { return [esc(a.it.name), '<span class="v-nav-dot" style="background:' + hue(a.i.id) + '"></span>' + esc(a.i.name), a.p[5] || '—', rfmt(a.p[6], '$k'), verdChip(a.p[9])]; }), links: assets.slice(0, 8).map(function (a) { return '#w/content?go=' + a.key; }) },
+        src: [['Content results', '#w/content/results']] },
+      { id: 'aeo', name: 'Share of AI answers', area: 'aeo', roles: ['web', 'cmo', 'content'], owner: 'web', q: 'Are we showing up when buyers ask AI?', period: 'Last 8 weeks', sched: { cad: 'weekly', to: '#web-aeo' }, sent: ['Dec 4', 'Nov 27'], act: 'd_answers',
+        read: 'You’re named in <b>22%</b> of AI answers, up from 14% eight weeks ago. The goal is 40% by the end of Q1. Perplexity now cites the healthcare FAQ. ChatGPT and Gemini still name a competitor first for “best ABM for healthcare”.',
+        kpis: [['Share of AI answers', 22, 14, '%', 1], ['Competitor named first', 58, 64, '%', -1], ['Visits from AI answers', 1840, 1310, 'n', 1]],
+        chart: { type: 'lines', title: 'Share of AI answers', note: 'Weekly, across ChatGPT, Perplexity, Gemini and Copilot', unit: '%', goal: 40, goalL: 'Q1 goal', labels: ['Oct 19', '', '', '', '', '', '', 'Dec 7'], series: [{ name: 'You', data: [14, 15, 16, 18, 19, 20, 22, 22], color: '#5b3fa0' }, { name: 'Top competitor', data: [31, 31, 30, 30, 29, 29, 28, 28], color: '#a39cad' }] },
+        table: { title: 'By engine', cols: ['Engine', 'Your share', 'Change', 'Names you first'], num: [1, 2], rows: [['ChatGPT', '18%', '+4 pts', 'No'], ['Perplexity', '31%', '+9 pts', 'Yes'], ['Gemini', '17%', '+5 pts', 'No'], ['Copilot', '22%', '+6 pts', 'Sometimes']] },
+        src: [['AEO results', '#w/aeo/results']] },
+      { id: 'pages', name: 'Page fixes and what they did', area: 'aeo', roles: ['web', 'content'], owner: 'web', q: 'Did the page fixes work?', period: 'Since each fix shipped', sched: { cad: 'none', to: '' }, sent: [],
+        read: 'Both fixes that shipped worked. The healthcare FAQ went from 4 to <b>12 citations</b>, and the landing page now converts at 4.1%. The pricing and HIPAA pages are still wrong in AI answers; HIPAA is waiting on Sam’s scope wording.',
+        kpis: [['Fixes shipped', 2, null, 'n', 0, 'both improved'], ['Waiting on a fix', 3, null, 'n', 0, 'pricing, HIPAA, comparison'], ['Pricing answers correct', 1, 4, 'n', 1]],
+        table: { title: 'Each page', cols: ['Page', 'What changed', 'Before', 'After', 'Verdict'], rows: [['Healthcare FAQ', 'Added sourced answers', '4 citations', '12 citations', verdChip('working')], ['Healthcare landing page', 'Plain-language FAQ block', '2.6% convert', '4.1% convert', verdChip('working')], ['Pricing page', 'Not fixed yet', '3 of 4 wrong', '3 of 4 wrong', verdChip('not')], ['HIPAA scope', 'Waiting on wording', '3 citations', '0 citations', verdChip('not')], ['Comparison page', 'Drafted', '—', '—', verdChip('notlive')]] },
+        src: [['Pages to fix', '#w/aeo/build'], ['Content results', '#w/content/results']] }
+    ];
+  }
+  function rptAll() {
+    var base = reportDefs();
+    return base.concat((S.myReports || []).map(function (m) { return { id: m.id, name: m.name, area: 'custom', roles: [m.lens], owner: m.seat, q: m.parts.map(function (p) { var x = base.filter(function (b) { return b.id === p; })[0]; return x ? x.name : ''; }).filter(Boolean).join(' · '), period: 'Each section uses its own period', sched: { cad: m.cad, to: m.to }, sent: [], parts: m.parts, custom: true }; }));
+  }
+  function rpt(id) { return rptAll().filter(function (r) { return r.id === id; })[0]; }
+  function rSched(r) { var s = (S.rsched || {})[r.id]; return s || r.sched || { cad: 'none', to: '' }; }
+  function rRow(r) {
+    var s = rSched(r), k = r.kpis && r.kpis[0];
+    return '<a class="vr-row" href="' + HOME + '#reports/' + r.id + '"><span class="vr-ic">' + (I[RIC[r.area]] || I.brief) + '</span><span class="vr-n"><b>' + esc(r.name) + '</b><small>' + esc(r.q) + '</small></span><span class="vr-k">' + (k ? '<b>' + rfmt(k[1], k[3]) + rdelta(k[1], k[2], k[3], k[4]) + '</b><small>' + esc(k[0]) + '</small>' : '') + '</span><span class="vr-s">' + (s.cad !== 'none' ? esc(CAD[s.cad][0]) + (s.paused ? ' · paused' : '') + '<small>to ' + esc(s.to) + '</small>' : '<small>Not scheduled</small>') + '</span></a>';
+  }
+  function rBars(c) {
+    var mx = Math.max.apply(null, c.rows.map(function (r) { return Math.max(r[1], r[2] || 0); })) || 1;
+    return '<div class="vr-legend"><span><i class="now"></i>' + esc(c.nowL || 'This period') + '</span><span><i class="prev"></i>' + esc(c.prevL || 'Last period') + '</span></div><div class="vr-bars">' + c.rows.map(function (r) {
+      var tag = r[4] ? 'a href="' + HOME + r[4] + '"' : 'div';
+      return '<' + tag + ' class="vr-br"><span class="vr-bl">' + (r[3] ? '<span class="v-nav-dot" style="background:' + r[3] + '"></span>' : '') + esc(r[0]) + '</span><span class="vr-bt"><i class="now" style="width:' + (r[1] / mx * 100) + '%' + (r[3] ? ';background:' + r[3] : '') + '"></i><i class="prev" style="width:' + ((r[2] || 0) / mx * 100) + '%"></i></span><b>' + rfmt(r[1], c.unit) + '</b>' + (rdelta(r[1], r[2], c.unit, 1) || '<span></span>') + '</' + (r[4] ? 'a' : 'div') + '>';
+    }).join('') + '</div>';
+  }
+  function rLines(c) {
+    var W = 680, H = 210, L = 48, R = 20, T = 14, B = 26, all = [], n = c.series[0].data.length;
+    c.series.forEach(function (s) { all = all.concat(s.data); }); if (c.goal != null) all.push(c.goal);
+    var raw = Math.max.apply(null, all) * 1.05, mag = Math.pow(10, Math.floor(Math.log10(raw))), mx = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(function (k) { return k * mag; }).filter(function (v) { return v >= raw; })[0], mn = 0;
+    var x = function (k) { return L + k / (n - 1) * (W - L - R); }, y = function (v) { return T + (1 - (v - mn) / (mx - mn)) * (H - T - B); };
+    var s = '<svg class="vr-line" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(c.title) + '">';
+    [0, 0.5, 1].forEach(function (t) { var v = mn + (mx - mn) * t, yy = y(v).toFixed(1); s += '<line class="g" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/><text x="' + (L - 8) + '" y="' + (+yy + 4) + '" text-anchor="end">' + rfmt(Math.round(v * 100) / 100, c.unit) + '</text>'; });
+    if (c.goal != null) { var gy = y(c.goal).toFixed(1); s += '<line class="goal" x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '"/><text class="gl" x="' + (L + 4) + '" y="' + (gy - 6) + '" text-anchor="start">' + esc(c.goalL || 'Goal') + ' ' + rfmt(c.goal, c.unit) + '</text>'; }
+    c.series.forEach(function (sr) { var pts = sr.data.map(function (v, k) { return x(k).toFixed(1) + ',' + y(v).toFixed(1); }); s += '<polyline points="' + pts.join(' ') + '" style="stroke:' + sr.color + '"/><circle cx="' + x(n - 1).toFixed(1) + '" cy="' + y(sr.data[n - 1]).toFixed(1) + '" r="3.5" style="fill:' + sr.color + '"/>'; });
+    (c.labels || []).forEach(function (lb, k) { if (lb) s += '<text x="' + x(k).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (k ? 'end' : 'start') + '">' + esc(lb) + '</text>'; });
+    s += '</svg>';
+    var leg = '<div class="vr-sl">' + c.series.map(function (sr) { var a = sr.data[0], z = sr.data[sr.data.length - 1]; return '<span><i style="background:' + sr.color + '"></i>' + esc(sr.name) + '<b>' + rfmt(z, c.unit) + '</b>' + rdelta(z, a, c.unit, 1) + '</span>'; }).join('') + '</div>';
+    return leg + s;
+  }
+  function rFunnel(c) {
+    var f0 = c.rows[0][1];
+    return '<div class="vr-fun">' + c.rows.map(function (r, k) {
+      var p = k ? c.rows[k - 1] : null, now = p ? Math.round(r[1] / p[1] * 100) : null, was = p && p[2] ? Math.round(r[2] / p[2] * 100) : null;
+      return '<div class="vr-fr"><span class="vr-bl">' + esc(r[0]) + '</span><span class="vr-bt"><i class="now" style="width:' + Math.max(1.5, Math.sqrt(r[1] / f0) * 100) + '%"></i></span><b>' + Number(r[1]).toLocaleString() + '</b><span class="vr-fc">' + (p ? now + '% of previous ' + rdelta(now, was, '%', 1) : '') + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function rTable(t) {
+    var num = t.num || [];
+    return '<table class="vr-t"><thead><tr>' + t.cols.map(function (c, k) { return '<th' + (num.indexOf(k) > -1 ? ' class="n"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + t.rows.map(function (row, ri) {
+      var link = t.links && t.links[ri];
+      return '<tr' + (link ? ' class="go" data-r-go="' + esc(link) + '" tabindex="0"' : '') + '>' + row.map(function (cell, k) { return '<td' + (num.indexOf(k) > -1 ? ' class="n"' : '') + '>' + cell + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+  }
+  function rKpis(r) {
+    if (!r.kpis || !r.kpis.length) return '';
+    return '<div class="vr-kpis">' + r.kpis.map(function (k) { return '<div class="vr-kpi"><span>' + esc(k[0]) + '</span><b>' + rfmt(k[1], k[3]) + '</b><small>' + (k[2] != null ? rdelta(k[1], k[2], k[3], k[4]) + ' from ' + rfmt(k[2], k[3]) : esc(k[5] || '')) + '</small></div>'; }).join('') + '</div>';
+  }
+  function reportBody(r) {
+    var h = '<section class="vr-read"><span class="vr-lab">Mojo’s read</span><p>' + r.read + '</p>';
+    var ad = r.act && decision(r.act);
+    if (ad && isOpen(ad)) { var who = routeTo(ad.seat, ad.initiative); h += '<button type="button" class="vr-act" data-v-dec="' + ad.id + '">' + (who.id === me().id ? 'Decide: ' : 'Waiting on ' + esc(first(who.name)) + ': ') + esc(ad.title.replace(/\.$/, '')) + ' →</button>'; }
+    h += '</section>' + rKpis(r);
+    if (r.chart) { var c = r.chart; h += '<section class="vr-card"><h3>' + esc(c.title) + '</h3><p class="vr-note">' + esc(c.note || '') + '</p>' + (c.type === 'bars' ? rBars(c) : c.type === 'lines' ? rLines(c) : rFunnel(c)) + '</section>'; }
+    if (r.table) h += '<section class="vr-card"><h3>' + esc(r.table.title) + '</h3>' + (r.table.note ? '<p class="vr-note">' + esc(r.table.note) + '</p>' : '') + rTable(r.table) + '</section>';
+    return h;
+  }
+  function renderReports(a) {
+    var all = rptAll(), r = a && ['all', 'scheduled', 'wraps'].indexOf(a) < 0 ? rpt(a) : null;
+    if (r) { renderReport(r); return; }
+    var tab = ['all', 'scheduled', 'wraps'].indexOf(a) > -1 ? a : 'you', L = lens();
+    $('.wtitle').innerHTML = '<span class="v-cur">Reports</span>';
+    document.title = 'Reports · Mojo';
+    setTabs([[HOME + '#reports', 'you', 'For you'], [HOME + '#reports/all', 'all', 'All reports'], [HOME + '#reports/scheduled', 'scheduled', 'Scheduled'], [HOME + '#reports/wraps', 'wraps', 'Weekly wraps']], tab, '<button type="button" class="mojo-create-cta aud-create-cta" data-r-new>' + I.plus + 'New report</button>');
+    var h = '<div class="v-ns vr-lib">';
+    if (tab === 'you') {
+      var mine = all.filter(function (x) { return x.roles.indexOf(L) > -1; }).sort(function (x, y) { return (x.custom ? -1 : x.roles.indexOf(L)) - (y.custom ? -1 : y.roles.indexOf(L)); });
+      h += '<p class="vr-intro">The reports a ' + esc(LENSES[L].label.toLowerCase().replace('cmo', 'CMO')) + ' lead usually needs, with what changed since last time. <a href="' + HOME + '#reports/all">Browse all ' + all.length + ' →</a></p>';
+      h += '<div class="vr-list">' + mine.map(rRow).join('') + '</div>';
+      h += '<div class="vr-wrapcta"><span><b>This week’s wrap is ready.</b> Mojo drafted it from your week.</span><button type="button" class="vr-link" data-v-wrap>Review and post →</button></div>';
+    } else if (tab === 'all') {
+      RAREA.forEach(function (ar) { var list = all.filter(function (x) { return x.area === ar[0]; }); if (!list.length) return; h += '<section class="vr-group"><h3>' + esc(ar[1]) + '</h3><div class="vr-list">' + list.map(rRow).join('') + '</div></section>'; });
+    } else if (tab === 'scheduled') {
+      var sch = all.filter(function (x) { return rSched(x).cad !== 'none'; }), un = all.filter(function (x) { return rSched(x).cad === 'none'; });
+      h += '<p class="vr-intro">Mojo refreshes the numbers, writes the read and sends each one on schedule.</p><section class="vr-card"><table class="vr-t"><thead><tr><th>Report</th><th>How often</th><th>Sent to</th><th>Next send</th><th></th></tr></thead><tbody>' + sch.map(function (x) { var s = rSched(x); return '<tr class="go" data-r-go="#reports/' + x.id + '" tabindex="0"><td><b>' + esc(x.name) + '</b></td><td>' + esc(CAD[s.cad][0]) + '</td><td>' + esc(s.to) + '</td><td>' + (s.paused ? '<span class="vr-paused">Paused</span>' : esc(CAD[s.cad][1])) + '</td><td class="n"><button type="button" class="vr-link" data-r-pause="' + x.id + '">' + (s.paused ? 'Resume' : 'Pause') + '</button></td></tr>'; }).join('') + '</tbody></table></section>';
+      if (un.length) h += '<p class="vr-intro">Not scheduled: ' + un.map(function (x) { return '<a href="' + HOME + '#reports/' + x.id + '">' + esc(x.name) + '</a>'; }).join(', ') + '.</p>';
+    } else {
+      h += '<p class="vr-intro">Every Friday, Mojo drafts a short update from the week. You edit it and post it.</p><div class="vr-list">';
+      h += '<button type="button" class="vr-row w" data-v-wrap><span class="vr-ic">' + I.brief + '</span><span class="vr-n"><b>' + esc(D.brief.week) + '</b><small>' + esc(D.brief[L].last[0]) + '</small></span><span class="vr-s"><span class="vr-draft">Draft</span><small>Ready to post</small></span></button>';
+      PAST_WRAPS.forEach(function (w, k) { var first2 = (w[2].split('What moved\n')[1] || '').split('\n')[0].replace(/^•\s*/, ''); h += '<button type="button" class="vr-row w" data-wrap-past="' + k + '"><span class="vr-ic">' + I.brief + '</span><span class="vr-n"><b>' + esc(w[0]) + '</b><small>' + esc(first2) + '</small></span><span class="vr-s">Posted ' + esc(w[1]) + '<small>to #marketing</small></span></button>'; });
+      h += '</div>';
+    }
+    $('#v-root').innerHTML = h + '</div>';
+    wireReports(null);
+  }
+  function renderReport(r) {
+    var s = rSched(r), own = routeTo(r.owner);
+    $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#reports">Reports</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(r.name) + '</span>';
+    document.title = r.name + ' · Mojo';
+    $('#v-tabs').innerHTML = '';
+    var h = '<div class="v-ns vr-page"><header class="vr-head"><div><h2 class="vr-q">' + esc(r.custom ? r.name : r.q) + '</h2><p class="vr-meta">' + esc(r.period) + '<span>·</span>' + av(own, 'xs') + esc(own.id === me().id ? 'You own this' : first(own.name) + ' owns this') + '<span>·</span>' + (s.cad !== 'none' ? esc(CAD[s.cad][0]) + ' to ' + esc(s.to) + (s.paused ? ' (paused)' : '') : 'Not scheduled') + '</p></div><div class="vr-acts"><button type="button" class="vt-btn" data-r-sched>' + I.calendar + (s.cad !== 'none' ? 'Schedule' : 'Schedule it') + '</button><button type="button" class="vt-btn" data-r-share>Share</button><button type="button" class="vt-btn" data-r-export>Export</button></div></header>';
+    if (r.custom) {
+      r.parts.forEach(function (p) { var x = rpt(p); if (x) h += '<section class="vr-part"><h3 class="vr-ph"><a href="' + HOME + '#reports/' + x.id + '">' + esc(x.name) + '</a><small>' + esc(x.period) + '</small></h3>' + reportBody(x) + '</section>'; });
+      h += '<footer class="vr-src"><button type="button" class="vr-link danger" data-r-del>Delete this report</button></footer>';
+    } else {
+      h += reportBody(r);
+      h += '<footer class="vr-src"><span>The details: ' + r.src.map(function (x) { return '<a href="' + HOME + x[1] + '">' + esc(x[0]) + ' →</a>'; }).join(' ') + '</span>' + (r.sent && r.sent.length ? '<span>Sent ' + r.sent.join(', ') + '</span>' : '') + '</footer>';
+    }
+    $('#v-root').innerHTML = h + '</div>';
+    wireReports(r);
+  }
+  function rText(r) {
+    var parts = r.custom ? r.parts.map(rpt).filter(Boolean) : [r];
+    return r.name + '\n' + parts.map(function (x) { return (r.custom ? '\n' + x.name + '\n' : '\n') + x.read.replace(/<[^>]+>/g, '') + '\n' + (x.kpis || []).map(function (k) { return '• ' + k[0] + ': ' + rfmt(k[1], k[3]) + (k[2] != null ? ' (was ' + rfmt(k[2], k[3]) + ')' : ''); }).join('\n'); }).join('\n');
+  }
+  function rCsv(r) {
+    var q = function (v) { v = String(v == null ? '' : v).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&'); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var lines = [], parts = r.custom ? r.parts.map(rpt).filter(Boolean) : [r];
+    parts.forEach(function (x) {
+      lines.push(q(x.name)); lines.push('Measure,Now,Before');
+      (x.kpis || []).forEach(function (k) { lines.push([q(k[0]), q(rfmt(k[1], k[3])), q(k[2] != null ? rfmt(k[2], k[3]) : '')].join(',')); });
+      if (x.chart && x.chart.rows) { lines.push(''); lines.push(q(x.chart.title) + ',Now,Before'); x.chart.rows.forEach(function (row) { lines.push([q(row[0]), row[1], row[2] == null ? '' : row[2]].join(',')); }); }
+      if (x.table) { lines.push(''); lines.push(x.table.cols.map(q).join(',')); x.table.rows.forEach(function (row) { lines.push(row.map(q).join(',')); }); }
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+  function rSchedPop(anchor, r) {
+    var s = rSched(r);
+    openPop(anchor, '<div class="vn-popl vr-pop"><b>Schedule this report</b><p>Mojo refreshes the numbers, writes the read and sends it.</p><div class="vr-opts">' + Object.keys(CAD).map(function (k) { return '<label class="vr-opt"><input type="radio" name="vr-cad" value="' + k + '"' + (s.cad === k ? ' checked' : '') + '><span>' + esc(CAD[k][0]) + (CAD[k][1] ? '<small>Next: ' + esc(CAD[k][1]) + '</small>' : '') + '</span></label>'; }).join('') + '</div><label class="vr-f">Send to<input type="text" value="' + esc(s.to || '#marketing') + '" placeholder="#channel or email"></label><div class="v-wrap-a"><button type="button" class="vt-btn primary" data-s-save>Save</button></div></div>', 360);
+    $('.vg-pop [data-s-save]').addEventListener('click', function () {
+      var cad = ($('.vg-pop input[name="vr-cad"]:checked') || {}).value || 'none', to = $('.vg-pop .vr-f input').value.trim() || '#marketing';
+      S.rsched = S.rsched || {}; S.rsched[r.id] = { cad: cad, to: to }; save(); closePop(true); render();
+    });
+  }
+  function rSharePop(anchor, r) {
+    openPop(anchor, '<div class="vn-popl vr-pop"><b>Share</b><p>Everyone on the team can already open it in Reports.</p><button type="button" class="vr-menu" data-sh="link">Copy link</button><button type="button" class="vr-menu" data-sh="text">Copy as text for Slack or email</button><label class="vr-f">Post to a channel<span class="vr-inl"><input type="text" value="#marketing"><button type="button" class="vt-btn primary" data-sh="post">Post</button></span></label></div>', 340);
+    $$('.vg-pop [data-sh]').forEach(function (b) { b.addEventListener('click', function () {
+      var k = b.getAttribute('data-sh');
+      if (k === 'post') { var ch = $('.vg-pop .vr-f input').value.trim() || '#marketing'; closePop(true); chatSay('Posted <b>' + esc(r.name) + '</b> to <b>' + esc(ch) + '</b>, with Mojo’s read and the headline numbers. Replies there show up here.'); return; }
+      try { navigator.clipboard.writeText(k === 'link' ? location.href : rText(r)); } catch (x) {}
+      b.textContent = 'Copied';
+    }); });
+  }
+  function rExportPop(anchor, r) {
+    openPop(anchor, '<div class="vn-popl vr-pop"><b>Export</b><button type="button" class="vr-menu" data-ex="csv">Download the numbers (CSV)</button><button type="button" class="vr-menu" data-ex="pdf">Print or save as PDF</button></div>', 300);
+    $$('.vg-pop [data-ex]').forEach(function (b) { b.addEventListener('click', function () {
+      if (b.getAttribute('data-ex') === 'pdf') { closePop(true); setTimeout(function () { window.print(); }, 50); return; }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rCsv(r)], { type: 'text/csv' })); a.download = slugify(r.name) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+      b.textContent = 'Downloaded';
+    }); });
+  }
+  function rNewPop(anchor) {
+    var base = reportDefs();
+    openPop(anchor, '<div class="vn-popl vr-pop"><b>New report</b><p>Pick what goes in it. Each section keeps its own numbers and read.</p><label class="vr-f">Name<input type="text" class="vr-name" placeholder="e.g. Healthcare weekly"></label><div class="vr-picks">' + RAREA.slice(0, 5).map(function (ar) { var list = base.filter(function (x) { return x.area === ar[0]; }); return '<div class="vr-pg"><span>' + esc(ar[1]) + '</span>' + list.map(function (x) { return '<label class="vr-opt"><input type="checkbox" value="' + x.id + '"><span>' + esc(x.name) + '</span></label>'; }).join('') + '</div>'; }).join('') + '</div><label class="vr-f">How often<select class="vr-cad">' + Object.keys(CAD).map(function (k) { return '<option value="' + k + '"' + (k === 'weekly' ? ' selected' : '') + '>' + esc(CAD[k][0]) + '</option>'; }).join('') + '</select></label><label class="vr-f">Send to<input type="text" class="vr-to" value="#marketing"></label><p class="vr-err" hidden>Pick at least one section.</p><div class="v-wrap-a"><button type="button" class="vt-btn primary" data-n-make>Create report</button></div></div>', 440);
+    $('.vg-pop [data-n-make]').addEventListener('click', function () {
+      var parts = $$('.vg-pop .vr-picks input:checked').map(function (c) { return c.value; });
+      if (!parts.length) { $('.vg-pop .vr-err').hidden = false; return; }
+      var id = 'my' + Date.now().toString(36), nm = $('.vg-pop .vr-name').value.trim() || 'My report';
+      S.myReports = (S.myReports || []).concat([{ id: id, name: nm, parts: parts, cad: $('.vg-pop .vr-cad').value, to: $('.vg-pop .vr-to').value.trim() || '#marketing', lens: lens(), seat: lens() === 'web' ? 'web' : lens() }]);
+      save(); closePop(true); location.hash = '#reports/' + id;
+    });
+  }
+  function wireReports(r) {
+    var root = $('#v-root');
+    $$('[data-r-go]', root).forEach(function (el) { var go = function () { location.hash = el.getAttribute('data-r-go'); }; el.addEventListener('click', function (e) { if (e.target.closest('button,a')) return; go(); }); el.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); }); });
+    $$('[data-v-dec]', root).forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
+    $$('[data-v-wrap]', root).forEach(function (b) { b.addEventListener('click', function () { wrapPop(b); }); });
+    $$('[data-wrap-past]', root).forEach(function (b) { b.addEventListener('click', function () { var w = PAST_WRAPS[+b.getAttribute('data-wrap-past')]; wrapPop(b, w[2], w[1]); }); });
+    $$('[data-r-pause]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); var x = rpt(b.getAttribute('data-r-pause')), s = rSched(x); S.rsched = S.rsched || {}; S.rsched[x.id] = { cad: s.cad, to: s.to, paused: !s.paused }; save(); render(); }); });
+    var nb = $('[data-r-new]'); if (nb) nb.addEventListener('click', function () { rNewPop(nb); });
+    if (!r) return;
+    var b1 = $('[data-r-sched]', root), b2 = $('[data-r-share]', root), b3 = $('[data-r-export]', root), b4 = $('[data-r-del]', root);
+    if (b1) b1.addEventListener('click', function () { rSchedPop(b1, r); });
+    if (b2) b2.addEventListener('click', function () { rSharePop(b2, r); });
+    if (b3) b3.addEventListener('click', function () { rExportPop(b3, r); });
+    if (b4) b4.addEventListener('click', function () { S.myReports = (S.myReports || []).filter(function (m) { return m.id !== r.id; }); save(); location.hash = '#reports'; });
+  }
+
   /* ---------- Plan (home) ---------- */
   function greeting() { var hr = new Date().getHours(); return hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'; }
   /* ---------- Role views: same plan, different front page per job ---------- */
@@ -976,17 +1253,17 @@
     });
     return h;
   }
-  function wrapPop(anchor) {
-    var t = wrapText();
-    openPop(anchor, '<div class="vn-popl v-wrap"><div class="vw-top"><div><b>Friday wrap</b><p>Mojo drafted this from your week.</p></div><button type="button" class="vw-edit" data-wrap-edit>Edit</button></div><div class="vw-card">' + wrapHtml(t) + '</div><textarea class="v-wrap-t" rows="18" hidden>' + esc(t) + '</textarea><div class="v-wrap-a"><button type="button" class="vt-btn primary" data-wrap-post>Post to #marketing</button><button type="button" class="vt-btn" data-wrap-copy>Copy</button></div></div>', 520);
+  function wrapPop(anchor, text, posted) {
+    var t = text || wrapText();
+    openPop(anchor, '<div class="vn-popl v-wrap"><div class="vw-top"><div><b>Friday wrap</b><p>' + (posted ? 'Posted to #marketing on ' + esc(posted) + '.' : 'Mojo drafted this from your week.') + '</p></div>' + (posted ? '' : '<button type="button" class="vw-edit" data-wrap-edit>Edit</button>') + '</div><div class="vw-card">' + wrapHtml(t) + '</div><textarea class="v-wrap-t" rows="18" hidden>' + esc(t) + '</textarea><div class="v-wrap-a">' + (posted ? '' : '<button type="button" class="vt-btn primary" data-wrap-post>Post to #marketing</button>') + '<button type="button" class="vt-btn" data-wrap-copy>Copy</button>' + (posted ? '' : '<a class="vw-hist" href="' + HOME + '#reports/wraps">Past wraps →</a>') + '</div></div>', 520);
     var ta = $('.vg-pop .v-wrap-t'), card = $('.vg-pop .vw-card'), eb = $('.vg-pop [data-wrap-edit]');
-    eb.addEventListener('click', function () {
+    if (eb) eb.addEventListener('click', function () {
       var editing = !ta.hidden;
       if (editing) { card.innerHTML = wrapHtml(ta.value); ta.hidden = true; card.hidden = false; eb.textContent = 'Edit'; }
       else { ta.hidden = false; card.hidden = true; eb.textContent = 'Preview'; ta.focus(); }
     });
     $('.vg-pop [data-wrap-copy]').addEventListener('click', function (e) { try { navigator.clipboard.writeText(ta.value); } catch (x) {} e.currentTarget.textContent = 'Copied'; });
-    $('.vg-pop [data-wrap-post]').addEventListener('click', function () { closePop(true); chatSay('Posted your Friday wrap to <b>#marketing</b> in Slack. Replies there show up on the plan.'); });
+    if ($('.vg-pop [data-wrap-post]')) $('.vg-pop [data-wrap-post]').addEventListener('click', function () { closePop(true); chatSay('Posted your Friday wrap to <b>#marketing</b> in Slack. Replies there show up on the plan.'); });
   }
   function queueTile() {
     var q = queueItems(), sum = queueSummary(q), wait = requests(function (r) { return rqFrom(r).id === me().id; }).length;
@@ -2254,6 +2531,8 @@
     var see = function (label, hash) { return ' <a class="v-chat-link" href="' + HOME + hash + '">' + esc(label) + ' →</a>'; };
     if (/changed last week/.test(t)) { var bb = D.brief[lens()]; return bb.last.map(function (x) { return '· ' + esc(x); }).join('<br>') + see('Your brief', '#plan'); }
     if (/ready for tomorrow/.test(t)) { var nx = []; Object.keys(D.touches || {}).forEach(function (iid) { (D.touches[iid] || []).forEach(function (l) { l.items.forEach(function (it) { if (day(it[0]) === TODAY + 864e5) nx.push(it[1] + ' (' + initiative(iid).name + ')'); }); }); }); return (nx.length ? '<b>' + nx.length + ' go out tomorrow</b>, all approved:<br>' + nx.map(function (x) { return '· ' + esc(x); }).join('<br>') : 'Nothing goes out tomorrow.') + see('What goes out', '#w/campaigns'); }
+    if (/wrap|weekly update/.test(t)) { setTimeout(function () { var b = $('[data-v-wrap]'); if (b) wrapPop(b); else location.hash = '#reports/wraps'; }, 200); return 'Here’s this week’s wrap. Edit it, then post it to #marketing.' + see('Past wraps', '#reports/wraps'); }
+    if (/report|board|qbr/.test(t)) return 'Your reports are in Reports, with what changed since last time. For a new one, pick the sections and Mojo keeps it up to date.' + see('Reports', '#reports');
     if (/at risk/.test(t)) return 'Two things: <b>win-back</b> is at 82% of pace, and media spend is 34 points ahead of the calendar.' + see('Risks on your plan', '#plan');
     if (/overloaded/.test(t)) return '<b>Sam</b> has about 3 hours of requests and decisions, the most on the team. Jordan has 5 things to do. Everyone else is light.' + see('Team feeds', '#feed/team');
     if (/goes out this week/.test(t)) return '<b>' + weekTouches(TODAY, TODAY + 4 * 864e5) + ' touches</b> reach buyers through Saturday, across healthcare, win-back and the launch.' + see('Campaigns overview', '#w/campaigns');

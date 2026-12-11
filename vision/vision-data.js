@@ -443,7 +443,7 @@
     sourced: 3.1, influenced: 4.3,
     funnel: [['Target accounts', 2560], ['Engaged', 980], ['Meetings', 214], ['Opportunities', 142], ['Won so far', 11]],
     fund: [
-      ['Move $18k from Google to LinkedIn', 'LinkedIn costs $2,950 per opportunity for healthcare. Google costs $7,100.', 'paid', 'd_budget'],
+      ['Move $18k from Google to LinkedIn', 'LinkedIn costs $2,950 per opportunity for healthcare. Google costs $7,100.', 'paid', 'd_shift'],
       ['Run the personal-recap play on the next 40 closed-lost accounts', '$420 per opportunity, your cheapest this quarter.', 'campaigns', null],
       ['Fix the pricing and HIPAA pages before more budget goes to AEO', 'AI answers quote old prices; CIOs can’t find current scope.', 'aeo', null]
     ]
