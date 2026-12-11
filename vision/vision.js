@@ -1253,20 +1253,19 @@
   }
   function winCard() {
     var L = lens(), w = WINS[L], boss = L === 'cmo' ? null : routeTo('cmo'), to = boss ? first(boss.name) : 'the exec team', sent = (S.winSent || {})[L], wrapped = (S.winWrap || {})[L];
-    return '<section class="vw-win"><div><span class="vw-win-l">A win to share</span><b>' + esc(w[0]) + '</b><small>' + esc(w[1]) + '</small></div><div class="vw-win-a">' + (sent ? '<span class="vw-ok">✓ Sent to ' + esc(to) + '</span>' : '<button type="button" class="vt-btn primary" data-w-send>Send to ' + esc(to) + '</button>') + (wrapped ? '<span class="vw-ok">✓ In your Friday wrap</span>' : '<button type="button" class="vt-btn" data-w-wrap>Add to Friday wrap</button>') + '</div></section>';
+    return '<section class="vp-card vw-win"><div><span class="vw-win-l">A win to share</span><b>' + esc(w[0]) + '</b><small>' + esc(w[1]) + '</small></div><div class="vw-win-a">' + (sent ? '<span class="vw-ok">✓ Sent to ' + esc(to) + '</span>' : '<button type="button" class="vt-btn primary" data-w-send>Send to ' + esc(to) + '</button>') + (wrapped ? '<span class="vw-ok">✓ In your Friday wrap</span>' : '<button type="button" class="vt-btn" data-w-wrap>Add to Friday wrap</button>') + '</div></section>';
   }
   function briefBlock() {
     var L = lens(), b = (D.brief || {})[L]; if (!b) return '';
-    var q = queueItems(), sum = queueSummary(q), d = decision(b.rec[2]), done = d && !isOpen(d), mineDec = d && mine(d);
-    var due = requests(function (r) { return rqTo(r).id === me().id; }), waiting = requests(function (r) { return rqFrom(r).id === me().id; }).length + (me().seats.indexOf('cmo') > -1 ? openDecisions(function (x) { return !mine(x); }).length : 0);
-    var wkEnd = TODAY + (6 - new Date(TODAY).getUTCDay()) * 864e5, out = weekTouches(TODAY, wkEnd + 864e5);
-    var h = '<article class="vb"><header class="vb-k"><span>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</span><span class="vb-dot">·</span><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + '</span><span class="vb-dot">·</span><span>1 min read</span><button type="button" class="vb-wrap" data-v-wrap>Friday wrap →</button></header>';
-    h += numRow();
-    h += '<div class="vb-body"><div class="vb-main">';
+    var d = decision(b.rec[2]), done = d && !isOpen(d), mineDec = d && mine(d), n = myNumber();
+    var h = '<div class="vp-top"><header class="vp-kick"><span>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</span><span class="vb-dot">·</span><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + '</span><button type="button" class="vb-wrap" data-v-wrap>Friday wrap →</button></header><div class="vp-grid">';
+    h += '<section class="vp-card vp-big"><span class="vp-l">The big thing this week</span>';
     if (done) h += '<h2 class="vb-h">' + I.check + 'You’ve handled the big one this week.</h2><p class="vb-why"><b>Done:</b> ' + esc(b.rec[0]) + '. Nothing else needs a call from you today.</p>';
     else h += '<h2 class="vb-h">' + esc(b.head || b.rec[0]) + '</h2><p class="vb-why"><b>Why it matters:</b> ' + esc(b.rec[1]) + '</p>' + (d ? '<button type="button" class="vb-go" data-v-dec="' + d.id + '">' + (mineDec ? esc(b.rec[0]) : 'See it, and nudge ' + esc(first(routeTo(d.seat, d.initiative).name))) + ' →</button>' : '');
-    h += '</div><aside class="vb-also"><h4>Last week</h4><ul>' + b.last.map(function (x, n) { return '<li><span class="vb-tag">' + esc((b.tags || [])[n] || '') + '</span>' + esc(x) + '</li>'; }).join('') + '</ul></aside></div>';
-    h += '<footer class="vb-nums"><a href="' + HOME + '#feed"><b>' + q.length + '</b>in your feed' + (sum.m ? '<small>about ' + mins(sum.m) + '</small>' : '') + '</a><a href="' + HOME + '#feed"><b>' + due.length + '</b>due from you' + (due[0] ? '<small>next ' + esc(dueText(rqDue(due[0])).replace(/^due /, '')) + '</small>' : '') + '</a><a href="' + HOME + '#feed/waiting"><b>' + waiting + '</b>waiting on others</a><a href="' + HOME + '#w/campaigns"><b>' + out + '</b>touches reach buyers<small>through Saturday</small></a></footer></article>';
+    h += '</section>';
+    h += '<a class="vp-card vp-num" href="' + HOME + n.href + '"><span class="vp-l">' + esc(n.label) + '</span><span class="vp-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + '<span class="vp-num-f">' + (n.pace != null ? '<em class="' + (n.pace >= 95 ? 'ok' : 'warn') + '">' + n.pace + '% of pace</em>' : n.delta ? '<em class="ok">' + esc(n.delta) + '</em>' : '') + bspark(n.spark, n.down) + '</span><span class="vp-num-n">' + esc(n.note) + '</span></a>';
+    h += '<section class="vp-card vp-last"><span class="vp-l">Last week</span><ul>' + b.last.map(function (x, k) { return '<li><span class="vb-tag">' + esc((b.tags || [])[k] || '') + '</span>' + esc(x) + '</li>'; }).join('') + '</ul></section>';
+    h += winCard() + '</div></div>';
     return h;
   }
   function wrapText() {
@@ -1363,7 +1362,7 @@
     document.title = 'Plan · Mojo';
     setTabs([[HOME + '#plan', 'plan', 'Q1 plan']], 'plan', '<button type="button" class="v-custom" data-v-custom>' + I.layout + 'Customize homepage</button><button type="button" class="mojo-create-cta aud-create-cta" onclick="location.hash=\'#new\'">' + I.plus + 'New initiative</button>');
     var L = lens(), info = LENSES[L];
-    var h = briefBlock() + winCard();
+    var h = briefBlock();
     var grid = [], list = homeList();
     var flush = function () { if (grid.length) { h += '<div class="v-home-grid">' + grid.join('') + '</div>'; grid = []; } };
     LEVELS.forEach(function (lv) {
