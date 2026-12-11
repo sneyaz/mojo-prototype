@@ -1108,7 +1108,7 @@
     if (f[1] === 'money') { var mx = Math.max.apply(null, f[2].map(function (r) { return r[1]; })); h += '<div class="fx-art">' + f[2].map(function (r) { return '<div class="fx-bar"><span>' + esc(r[0]) + '</span><i><s style="width:' + (r[1] / mx * 100) + '%"></s></i><b>$' + r[1] + 'M</b></div>'; }).join('') + '</div>'; }
     if (f[1] === 'tags') h += '<div class="fx-art">' + f[2].map(function (r) { return '<div class="fx-row"><span>' + esc(r[0]) + '</span>' + verdChip(r[1]) + '</div>'; }).join('') + '</div>';
     if (f[1] === 'kv') h += '<div class="fx-art">' + f[2].map(function (r) { return '<div class="fx-row"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>';
-    if (f[1] === 'people') h += '<div class="fx-art fx-ppl">' + people().slice(0, 6).map(function (p) { return '<span>' + av(p, 'xs') + esc(first(p.name)) + '</span>'; }).join('') + '</div>';
+    if (f[1] === 'people') { var tm = people().filter(function (p) { return p.id !== me().id; }); h += joinCard(tm, 'Your team is in Slack', whoLine(tm, tm.length === 1 ? 'is here' : 'are here') + ' Mojo is also here.', '', 'mini'); }
     if (f[1] === 'quote') h += '<blockquote class="fx-q">' + esc(f[2][0][0]) + '<cite>' + esc(f[2][0][1]) + '</cite></blockquote>';
     return h + (f[3] ? '<p class="fx-find-n">' + esc(f[3]) + '</p>' : '') + '</div>';
   }
@@ -1406,11 +1406,19 @@
     var L = lens(), w = WINS[L], boss = L === 'cmo' ? null : routeTo('cmo'), to = boss && boss.id !== me().id ? first(boss.name) : L === 'cmo' ? 'the exec team' : '#marketing', sent = (S.winSent || {})[L], wrapped = (S.winWrap || {})[L];
     return '<section class="vp-card vw-win"><div><span class="vw-win-l">A win to share</span><b>' + esc(w[0]) + '</b><small>' + esc(w[1]) + '</small></div><div class="vw-win-a">' + (sent ? '<span class="vw-ok">✓ Sent to ' + esc(to) + '</span>' : '<button type="button" class="vt-btn primary" data-w-send>' + (to.charAt(0) === '#' ? 'Post to ' : 'Send to ') + esc(to) + '</button>') + (wrapped ? '<span class="vw-ok">✓ In your Friday wrap</span>' : '<button type="button" class="vt-btn" data-w-wrap>Add to Friday wrap</button>') + '</div></section>';
   }
+  /* Slack-style "who's here" card: stacked square avatars + Mojo, title, who-sees-it line, split action */
+  var JC_COL = ['#7c5cc4', '#2f7d6d', '#b4581a', '#3d6fb4', '#a23b6b', '#5d6b2f'];
+  function jcAv(p, k) { return '<span class="vjc-av" style="background:' + JC_COL[(p.name.charCodeAt(0) + p.name.length) % JC_COL.length] + ';z-index:' + (10 - k) + '">' + esc(initials(p.name)) + '</span>'; }
+  function whoLine(ppl, verb) { var n = ppl.map(function (p) { return first(p.name); }); return (n.length <= 2 ? n.join(' and ') : n.slice(0, 2).join(', ') + ' and ' + (n.length - 2) + ' more ' + (n.length - 2 === 1 ? 'person' : 'people')) + ' ' + verb + '.'; }
+  function joinCard(ppl, title, sub, actions, cls) {
+    return '<div class="vjc' + (cls ? ' ' + cls : '') + '"><div class="vjc-m"><div class="vjc-avs">' + ppl.slice(0, 3).map(jcAv).join('') + '<span class="vjc-av mojo" style="z-index:1">M</span></div><b class="vjc-t">' + title + '</b><small class="vjc-s">' + sub + '</small></div>' + (actions ? '<div class="vjc-a">' + actions + '</div>' : '') + '</div>';
+  }
   function briefBlock() {
     var L = lens(), b = (D.brief || {})[L]; if (!b) return '';
     var d = decision(b.rec[2]), done = d && !isOpen(d), mineDec = d && mine(d), n = myNumber();
     var h = '<div class="vp-top"><header class="vp-kick"><h1>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</h1><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + '</span></header>';
-    h += S.wrapPosted ? '<div class="vp-wrapbar done">' + I.check + '<span><b>Friday wrap posted</b> to #marketing. Replies show up here.</span><button type="button" class="vp-wrapbar-l" data-v-wrap>View it</button></div>' : '<div class="vp-wrapbar"><span class="vp-wrapbar-ic">' + I.brief + '</span><span><b>Your Friday wrap is ready.</b> It leads with your win: ' + esc(WINS[L][0].replace(/^Your /, 'your ')) + '.</span><button type="button" class="vt-btn primary" data-v-wrap>Review and post</button></div>';
+    var team = people().filter(function (p) { return p.id !== me().id; });
+    h += S.wrapPosted ? joinCard(team, 'Friday wrap posted in #marketing', whoLine(team, team.length === 1 ? 'has seen it' : 'have seen it') + ' Replies show up here.', '<button type="button" class="vjc-btn ghost" data-v-wrap>View it</button>', 'done') : joinCard(team, 'Post your Friday wrap to #marketing', whoLine(team, team.length === 1 ? 'will see it' : 'will see it') + ' Mojo drafted it, leading with your win: ' + esc(WINS[L][0].replace(/^Your /, 'your ')) + '.', '<span class="vjc-split"><button type="button" class="vjc-btn" data-v-wrap>Review and post</button><button type="button" class="vjc-btn vjc-caret" data-wrap-more aria-label="More ways to share"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button></span>');
     h += '<div class="vp-grid">';
     h += '<section class="vp-card vp-big"><span class="vp-l">The big thing this week</span>';
     if (done) h += '<h2 class="vb-h">' + I.check + 'You’ve handled the big one this week.</h2><p class="vb-why"><b>Done:</b> ' + esc(b.rec[0]) + '. Nothing else needs a call from you today.</p>';
@@ -1533,6 +1541,7 @@
     $$('[data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
     var cb = $('[data-v-custom]'); if (cb) cb.addEventListener('click', function (e) { customizePop(e.currentTarget); });
     var wb = $('[data-v-wrap]'); if (wb) wb.addEventListener('click', function (e) { wrapPop(e.currentTarget); });
+    var wm = $('[data-wrap-more]'); if (wm) wm.addEventListener('click', function () { openPop(wm, '<div class="vn-popl vr-pop"><button type="button" class="vr-menu" data-wm="copy">Copy the text</button><button type="button" class="vr-menu" data-wm="dg">Post to #demand-gen instead</button><button type="button" class="vr-menu" data-wm="dm">Send to ' + esc(lens() === 'cmo' ? 'the exec team' : first(routeTo('cmo').name)) + ' only</button></div>', 260); $$('.vg-pop [data-wm]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-wm'); if (k === 'copy') { try { navigator.clipboard.writeText(wrapText()); } catch (x) {} b.textContent = 'Copied'; return; } closePop(true); S.wrapPosted = 1; save(); renderPlan(); chatSay(k === 'dg' ? 'Posted your Friday wrap to <b>#demand-gen</b>.' : 'Sent your Friday wrap as a direct message.'); }); }); });
     var wsd = $('[data-w-send]'); if (wsd) wsd.addEventListener('click', function () { S.winSent = S.winSent || {}; S.winSent[lens()] = 1; save(); renderPlan(); var bo = routeTo('cmo'); chatSay('Shared your win with ' + esc(lens() === 'cmo' ? 'the exec team' : bo.id === me().id ? '#marketing' : first(bo.name)) + ' in Slack, with the numbers and a link.'); });
     var wwp = $('[data-w-wrap]'); if (wwp) wwp.addEventListener('click', function () { S.winWrap = S.winWrap || {}; S.winWrap[lens()] = 1; save(); renderPlan(); });
     $$('[data-nudge]').forEach(function (b) { b.addEventListener('click', function () { var p = person(b.getAttribute('data-nudge')); b.textContent = 'Nudged'; b.disabled = true; chatSay('I nudged <b>' + esc(first(p.name)) + '</b> in Slack with a link to their decisions.'); }); });
