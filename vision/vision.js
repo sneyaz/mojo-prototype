@@ -537,7 +537,7 @@
   function progCards(programs) {
     return '<div class="v-programs v-programs2">' + programs.map(function (p) {
       var t = PT[p.type] || ['play', '#6147ad', SV('<circle cx="12" cy="12" r="7"/>')], isDate = /^[A-Z][a-z]{2} \d/.test(p.size), resDate = /^(Ships|Email \d|Dec|Jan|Feb|Mar)/.test(p.metric);
-      return '<div class="v-prog2 v-go" style="--pc:' + t[1] + '"' + goAt('campaigns', 'prog-' + slugify(p.name), 'Open ' + p.name + ' in Campaigns') + '><div class="v-prog2-top"><span class="v-prog2-ic">' + t[2] + '</span><span class="v-prog2-type">' + esc(p.type) + '</span>' + statusChip(p.status) + '</div><b class="v-prog2-name">' + esc(p.name) + '</b><dl class="v-prog2-facts"><div><dt>' + (isDate ? RI.when : RI.who) + '</dt><dd>' + esc(p.size) + '</dd></div><div><dt>' + (resDate ? RI.when : RI.res) + '</dt><dd>' + esc(p.metric) + '</dd></div></dl><div class="v-prog2-via"><span>Runs on</span>' + (p.ch && p.ch.length ? logos(p.ch) : '<em>Mojo</em>') + '</div></div>';
+      return '<div class="v-prog2 v-go" style="--pc:' + t[1] + '"' + progAt(p.name) + '><div class="v-prog2-top"><span class="v-prog2-ic">' + t[2] + '</span><span class="v-prog2-type">' + esc(p.type) + '</span>' + statusChip(p.status) + '</div><b class="v-prog2-name">' + esc(p.name) + '</b><dl class="v-prog2-facts"><div><dt>' + (isDate ? RI.when : RI.who) + '</dt><dd>' + esc(p.size) + '</dd></div><div><dt>' + (resDate ? RI.when : RI.res) + '</dt><dd>' + esc(p.metric) + '</dd></div></dl><div class="v-prog2-via"><span>Runs on</span>' + (p.ch && p.ch.length ? logos(p.ch) : '<em>Mojo</em>') + '</div></div>';
     }).join('') + '</div>';
   }
   /* ---------- Content: what's working, what isn't, what's missing ---------- */
@@ -654,9 +654,9 @@
     initiatives().forEach(function (i) { var j = assetsFor(i.id).journey; if (!j || !j.programs) return; j.programs.forEach(function (p) { rows.push({ i: i, p: p, f: (D.programPerf || {})[p.name] || [0, 0, '—', 'new', ''] }); }); });
     var order = { working: 0, watch: 1, not: 2, 'new': 3, notlive: 4 };
     rows.sort(function (a, b) { return b.f[1] - a.f[1] || order[a.f[3]] - order[b.f[3]]; });
-    return '<section class="v-ns-sec"><div class="v-ns-h"><b class="vpp-t">How each program is doing</b><small>Ranked by pipeline. Click one to see it below.</small></div><div class="vcp-table vpg"><div class="vcp-tr vcp-th"><span>Program</span><span>Reaches</span><span>Result</span><span>Opps</span><span>Pipeline</span><span>Cost per opp</span><span>Verdict</span></div>' + rows.map(function (r) {
+    return '<section class="v-ns-sec"><div class="v-ns-h"><b class="vpp-t">How each program is doing</b><small>Ranked by pipeline. Click one for its details.</small></div><div class="vcp-table vpg"><div class="vcp-tr vcp-th"><span>Program</span><span>Reaches</span><span>Result</span><span>Opps</span><span>Pipeline</span><span>Cost per opp</span><span>Verdict</span></div>' + rows.map(function (r) {
       var t = PT[r.p.type] || ['play', '#6147ad', ''];
-      return '<div class="vcp-tr" data-progjump="' + esc('#w/campaigns?go=prog-' + slugify(r.p.name) + '&from=' + r.i.id) + '" tabindex="0" role="button" title="' + esc(r.f[4]) + '"><span class="vcp-name"><span class="vpg-ic" style="color:' + t[1] + '">' + t[2] + '</span><span><b>' + esc(r.p.name) + '</b><small><span class="v-nav-dot" style="background:' + hue(r.i.id) + '"></span>' + esc(r.i.name) + ' · ' + esc(r.p.type) + '</small></span></span><span class="vcp-st">' + esc(r.p.size) + '</span><span class="vcp-st">' + esc(r.p.metric) + '</span><span class="vcp-num">' + (r.f[0] || '—') + '</span><span class="vcp-num">' + (r.f[1] ? '$' + (r.f[1] >= 1000 ? (r.f[1] / 1000).toFixed(1) + 'M' : r.f[1] + 'k') : '—') + '</span><span class="vcp-num">' + esc(r.f[2]) + '</span><span>' + verdChip(r.f[3]) + '</span></div>';
+      return '<div class="vcp-tr" data-v-prog="' + esc(r.i.id + '::' + r.p.name) + '" tabindex="0" role="button" title="' + esc(r.f[4]) + '"><span class="vcp-name"><span class="vpg-ic" style="color:' + t[1] + '">' + t[2] + '</span><span><b>' + esc(r.p.name) + '</b><small><span class="v-nav-dot" style="background:' + hue(r.i.id) + '"></span>' + esc(r.i.name) + ' · ' + esc(r.p.type) + '</small></span></span><span class="vcp-st">' + esc(r.p.size) + '</span><span class="vcp-st">' + esc(r.p.metric) + '</span><span class="vcp-num">' + (r.f[0] || '—') + '</span><span class="vcp-num">' + (r.f[1] ? '$' + (r.f[1] >= 1000 ? (r.f[1] / 1000).toFixed(1) + 'M' : r.f[1] + 'k') : '—') + '</span><span class="vcp-num">' + esc(r.f[2]) + '</span><span>' + verdChip(r.f[3]) + '</span></div>';
     }).join('') + '</div></section>';
   }
   /* ---------- Big picture: the six areas as one flow, and this week's bottleneck ---------- */
@@ -1824,7 +1824,7 @@
         el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
       });
     });
-    $$('[data-jcol]').forEach(function (hd) { var tg = function (e) { if (e.target.closest('a')) return; var k = hd.getAttribute('data-jcol'); S.jc[k] = !S.jc[k]; save(); renderWorkspace(id, 'journey'); }; hd.addEventListener('click', tg); hd.addEventListener('keydown', function (e) { if (e.key === 'Enter') tg(e); }); });
+    $$('[data-jcol]').forEach(function (hd) { var tg = function (e) { if (e.target.closest('a,[data-v-prog]')) return; var k = hd.getAttribute('data-jcol'); S.jc[k] = !S.jc[k]; save(); renderWorkspace(id, 'journey'); }; hd.addEventListener('click', tg); hd.addEventListener('keydown', function (e) { if (e.key === 'Enter') tg(e); }); });
     $$('[data-jadd]').forEach(function (b) { b.addEventListener('click', function () { var f = b.nextElementSibling; b.hidden = true; f.hidden = false; f.querySelector('input').focus(); }); });
     $$('[data-jcancel]').forEach(function (b) { b.addEventListener('click', function () { var f = b.closest('form'); f.hidden = true; f.previousElementSibling.hidden = false; }); });
     $$('[data-jform]').forEach(function (f) { f.addEventListener('submit', function (e) {
@@ -1926,7 +1926,7 @@
         var base = (items.filter(function (it) { return it[3] != null; })[0] || [])[3] || 0, placed = false, n = 0;
         var done = items.filter(function (it) { return day(it[0]) <= TODAY; }).length;
         var ck = i.id + '|' + l.program, col = !!jc[ck];
-        h += '<section class="vj4-prog' + (col ? ' is-col' : '') + '"><header data-jcol="' + esc(ck) + '" tabindex="0" role="button" aria-expanded="' + !col + '"><span class="vj4-chev">' + I.chev + '</span><span class="vg-ws-ic">' + I[PROG_IC[l.type] || 'campaigns'] + '</span><div><b>' + esc(l.program) + '</b><small>' + esc(l.type) + ' · ' + items.length + ' steps · ' + done + ' done</small></div><a class="vj4-open" href="' + HOME + '#w/campaigns?go=prog-' + slugify(l.program) + '&from=' + i.id + '">Open in Campaigns ↗</a><span class="vj4-prog-bar"><i style="width:' + Math.round(done / Math.max(1, items.length) * 100) + '%"></i></span></header><ol>';
+        h += '<section class="vj4-prog' + (col ? ' is-col' : '') + '"><header data-jcol="' + esc(ck) + '" tabindex="0" role="button" aria-expanded="' + !col + '"><span class="vj4-chev">' + I.chev + '</span><span class="vg-ws-ic">' + I[PROG_IC[l.type] || 'campaigns'] + '</span><div><b>' + esc(l.program) + '</b><small>' + esc(l.type) + ' · ' + items.length + ' steps · ' + done + ' done</small></div><span class="vj4-open" data-v-prog="' + esc(i.id + '::' + l.program) + '" tabindex="0" role="button">Details</span><span class="vj4-prog-bar"><i style="width:' + Math.round(done / Math.max(1, items.length) * 100) + '%"></i></span></header><ol>';
         items.forEach(function (it) {
           var past = day(it[0]) <= TODAY, kind = it[5] || 'touch'; n++;
           if (!past && !placed && done) { h += '<li class="vj4-today"><span>Today</span></li>'; }
@@ -1945,7 +1945,7 @@
       var wk = ''; for (var t = C0, k2 = 0; t < C1; t += 7 * 864e5, k2++) wk += '<span class="vj5-wk' + (k2 % 2 ? ' alt' : '') + '" style="left:' + X(t) + '%;width:' + (7 * 864e5 / (C1 - C0) * 100) + '%"><em>' + fmtDate(new Date(t).toISOString().slice(0, 10)) + '</em></span>';
       h += '<div class="vj5" data-c0="' + C0 + '" data-c1="' + C1 + '"><div class="vj5-grid"><div class="vj5-lab-h"></div><div class="vj5-axis">' + wk + '<span class="vj5-now" style="left:' + X(TODAY) + '%"><b>Today</b></span></div>';
       lanes.forEach(function (l) {
-        h += '<div class="vj5-lab v-go" data-go-href="' + esc(HOME + '#w/campaigns?go=prog-' + slugify(l.program) + '&from=' + i.id) + '" title="Open ' + esc(l.program) + ' in Campaigns"><span class="vg-ws-ic">' + I[PROG_IC[l.type] || 'campaigns'] + '</span><span class="vg-name"><b>' + esc(l.program) + '</b><small>' + esc(l.type) + '</small></span></div><div class="vj5-lane">' + wk.replace(/<em>[^<]*<\/em>/g, '') + '<span class="vj5-line" style="left:' + X(TODAY) + '%"></span>';
+        h += '<div class="vj5-lab v-go" data-v-prog="' + esc(i.id + '::' + l.program) + '" tabindex="0" role="button" title="See ' + esc(l.program) + '"><span class="vg-ws-ic">' + I[PROG_IC[l.type] || 'campaigns'] + '</span><span class="vg-name"><b>' + esc(l.program) + '</b><small>' + esc(l.type) + '</small></span></div><div class="vj5-lane">' + wk.replace(/<em>[^<]*<\/em>/g, '') + '<span class="vj5-line" style="left:' + X(TODAY) + '%"></span>';
         l.items.forEach(function (it) {
           var past = day(it[0]) <= TODAY, kind = it[5] || 'touch';
           h += '<span class="vj5-chip ' + (past ? 'past' : 'future') + ' k-' + kind + (it.paused ? ' paused' : '') + '" style="left:' + X(day(it[0])) + '%"' + tkAttr(i, l, it) + ' title="' + esc(fmtDate(it[0]) + ' · ' + it[1] + (it[3] != null ? ' · ' + it[3] + ' ' + it[4] : '') + (past ? '' : ' · drag to move')) + '">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '<i></i>') + '<b>' + esc(it[1]) + '</b>' + (it[3] != null ? '<em>' + Number(it[3]).toLocaleString() + '</em>' : '') + '</span>';
@@ -2013,11 +2013,34 @@
     if (space === 'content') return 'Creatives.html#library:' + key;
     return sp.url;
   }
+  function progAt(name) { return (GO.native ? ' id="go-' + GO.from + '-prog-' + slugify(name) + '"' : '') + ' data-v-prog="' + esc(GO.from + '::' + name) + '" tabindex="0" role="button" title="See ' + esc(name) + '"'; }
+  function programDrawer(iid, name, back) {
+    var i = initiative(iid); if (!i) return;
+    var A = assetsFor(iid), p = ((A.journey || {}).programs || []).filter(function (x) { return x.name === name; })[0]; if (!p) return;
+    var f = (D.programPerf || {})[name], lane = (D.touches[iid] || []).filter(function (l) { return l.program === name; })[0];
+    var t = PT[p.type] || ['play', '#6147ad', ''], owner = holderFor('demand', iid);
+    var steps = lane ? lane.items.slice().sort(function (a, b) { return day(a[0]) - day(b[0]); }) : [], nextK = -1;
+    steps.forEach(function (it, k) { if (nextK < 0 && day(it[0]) >= TODAY) nextK = k; });
+    closeDrawer();
+    var h = '<div class="v-drawer-head">' + (back ? '<button type="button" class="vpd-back" data-vpd-back>←</button>' : '') + '<span class="v-node-ic" style="color:' + t[1] + '">' + t[2] + '</span><div><h3>' + esc(name) + '</h3><p>' + esc(p.type) + ' · <a href="' + HOME + '#i/' + iid + '">' + esc(i.name) + '</a></p></div>' + statusChip(p.status) + '<button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vpd">';
+    h += '<div class="vpd-facts"><div><span>Reaches</span><b>' + esc(p.size) + '</b></div><div><span>So far</span><b>' + esc(p.metric) + '</b></div><div><span>Runs on</span><b>' + (p.ch && p.ch.length ? logos(p.ch) : 'Mojo') + '</b></div><div><span>Owner</span><b>' + (owner ? av(owner, 'xs') + ' ' + esc(first(owner.name)) : 'Mojo') + '</b></div></div>';
+    if (f && (f[0] || f[1])) h += '<section class="vpd-sec"><h4>How it’s doing ' + verdChip(f[3]) + '</h4><div class="vpd-kpis"><div><b>' + (f[0] || '—') + '</b><span>opportunities</span></div><div><b>' + (f[1] ? rfmt(f[1], '$k') : '—') + '</b><span>pipeline</span></div><div><b>' + esc(f[2]) + '</b><span>cost per opportunity</span></div></div><p class="vpd-why">' + esc(f[4]) + '</p></section>';
+    else if (f) h += '<section class="vpd-sec"><h4>How it’s doing ' + verdChip(f[3]) + '</h4><p class="vpd-why">' + esc(f[4]) + '</p></section>';
+    if (steps.length) h += '<section class="vpd-sec"><h4>Steps <small>' + steps.filter(function (it) { return day(it[0]) < TODAY; }).length + ' of ' + steps.length + ' done</small></h4><ol class="vpd-steps">' + steps.map(function (it, k) { var past = day(it[0]) < TODAY; return '<li class="' + (past ? 'done' : k === nextK ? 'next' : '') + '"><span class="vpd-dot"></span><span class="vpd-d">' + esc(fmtDate(it[0])) + '</span><span class="vpd-t">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '') + esc(it[1]) + (k === nextK ? '<em>Next</em>' : '') + '</span><span class="vpd-n">' + (it[3] != null ? Number(it[3]).toLocaleString() + ' ' + esc(it[4]) : esc(it[4] === 'planned' ? 'Planned' : it[4] || '')) + '</span></li>'; }).join('') + '</ol></section>';
+    h += '<section class="vpd-sec vpd-go"><h4>Go further</h4><a href="' + HOME + '#i/' + iid + '/journey"><b>Change the steps</b><span>The journey for ' + esc(i.name) + '</span></a><a href="' + HOME + '#w/campaigns?go=prog-' + slugify(name) + '&from=' + iid + '"><b>See it next to other programs</b><span>Campaigns workspace</span></a><a href="' + HOME + '#reports/programs"><b>Compare results</b><span>Program performance report</span></a></section></div>';
+    var el = document.createElement('aside'); el.className = 'v-drawer vpd-drawer'; el.setAttribute('aria-label', name); el.innerHTML = h;
+    ($('.canvaspane') || document.body).appendChild(el);
+    $('[data-v-close]', el).addEventListener('click', function () { closeDrawer(); });
+    var bk = $('[data-vpd-back]', el); if (bk) bk.addEventListener('click', function () { openDrawer(i, 'campaigns'); });
+  }
   function wireGo() {
     if (wireGo.done) return; wireGo.done = true;
     var go = function (el) { location.href = el.getAttribute('data-go-href'); };
     document.addEventListener('click', function (e) { var el = e.target.closest('[data-go-href]'); if (!el || e.target.closest('button,a,input,select,textarea,[data-v-pin]')) return; go(el); });
     document.addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; var el = e.target.closest && e.target.closest('[data-go-href]'); if (el && el === e.target) go(el); });
+    var progOpen = function (el) { var k = el.getAttribute('data-v-prog').split('::'), fromDrawer = !!el.closest('.v-drawer'); programDrawer(k[0], k[1], fromDrawer); };
+    document.addEventListener('click', function (e) { var el = e.target.closest('[data-v-prog]'); if (!el || e.target.closest('button,a,input,select,textarea')) return; progOpen(el); });
+    document.addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; var el = e.target.closest && e.target.closest('[data-v-prog]'); if (el && el === e.target) progOpen(el); });
   }
   function audienceArea(d) {
     var h = stats(d.stats);
@@ -2060,7 +2083,7 @@
   function journeyArea(j) {
     var h = '<h4 class="v-sub-h">Programs</h4><div class="v-programs v-programs2">' + j.programs.map(function (p) {
       var t = PT[p.type] || ['play', '#6147ad', SV('<circle cx="12" cy="12" r="7"/>')], isDate = /^[A-Z][a-z]{2} \d/.test(p.size), resDate = /^(Ships|Email \d|Dec|Jan|Feb|Mar)/.test(p.metric);
-      return '<div class="v-prog2 v-go' + (p.isNew ? ' v-new' : '') + '" style="--pc:' + t[1] + '"' + goAt('campaigns', 'prog-' + slugify(p.name), 'Open ' + p.name + ' in Campaigns') + '><div class="v-prog2-top"><span class="v-prog2-ic">' + t[2] + '</span><span class="v-prog2-type">' + esc(p.type) + '</span>' + statusChip(p.status) + '</div><b class="v-prog2-name">' + esc(p.name) + '</b><dl class="v-prog2-facts"><div><dt title="' + (isDate ? 'When' : 'Who it reaches') + '">' + (isDate ? RI.when : RI.who) + '</dt><dd>' + esc(p.size) + '</dd></div><div><dt title="' + (resDate ? 'Next' : 'Result so far') + '">' + (resDate ? RI.when : RI.res) + '</dt><dd>' + esc(p.metric) + '</dd></div></dl>' + (p.ch && p.ch.length ? '<div class="v-prog2-via"><span>Runs on</span>' + logos(p.ch) + '</div>' : '<div class="v-prog2-via"><span>Runs on</span><em>Mojo</em></div>') + '</div>';
+      return '<div class="v-prog2 v-go' + (p.isNew ? ' v-new' : '') + '" style="--pc:' + t[1] + '"' + progAt(p.name) + '><div class="v-prog2-top"><span class="v-prog2-ic">' + t[2] + '</span><span class="v-prog2-type">' + esc(p.type) + '</span>' + statusChip(p.status) + '</div><b class="v-prog2-name">' + esc(p.name) + '</b><dl class="v-prog2-facts"><div><dt title="' + (isDate ? 'When' : 'Who it reaches') + '">' + (isDate ? RI.when : RI.who) + '</dt><dd>' + esc(p.size) + '</dd></div><div><dt title="' + (resDate ? 'Next' : 'Result so far') + '">' + (resDate ? RI.when : RI.res) + '</dt><dd>' + esc(p.metric) + '</dd></div></dl>' + (p.ch && p.ch.length ? '<div class="v-prog2-via"><span>Runs on</span>' + logos(p.ch) + '</div>' : '<div class="v-prog2-via"><span>Runs on</span><em>Mojo</em></div>') + '</div>';
     }).join('') + '</div>';
     h += '<h4 class="v-sub-h">Lifecycle</h4>' + hbars(j.stages, j.stages[0][1], /sales-ready|re-engaged|using/i);
     h += '<h4 class="v-sub-h">Handoffs</h4><div class="v-handoffs">' + j.handoffs.map(function (x) {

@@ -2430,3 +2430,39 @@ html body.vision-body a[data-tip],html body.vision-body button[data-tip],html bo
 .vision-body .vn-dk-bud{min-width:180px}
 .vision-body .vn-dk-actions{margin-left:auto;border-top:0}
 .vision-body .vn-dk-runs{border-right:0}
+/* Program side panel */
+.vpd-drawer .v-drawer-head h3{margin:0}
+.vpd-drawer .v-drawer-head p a{color:inherit}
+.vpd-drawer .v-drawer-head .v-chip{margin-left:auto}
+.vpd-back{width:28px;height:28px;border:1px solid #e4dde8;border-radius:8px;background:#fff;font:500 14px Inter,sans-serif;color:#5d5668;cursor:pointer;flex:none}
+.vpd{display:flex;flex-direction:column;gap:22px}
+.vpd-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;padding:4px 0 18px;border-bottom:1px solid #f1edf4}
+.vpd-facts span{display:block;font:400 12px Inter,sans-serif;color:#8a8494}
+.vpd-facts b{display:flex;align-items:center;gap:6px;margin-top:3px;font:500 14px Inter,sans-serif;color:var(--v-ink)}
+.vpd-facts b img{width:16px;height:16px}
+.vpd-sec h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:600 14px Inter,sans-serif;color:var(--v-ink)}
+.vpd-sec h4 small{font:400 12.5px Inter,sans-serif;color:#8a8494}
+.vpd-kpis{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--v-line);border-radius:10px}
+.vpd-kpis div{padding:12px 14px;border-right:1px solid #f1edf4}.vpd-kpis div:last-child{border-right:0}
+.vpd-kpis b{display:block;font:600 20px Inter,sans-serif;color:var(--v-ink)}
+.vpd-kpis span{font:400 12px Inter,sans-serif;color:#8a8494}
+.vpd-why{margin:10px 0 0;font:400 13.5px/1.5 Inter,sans-serif;color:#5d5668}
+.vpd-steps{list-style:none;margin:0;padding:0;position:relative}
+.vpd-steps li{position:relative;display:grid;grid-template-columns:14px 56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #f4f1f6;font:400 13px Inter,sans-serif;color:var(--v-ink)}
+.vpd-steps li:first-child{border-top:0}
+.vpd-dot{width:9px;height:9px;border-radius:50%;border:1.5px solid #c9bfd8;background:#fff}
+.vpd-steps li.done .vpd-dot{background:#5b3fa0;border-color:#5b3fa0}
+.vpd-steps li.next .vpd-dot{border-color:#5b3fa0;box-shadow:0 0 0 3px #ece5f7}
+.vpd-steps li.done{color:#6b6574}
+.vpd-d{font:500 12px Inter,sans-serif;color:#8a8494}
+.vpd-t{display:flex;align-items:center;gap:7px;min-width:0}
+.vpd-t img{width:15px;height:15px;object-fit:contain}
+.vpd-t em{font:600 11px Inter,sans-serif;font-style:normal;color:#5b3fa0;background:#f1ecf9;padding:1px 7px;border-radius:999px}
+.vpd-n{font:400 12px Inter,sans-serif;color:#8a8494;white-space:nowrap}
+.vpd-go a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-top:1px solid #f1edf4;text-decoration:none}
+.vpd-go a b{font:600 13.5px Inter,sans-serif;color:#5b3fa0}
+.vpd-go a b::after{content:" →"}
+.vpd-go a span{font:400 12.5px Inter,sans-serif;color:#8a8494}
+.vpd-go a:hover b{text-decoration:underline}
+[data-v-prog]{cursor:pointer}
+.vj4-open[data-v-prog]{cursor:pointer}
