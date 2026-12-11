@@ -2897,3 +2897,15 @@ html body.vision-body .fx-un select{max-width:320px!important}
 .vjc.mini{padding:12px 14px;background:#faf9fb}
 .vjc.mini .vjc-t{font-size:14px}
 .vjc.mini .vjc-av{width:26px;height:26px;border-radius:7px}
+/* People: colored avatars with white initials */
+html body.vision-body .vg-av:not(.mojo){background:var(--avc,#7c5cc4)!important;border-color:transparent!important;color:#fff!important;font-weight:600}
+.vg-waiting .vg-av:not(.mojo),.v-team .vg-av:not(.mojo),.vq-team .vg-av:not(.mojo){box-shadow:0 0 0 2px #fff}
+/* Owner button never inherits heading sizes */
+html body.vision-body .fx-ini-a .v-ownbtn{font:500 13px Inter,sans-serif!important;color:var(--v-ink)}
+.fx-acc{display:inline-flex;align-items:center;gap:7px}
+.fx-acc .acct-logo{width:16px;height:16px;flex:none}
+html body.vision-body .vg-av:not(.mojo){box-shadow:0 0 0 2px #fff}
+.fx-bar{grid-template-columns:170px minmax(0,1fr) 36px!important}
+html body.vision-body .v-team .vg-av{margin-left:-3px!important}
+html body.vision-body .v-team .vg-av:first-child{margin-left:0!important}
+html body.vision-body .v-team{display:inline-flex;align-items:center;padding-left:2px}

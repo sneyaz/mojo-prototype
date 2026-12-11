@@ -97,9 +97,12 @@
     reports: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9.5 17v-2.5M12.5 17v-6M15.5 17v-4"/></svg>',
     collapse: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>'
   };
+  var AV_COL = ['#7c5cc4', '#2f7d6d', '#c2610f', '#3d6fb4', '#a23b6b', '#5d7a2f', '#8a4fb8', '#b2453a'];
+  var AV_FIX = { 'Maya Chen': '#c2610f', 'Jordan Reyes': '#7c5cc4', 'Priya Nair': '#2f7d6d', 'Sam Okafor': '#3d6fb4', 'Ava Lindqvist': '#a23b6b', 'Marcus Bell': '#5d7a2f', 'Dana Kim': '#8a4fb8', 'Leo Park': '#0e7490', 'Nina Patel': '#b2453a' };
+  function avColor(n) { if (AV_FIX[n]) return AV_FIX[n]; var h = 0; for (var k = 0; k < n.length; k++) h = (h * 31 + n.charCodeAt(k)) >>> 0; return AV_COL[h % AV_COL.length]; }
   function av(p, cls) {
     if (!p) return '<span class="vg-av mojo ' + (cls || '') + '" title="Mojo">M</span>';
-    return '<span class="vg-av ' + (cls || '') + '" title="' + esc(p.name + ' · ' + p.title) + '">' + esc(initials(p.name)) + '</span>';
+    return '<span class="vg-av ' + (cls || '') + '" style="--avc:' + avColor(p.name) + '" title="' + esc(p.name + ' · ' + p.title) + '">' + esc(initials(p.name)) + '</span>';
   }
   function ownerChip(p) { return '<span class="mojo-card-owner" aria-label="Owner: ' + esc(p.name) + '" title="Owner: ' + esc(p.name) + '">' + I.person + '<span>' + esc(p.name) + '</span></span>'; }
 
@@ -1104,7 +1107,7 @@
   function fxTotals(done) { var ids = done.map(function (c) { return c[0]; }), t = []; if (ids.indexOf('demandbase') > -1) t.push('1,146 accounts'); if (ids.indexOf('salesforce') > -1) t.push('$7.4M pipeline'); var cps = (ids.indexOf('linkedin') > -1 ? 6 : 0) + (ids.indexOf('google') > -1 ? 3 : 0); if (cps) t.push(cps + ' campaigns'); return t.join(' · '); }
   function fxFind(c) {
     var f = FX_FIND[c[0]], h = '<div class="fx-find" data-fx-find="' + c[0] + '"><div class="fx-find-h"><img src="assets/' + c[2] + '" alt=""><span>Read ' + esc(c[1]) + '</span><em>' + I.check + '</em></div><b class="fx-find-t">' + esc(f[0]) + '</b>';
-    if (f[1] === 'bars') h += '<div class="fx-art">' + f[2].map(function (r) { return '<div class="fx-bar"><span>' + esc(r[0]) + '</span><i><s style="width:' + r[1] + '%"></s></i><b>' + r[1] + '</b></div>'; }).join('') + '<small class="fx-art-h">Intent score</small></div>';
+    if (f[1] === 'bars') h += '<div class="fx-art">' + f[2].map(function (r) { return '<div class="fx-bar"><span class="fx-acc">' + (window.MojoAcctLogo ? window.MojoAcctLogo(r[0]) : '') + esc(r[0]) + '</span><i><s style="width:' + r[1] + '%"></s></i><b>' + r[1] + '</b></div>'; }).join('') + '<small class="fx-art-h">Intent score</small></div>';
     if (f[1] === 'money') { var mx = Math.max.apply(null, f[2].map(function (r) { return r[1]; })); h += '<div class="fx-art">' + f[2].map(function (r) { return '<div class="fx-bar"><span>' + esc(r[0]) + '</span><i><s style="width:' + (r[1] / mx * 100) + '%"></s></i><b>$' + r[1] + 'M</b></div>'; }).join('') + '</div>'; }
     if (f[1] === 'tags') h += '<div class="fx-art">' + f[2].map(function (r) { return '<div class="fx-row"><span>' + esc(r[0]) + '</span>' + verdChip(r[1]) + '</div>'; }).join('') + '</div>';
     if (f[1] === 'kv') h += '<div class="fx-art">' + f[2].map(function (r) { return '<div class="fx-row"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>';
@@ -1408,7 +1411,7 @@
   }
   /* Slack-style "who's here" card: stacked square avatars + Mojo, title, who-sees-it line, split action */
   var JC_COL = ['#7c5cc4', '#2f7d6d', '#b4581a', '#3d6fb4', '#a23b6b', '#5d6b2f'];
-  function jcAv(p, k) { return '<span class="vjc-av" style="background:' + JC_COL[(p.name.charCodeAt(0) + p.name.length) % JC_COL.length] + ';z-index:' + (10 - k) + '">' + esc(initials(p.name)) + '</span>'; }
+  function jcAv(p, k) { return '<span class="vjc-av" style="background:' + avColor(p.name) + ';z-index:' + (10 - k) + '">' + esc(initials(p.name)) + '</span>'; }
   function whoLine(ppl, verb) { var n = ppl.map(function (p) { return first(p.name); }); return (n.length <= 2 ? n.join(' and ') : n.slice(0, 2).join(', ') + ' and ' + (n.length - 2) + ' more ' + (n.length - 2 === 1 ? 'person' : 'people')) + ' ' + verb + '.'; }
   function joinCard(ppl, title, sub, actions, cls) {
     return '<div class="vjc' + (cls ? ' ' + cls : '') + '"><div class="vjc-m"><div class="vjc-avs">' + ppl.slice(0, 3).map(jcAv).join('') + '<span class="vjc-av mojo" style="z-index:1">M</span></div><b class="vjc-t">' + title + '</b><small class="vjc-s">' + sub + '</small></div>' + (actions ? '<div class="vjc-a">' + actions + '</div>' : '') + '</div>';
