@@ -2476,3 +2476,13 @@ html body.vision-body .rail a.v-chatnav.mojo-nav-active{background:rgba(91,63,16
 .vision-body .vn-prow > span:last-child{display:block;font:500 13.5px Inter,sans-serif;color:var(--v-ink)}
 .vision-body .vn-prow > .vg-av{display:inline-grid!important;place-items:center;flex:none!important;font-size:10px}
 .vision-body .vn-prow small{display:block;font:400 12px Inter,sans-serif;color:#8a8494}
+.v-idel{border:0;background:none;padding:0;font:500 13px Inter,sans-serif;color:#8a8494;cursor:pointer}
+.v-idel:hover{color:#b0362a;text-decoration:underline}
+.vt-btn.danger{background:#b0362a;border-color:#b0362a;color:#fff}
+/* Tighter expanded nav */
+html body.vision-body.mojo-nav-expanded .rail{gap:2px!important}
+html body.vision-body.mojo-nav-expanded .rail > a,html body.vision-body.mojo-nav-expanded .rail .mojo-pinned-app{height:34px!important;min-height:34px!important;padding-top:0!important;padding-bottom:0!important}
+html body.vision-body.mojo-nav-expanded .rail .mojo-pinned-apps{gap:2px!important}
+html body.vision-body.mojo-nav-expanded .rail .v-nav-sec{margin:10px 0 4px 14px!important}
+html body.vision-body.mojo-nav-expanded .rail .mojo-nav-divider{margin:4px 0!important}
+html body.vision-body.mojo-nav-expanded .rail .mojo-nav-header{margin-bottom:6px}

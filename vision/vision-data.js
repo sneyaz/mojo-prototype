@@ -70,7 +70,6 @@
       pods: [
         { name: 'Healthcare', initiatives: ['healthcare'] },
         { name: 'Enterprise', initiatives: ['winback'] },
-        { name: 'Customers',  initiatives: ['launch'] },
         { name: 'Brand',      initiatives: ['answers'] }
       ] }
   };
@@ -116,28 +115,16 @@
         ['pipeline', 'AI-referred pipeline', '2026-11-15', '2027-03-31', 'active', 'cmo']
       ],
       milestones: [['2026-12-18', 'Test readout'], ['2027-02-01', 'Comparison pages']],
-      learned: ['Pages with a plain FAQ get cited 3× more.'] },
-    { id: 'launch', name: 'Insights launch', goal: '25% of customers using Acme Insights in 60 days',
-      owner: 'content', from: '2026-11-10', to: '2027-01-30',
-      metric: { now: 11, target: 25, unit: '%', pace: 100 }, share: 0.4,
-      bars: [
-        ['audiences', '420 admins first', '2026-11-10', '2026-11-16', 'done', 'demand'],
-        ['content', 'Launch kit', '2026-11-10', '2026-11-17', 'done', 'content'],
-        ['campaigns', 'In-app tour + 3 emails', '2026-11-17', '2027-01-15', 'active', 'demand'],
-        ['aeo', 'Help page indexed', '2026-11-17', '2026-12-15', 'done', 'web'],
-        ['pipeline', '60-day adoption', '2026-11-17', '2027-01-30', 'active', 'cmo']
-      ],
-      milestones: [['2026-12-10', 'Email 2'], ['2027-01-30', 'Adoption check']],
-      learned: ['In-app tours beat email 4:1 for adoption.'] }
+      learned: ['Pages with a plain FAQ get cited 3× more.'] }
   ];
 
-  var goal = { label: 'Q1 pipeline', now: 7.4, target: 12, pace: 98, other: 2.7 };
+  var goal = { label: 'Q1 pipeline', now: 7.4, target: 12, pace: 98, other: 3.1 };
 
   /* Decisions: written like the Campaigns feed cards. Short. */
   var decisions = [
     { id: 'd_track', kind: 'do', mins: 10, seat: 'demand', initiative: 'healthcare', ws: 'campaigns', type: 'Alert · 6 grouped',
       title: '6 campaigns stopped recording conversions.',
-      body: 'Since the Nov 3 landing page update, the tag isn’t firing on 4 healthcare and 2 Insights launch campaigns. Spend continues, so results look worse than they are.',
+      body: 'Since the Nov 3 landing page update, the tag isn’t firing on 4 healthcare and 2 win-back campaigns. Spend continues, so results look worse than they are.',
       options: ['Pause spend until the tag is fixed', 'Keep running and ask Ava to fix the tag', 'Keep running, backfill from Salesforce'],
       cta: 'Apply', link: 'See the 6 campaigns', linkHref: '#w/campaigns/optimize',
       viz: { title: 'Conversions recorded per day', max: 40, rows: [['Before Nov 3', 34, '34', 'base'], ['Since Nov 3', 3, '3', 'warn']] },
@@ -337,17 +324,6 @@
       media: { budget: { spent: 3.2, total: 5 }, channels: [{ logo: null, name: 'Perplexity sponsored', spend: 3.2, cpo: '1.9% CTR', trend: 'good' }] },
       aeo: { share: 22, target: 40, questions: [['Best ABM platform for healthcare', { chatgpt: 'competitor', perplexity: 'mentioned', gemini: 'competitor' }], ['What is intent data', { chatgpt: 'cited', perplexity: 'cited', gemini: 'mentioned' }], ['ABM platform pricing', { chatgpt: 'mentioned', perplexity: 'mentioned', gemini: 'missing' }]] },
       results: { funnel: [['AI-referred visits', 1840], ['Demo requests', 31], ['Opportunities', 4]], pipeline: '$0.6M', roi: '3.1×', roiNote: 'AI-referred visits', lift: '2×', liftNote: 'demo rate vs site' }
-    },
-    launch: {
-      audiences: { lists: [['Customer admins', 'Roles', 1860, '420 contacts', 'In-app tour · Launch emails', 'Fresh · 1 day', 'Admins first', '11% turned it on'], ['Opened, not turned on', 'Product usage', 140, '140 contacts', 'CSM nudge', 'Updates daily', 'Saw the tour, did not enable', '14 turned it on'], ['Power users', 'Product usage', 205, '6,200 users', 'Tour v2', 'Updates daily', 'Using it weekly', 'Tour v2 Dec 15']], exclude: [['Churn risk accounts', 22]], stats: [['1,860', 'customer accounts'], ['420', 'admins first'], ['11%', 'using it']], accounts: [], roles: [['Admins', 420, 'Turn it on'], ['Users', 6200, 'Use it daily']], topics: ['Insights', 'Account scoring'] },
-      content: { message: { angle: 'See which accounts are about to buy', line: 'Beta customers said it in those words.' },
-        items: [{ kind: 'video', name: 'Launch video', status: 'live', stat: '2,140 views' }, { kind: 'page', name: 'Help page', status: 'live', stat: 'Indexed' }, { kind: 'email', name: 'Launch emails 1–3', status: 'live', stat: 'Email 2 Thursday' }, { kind: 'doc', name: 'In-app tour', status: 'live', stat: '64% of activations' }] },
-      journey: { programs: [{ name: 'In-app tour', type: 'Product', ch: [], status: 'live', size: '1,210 saw it', metric: '64% of activations' }, { name: 'Launch emails', type: 'Email', ch: ['salesforce.png'], status: 'live', size: '3 sends', metric: 'Email 2 Thursday' }, { name: 'CSM nudge', type: 'CS play', ch: ['salesforce.png', 'slack.svg'], status: 'live', size: '140 accounts', metric: '48h follow-up' }],
-        stages: [['Customers', 1860], ['Saw it', 1210], ['Tried it', 412], ['Using it', 205]],
-        handoffs: [{ from: 'Mojo', to: 'CSM', what: 'Opened but didn\'t turn it on', sla: '48h', met: 88, note: '17 late', warn: true }],
-        rules: ['Admins first, then users', 'No sales touches on this launch'] },
-      media: null,
-      results: { funnel: [['Customers', 1860], ['Saw it', 1210], ['Tried it', 412], ['Using it', 205]], pipeline: '$0.4M', roi: '11%', roiNote: 'adoption at 3 weeks', lift: 'On pace', liftNote: 'for 25%' }
     }
   };
 
@@ -365,11 +341,6 @@
       { program: 'Personal recap', type: 'Sales play', items: [['2026-12-04', 'Recap from the AE', 'salesforce.png', 40, 'sent'], ['2026-12-09', 'AE follow-up', 'salesforce.png', 26, 'engaged'], ['2026-12-10', 'Wake-up alerts', 'slack.svg', 17, 're-engaged', 'handoff']] },
       { program: 'Executive dinners', type: 'Event', items: [['2026-12-10', 'Invites to 10 largest', null, 10, 'invited'], ['2026-12-16', 'Dinner', null, null, 'planned', 'event'], ['2026-12-18', 'AE next step', 'salesforce.png', null, 'planned', 'handoff']] },
       { program: 'Buying-group retargeting', type: 'Paid', items: [['2026-12-04', 'LinkedIn + Demandbase', 'linkedin.png', 31, 'reached'], ['2027-01-05', 'New-year refresh', 'demandbase.png', null, 'planned']] }
-    ],
-    launch: [
-      { program: 'In-app tour', type: 'Product', items: [['2026-11-17', 'Tour live', null, 1210, 'saw it'], ['2026-12-15', 'Tour v2 for users', null, null, 'planned']] },
-      { program: 'Launch emails', type: 'Email', items: [['2026-11-17', 'Email 1', null, 1860, 'sent'], ['2026-12-10', 'Email 2', null, null, 'planned'], ['2027-01-07', 'Email 3', null, null, 'planned']] },
-      { program: 'CSM nudge', type: 'CS play', items: [['2026-12-01', 'Opened, not on', 'slack.svg', 140, 'nudged', 'handoff'], ['2027-01-05', 'Second nudge', 'slack.svg', null, 'planned', 'handoff']] }
     ]
   };
 
@@ -392,11 +363,6 @@
       ['cmo', 'Set the goal: be the brand AI answers recommend for healthcare ABM.', 'Oct 28'],
       ['web', 'Healthcare FAQ is live. Watch Perplexity.', 'Nov 20'],
       ['mojo', 'Share of answers is up to 22%. Perplexity moved most.', '6:02']
-    ],
-    launch: [
-      ['cmo', 'Set the goal: 25% of customers on Insights in 60 days.', 'Nov 10'],
-      ['content', 'Launch kit is approved and live.', 'Nov 17'],
-      ['mojo', 'In-app tour drives 64% of activations so far. Email 2 goes out Thursday.', 'Mon']
     ]
   };
 

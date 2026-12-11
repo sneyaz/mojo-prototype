@@ -796,7 +796,7 @@
   var RAREA = [['pipeline', 'Pipeline'], ['campaigns', 'Campaigns'], ['media', 'Media'], ['content', 'Content'], ['aeo', 'AEO'], ['custom', 'Made by your team']];
   var RIC = { pipeline: 'pipeline', media: 'paid', campaigns: 'campaigns', content: 'content', aeo: 'aeo', audiences: 'audiences', custom: 'brief' };
   var PAST_WRAPS = [
-    ['Week of Nov 30', 'Fri Dec 4', 'Marketing update, week of Nov 30\n\nPipeline: $6.9M of the $12M Q1 goal, 97% of pace. On track to finish near $11.2M.\n\nWhat moved\n• Healthcare added $0.6M; the surging account play booked 9 meetings.\n• The personal-recap play went out to 40 closed-lost accounts.\n• Perplexity started citing the healthcare FAQ.\n\nDecided this week\n• Launch the denials nurture to 212 accounts\n• Cap the “Every buyer” ad at 5 views per person\n\nWatching\n• Tier 1 win-back is at 84% of pace\n\nComing up\n• Dec 7: Healthcare retargeting (Healthcare pipeline)\n• Dec 9: Email 2 (Insights launch)'],
+    ['Week of Nov 30', 'Fri Dec 4', 'Marketing update, week of Nov 30\n\nPipeline: $6.9M of the $12M Q1 goal, 97% of pace. On track to finish near $11.2M.\n\nWhat moved\n• Healthcare added $0.6M; the surging account play booked 9 meetings.\n• The personal-recap play went out to 40 closed-lost accounts.\n• Perplexity started citing the healthcare FAQ.\n\nDecided this week\n• Launch the denials nurture to 212 accounts\n• Cap the “Every buyer” ad at 5 views per person\n\nWatching\n• Tier 1 win-back is at 84% of pace\n\nComing up\n• Dec 7: Healthcare retargeting (Healthcare pipeline)\n• Dec 9: Email 2 (Tier 1 win-back)'],
     ['Week of Nov 23', 'Wed Nov 25', 'Marketing update, week of Nov 23\n\nPipeline: $6.2M of the $12M Q1 goal, 96% of pace. On track to finish near $11.0M.\n\nWhat moved\n• Short week. LinkedIn costs fell 12% while competitors paused.\n• The healthcare landing page passed 4% conversion.\n\nDecided this week\n• Move the webinar to Jan 14\n\nWatching\n• Webinar registrations are behind\n\nComing up\n• Nov 30: Personal recaps (Tier 1 win-back)'],
     ['Week of Nov 16', 'Fri Nov 20', 'Marketing update, week of Nov 16\n\nPipeline: $5.4M of the $12M Q1 goal, 95% of pace. On track to finish near $10.8M.\n\nWhat moved\n• Set the Q1 goal: $12M, with $4.2M from mid-market healthcare.\n• Planned the healthcare audiences, content, campaigns, media and AEO.\n\nDecided this week\n• Start with 212 healthcare accounts\n\nWatching\n• Nothing behind pace\n\nComing up\n• Nov 23: Healthcare landing page (Healthcare pipeline)']
   ];
@@ -1647,7 +1647,7 @@
     setTabs([[HOME + '#i/' + id, 'canvas', 'Summary'], [HOME + '#i/' + id + '/journey', 'journey', 'Journey'], [HOME + '#i/' + id + '/flow', 'flow', 'Results'], [HOME + '#i/' + id + '/plan', 'plan', 'Timeline']], tab, '');
     var m = i.metric, owner = routeTo(i.owner, id);
     var team = []; i.bars.forEach(function (b) { var p = holderFor(b[5], id); if (p && team.indexOf(p) < 0) team.push(p); });
-    var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '</span><h2>' + esc(i.goal) + '</h2><p>' + ownBtn(id, i.owner, 'this initiative', av(owner, 'xs') + '<span>' + esc(first(owner.name)) + ' owns it</span>') + '<span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span>' + (dn ? '<span class="v-dotsep">·</span><a class="v-idec" href="' + HOME + '#feed/' + (openDecisions(function (d) { return d.initiative === id && mine(d); }).length ? 'you' : 'team') + '?i=' + id + '"><i></i>' + dn + (dn === 1 ? ' decision' : ' decisions') + ' in the feed →</a>' : '') + '</p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
+    var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '</span><h2>' + esc(i.goal) + '</h2><p>' + ownBtn(id, i.owner, 'this initiative', av(owner, 'xs') + '<span>' + esc(first(owner.name)) + ' owns it</span>') + '<span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span>' + (dn ? '<span class="v-dotsep">·</span><a class="v-idec" href="' + HOME + '#feed/' + (openDecisions(function (d) { return d.initiative === id && mine(d); }).length ? 'you' : 'team') + '?i=' + id + '"><i></i>' + dn + (dn === 1 ? ' decision' : ' decisions') + ' in the feed →</a>' : '') + ((S.custom || []).some(function (c) { return c.id === id; }) ? '<span class="v-dotsep">·</span><button type="button" class="v-idel" data-v-idel="' + id + '">Delete</button>' : '') + '</p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
     if (tab === 'plan') h += gantt(id);
     else if (tab === 'journey') h += journey(i);
     else if (tab === 'flow') h += flow(i);
@@ -2039,11 +2039,18 @@
     $('[data-v-close]', el).addEventListener('click', function () { closeDrawer(); });
     var bk = $('[data-vpd-back]', el); if (bk) bk.addEventListener('click', function () { openDrawer(i, 'campaigns'); });
   }
+  function confirmDel(b, it) {
+    openPop(b, '<div class="vn-popl"><b>Delete “' + esc(it.name) + '”?</b><p>It comes off the plan for everyone. This can’t be undone.</p><div class="v-wrap-a"><button type="button" class="vt-btn danger" data-del-yes>Delete</button><button type="button" class="vt-btn" data-del-no>Keep it</button></div></div>', 300);
+    $('.vg-pop [data-del-no]').addEventListener('click', function () { closePop(true); });
+    $('.vg-pop [data-del-yes]').addEventListener('click', function () { S.custom = (S.custom || []).filter(function (c) { return c.id !== it.id; }); save(); closePop(true); location.hash = '#plan'; render(); });
+    return true;
+  }
   function wireGo() {
     if (wireGo.done) return; wireGo.done = true;
     var go = function (el) { location.href = el.getAttribute('data-go-href'); };
     document.addEventListener('click', function (e) { var el = e.target.closest('[data-go-href]'); if (!el || e.target.closest('button,a,input,select,textarea,[data-v-pin]')) return; go(el); });
     document.addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; var el = e.target.closest && e.target.closest('[data-go-href]'); if (el && el === e.target) go(el); });
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-v-idel]'); if (!b) return; var id = b.getAttribute('data-v-idel'), it = initiative(id); if (!it || !confirmDel(b, it)) return; });
     var progOpen = function (el) { var k = el.getAttribute('data-v-prog').split('::'), fromDrawer = !!el.closest('.v-drawer'); programDrawer(k[0], k[1], fromDrawer); };
     document.addEventListener('click', function (e) { var el = e.target.closest('[data-v-prog]'); if (!el || e.target.closest('button,a,input,select,textarea')) return; progOpen(el); });
     document.addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; var el = e.target.closest && e.target.closest('[data-v-prog]'); if (el && el === e.target) progOpen(el); });
@@ -2172,7 +2179,7 @@
   var PLAY_SHAPE = [
     { steps: [['audiences', 'Surging accounts'], ['paid', 'Ads'], ['content', 'Nurture'], ['person', 'SDR', 1]], hist: 'Ran for healthcare · 30× pipeline per $1' },
     { steps: [['audiences', 'Invite list'], ['person', 'AE invites'], ['content', 'Reminders'], ['person', 'Follow-up', 1]], hist: 'Ran 3 times · 74% of seats filled on average' },
-    { steps: [['plan', 'In-app'], ['content', 'Emails'], ['person', 'CSM nudge', 1]], hist: 'Insights launch · 11% using it at 3 weeks' },
+    { steps: [['plan', 'In-app'], ['content', 'Emails'], ['person', 'CSM nudge', 1]], hist: 'Spring product launch · 11% using it at 3 weeks' },
     { steps: [['person', 'AE recap'], ['paid', 'Retarget'], ['plan', 'Exec dinner'], ['person', 'Next step', 1]], hist: 'Tier 1 win-back · 9 back in pipeline' },
     { steps: [['pipeline', 'Usage signal'], ['person', 'CSM play'], ['content', 'Offer'], ['person', 'AE', 1]], hist: 'Not run yet · Mojo drafts from your customer data' },
     { steps: [['aeo', 'Questions'], ['content', 'Answer pages'], ['aeo', 'Citations']], hist: 'Win AI answers · 22% share, up from 9%' }
