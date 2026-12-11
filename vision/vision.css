@@ -2248,3 +2248,33 @@ a.var-r:hover .vco-n b{color:#5b3fa0}
 .vw-next li small{display:block;font-size:11.5px;color:#8a8396}
 .v-wrap .v-wrap-t{margin:0 0 12px;max-height:58vh}
 .vw-next li.vw-same{padding-top:2px}
+
+/* Quieter tiles: sentence-case heads, plain meta, no badge pills, no stretch */
+.v-lvl .v-home-grid{align-items:start}
+.v-tile.vt-quiet{box-shadow:none;border-radius:12px;padding:18px 20px 16px;gap:0}
+.vt-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #efeaf2}
+.vt-quiet .v-tile-k{font:600 14px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--v-ink)}
+.vt-meta{font:400 12.5px Inter,sans-serif;color:#8a8494;white-space:nowrap}
+.vt-quiet .v-qrows{margin:0}
+.vt-quiet .v-qrow{grid-template-columns:56px minmax(0,1fr) auto;padding:11px 0;border-top:0;border-bottom:1px solid #f4f1f6}
+.vt-quiet .v-qrow:last-child{border-bottom:0}
+.vt-quiet .v-qk{padding:0;background:none!important;font:500 12px Inter,sans-serif}
+.vt-quiet .v-qt{font:500 13.5px Inter,sans-serif;color:var(--v-ink)}
+.vt-quiet .v-qm{font:400 12px Inter,sans-serif;color:#9a94a3}
+.vt-quiet .v-tile-foot{margin:12px 0 0;padding-top:12px;border-top:1px solid #efeaf2;gap:16px}
+.vt-quiet .v-tile-foot .v-tile-link{font-size:13px}
+.vt-quiet .v-calm{padding:14px 0 4px}
+.vt-quiet .v-block{margin:0;gap:0}
+.vt-quiet .v-block-r{grid-template-columns:20px minmax(0,1fr) auto;gap:12px;padding:11px 0}
+.vt-quiet .v-block-r b{font:600 13px Inter,sans-serif}
+.vt-quiet .v-block-r small{font:400 12.5px Inter,sans-serif;color:#6b6574;margin-top:1px}
+.vt-quiet .v-block-r small i{font-style:normal;color:#9a94a3}
+html body.vision-body .vt-quiet .v-nudge{padding:0!important;border:0!important;background:none!important;font:500 12.5px Inter,sans-serif;color:#5b3fa0!important;opacity:.85}
+html body.vision-body .vt-quiet .v-nudge:hover{opacity:1;text-decoration:underline}
+/* Same calm treatment for every plan tile */
+.v-lvl .v-tile{box-shadow:none;border-radius:12px}
+.v-lvl .v-tile > .v-tile-k:first-child{font:600 14px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--v-ink);padding-bottom:10px;border-bottom:1px solid #efeaf2}
+.v-lvl .v-tile-k .v-badge{background:none!important;color:#8a8494!important;font:400 12.5px Inter,sans-serif;min-width:0;padding:0;height:auto}
+.vt-quiet .v-qrow{grid-template-columns:50px minmax(0,1fr) auto}
+.v-lvl .v-due-r em.v-due{background:none;padding:0;font:400 12.5px Inter,sans-serif;color:#6b6574}
+.v-lvl .v-due-r em.v-due.soon{color:#a8670f;font-weight:500}.v-lvl .v-due-r em.v-due.late{color:#b0362a;font-weight:500}

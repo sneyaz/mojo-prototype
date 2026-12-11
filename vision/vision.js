@@ -288,7 +288,7 @@
   }
   /* ---------- Queue: what needs you, sorted by kind, that reaches zero ---------- */
   var QKINDS = { decide: ['Decide', 'Your call, in place'], 'do': ['Do', 'Act, or open the page that does it'], review: ['Review', 'Check someone’s work'] };
-  function mins(m) { return m >= 60 ? (Math.round(m / 6) / 10 + ' h').replace('.0 h', ' h') : m + ' min'; }
+  function mins(m) { if (m < 60) return m + ' min'; var h = Math.floor(m / 60), r = Math.round((m % 60) / 5) * 5; return h + ' h' + (r ? ' ' + r + ' min' : ''); }
   function dueText(d) { var t = day(d), n = Math.round((t - TODAY) / 864e5), wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(t).getUTCDay()]; return n < 0 ? 'overdue since ' + fmtDate(d) : n === 0 ? 'due today' : n === 1 ? 'due tomorrow' : 'due ' + wd + ' ' + fmtDate(d); }
   function rqState(r) { return (S.rq || {})[r.id] || {}; }
   function rqOpen(r) { var st = rqState(r).st; return st !== 'done' && st !== 'declined'; }
@@ -842,9 +842,10 @@
     return '<section class="v-tile"><span class="v-tile-k">Needs you <em class="v-badge' + (list.length ? ' on' : '') + '">' + list.length + '</em></span>' + (list.length ? '<div class="v-needs">' + list.slice(0, 3).map(function (d) { return '<button type="button" class="v-need" data-v-dec="' + d.id + '"><span class="v-nav-dot" style="background:' + hue(d.initiative) + '"></span><span>' + esc(d.title) + '</span>' + I.chev + '</button>'; }).join('') + '</div><p><a class="v-tile-link" href="' + HOME + '#feed">Open your feed →</a></p>' : '<p class="v-calm">Nothing. Mojo is running the rest inside your rules.</p>') + '</section>';
   }
   function blockersTile() {
-    var by = {}; openDecisions().forEach(function (d) { var p = routeTo(d.seat, d.initiative); (by[p.id] = by[p.id] || { p: p, n: 0, t: d.title }).n++; });
+    var by = {}; openDecisions().forEach(function (d) { var p = routeTo(d.seat, d.initiative); if (p.id === me().id) return; (by[p.id] = by[p.id] || { p: p, n: 0, t: d.title }).n++; });
     var list = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.n - a.n; });
-    return '<section class="v-tile"><span class="v-tile-k">Waiting on people</span>' + (list.length ? '<div class="v-block">' + list.slice(0, 5).map(function (x) { return '<div class="v-block-r">' + av(x.p, 'xs') + '<span><b>' + esc(x.p.id === me().id ? 'You' : first(x.p.name)) + '</b><small>' + esc(x.t) + '</small></span><em>' + x.n + '</em>' + (x.p.id === me().id ? '' : '<button type="button" class="v-nudge" data-nudge="' + x.p.id + '">Nudge</button>') + '</div>'; }).join('') + '</div>' : '<p class="v-calm">Nobody is blocked.</p>') + '</section>';
+    var total = list.reduce(function (a, x) { return a + x.n; }, 0);
+    return '<section class="v-tile vt-quiet"><div class="vt-head"><span class="v-tile-k">Waiting on people</span>' + (total ? '<span class="vt-meta">' + total + ' open across ' + list.length + '</span>' : '') + '</div>' + (list.length ? '<div class="v-block">' + list.slice(0, 5).map(function (x) { return '<div class="v-block-r">' + av(x.p, 'xs') + '<span><b>' + esc(first(x.p.name)) + '</b><small>' + esc(x.t.replace(/\.$/, '')) + (x.n > 1 ? '<i> and ' + (x.n - 1) + ' more</i>' : '') + '</small></span><button type="button" class="v-nudge" data-nudge="' + x.p.id + '">Nudge</button></div>'; }).join('') + '</div>' : '<p class="v-calm">Nobody is waiting on a call.</p>') + '</section>';
   }
   function bars(rows, fmt) { var max = Math.max.apply(null, rows.map(function (r) { return r.v; })) || 1; return '<div class="v-hb">' + rows.map(function (r) { return '<div class="v-hb-r"><span class="v-hb-l">' + (r.logo ? '<img src="assets/' + r.logo + '" alt="">' : r.dot ? '<span class="v-nav-dot" style="background:' + r.dot + '"></span>' : '') + esc(r.l) + '</span><div class="v-hb-b"><i class="' + (r.cls || '') + '" style="width:' + Math.max(3, r.v / max * 100) + '%"></i></div><b class="' + (r.cls || '') + '">' + esc(fmt ? fmt(r) : r.v) + '</b></div>'; }).join('') + '</div>'; }
   function cmoTiles() {
@@ -989,8 +990,9 @@
   }
   function queueTile() {
     var q = queueItems(), sum = queueSummary(q), wait = requests(function (r) { return rqFrom(r).id === me().id; }).length;
-    var row = function (x) { var t = x.d ? x.d.title : x.r.title, k = QKINDS[x.kind][0]; return (x.d ? '<button type="button" class="v-qrow" data-v-dec="' + x.d.id + '">' : '<a class="v-qrow" href="' + HOME + '#feed">') + '<span class="v-qk k-' + x.kind + '">' + k + '</span><span class="v-qt">' + esc(t) + '</span><span class="v-qm">' + mins(x.mins) + '</span>' + (x.d ? '</button>' : '</a>'); };
-    return '<section class="v-tile"><span class="v-tile-k">Your feed <em class="v-badge' + (q.length ? ' on' : '') + '">' + q.length + '</em></span>' + (q.length ? '<p class="v-qsum">' + esc(sum.text) + '</p><div class="v-qrows">' + q.slice(0, 4).map(row).join('') + '</div>' : '<p class="v-calm">You’re clear.' + (nextDue() ? ' Next: ' + esc(nextDue()) + '.' : '') + '</p>') + '<p class="v-tile-foot"><a class="v-tile-link" href="' + HOME + '#feed">Open your feed →</a>' + (wait ? '<a class="v-tile-link quiet" href="' + HOME + '#feed/waiting">' + wait + ' waiting on others</a>' : '') + '</p></section>';
+    var row = function (x) { var t = x.d ? x.d.title : x.r.title, k = QKINDS[x.kind][0]; return (x.d ? '<button type="button" class="v-qrow" data-v-dec="' + x.d.id + '">' : '<a class="v-qrow" href="' + HOME + '#feed">') + '<span class="v-qk k-' + x.kind + '">' + k + '</span><span class="v-qt">' + esc(t.replace(/\.$/, '')) + '</span><span class="v-qm">' + mins(x.mins) + '</span>' + (x.d ? '</button>' : '</a>'); };
+    var total = q.reduce(function (a, x) { return a + (x.mins || 0); }, 0);
+    return '<section class="v-tile vt-quiet"><div class="vt-head"><span class="v-tile-k">Your feed</span>' + (q.length ? '<span class="vt-meta">' + q.length + (q.length === 1 ? ' item' : ' items') + (total ? ' · about ' + mins(total) : '') + '</span>' : '') + '</div>' + (q.length ? '<div class="v-qrows">' + q.slice(0, 4).map(row).join('') + '</div>' : '<p class="v-calm">You’re clear.' + (nextDue() ? ' Next: ' + esc(nextDue()) + '.' : '') + '</p>') + '<p class="v-tile-foot"><a class="v-tile-link" href="' + HOME + '#feed">Open your feed →</a>' + (wait ? '<a class="v-tile-link quiet" href="' + HOME + '#feed/waiting">' + wait + ' waiting on others</a>' : '') + '</p></section>';
   }
   function dueTile() {
     var list = requests(function (r) { return rqTo(r).id === me().id; }).sort(function (a, b) { return day(rqDue(a)) - day(rqDue(b)); });
