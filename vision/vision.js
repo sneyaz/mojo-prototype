@@ -92,6 +92,7 @@
     paid: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
     aeo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/></svg>',
     pipeline: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8Z"/></svg>',
+    chatnav: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z"/></svg>',
     reports: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9.5 17v-2.5M12.5 17v-6M15.5 17v-4"/></svg>',
     collapse: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>'
   };
@@ -192,6 +193,8 @@
     h += item(HOME + '#plan', 'Plan', I.plan, r.page === 'plan');
     h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
     if (lens() === 'cmo' || lens() === 'demand') h += item(HOME + '#system', 'Big picture', I.system, r.page === 'system');
+    var chatOn = !!($('#chatOn') || {}).checked;
+    h += '<a href="#" role="button" class="v-chatnav' + (chatOn ? ' mojo-nav-active' : '') + '" data-v-chatnav data-tip="Chat" aria-label="Chat" aria-pressed="' + chatOn + '">' + I.chatnav + '<span class="mojo-nav-label">Chat</span></a>';
     h += item(HOME + '#reports', 'Reports', I.reports, r.page === 'reports');
     h += '<span class="v-nav-sec">Initiatives</span><div class="mojo-pinned-apps">';
     initiatives().forEach(function (i) {
@@ -213,6 +216,8 @@
       S.navMore = !S.navMore; save(); renderNav(); });
     $('[data-v-navtoggle]', rail).setAttribute('data-tip', document.body.classList.contains('mojo-nav-expanded') ? 'Collapse sidebar' : 'Expand sidebar');
     wireTips(rail);
+    var cn = $('[data-v-chatnav]', rail); if (cn) cn.addEventListener('click', function (e) { e.preventDefault(); var box = $('#chatOn'); if (!box) return; box.checked = !box.checked; box.dispatchEvent(new Event('change', { bubbles: true })); });
+    if (!renderNav.chatSync) { renderNav.chatSync = true; var bx = $('#chatOn'); if (bx) bx.addEventListener('change', function () { var a = $('[data-v-chatnav]'); if (a) { a.classList.toggle('mojo-nav-active', bx.checked); a.setAttribute('aria-pressed', bx.checked); } }); }
     var mb = $('[data-v-me]', rail), panel = $('.v-me-panel', rail);
     mb.addEventListener('click', function (e) { e.stopPropagation(); panel.hidden = !panel.hidden; mb.setAttribute('aria-expanded', !panel.hidden); });
     $$('[data-v-org]', panel).forEach(function (b) { b.addEventListener('click', function () { S.org = b.getAttribute('data-v-org'); S.person = D.orgs[S.org].first; save(); render(); }); });
