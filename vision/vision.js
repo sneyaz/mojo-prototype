@@ -1335,7 +1335,8 @@
     initiatives().forEach(function (i) { var m = assetsFor(i.id).media; if (!m) return; spent += m.budget.spent; total += m.budget.total; per.push({ l: i.name, v: m.budget.spent, t: m.budget.total, dot: hue(i.id) }); m.channels.forEach(function (c) { var k = c.name; if (!ch[k]) ch[k] = { l: c.name, logo: c.logo, v: 0, cpo: c.cpo, trend: c.trend }; ch[k].v += c.spend; if (c.trend === 'best') { ch[k].cpo = c.cpo; ch[k].trend = 'best'; } }); });
     var chs = Object.keys(ch).map(function (k) { var c = ch[k]; c.cls = c.trend === 'best' ? 'good' : c.trend === 'worst' || c.trend === 'bad' ? 'bad' : ''; return c; }).filter(function (c) { return c.v; }).sort(function (a, b) { return b.v - a.v; });
     var h = '<section class="v-tile"><span class="v-tile-k">Spend pacing</span><b class="v-big">$' + spent + 'k <small>of $' + total + 'k</small></b><div class="v-goalbar"><i style="width:' + (spent / total * 100) + '%"></i><em style="left:' + (goalModel().f * 100) + '%" title="Where the quarter is"></em></div>' + (function () { var f = goalModel().f, sp = spent / total, d = Math.round((sp - f) * 100), best = chs.filter(function (c) { return c.cls === 'good'; })[0] || chs[0], worst = chs.filter(function (c) { return c.cls === 'bad'; })[0]; return '<p class="v-pace-say">' + Math.round(sp * 100) + '% spent with ' + Math.round(f * 100) + '% of the quarter gone: ' + (Math.abs(d) <= 5 ? '<b>on pace</b>.' : d > 0 ? '<b class="warn">' + d + ' points ahead of pace</b>, so budget runs out early.' : '<b class="warn">' + (-d) + ' points behind</b>, so budget may go unspent.') + (best ? ' Next dollar: <b>' + esc(best.l) + '</b> (' + esc(best.cpo) + ' per opp)' + (worst ? ', not ' + esc(worst.l) + ' (' + esc(worst.cpo) + ').' : '.') : '') + '</p>'; })() + '<div class="v-split">' + per.map(function (p) { return '<span title="' + esc(p.l) + '"><span class="v-nav-dot" style="background:' + p.dot + '"></span>' + esc(p.l.split(' ')[0]) + ' $' + p.v + 'k<small>/' + p.t + 'k</small></span>'; }).join('') + '</div></section>';
-    h += '<!--§-->' + '<section class="v-tile"><span class="v-tile-k">Spend and cost per opportunity</span>' + bars(chs.slice(0, 5), function (r) { return '$' + r.v + 'k · ' + r.cpo; }) + '</section>';
+    var mxv = Math.max.apply(null, chs.map(function (c) { return c.v; })) || 1;
+    h += '<!--§-->' + '<section class="v-tile vt-quiet vch"><div class="vt-head"><span class="v-tile-k">Where the money goes</span><span class="vt-meta">Spent · cost per opportunity</span></div><div class="vch-rows">' + chs.slice(0, 5).map(function (c) { return '<div class="vch-r ' + c.cls + '"><span class="vch-n">' + (c.logo ? '<img src="assets/' + c.logo + '" alt="">' : '<span class="vch-dot"></span>') + '<b>' + esc(c.l) + '</b>' + (c.cls === 'good' ? '<em class="good">Best value</em>' : c.cls === 'bad' ? '<em class="bad">Costly</em>' : '') + '</span><span class="vch-bar"><i style="width:' + Math.max(4, c.v / mxv * 100) + '%"></i></span><span class="vch-v">$' + c.v + 'k</span><span class="vch-c">' + esc(c.cpo) + '</span></div>'; }).join('') + '</div></section>';
     return h + '<!--§-->' + needsTile();
   }
   function contentTiles() {
@@ -1531,7 +1532,7 @@
     LEVELS.forEach(function (lv) {
       var mods = list.filter(function (k) { return (LVL[k] || 'quarter') === lv[0]; }); if (!mods.length) return;
       var shut = lv[0] !== 'now' && !(S.lvlOpen || {})[lv[0]];
-      h += '<div class="v-lvl' + (shut ? ' v-lvl-shut' : '') + '" data-lvl="' + lv[0] + '"><button type="button" class="v-lvl-h" data-lvl-t="' + lv[0] + '"' + (lv[0] === 'now' ? ' disabled' : ' aria-expanded="' + !shut + '"') + '><b>' + lv[1] + '</b><small>' + lv[2] + '</small>' + (lv[0] !== 'now' ? '<span class="v-lvl-sum">' + lvlSummary(lv[0]) + '</span><span class="v-lvl-tg">' + (shut ? 'Show' : 'Hide') + '</span>' : '') + '</button>';
+      h += '<div class="v-lvl' + (shut ? ' v-lvl-shut' : '') + '" data-lvl="' + lv[0] + '"><button type="button" class="v-lvl-h" data-lvl-t="' + lv[0] + '"' + (lv[0] === 'now' ? ' disabled' : ' aria-expanded="' + !shut + '"') + '><span class="v-lvl-tt"><b>' + lv[1] + '</b><small>' + lv[2] + '</small></span>' + (lv[0] !== 'now' ? '<span class="v-lvl-stats">' + lvlStats(lv[0]) + '</span><span class="v-lvl-chev" aria-label="' + (shut ? 'Show' : 'Hide') + '"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></span>' : '') + '</button>';
       mods.forEach(function (k) {
         var m = MODS[k], html = m.html() || '';
         if (m.size === 'full') { flush(); h += '<div class="v-mod-full" data-mod="' + k + '">' + html + '</div>'; }
@@ -1550,6 +1551,16 @@
     $$('[data-nudge]').forEach(function (b) { b.addEventListener('click', function () { var p = person(b.getAttribute('data-nudge')); b.textContent = 'Nudged'; b.disabled = true; chatSay('I nudged <b>' + esc(first(p.name)) + '</b> in Slack with a link to their decisions.'); }); });
     $$('[data-lvl-t]').forEach(function (b) { if (b.disabled) return; b.addEventListener('click', function () { var k = b.getAttribute('data-lvl-t'); S.lvlOpen = S.lvlOpen || {}; S.lvlOpen[k] = !S.lvlOpen[k]; save(); renderPlan(); }); });
     wireGantt($('#v-root'));
+  }
+  function lvlStats(k) {
+    var g = D.goal, gm = goalModel(), inits = initiatives(), behind = inits.filter(function (i) { return i.metric.pace != null && i.metric.pace < 90; });
+    var st = function (v, l, cls) { return '<span class="v-lst' + (cls ? ' ' + cls : '') + '"><b>' + v + '</b><small>' + l + '</small></span>'; };
+    if (k === 'week') {
+      var t = weekTouches(TODAY, TODAY + 6 * 864e5), sp = 0, tot = 0; inits.forEach(function (i) { var m = assetsFor(i.id).media; if (m) { sp += m.budget.spent; tot += m.budget.total; } });
+      var ahead = Math.round((sp / tot - gm.f) * 100);
+      return st(t, 'touches go out') + st(behind.length, behind.length === 1 ? 'initiative behind' : 'initiatives behind', behind.length ? 'warn' : '') + st(ahead > 10 ? '+' + ahead + ' pts' : 'On pace', 'spend vs calendar', ahead > 10 ? 'warn' : 'ok');
+    }
+    return st('$' + g.now + 'M', 'of $' + g.target + 'M goal') + st(g.pace + '%', 'of pace', g.pace >= 95 ? 'ok' : 'warn') + st(inits.length, 'initiatives');
   }
   function lvlSummary(k) {
     var g = D.goal, gm = goalModel(), inits = initiatives(), behind = inits.filter(function (i) { return i.metric.pace != null && i.metric.pace < 90; });
