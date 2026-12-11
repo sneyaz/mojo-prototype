@@ -3688,3 +3688,12 @@ html body.vision-body .fx .vt-btn.primary:not(.fx-go){background:#2b2240;border-
 .fx-sc-front > b{display:block;margin-top:10px;font:400 22px/1.25 Lora,Georgia,serif;color:var(--v-ink)}
 .fx-sc-front > span{display:block;margin-top:2px;font:400 13.5px Inter,sans-serif;color:#7a7385}
 .fx-sc-front > p{margin:18px 0 10px;font:600 13.5px Inter,sans-serif;color:var(--v-ink)}
+/* Plan sections use the prototype's warm sand (Campaigns Strategy: #faf8f3 / #e9dfd2 / #f6f1e8) */
+html body.vision-body .v-lvl:not([data-lvl="now"]){background:#faf8f3;border-color:#e9dfd2}
+html body.vision-body .v-lvl.v-lvl-shut:not([data-lvl="now"]){background:#fff;border-color:#e9dfd2}
+html body.vision-body .v-lvl.v-lvl-shut:not([data-lvl="now"]):hover{background:#fdfcf9}
+html body.vision-body .v-lvl:not([data-lvl="now"]) .v-tile{border-color:#ece5da!important}
+.v-lvl-chev{background:#f1ebe0!important}.v-lvl-chev svg{stroke:#6b5d45!important}
+.v-lvl-h:not(:disabled):hover .v-lvl-chev{background:#e9e0d0!important}
+html body.vision-body .vp-lw ul{background:#f6f1e8}
+html body.vision-body .vp-lw[open] summary{background:#f6f1e8;border-color:#e9dfd2}
