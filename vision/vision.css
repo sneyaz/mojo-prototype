@@ -2754,3 +2754,13 @@ html body.vision-body.v-setup aside.chatpane,html body.vision-body.v-setup .pane
 .fx-role .v-lens-ic{display:grid;place-items:center;width:34px;height:34px;margin-bottom:4px;border-radius:9px;background:#f4f0fb}
 .fx-role .v-lens-ic svg{width:18px;height:18px;fill:none;stroke:#5b3fa0;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .fx-role.on .v-lens-ic{background:#5b3fa0}.fx-role.on .v-lens-ic svg{stroke:#fff}
+/* Levels: one consistent heading style, open or collapsed, with real separation */
+html body.vision-body .v-lvl{margin-top:48px!important}
+html body.vision-body .v-lvl[data-lvl="now"]{margin-top:0!important}
+html body.vision-body .v-lvl .v-lvl-h{padding:0 0 14px!important;border:0!important;border-bottom:1px solid #e6e0ec!important;border-radius:0!important;background:none!important;margin-bottom:18px}
+html body.vision-body .v-lvl .v-lvl-h b{font:400 26px/1.2 Lora,Georgia,serif!important;color:var(--v-ink)}
+html body.vision-body .v-lvl .v-lvl-h small{font:400 13.5px Inter,sans-serif;color:#8a8494}
+html body.vision-body .v-lvl.v-lvl-shut{margin-bottom:0!important}
+html body.vision-body .v-lvl.v-lvl-shut .v-lvl-h{margin-bottom:0}
+.v-lvl-tg{display:inline-flex;align-items:center;height:28px;padding:0 12px;border:1px solid #ddd3ea;border-radius:8px;background:#fff}
+.v-lvl-h:not(:disabled):hover .v-lvl-tg{text-decoration:none!important;border-color:#5b3fa0}
