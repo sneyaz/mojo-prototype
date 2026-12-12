@@ -625,7 +625,7 @@
     $('#v-tabs').innerHTML = '';
     var root = $('#v-root');
     document.body.classList.remove('v-hastabs');
-    if (['company', 'connections', 'rules', 'settings'].indexOf(id) > -1) { $('.wtitle').innerHTML = '<span class="v-cur">Settings</span>'; document.body.classList.add('v-hastabs'); setTabs([[HOME + '#w/company', 'company', 'Company'], [HOME + '#feed/team', 'team', 'Team'], [HOME + '#w/connections', 'connections', 'Connected tools'], [HOME + '#w/rules', 'rules', 'Rules']], id === 'settings' ? 'rules' : id); }
+    if (['company', 'connections', 'rules', 'settings'].indexOf(id) > -1) { $('.wtitle').innerHTML = '<span class="v-cur">Settings</span>'; document.body.classList.add('v-hastabs'); setTabs([[HOME + '#w/company', 'company', 'Company'], [HOME + '#w/connections', 'connections', 'Connected tools'], [HOME + '#w/rules', 'rules', 'Rules']], id === 'settings' ? 'rules' : id); }
     /* Every workspace: Overview (this week) · Build (make and launch) · Improve (fix) · Results (what's working). Old tab names still resolve. */
     var ALIAS = { 'content/library': ['build'], 'campaigns/improve': ['optimize'], 'pipeline/review': ['results', 'review'] };
     if (id === 'campaigns' && sub === 'build' && q.s === 'ideas') { sub = 'plan'; delete q.s; }
