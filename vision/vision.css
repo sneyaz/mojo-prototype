@@ -3791,3 +3791,18 @@ html body.vision-body .vp-lw[open] summary{background:#f6f1e8;border-color:#e9df
 .vjob-a em{display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif;font-style:normal;color:#6b6574}.vjob-a em.ok{color:#1d7a4c}
 .vjob-a em svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4}
 @media (max-width:1100px){.vjob-r{grid-template-columns:1fr}.vjob-a{align-items:flex-start;text-align:left}}
+.mojo-companion.fx-guide{transition:none}
+/* CTAs and selected states are Mojo purple, not black */
+html body.vision-body .fx .fx-go{background:#6b4bc4!important}
+html body.vision-body .fx .fx-go:hover:not(:disabled){background:#7656cf!important}
+html body.vision-body .fx .fx-go:disabled{background:#e9e4ee!important}
+html body.vision-body .fx .vt-btn.primary:not(.fx-go){background:#6b4bc4;border-color:#6b4bc4}
+.fx-opt.on{border-color:#6b4bc4}
+.fx-opt.on .fx-opt-ic,.fx-opt.on .fx-radio{background:#6b4bc4;border-color:#6b4bc4}
+.fx-ikeep[aria-checked="true"]{background:#6b4bc4}
+html body.vision-body .fx-sorto:hover,html body.vision-body .fx-sorto.on{border-color:#6b4bc4;background:#faf8ff}
+.fx-sortn i.done{background:#6b4bc4}.fx-sortn i.on{background:#b6a2ea}
+.fx-stepper li.on i{border-color:#6b4bc4;background:#6b4bc4}
+.fx-sc-back{background:#4e3590;border-color:#4e3590}
+.vsr-open{background:#6b4bc4}
+.vsr-ic.t-ask{background:#6b4bc4}

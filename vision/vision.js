@@ -1386,7 +1386,7 @@
       $('.fx-gbub-x', b).addEventListener('click', function (e) { e.stopPropagation(); b.hidden = true; });
     }
     if (!fxPrev) fxPrev = { left: c.style.left, top: c.style.top, right: c.style.right, bottom: c.style.bottom };
-    if (!fxDragged) {
+    if (false) {
       var col = $('#v-root > .fx'), head = $('#v-root > .fx h1'), cr = col ? col.getBoundingClientRect() : null, hr = head ? head.getBoundingClientRect() : null, top0 = cp ? cp.getBoundingClientRect().top : 0, x, y;
       if (cr && hr && innerWidth - cr.right >= 280 && hr.bottom > top0 && hr.top < innerHeight - 160) { x = cr.right + 20; y = Math.max(top0 + 150, hr.top + 110); }
       else { var fb = $('.fx-foot.fx-float'); x = innerWidth - c.offsetWidth - 28; y = innerHeight - c.offsetHeight - 22 - (fb ? fb.offsetHeight + 6 : 0); }
@@ -1404,7 +1404,7 @@
   function fxFlip() { var c = fxComp(); if (!c) return; var r = c.getBoundingClientRect(); c.classList.toggle('fx-bub-l', r.left + 252 > innerWidth); c.classList.toggle('fx-bub-down', r.top < 190); }
   function fxUndock() {
     var c = fxComp(); if (!c) return; c.classList.remove('fx-guide', 'fx-hop', 'fx-bub-l', 'fx-bub-down'); $$('.fx-gbub', c).forEach(function (x) { x.remove(); }); fxLine = null;
-    if (fxPrev) { c.style.left = fxPrev.left; c.style.top = fxPrev.top; c.style.right = fxPrev.right; c.style.bottom = fxPrev.bottom; }
+
     fxPrev = null; fxDragged = false;
   }
   function fxHop() { var c = fxComp(); if (!c) return; c.classList.remove('fx-hop'); void c.offsetWidth; c.classList.add('fx-hop'); setTimeout(function () { c.classList.remove('fx-hop'); }, 800); }
