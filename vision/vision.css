@@ -4085,3 +4085,52 @@ a.vie-obtn{text-decoration:none;display:inline-block}
 .v-nav-secadd svg{width:13px;height:13px}.v-nav-secadd:hover{background:rgba(107,75,196,.1);color:#5b3fa0}
 /* one highlight surface: sand. The bottleneck note uses it too */
 .vsys-b{background:#faf8f3!important;border:1px solid #efe7da!important;border-left:3px solid #b5562a!important;color:#4a4453!important}
+/* Data & sync */
+.vops .vops-c{margin-bottom:16px;scroll-margin-top:80px}
+.vops-h{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.vops-h h3{margin:0;font:600 15px Inter,sans-serif;color:var(--v-ink)}.vops-h small{font:400 12.5px Inter,sans-serif;color:#8a8494}
+.vops-dot{width:8px;height:8px;border-radius:50%;flex:none;align-self:center}.vops-dot.ok{background:#2f8f6a}.vops-dot.warn{background:#d08a2c}
+.vops-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:18px;padding:14px 18px;border-radius:12px;background:#faf8f3;border:1px solid #efe7da;font:400 13.5px Inter,sans-serif}
+.vops-sum.warn{border-left:3px solid #d08a2c}.vops-sum.ok{border-left:3px solid #2f8f6a}
+.vops-sum b{color:var(--v-ink)}.vops-sum a{color:#5b3fa0;font-weight:500;text-decoration:none}.vops-sum a:hover{text-decoration:underline}
+.vops-sr{display:grid;grid-template-columns:28px minmax(0,1.2fr) 130px minmax(0,1.2fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #f2eff4}
+.vops-sync > .vops-sr:first-child{border-top:0}
+.vops-sr img{width:28px;height:28px;object-fit:contain;border:1px solid #efeaf2;border-radius:7px;padding:4px;box-sizing:border-box;background:#fff}
+.vops-st{display:flex;flex-direction:column}.vops-st b{font:600 13.5px Inter,sans-serif;color:var(--v-ink)}.vops-st small,.vops-when{font:400 12.5px Inter,sans-serif;color:#8a8494}
+.vops-iss{font:500 12.5px Inter,sans-serif;color:#a8641c}.vops-iss.ok{color:#2f7a52}
+.vops-stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.vops-stg{position:relative;padding:14px;border:1px solid #ebe8ee;border-radius:12px;background:#fff}
+.vops-stg > b{display:block;font:600 14px Inter,sans-serif;color:var(--v-ink);margin:6px 0 6px}
+.vops-stg p{margin:0 0 10px;font:400 13px/1.6 Inter,sans-serif;color:#4a4453}.vops-stg .vab-s{font:500 13px Inter,sans-serif}
+.vops-stg em{font:600 12.5px Inter,sans-serif;font-style:normal;color:#5b3fa0}
+.vops-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#f4f0fb;color:#5b3fa0;font:600 11px Inter,sans-serif}
+.vops-fixed{font-weight:500;color:#4a4453}
+.vops-proof{margin:14px 0 0;font:400 13px/1.5 Inter,sans-serif;color:#6f6878}.vops-proof a{color:#5b3fa0;font-weight:500}
+.vops-score{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.vops-scr{display:grid;grid-template-columns:minmax(0,1fr) 64px 44px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #f2eff4;font:400 13.5px Inter,sans-serif;color:#4a4453}
+.vops-scr input{width:64px;padding:6px 8px;border:1px solid #e1dbe7;border-radius:8px;font:600 13.5px Inter,sans-serif;text-align:right;color:var(--v-ink)}
+.vops-scr small{font:400 12px Inter,sans-serif;color:#8a8494}
+.vops-dup{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.vops-dup > div{display:flex;flex-direction:column}.vops-dup > div b,.vops-kv b{font:400 26px Lora,Georgia,serif;color:var(--v-ink)}.vops-dup > div span,.vops-kv span{font:400 12.5px Inter,sans-serif;color:#8a8494}
+.vops-mail{display:flex;flex-direction:column;gap:16px}
+.vops-auth{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vops-auth > span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;font:600 12.5px Inter,sans-serif}
+.vops-auth > span.ok{background:#eef7f1;color:#2f7a52}.vops-auth > span.warn{background:#fdf3e6;color:#a8641c}
+.vops-auth svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4}.vops-auth small{font:400 12.5px Inter,sans-serif;color:#8a8494}
+.vops-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.vops-con{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.vops-con > div{display:flex;flex-direction:column;gap:3px;padding:14px;border:1px solid #ebe8ee;border-radius:12px}
+.vops-con b{font:600 13.5px Inter,sans-serif;color:var(--v-ink)}.vops-con span{font:400 13px Inter,sans-serif;color:#4a4453}.vops-con small{font:400 12px Inter,sans-serif;color:#8a8494}
+.vops-tabs{margin-bottom:16px}
+.vops-ar{display:grid;grid-template-columns:90px 22px minmax(0,1fr) 160px 56px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #f2eff4}
+.vops-at > .vops-ar:first-child{border-top:0}
+.vops-aw{font:400 12.5px Inter,sans-serif;color:#8a8494}
+.vops-mojo{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2b2240;color:#fff;font:700 11px Inter,sans-serif}
+.vops-at-t{display:flex;flex-direction:column}.vops-at-t b{font:500 13.5px Inter,sans-serif;color:var(--v-ink)}.vops-at-t small{font:400 12px Inter,sans-serif;color:#8a8494}
+.vops-tool{font:400 12.5px Inter,sans-serif;color:#6f6878}
+.vops-tile b{display:block;font:400 20px Lora,Georgia,serif;color:var(--v-ink);margin-bottom:10px}
+.vops-tile p{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}.vops-tile p span{display:flex;align-items:center;gap:8px;font:400 13px Inter,sans-serif;color:#4a4453}
+.vops-tile img{width:16px;height:16px;object-fit:contain}.vops-tile em{margin-left:auto;font:500 12px Inter,sans-serif;font-style:normal}.vops-tile em.ok{color:#2f7a52}.vops-tile em.warn{color:#a8641c}
+.vops-tile a{font:600 13px Inter,sans-serif;color:#5b3fa0;text-decoration:none}
+@media (max-width:1180px){.vops-stages{grid-template-columns:repeat(2,minmax(0,1fr))}.vops-score{grid-template-columns:1fr}.vops-sr{grid-template-columns:28px minmax(0,1fr) auto}.vops-when,.vops-iss{display:none}}
+.vops-mr{display:grid;grid-template-columns:220px 20px auto 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f2eff4;font:400 13.5px Inter,sans-serif}.vops-map > .vops-mr:first-child{border-top:0}.vops-mr b{font:600 13px Inter,sans-serif;color:var(--v-ink)}.vops-mr .vab-s{font:500 13.5px Inter,sans-serif}

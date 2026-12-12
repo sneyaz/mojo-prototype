@@ -261,7 +261,7 @@
   var SRCH_L = { ini: 'Initiative', prog: 'Campaign', content: 'Content', aud: 'Audience', acct: 'Account', person: 'Person', dec: 'Decision', report: 'Report', page: 'Page' };
   function srchIndex() {
     var out = [], add = function (t, name, meta, go, extra) { out.push({ t: t, name: name, meta: meta || '', go: go, x: extra || [] }); };
-    [['Plan', '#plan', 'Your week, by initiative'], ['Feed', '#feed', 'What needs you'], ['Big picture', '#system', 'How the six areas connect'], ['Reports', '#reports', 'Every report'], ['Routines', '#signals', 'What runs on a signal or a schedule'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Settings', '#w/company', 'Company, connected tools and rules'], ['Rules', '#w/rules', 'Settings: what Mojo may do on its own'], ['Connected tools', '#w/connections', 'Settings: every tool Mojo reads']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Media', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
+    [['Plan', '#plan', 'Your week, by initiative'], ['Feed', '#feed', 'What needs you'], ['Big picture', '#system', 'How the six areas connect'], ['Reports', '#reports', 'Every report'], ['Routines', '#signals', 'What runs on a signal or a schedule'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Settings', '#w/company', 'Company, connected tools and rules'], ['Rules', '#w/rules', 'Settings: what Mojo may do on its own'], ['Data & sync', '#w/ops', 'Settings: sync, stages, scoring, email health, consent'], ['Audit log', '#w/audit', 'Settings: every change Mojo or your team made'], ['Connected tools', '#w/connections', 'Settings: every tool Mojo reads']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Media', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
     initiatives().forEach(function (i) {
       var A = assetsFor(i.id), own = holderFor(i.owner, i.id);
       add('ini', i.name, metricText(i.metric) + ' · ' + paceText(i.metric.pace), '#i/' + i.id, [['Owner', own ? own.name : 'Mojo'], ['Due', fmtDate(i.to)], ['Open decisions', String(openDecisions(function (d) { return d.initiative === i.id; }).length)]]);
@@ -634,7 +634,8 @@
     $('#v-tabs').innerHTML = '';
     var root = $('#v-root');
     document.body.classList.remove('v-hastabs');
-    if (['company', 'connections', 'rules', 'settings'].indexOf(id) > -1) { $('.wtitle').innerHTML = '<span class="v-cur">Settings</span>'; document.body.classList.add('v-hastabs'); setTabs([[HOME + '#w/company', 'company', 'Company'], [HOME + '#w/connections', 'connections', 'Connected tools'], [HOME + '#w/rules', 'rules', 'Rules']], id === 'settings' ? 'rules' : id); }
+    if (['company', 'connections', 'rules', 'settings', 'ops', 'audit'].indexOf(id) > -1) { $('.wtitle').innerHTML = '<span class="v-cur">Settings</span>'; document.body.classList.add('v-hastabs'); setTabs([[HOME + '#w/company', 'company', 'Company'], [HOME + '#w/connections', 'connections', 'Connected tools'], [HOME + '#w/rules', 'rules', 'Rules'], [HOME + '#w/ops', 'ops', 'Data & sync'], [HOME + '#w/audit', 'audit', 'Audit log']], id === 'settings' ? 'rules' : id); }
+    if (id === 'ops' || id === 'audit') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = id === 'ops' ? opsPage() : auditPage(); wireOps(root); return; }
     /* Every workspace: Overview (this week) · Build (make and launch) · Improve (fix) · Results (what's working). Old tab names still resolve. */
     var ALIAS = { 'campaigns/plan': [''], 'campaigns/results': ['report'], 'content/library': ['build'], 'campaigns/improve': ['optimize'], 'pipeline/review': ['results', 'review'] };
     if (id === 'campaigns' && sub === 'build' && q.s === 'ideas') { sub = 'plan'; delete q.s; }
@@ -1342,8 +1343,10 @@
     demand: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><path d=\"M32 4c13 0 26 8 27 22 1 15-8 30-25 33C17 62 5 52 4 36 3 18 17 4 32 4z\" fill=\"#fde4d3\"/><g transform=\"rotate(-35 22 36)\"><path d=\"M10 26a12 12 0 0 1 24 0v12h-7V26a5 5 0 0 0-10 0v12h-7z\" fill=\"#e8534a\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M10 34h7M27 34h7\" stroke=\"#fff\" stroke-width=\"3\"/><rect x=\"10\" y=\"38\" width=\"7\" height=\"5\" fill=\"#d9dde4\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"27\" y=\"38\" width=\"7\" height=\"5\" fill=\"#d9dde4\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g><g stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"44\" y=\"12\" width=\"10\" height=\"13\" rx=\"1.5\" fill=\"#fff\"/><path d=\"M47 16h1M51 16h0M47 20h1M51 20h0\" stroke-width=\"2\"/></g><g stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"46\" y=\"32\" width=\"9\" height=\"11\" rx=\"1.5\" fill=\"#fff\"/><path d=\"M49 36h0M52 36h0M49 39.5h0M52 39.5h0\" stroke-width=\"2\"/></g><g stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"38\" y=\"48\" width=\"8\" height=\"8\" rx=\"1.5\" fill=\"#fff\"/></g><path d=\"M38 20c-2 1-3 2-4 3M41 37h-4M35 49l-3-2\" fill=\"none\" stroke=\"#2a2433\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-dasharray=\"1.5 2.5\"/></svg>",
     paid: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><path d=\"M32 4c13 0 26 8 27 22 1 15-8 30-25 33C17 62 5 52 4 36 3 18 17 4 32 4z\" fill=\"#dbe9f7\"/><path d=\"M14 30h8l18-11v30L22 38h-8a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3z\" fill=\"#6b4bc4\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M22 30v8\" stroke=\"#a58ce8\" stroke-width=\"2.2\"/><path d=\"M17 38l3 10h6l-3-10\" fill=\"#a58ce8\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M46 28c2 2 2 8 0 10M51 24c4 4 4 14 0 18\" fill=\"none\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"47\" cy=\"13\" r=\"7\" fill=\"#f2c14e\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"47\" y=\"16.6\" text-anchor=\"middle\" font-family=\"Inter,Arial,sans-serif\" font-size=\"10\" font-weight=\"800\" fill=\"#2a2433\">$</text></svg>",
     content: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><path d=\"M32 4c13 0 26 8 27 22 1 15-8 30-25 33C17 62 5 52 4 36 3 18 17 4 32 4z\" fill=\"#fbefc9\"/><g transform=\"rotate(-7 28 32)\"><rect x=\"13\" y=\"11\" width=\"28\" height=\"38\" rx=\"3\" fill=\"#fff\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M19 20h16M19 26h16M19 32h10\" stroke=\"#c9bcd6\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M19 40c3-3 5 1 8-1.5s4 0 7-1\" fill=\"none\" stroke=\"#6b4bc4\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g><g transform=\"rotate(38 47 38)\"><rect x=\"43\" y=\"22\" width=\"8\" height=\"24\" rx=\"1.5\" fill=\"#f2c14e\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M43 46l4 8 4-8z\" fill=\"#fde4d3\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"43\" y=\"17\" width=\"8\" height=\"5.5\" rx=\"1.5\" fill=\"#f4a0b0\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g><path d=\"M51 9l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z\" fill=\"#e8794a\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"1.4\"/></svg>",
-    web: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><path d=\"M32 4c13 0 26 8 27 22 1 15-8 30-25 33C17 62 5 52 4 36 3 18 17 4 32 4z\" fill=\"#dcefe5\"/><rect x=\"7\" y=\"18\" width=\"36\" height=\"30\" rx=\"4\" fill=\"#fff\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M7 25h36\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"21.6\" r=\"1.2\" fill=\"#e8534a\"/><circle cx=\"16\" cy=\"21.6\" r=\"1.2\" fill=\"#f2c14e\"/><circle cx=\"20\" cy=\"21.6\" r=\"1.2\" fill=\"#7dbf9a\"/><path d=\"M13 32h16M13 38h10\" stroke=\"#c9bcd6\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M36 33h18a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-9l-6 5v-5h-3a4 4 0 0 1-4-4V37a4 4 0 0 1 4-4z\" fill=\"#6b4bc4\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"m45 36.5 1.5 3.6 3.6 1.5-3.6 1.5-1.5 3.6-1.5-3.6-3.6-1.5 3.6-1.5z\" fill=\"#fff\"/><path d=\"M48 12l1.3 3.2 3.2 1.3-3.2 1.3L48 21l-1.3-3.2-3.2-1.3 3.2-1.3z\" fill=\"#f2c14e\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"1.4\"/></svg>"
+    web: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><path d=\"M32 4c13 0 26 8 27 22 1 15-8 30-25 33C17 62 5 52 4 36 3 18 17 4 32 4z\" fill=\"#dcefe5\"/><rect x=\"7\" y=\"18\" width=\"36\" height=\"30\" rx=\"4\" fill=\"#fff\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M7 25h36\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"21.6\" r=\"1.2\" fill=\"#e8534a\"/><circle cx=\"16\" cy=\"21.6\" r=\"1.2\" fill=\"#f2c14e\"/><circle cx=\"20\" cy=\"21.6\" r=\"1.2\" fill=\"#7dbf9a\"/><path d=\"M13 32h16M13 38h10\" stroke=\"#c9bcd6\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M36 33h18a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-9l-6 5v-5h-3a4 4 0 0 1-4-4V37a4 4 0 0 1 4-4z\" fill=\"#6b4bc4\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"m45 36.5 1.5 3.6 3.6 1.5-3.6 1.5-1.5 3.6-1.5-3.6-3.6-1.5 3.6-1.5z\" fill=\"#fff\"/><path d=\"M48 12l1.3 3.2 3.2 1.3-3.2 1.3L48 21l-1.3-3.2-3.2-1.3 3.2-1.3z\" fill=\"#f2c14e\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"1.4\"/></svg>",
+    ops: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><path d=\"M32 4c13 0 26 8 27 22 1 15-8 30-25 33C17 62 5 52 4 36 3 18 17 4 32 4z\" fill=\"#e4e9f2\"/><ellipse cx=\"25\" cy=\"17\" rx=\"13\" ry=\"5\" fill=\"#a58ce8\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M12 17v24c0 3 6 5 13 5s13-2 13-5V17\" fill=\"#6b4bc4\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M12 25c0 3 6 5 13 5s13-2 13-5M12 33c0 3 6 5 13 5s13-2 13-5\" fill=\"none\" stroke=\"#a58ce8\" stroke-width=\"2\"/><ellipse cx=\"25\" cy=\"17\" rx=\"13\" ry=\"5\" fill=\"#a58ce8\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><g transform=\"translate(44 40)\"><path d=\"M-2.2-12h4.4l.9 3.4 3.1 1.3 3-1.8 3.1 3.1-1.8 3 1.3 3.1 3.4.9v4.4l-3.4.9-1.3 3.1 1.8 3-3.1 3.1-3-1.8-3.1 1.3-.9 3.4h-4.4l-.9-3.4-3.1-1.3-3 1.8-3.1-3.1 1.8-3-1.3-3.1-3.4-.9v-4.4l3.4-.9 1.3-3.1-1.8-3 3.1-3.1 3 1.8 3.1-1.3z\" fill=\"#f2c14e\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"1.8\"/><circle r=\"4\" fill=\"#fff\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"1.8\"/></g><path d=\"M49 12l1.3 3.2 3.2 1.3-3.2 1.3L49 21l-1.3-3.2-3.2-1.3 3.2-1.3z\" fill=\"#7dbf9a\" stroke=\"#2a2433\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"1.4\"/></svg>"
   };
+
 
 
   function rolePreview(roles) {
@@ -1376,6 +1379,7 @@
   function setupChat(off) { var box = $('#chatOn'); if (!box) return; if (off) { if (box.checked) { box.checked = false; setupChat.was = true; } } else if (setupChat.was) { box.checked = true; setupChat.was = false; } }
   var fxKoi = null, fxKois = [];
   var FX_REACT = {
+    ops: 'Marketing ops! I’ll keep the data clean and the syncs flowing <span>and only ask you about the things I’m not sure of.</span>',
     cmo: 'The CMO! I’ll keep the whole quarter in one view <span>and only bring you the big calls.</span>',
     demand: 'Demand gen, love it. I’ll keep your campaigns moving <span>and tell you the moment something gets stuck.</span>',
     paid: 'Paid and digital! I’ll watch every dollar <span>and tell you where the next one should go.</span>',
@@ -1648,10 +1652,11 @@
     demand: { label: 'Demand gen', title: 'Your campaigns this week', sub: 'What reaches buyers, who’s sales-ready and what’s stuck.' },
     paid: { label: 'Paid & digital', title: 'Channels and spend', sub: 'Where the money goes and what it buys.' },
     content: { label: 'Content', title: 'Messages and assets', sub: 'What’s due, what’s working and what teammates need from you.' },
-    web: { label: 'Web & AEO', title: 'AI answers and the website', sub: 'Where buyers find you, and where they find a competitor instead.' }
+    web: { label: 'Web & AEO', title: 'AI answers and the website', sub: 'Where buyers find you, and where they find a competitor instead.' },
+    ops: { label: 'Marketing ops', title: 'Data and plumbing', sub: 'Sync, lifecycle stages, scoring, email health and consent.' },
   };
-  var PINS = { cmo: ['pipeline', 'media', 'campaigns'], demand: ['campaigns', 'audiences', 'content'], paid: ['media', 'campaigns', 'content'], content: ['content', 'campaigns', 'aeo'], web: ['aeo', 'content', 'campaigns'] };
-  var LENS_IC = { cmo: 'plan', demand: 'campaigns', paid: 'paid', content: 'content', web: 'aeo' };
+  var PINS = { ops: ['pipeline', 'audiences', 'campaigns'], cmo: ['pipeline', 'media', 'campaigns'], demand: ['campaigns', 'audiences', 'content'], paid: ['media', 'campaigns', 'content'], content: ['content', 'campaigns', 'aeo'], web: ['aeo', 'content', 'campaigns'] };
+  var LENS_IC = { ops: 'plan', cmo: 'plan', demand: 'campaigns', paid: 'paid', content: 'content', web: 'aeo' };
   function lens() { return (S.lens && LENSES[S.lens]) ? S.lens : me().seats[0]; }
   function setLens(k) { S.lens = k; S.mine = ['paid', 'content', 'web'].indexOf(k) > -1; S.layout = 'timeline'; save(); render(); }
   function lensPop(anchor) {
@@ -1796,6 +1801,7 @@
   /* ---------- The week's brief, and the homepage in three levels ---------- */
   function weekTouches(from, to) { var n = 0; Object.keys(D.touches || {}).forEach(function (iid) { (D.touches[iid] || []).forEach(function (l) { l.items.forEach(function (it) { var t = day(it[0]); if (t >= from && t <= to) n++; }); }); }); return n; }
   var WINS = {
+    ops: ['Your dedupe rule cleaned 180 records', 'Mojo merged them on its own using your rule, and routing errors fell to 12 this week.'],
     cmo: ['Healthcare is at 106% of pace', '$2.6M of its $4.2M goal, at 30× pipeline per media dollar. It’s the strongest initiative this quarter.'],
     demand: ['Your surging account play is the best campaign this quarter', '22 opportunities and $1.3M in three weeks, from 38 accounts.'],
     paid: ['You cut LinkedIn cost per opportunity by 36%', 'It’s down to $1,900 from $2,950 since budget moved toward LinkedIn.'],
@@ -1804,6 +1810,7 @@
   };
   function myNumber() {
     var L = lens(), g = D.goal;
+    if (L === 'ops') return { label: 'Records syncing cleanly', val: '99.97%', of: 'of 41,208 this week', pct: 0.9997, pace: 100, spark: [99.2, 99.5, 99.6, 99.8, 99.9, 99.9, 99.97, 99.97], note: '12 leads failed on an empty Company field.', href: '#w/ops' };
     if (L === 'cmo') return { label: 'Q1 pipeline', val: '$' + g.now + 'M', of: 'of $' + g.target + 'M goal', pct: g.now / g.target, pace: g.pace, spark: [4.1, 4.6, 5.0, 5.4, 6.2, 6.9, 7.2, 7.4], note: 'On track to finish near ' + rfmt(goalModel().proj, '$M') + '.', href: '#reports/board' };
     if (L === 'demand') return { label: 'Pipeline sourced by marketing', val: '$3.1M', of: 'of $5M Q1 goal', pct: 0.62, pace: 96, spark: [1.6, 1.8, 2.0, 2.2, 2.5, 2.7, 2.9, 3.1], note: 'Campaigns added $0.4M this week, mostly from surging accounts.', href: '#reports/attribution' };
     if (L === 'paid') return { label: 'Cost per opportunity', val: '$1,900', of: 'target: under $2,500', delta: '36% lower than last month', spark: [3.4, 3.2, 3.1, 2.95, 2.7, 2.4, 2.1, 1.9], down: true, note: 'Spend is 34 points ahead of the calendar, so watch pacing.', href: '#reports/channels' };
@@ -1906,9 +1913,10 @@
     var bad = all.filter(function (a) { return a.p && a.p[9] === 'not'; });
     return '<section class="v-tile"><span class="v-tile-k">What’s working</span><div class="v-cw"><span class="ok"><b>' + c.working + '</b>working</span><span class="warn"><b>' + c.watch + '</b>to watch</span><span class="bad"><b>' + c.not + '</b>not working</span></div><div class="v-block">' + bad.slice(0, 3).map(function (a) { return '<a class="v-block-r" href="' + HOME + '#w/content?go=' + a.key + '"><span class="v-nav-dot" style="background:' + hue(a.i.id) + '"></span><span><b>' + esc(a.it.name) + '</b><small>' + esc(a.p[11]) + '</small></span></a>'; }).join('') + '</div><p class="v-tile-foot"><a class="v-tile-link" href="' + HOME + '#w/content">Content performance →</a></p></section>';
   }
-  var LVL = { accounts: 'now', queue: 'now', needs: 'now', blockers: 'now', handoffs: 'now', risks: 'week', spend: 'week', goingout: 'week', due: 'week', assets: 'week', assetboard: 'week', questions: 'week', goal: 'quarter', eff: 'quarter', fund: 'quarter', myinits: 'quarter', channels: 'quarter', messages: 'quarter', cwork: 'quarter', aishare: 'quarter', engines: 'quarter', plan: 'quarter', system: 'quarter' };
+  var LVL = { datahealth: 'now', accounts: 'now', queue: 'now', needs: 'now', blockers: 'now', handoffs: 'now', risks: 'week', spend: 'week', goingout: 'week', due: 'week', assets: 'week', assetboard: 'week', questions: 'week', goal: 'quarter', eff: 'quarter', fund: 'quarter', myinits: 'quarter', channels: 'quarter', messages: 'quarter', cwork: 'quarter', aishare: 'quarter', engines: 'quarter', plan: 'quarter', system: 'quarter' };
   var LEVELS = [['now', 'Now', 'What needs you today'], ['week', 'This week', 'What goes out and what’s due'], ['quarter', 'This quarter', 'Progress and the bigger calls']];
   var MODS = {
+    datahealth: { label: 'Data health', note: 'Sync, duplicates and email health', lens: 'ops', html: function () { return opsTile(); } },
     goal: { label: 'On track?', note: 'Pipeline vs pace, projected finish', size: 'big', lens: 'cmo', html: function () { return goalTile(true); } },
     eff: { label: 'Pipeline per $1 of media', note: 'Efficiency by initiative', lens: 'cmo', html: function () { return cmoTiles().split(SEPX)[1]; } },
     risks: { label: 'Risks', note: 'Behind pace, missed handoffs', lens: 'cmo', html: function () { return cmoTiles().split(SEPX)[2]; } },
@@ -1933,7 +1941,7 @@
     cwork: { label: 'What’s working', note: 'Content verdicts and what to fix', lens: 'content', html: function () { return cworkTile(); } },
     system: { label: 'How it all fits together', note: 'The six areas as one flow, and the bottleneck', size: 'full', html: function () { return '<section class="v-tile vsys-tile"><span class="v-tile-k">How it all fits together <a class="v-tile-link" href="' + HOME + '#system">Big picture →</a></span>' + systemFlow(true) + '</section>'; } }
   };
-  var HOME_DEFAULT = { cmo: ['queue', 'blockers', 'risks', 'spend', 'system', 'goal', 'fund', 'plan'], demand: ['queue', 'accounts', 'handoffs', 'goingout', 'system', 'myinits', 'plan'], paid: ['queue', 'spend', 'due', 'channels', 'plan'], content: ['queue', 'due', 'assetboard', 'cwork', 'messages'], web: ['queue', 'due', 'questions', 'aishare', 'engines'] };
+  var HOME_DEFAULT = { ops: ['queue', 'datahealth', 'handoffs', 'system', 'plan'], cmo: ['queue', 'blockers', 'risks', 'spend', 'system', 'goal', 'fund', 'plan'], demand: ['queue', 'accounts', 'handoffs', 'goingout', 'system', 'myinits', 'plan'], paid: ['queue', 'spend', 'due', 'channels', 'plan'], content: ['queue', 'due', 'assetboard', 'cwork', 'messages'], web: ['queue', 'due', 'questions', 'aishare', 'engines'] };
   function homeList() { var L = lens(); S.home = S.home || {}; return (S.home[L] || HOME_DEFAULT[L]).filter(function (k, n, arr) { return MODS[k] && arr.indexOf(k) === n; }); }
   function setHome(list) { S.home = S.home || {}; S.home[lens()] = list; save(); renderPlan(); }
   function renderPlan() {
@@ -3310,6 +3318,90 @@
     }).join('') + '</div></section>';
     return h + '</div>';
   }
+  /* ---------- Marketing ops: data, sync, stages, scoring, email health, consent, audit ---------- */
+  var OPS_SYNC = [
+    ['salesforce', 'Salesforce', 'salesforce.png', '2 min ago', '41,208 leads, contacts and accounts', ['12 leads didn’t sync: Company is empty', 'Fill it from their email domain', 'fill']],
+    ['marketo', 'Marketo', 'marketo-mono.svg', '6 min ago', '9,800 people, 14 campaigns', null],
+    ['demandbase', 'Demandbase', 'demandbase.png', '12 min ago', '2,560 accounts, intent daily', null],
+    ['linkedin', 'LinkedIn', 'linkedin.png', '1 hour ago', '5 audiences, 78% matched', ['Match rate dropped from 84%', 'Add the 214 missing company pages', 'li']],
+    ['google', 'Google Ads', 'google-ads.svg', '1 hour ago', '2 Customer Match lists', null]
+  ];
+  var OPS_STAGE = [
+    ['Aware', 'an account', [['sees', ['2 ads', '3 ads', '5 ads']], ['or visits', ['any page', 'a product page']]], 2140],
+    ['Engaged', 'an account', [['has', ['2 people', '3 people', '1 person']], ['interacting within', ['14 days', '30 days', '7 days']]], 980],
+    ['Sales-ready', 'an account', [['scores', ['80+', '70+', '90+']], ['with someone from', ['finance', 'the buying group', 'any role']]], 61],
+    ['Meeting', 'Salesforce', [['logs', ['a first meeting']]], 52],
+    ['Opportunity', 'Salesforce', [['opens', ['an opportunity']]], 41]
+  ];
+  var OPS_SCORE = [['Visits the pricing page', 20], ['Asks for a demo', 40], ['Researching your topics (intent)', 15], ['Someone in a buying-group role engages', 10], ['Opens or clicks an email', 3], ['Goes quiet for 30 days', -10]];
+  var OPS_AUDIT = [
+    ['Today 9:41', 'mojo', 'Paused emails for 6 people who booked meetings', 'Mojo email', 'Rule: stop nurture after a meeting'],
+    ['Today 9:12', 'mojo', 'Sent “Pricing page, twice” to the SDR for Ridgeway Medical', 'Slack', 'Routine'],
+    ['Today 8:30', 'jordan', 'Changed Sales-ready to need someone from finance', 'Mojo', 'Lifecycle stages'],
+    ['Yesterday', 'mojo', 'Merged 180 duplicate contacts it was sure about', 'Salesforce', 'Same email, or same name and company'],
+    ['Yesterday', 'priya', 'Moved $18k from Google Ads to LinkedIn', 'LinkedIn, Google Ads', 'Approved in the Feed'],
+    ['Mon', 'mojo', 'Refreshed “Surging this week” (38 accounts, 3 new)', 'Demandbase, LinkedIn', 'Daily refresh'],
+    ['Mon', 'sam', 'Approved Email 2 of the denials nurture', 'Mojo email', 'Feed'],
+    ['Mon', 'mojo', 'Wrote campaign membership for 212 accounts back to Salesforce', 'Salesforce', 'Campaign sync']
+  ];
+  function opsPerson(k) { if (k === 'mojo') return { name: 'Mojo', id: 'mojo' }; var p = people().filter(function (x) { return x.id === k; })[0]; return p || { name: k.charAt(0).toUpperCase() + k.slice(1), id: k }; }
+  function opsCard(title, ok, sub, body, id) { return '<section class="vpp-card vops-c" id="ops-' + id + '"><header class="vops-h"><span class="vops-dot ' + (ok ? 'ok' : 'warn') + '"></span><h3>' + title + '</h3><small>' + sub + '</small></header>' + body + '</section>'; }
+  function opsPage() {
+    var fx = S.opsFix = S.opsFix || {}, st = S.opsStage = S.opsStage || {}, sc = S.opsScore = S.opsScore || {};
+    var issues = [];
+    OPS_SYNC.forEach(function (x) { if (x[5] && !fx[x[5][2]]) issues.push([x[5][0], '#ops-sync']); });
+    if (!fx.dmarc) issues.push(['Email: DMARC isn’t enforced yet', '#ops-email']);
+    if (!fx.dupes) issues.push(['34 possible duplicates need a look', '#ops-dupes']);
+    var fm0 = S.opsMap || {}; if (!(fm0[0] && fm0[1])) issues.push(['2 fields need mapping', '#ops-map']);
+    var h = '<div class="v-ns vops">' + wsHead('Data & sync', 'Is the data clean, and is everything flowing where it should? Mojo checks every hour and fixes what it’s sure about.');
+    h += '<div class="vops-sum ' + (issues.length ? 'warn' : 'ok') + '"><b>' + (issues.length ? issues.length + (issues.length === 1 ? ' thing needs' : ' things need') + ' a look' : 'Everything is healthy') + '</b>' + issues.map(function (x) { return '<a href="' + x[1] + '" data-ops-jump="' + x[1].slice(1) + '">' + esc(x[0]) + '</a>'; }).join('') + '</div>';
+    // sync
+    h += opsCard('Syncing', !OPS_SYNC.some(function (x) { return x[5] && !fx[x[5][2]]; }), 'Every tool Mojo reads and writes', '<div class="vops-sync">' + OPS_SYNC.map(function (x) {
+      var iss = x[5] && !fx[x[5][2]];
+      return '<div class="vops-sr"><img src="assets/' + x[2] + '" alt=""><span class="vops-st"><b>' + esc(x[1]) + '</b><small>' + esc(x[4]) + '</small></span><span class="vops-when">Synced ' + esc(x[3]) + '</span>' + (iss ? '<span class="vops-iss">' + esc(x[5][0]) + '</span><button type="button" class="vnx-go" data-ops-fix="' + x[5][2] + '">' + esc(x[5][1]) + '</button>' : '<span class="vops-iss ok">' + (x[5] ? 'Fixed' : 'No errors') + '</span><span></span>') + '</div>';
+    }).join('') + '</div>', 'sync');
+    // field mapping
+    var fm = S.opsMap = S.opsMap || {}, maps = [['Lead Source (Marketo)', ['Lead source', 'Original source', 'Campaign']], ['Region__c (Salesforce)', ['Region', 'Territory', 'Country']]];
+    var left = maps.filter(function (m, k) { return !fm[k]; }).length;
+    h += opsCard('Field mapping', !left, 'How fields line up across tools. Mojo matched 46 of 48 on its own.', '<div class="vops-map">' + maps.map(function (m, k) { return '<div class="vops-mr"><b>' + esc(m[0]) + '</b><span>→</span><select class="vab-s" data-ops-map="' + k + '"><option value="">Pick a Mojo field</option>' + m[1].map(function (o) { return '<option' + (fm[k] === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' + (fm[k] ? '<span class="vops-iss ok">Mapped</span>' : '<span class="vops-iss">Mojo isn’t sure. Its guess: ' + esc(m[1][0]) + '</span>') + '</div>'; }).join('') + '</div><p class="vops-proof"><a href="#" data-ops-allmap>See all 48 fields</a></p>', 'map');
+    // stages
+    h += opsCard('Lifecycle stages', true, 'When an account moves forward. Plain rules, checked against your closed deals.', '<div class="vops-stages">' + OPS_STAGE.map(function (g, k) {
+      return '<div class="vops-stg"><span class="vops-n">' + (k + 1) + '</span><b>' + g[0] + '</b><p>When ' + g[1] + ' ' + g[2].map(function (part, m) { var key = k + '-' + m, cur = st[key] || part[1][0]; return part[0] + ' ' + (part[1].length > 1 ? '<select class="vab-s" data-ops-stage="' + key + '">' + part[1].map(function (o) { return '<option' + (o === cur ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' : '<b class="vops-fixed">' + esc(part[1][0]) + '</b>'); }).join(' ') + '.</p><em>' + g[3].toLocaleString() + ' now</em></div>';
+    }).join('') + '</div><p class="vops-proof">Checked against last year’s deals: accounts that reached Sales-ready closed 3.4× as often as the rest. Mojo writes each stage to Salesforce as it changes.</p>', 'stages');
+    // scoring
+    h += opsCard('Scoring', true, 'What raises or lowers an account’s score. No hidden math.', '<div class="vops-score">' + OPS_SCORE.map(function (r, k) { var v = sc[k] != null ? sc[k] : r[1]; return '<div class="vops-scr"><span>' + esc(r[0]) + '</span><input type="number" value="' + v + '" data-ops-score="' + k + '" aria-label="Points for ' + esc(r[0]) + '"><small>points</small></div>'; }).join('') + '</div><p class="vops-proof">Accounts scoring 80+ became opportunities 3.4× as often last quarter. Mojo flags it when the score stops predicting.</p>', 'score');
+    // dupes
+    h += opsCard('Duplicates', !!fx.dupes, 'Mojo merges the ones it’s sure about and asks about the rest', '<div class="vops-dup"><div><b>180</b><span>merged this week (same email, or same name and company)</span></div><div><b>' + (fx.dupes ? 0 : 34) + '</b><span>' + (fx.dupes ? 'left to review' : 'need a look (similar names, different emails)') + '</span></div>' + (fx.dupes ? '<span class="vnx-done">' + I.check + 'Reviewed</span>' : '<button type="button" class="vnx-go" data-ops-fix="dupes">Review 34</button>') + '<button type="button" class="vie-lnk" data-ops-undo="merge">Undo this week’s merges</button></div>', 'dupes');
+    // email health
+    var auth = [['SPF', 1], ['DKIM', 1], ['DMARC', fx.dmarc ? 1 : 0]];
+    h += opsCard('Email health', !!fx.dmarc, 'Can your email reach the inbox?', '<div class="vops-mail"><div class="vops-auth">' + auth.map(function (a) { return '<span class="' + (a[1] ? 'ok' : 'warn') + '">' + (a[1] ? I.check : '!') + a[0] + '</span>'; }).join('') + (fx.dmarc ? '' : '<button type="button" class="vnx-go" data-ops-fix="dmarc">Turn on DMARC enforcement</button><small>Mojo writes the DNS record; your IT team adds it.</small>') + '</div><div class="vops-kv"><div><b>0.8%</b><span>bounce rate</span></div><div><b>0.02%</b><span>spam reports</span></div><div><b>5,000</b><span>sends a day, raised slowly</span></div><div><b>41%</b><span>open rate, last 30 days</span></div></div></div>', 'email');
+    // consent
+    h += opsCard('Consent', true, 'Mojo only emails people with the consent your rules require', '<div class="vops-con">' + [['United States', 'Can email until they opt out', '31,400'], ['EU and UK', 'Needs a yes first', '6,210 opted in · 2,040 not asked'], ['Canada', 'Needs a yes first', '880 opted in']].map(function (r) { return '<div><b>' + r[0] + '</b><span>' + r[1] + '</span><small>' + r[2] + '</small></div>'; }).join('') + '</div><p class="vops-proof">Every email has a one-click unsubscribe and a preference page with your brand. <a href="#" data-ops-pref>Preview the preference page</a></p>', 'consent');
+    return h + pointer([['Everything Mojo and your team changed:', '#w/audit', 'Audit log'], ['What Mojo may do on its own:', '#w/rules', 'Rules']]) + '</div>';
+  }
+  function auditPage() {
+    var f = S.auditF || 'all';
+    var rows = OPS_AUDIT.filter(function (r) { return f === 'all' || (f === 'mojo' ? r[1] === 'mojo' : r[1] !== 'mojo'); });
+    var h = '<div class="v-ns vops">' + wsHead('Audit log', 'Every change Mojo or your team made, where it happened and why. Undo anything Mojo did.');
+    h += '<nav class="vie-tabs vops-tabs">' + [['all', 'Everything'], ['mojo', 'Mojo'], ['people', 'People']].map(function (t) { return '<button type="button" data-audit-f="' + t[0] + '"' + (f === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join('') + '</nav>';
+    h += '<section class="vpp-card"><div class="vops-at">' + rows.map(function (r, n) { var p = opsPerson(r[1]); return '<div class="vops-ar"><span class="vops-aw">' + esc(r[0]) + '</span>' + (r[1] === 'mojo' ? '<span class="vops-mojo">M</span>' : av(p, 'xs')) + '<span class="vops-at-t"><b>' + esc(r[2]) + '</b><small>' + esc(p.name === 'Mojo' ? 'Mojo' : first(p.name)) + ' · ' + esc(r[4]) + '</small></span><span class="vops-tool">' + esc(r[3]) + '</span>' + (r[1] === 'mojo' ? '<button type="button" class="vie-lnk" data-ops-undo="a' + n + '">Undo</button>' : '<span></span>') + '</div>'; }).join('') + '</div></section>';
+    return h + '</div>';
+  }
+  function wireOps(root) {
+    $$('[data-ops-fix]', root).forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-ops-fix'); S.opsFix = S.opsFix || {}; S.opsFix[k] = 1; save(); render(); vToast({ fill: 'Filled Company for 12 leads from their email domains. They’re syncing now.', li: 'Added 214 company pages. Match rate updates overnight.', dupes: 'Reviewed. 29 merged, 5 kept apart.', dmarc: 'DNS record drafted and sent to IT. Mojo checks daily until it’s live.' }[k] || 'Done.', function () { delete S.opsFix[k]; save(); render(); }); }); });
+    $$('[data-ops-stage]', root).forEach(function (s) { s.addEventListener('change', function () { S.opsStage[s.getAttribute('data-ops-stage')] = s.value; save(); vToast('Updated. Mojo re-checked it against last year: still predicts wins about as well. It’s in the audit log.', function () { delete S.opsStage[s.getAttribute('data-ops-stage')]; save(); render(); }); }); });
+    $$('[data-ops-score]', root).forEach(function (s) { s.addEventListener('change', function () { S.opsScore[s.getAttribute('data-ops-score')] = +s.value; save(); vToast('Scores recalculated for 2,560 accounts. 4 moved into Sales-ready.'); }); });
+    $$('[data-ops-undo]', root).forEach(function (b) { b.addEventListener('click', function () { b.outerHTML = '<span class="vnx-done">' + I.check + 'Undone</span>'; vToast('Undone, in every tool it touched.'); }); });
+    $$('[data-ops-map]', root).forEach(function (sl) { sl.addEventListener('change', function () { S.opsMap[sl.getAttribute('data-ops-map')] = sl.value; save(); render(); }); });
+    var am = $('[data-ops-allmap]', root); if (am) am.addEventListener('click', function (e) { e.preventDefault(); vToast('All 48 fields open in a table, grouped by tool. Mojo’s matches are marked so you can check them.'); });
+    $$('[data-audit-f]', root).forEach(function (b) { b.addEventListener('click', function () { S.auditF = b.getAttribute('data-audit-f'); save(); render(); }); });
+    $$('[data-ops-jump]', root).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); var t = document.getElementById(a.getAttribute('data-ops-jump')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
+    var pr = $('[data-ops-pref]', root); if (pr) pr.addEventListener('click', function (e) { e.preventDefault(); vToast('The preference page uses your brand from Settings › Company. People pick topics and how often, or leave everything.'); });
+  }
+  function opsTile() {
+    var fx = S.opsFix || {}, n = OPS_SYNC.filter(function (x) { return x[5] && !fx[x[5][2]]; }).length + (fx.dmarc ? 0 : 1) + (fx.dupes ? 0 : 1);
+    return '<div class="vops-tile"><b>' + (n ? n + ' things need a look' : 'All healthy') + '</b><p>' + OPS_SYNC.map(function (x) { return '<span><img src="assets/' + x[2] + '" alt="">' + esc(x[1]) + ' <em class="' + (x[5] && !fx[x[5][2]] ? 'warn' : 'ok') + '">' + (x[5] && !fx[x[5][2]] ? 'issue' : 'ok') + '</em></span>'; }).join('') + '</p><a href="' + HOME + '#w/ops">Open Data & sync →</a></div>';
+  }
   /* ---------- Editing an initiative and the programs inside it ---------- */
   function progOverlay(id, A) {
     var P = (S.prog || {})[id]; if (!P) return A;
@@ -3910,7 +4002,7 @@
     chatReset(t.map(function (m) { return [m[0], m[0] === 'mojo' ? esc(m[1]) : m[1], m[2]]; }));
     chips(['What’s blocking this?', 'Add an executive dinner for the top 10 accounts', 'Show me the ads']);
   }
-  var ROLE_CHIPS = { cmo: ['Are we on track for Q1?', 'Who is overloaded?'], demand: ['What goes out this week?', 'Which handoffs slipped?'], paid: ['Where should the next dollar go?', 'Which ads are tired?'], content: ['What’s due from me?', 'What can’t buyers find?'], web: ['Which pages are costing us AI answers?', 'Who is waiting on me?'] };
+  var ROLE_CHIPS = { ops: ['What’s not syncing?', 'Who changed lifecycle stages?'], cmo: ['Are we on track for Q1?', 'Who is overloaded?'], demand: ['What goes out this week?', 'Which handoffs slipped?'], paid: ['Where should the next dollar go?', 'Which ads are tired?'], content: ['What’s due from me?', 'What can’t buyers find?'], web: ['Which pages are costing us AI answers?', 'Who is waiting on me?'] };
   function homeChat() {
     var b = (D.brief || {})[lens()], d = b ? decision(b.rec[2]) : null, wd = new Date(TODAY).getUTCDay();
     var opener = b && d && isOpen(d) ? 'If you do one thing first: <b>' + esc(b.rec[0].charAt(0).toLowerCase() + b.rec[0].slice(1)) + '</b>. ' + esc(b.rec[1]) : 'You’re in good shape. Ask about any initiative or teammate, or tell me something new you want to achieve.';
