@@ -261,7 +261,7 @@
   var SRCH_L = { ini: 'Initiative', prog: 'Campaign', content: 'Content', aud: 'Audience', acct: 'Account', person: 'Person', dec: 'Decision', report: 'Report', page: 'Page' };
   function srchIndex() {
     var out = [], add = function (t, name, meta, go, extra) { out.push({ t: t, name: name, meta: meta || '', go: go, x: extra || [] }); };
-    [['Plan', '#plan', 'Your week, by initiative'], ['Feed', '#feed', 'What needs you'], ['Big picture', '#system', 'How the six areas connect'], ['Reports', '#reports', 'Every report'], ['Routines', '#signals', 'What runs on a signal or a schedule'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Settings', '#w/company', 'Company, connected tools and rules'], ['Rules', '#w/rules', 'Settings: what Mojo may do on its own'], ['Data & sync', '#w/ops', 'Settings: sync, stages, scoring, email health, consent'], ['Audit log', '#w/audit', 'Settings: every change Mojo or your team made'], ['Connected tools', '#w/connections', 'Settings: every tool Mojo reads']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Media', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
+    [['Plan', '#plan', 'Your week, by initiative'], ['Feed', '#feed', 'What needs you'], ['Big picture', '#system', 'How the six areas connect'], ['Reports', '#reports', 'Every report'], ['Routines', '#signals', 'What runs on a signal or a schedule'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Settings', '#w/company', 'Company, connected tools and rules'], ['Rules', '#w/rules', 'Settings: what Mojo may do on its own'], ['Data & sync', '#w/ops', 'Settings: sync, stages, scoring, email health, consent'], ['Audit log', '#w/audit', 'Settings: every change Mojo or your team made'], ['Bring campaigns in', '#w/import', 'Settings: move campaigns, lists and forms into Mojo'], ['Connected tools', '#w/connections', 'Settings: every tool Mojo reads']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Media', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
     initiatives().forEach(function (i) {
       var A = assetsFor(i.id), own = holderFor(i.owner, i.id);
       add('ini', i.name, metricText(i.metric) + ' · ' + paceText(i.metric.pace), '#i/' + i.id, [['Owner', own ? own.name : 'Mojo'], ['Due', fmtDate(i.to)], ['Open decisions', String(openDecisions(function (d) { return d.initiative === i.id; }).length)]]);
@@ -634,8 +634,9 @@
     $('#v-tabs').innerHTML = '';
     var root = $('#v-root');
     document.body.classList.remove('v-hastabs');
-    if (['company', 'connections', 'rules', 'settings', 'ops', 'audit'].indexOf(id) > -1) { $('.wtitle').innerHTML = '<span class="v-cur">Settings</span>'; document.body.classList.add('v-hastabs'); setTabs([[HOME + '#w/company', 'company', 'Company'], [HOME + '#w/connections', 'connections', 'Connected tools'], [HOME + '#w/rules', 'rules', 'Rules'], [HOME + '#w/ops', 'ops', 'Data & sync'], [HOME + '#w/audit', 'audit', 'Audit log']], id === 'settings' ? 'rules' : id); }
+    if (['company', 'connections', 'rules', 'settings', 'ops', 'audit', 'import'].indexOf(id) > -1) { $('.wtitle').innerHTML = '<span class="v-cur">Settings</span>'; document.body.classList.add('v-hastabs'); setTabs([[HOME + '#w/company', 'company', 'Company'], [HOME + '#w/connections', 'connections', 'Connected tools'], [HOME + '#w/rules', 'rules', 'Rules'], [HOME + '#w/ops', 'ops', 'Data & sync'], [HOME + '#w/audit', 'audit', 'Audit log'], [HOME + '#w/import', 'import', 'Bring campaigns in']], id === 'settings' ? 'rules' : id); }
     if (id === 'ops' || id === 'audit') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = id === 'ops' ? opsPage() : auditPage(); wireOps(root); return; }
+    if (id === 'import') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = importPage(); wireImport(root); return; }
     /* Every workspace: Overview (this week) · Build (make and launch) · Improve (fix) · Results (what's working). Old tab names still resolve. */
     var ALIAS = { 'campaigns/plan': [''], 'campaigns/results': ['report'], 'content/library': ['build'], 'campaigns/improve': ['optimize'], 'pipeline/review': ['results', 'review'] };
     if (id === 'campaigns' && sub === 'build' && q.s === 'ideas') { sub = 'plan'; delete q.s; }
@@ -3321,7 +3322,7 @@
   /* ---------- Marketing ops: data, sync, stages, scoring, email health, consent, audit ---------- */
   var OPS_SYNC = [
     ['salesforce', 'Salesforce', 'salesforce.png', '2 min ago', '41,208 leads, contacts and accounts', ['12 leads didn’t sync: Company is empty', 'Fill it from their email domain', 'fill']],
-    ['marketo', 'Marketo', 'marketo-mono.svg', '6 min ago', '9,800 people, 14 campaigns', null],
+    ['marketo', 'Marketo', 'marketo-mono.svg', '6 min ago', '9,800 people. 5 of 14 campaigns now run in Mojo', null],
     ['demandbase', 'Demandbase', 'demandbase.png', '12 min ago', '2,560 accounts, intent daily', null],
     ['linkedin', 'LinkedIn', 'linkedin.png', '1 hour ago', '5 audiences, 78% matched', ['Match rate dropped from 84%', 'Add the 214 missing company pages', 'li']],
     ['google', 'Google Ads', 'google-ads.svg', '1 hour ago', '2 Customer Match lists', null]
@@ -3401,6 +3402,43 @@
   function opsTile() {
     var fx = S.opsFix || {}, n = OPS_SYNC.filter(function (x) { return x[5] && !fx[x[5][2]]; }).length + (fx.dmarc ? 0 : 1) + (fx.dupes ? 0 : 1);
     return '<div class="vops-tile"><b>' + (n ? n + ' things need a look' : 'All healthy') + '</b><p>' + OPS_SYNC.map(function (x) { return '<span><img src="assets/' + x[2] + '" alt="">' + esc(x[1]) + ' <em class="' + (x[5] && !fx[x[5][2]] ? 'warn' : 'ok') + '">' + (x[5] && !fx[x[5][2]] ? 'issue' : 'ok') + '</em></span>'; }).join('') + '</p><a href="' + HOME + '#w/ops">Open Data & sync →</a></div>';
+  }
+  /* ---------- Bring your campaigns into Mojo: read, rebuild, run side by side, switch ---------- */
+  var IMP = [
+    ['n1', 'Denials nurture (5 emails)', 'Nurture', 'Campaign', 'switched', 100, 'Healthcare pipeline'],
+    ['n2', 'Q4 webinar follow-up', 'Nurture', 'Campaign', 'switched', 100, 'Healthcare pipeline'],
+    ['s1', 'MQL scoring model', 'Scoring', 'Scoring rules', 'shadow', 96, ''],
+    ['r1', 'Lead routing by territory', 'Routing', 'Routine', 'shadow', 99, ''],
+    ['l1', 'Healthcare ICP (smart list)', 'Smart list', 'Audience', 'switched', 100, 'Healthcare pipeline'],
+    ['l2', 'Pricing-page visitors (smart list)', 'Smart list', 'Audience', 'switched', 100, 'Healthcare pipeline'],
+    ['f1', 'Demo request form', 'Form', 'Form', 'shadow', 100, ''],
+    ['f2', 'Webinar registration form', 'Form', 'Form', 'switched', 100, 'Healthcare pipeline'],
+    ['n3', 'Closed-lost re-engagement', 'Nurture', 'Campaign', 'shadow', 93, 'Tier 1 win-back'],
+    ['o1', 'Monthly newsletter', 'Email', 'Campaign', 'rebuilt', 0, ''],
+    ['o2', 'Event invite template', 'Template', 'Email template', 'rebuilt', 0, ''],
+    ['o3', 'Partner lead sync (webhook)', 'Webhook', '', 'needs', 0, ''],
+    ['o4', 'Legacy trial nurture', 'Nurture', '', 'retire', 0, ''],
+    ['o5', 'Unsubscribe sync to Salesforce', 'Sync', 'Built in', 'shadow', 100, '']
+  ];
+  var IMP_ST = { switched: ['Running in Mojo', 'ok'], shadow: ['Side by side', 'mid'], rebuilt: ['Rebuilt, not started', ''], needs: ['Needs you', 'warn'], retire: ['Mojo suggests retiring it', ''] };
+  var IMP_DIFF = { s1: ['Marketo scored Dana Patel (Calder Health) at 85; Mojo scored her 72, because her visits were 40 days ago and your rules decay quiet accounts.', 'Marketo would have sent Kai Moreno to sales; Mojo didn’t, because he’s a student (email domain .edu).'], n3: ['Marketo would have emailed 3 people who booked meetings yesterday. Mojo held them, per your rule to stop nurture after a meeting.', 'Mojo sent 2 emails a day later than Marketo, waiting for business hours in their time zone.'], r1: ['One lead in Ontario went to the East team in Marketo and to the Canada team in Mojo, which matches the current territory map in Salesforce.'] };
+  function impItems() { var o = S.imp || {}; return IMP.map(function (x) { return x.slice(0, 4).concat([o[x[0]] || x[4]]).concat(x.slice(5)); }); }
+  function importPage() {
+    var it = impItems(), cnt = function (k) { return it.filter(function (x) { return x[4] === k; }).length; };
+    var h = '<div class="v-ns vimp">' + wsHead('Bring your campaigns into Mojo', 'Mojo reads what runs in Marketo today, rebuilds each piece here, and runs both side by side until you’re sure. You switch one piece at a time, and can switch back.');
+    h += '<ol class="vimp-steps">' + [['Read', '14 campaigns, 22 smart lists, 9 forms, 1 scoring model', 1], ['Rebuild', '12 of 14 rebuilt as campaigns, audiences and routines', 1], ['Run side by side', 'Both run; Mojo shows every place they’d differ', 1], ['Switch over', 'One piece at a time, whenever you’re ready', 0]].map(function (s, k) { return '<li class="' + (s[2] ? 'done' : 'on') + '"><i>' + (s[2] ? I.check : k + 1) + '</i><b>' + s[0] + '</b><small>' + s[1] + '</small></li>'; }).join('') + '</ol>';
+    h += '<div class="vna-kpis vimp-k">' + [[cnt('switched'), 'running in Mojo'], [cnt('shadow'), 'side by side'], [cnt('rebuilt') + cnt('needs'), 'still in Marketo'], [cnt('retire'), 'to retire']].map(function (k) { return '<div><b>' + k[0] + ' <small>of ' + it.length + '</small></b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
+    h += '<section class="vpp-card"><h3 class="v-sub-h">Every piece <small>From Marketo</small></h3><div class="vimp-t"><div class="vimp-r vna-h"><span>In Marketo</span><span>In Mojo</span><span>Status</span><span>Match</span><span></span></div>' + it.map(function (x) {
+      var st = IMP_ST[x[4]], act = x[4] === 'shadow' ? '<button type="button" class="vie-lnk" data-imp-diff="' + x[0] + '">' + (IMP_DIFF[x[0]] ? 'See differences' : 'No differences') + '</button><button type="button" class="vnx-go" data-imp-set="' + x[0] + ':switched">Switch to Mojo</button>' : x[4] === 'rebuilt' ? '<button type="button" class="vnx-go" data-imp-set="' + x[0] + ':shadow">Run side by side</button>' : x[4] === 'switched' ? '<button type="button" class="vie-lnk" data-imp-set="' + x[0] + ':shadow">Switch back</button>' : x[4] === 'needs' ? '<button type="button" class="vie-lnk" data-imp-why="' + x[0] + '">Why</button>' : '<button type="button" class="vie-lnk" data-imp-set="' + x[0] + ':rebuilt">Keep it</button>';
+      return '<div class="vimp-r"><span class="vimp-n"><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + (x[6] ? ' · ' + esc(x[6]) : '') + '</small></span><span class="vimp-to">' + (x[3] ? esc(x[3]) : '—') + '</span><span class="vimp-st ' + st[1] + '">' + st[0] + '</span><span class="vimp-m">' + (x[4] === 'shadow' || x[4] === 'switched' ? x[5] + '%' : '') + '</span><span class="vimp-a">' + act + '</span></div>';
+    }).join('') + '</div></section>';
+    h += '<p class="vops-proof">Match is how often Mojo did the same thing Marketo did over the last 3 weeks. Every difference is listed with the reason, usually one of your rules.</p>';
+    return h + pointer([['Data health while you move:', '#w/ops', 'Data & sync'], ['Every change, both tools:', '#w/audit', 'Audit log']]) + '</div>';
+  }
+  function wireImport(root) {
+    $$('[data-imp-set]', root).forEach(function (b) { b.addEventListener('click', function () { var v = b.getAttribute('data-imp-set').split(':'), prev = (S.imp || {})[v[0]]; S.imp = S.imp || {}; S.imp[v[0]] = v[1]; save(); render(); vToast(v[1] === 'switched' ? 'Switched. It runs in Mojo now and is paused in Marketo, not deleted.' : v[1] === 'shadow' ? 'Running side by side. Mojo will list every difference.' : 'Kept.', function () { if (prev) S.imp[v[0]] = prev; else delete S.imp[v[0]]; save(); render(); }); }); });
+    $$('[data-imp-diff]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); var d = IMP_DIFF[b.getAttribute('data-imp-diff')] || ['They matched on every account and person.']; openPop(b, '<div class="vn-popl"><b>Where they differed</b>' + d.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>', 360); }); });
+    $$('[data-imp-why]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); openPop(b, '<div class="vn-popl"><b>Why this one needs you</b><p>It posts to a partner system through a custom webhook. Mojo can call the same webhook from a routine once someone confirms the URL and what to send.</p></div>', 340); }); });
   }
   /* ---------- Editing an initiative and the programs inside it ---------- */
   function progOverlay(id, A) {

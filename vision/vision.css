@@ -4134,3 +4134,17 @@ a.vie-obtn{text-decoration:none;display:inline-block}
 .vops-tile a{font:600 13px Inter,sans-serif;color:#5b3fa0;text-decoration:none}
 @media (max-width:1180px){.vops-stages{grid-template-columns:repeat(2,minmax(0,1fr))}.vops-score{grid-template-columns:1fr}.vops-sr{grid-template-columns:28px minmax(0,1fr) auto}.vops-when,.vops-iss{display:none}}
 .vops-mr{display:grid;grid-template-columns:220px 20px auto 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f2eff4;font:400 13.5px Inter,sans-serif}.vops-map > .vops-mr:first-child{border-top:0}.vops-mr b{font:600 13px Inter,sans-serif;color:var(--v-ink)}.vops-mr .vab-s{font:500 13.5px Inter,sans-serif}
+/* Bring campaigns in */
+.vimp-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;list-style:none;margin:0 0 18px;padding:0}
+.vimp-steps li{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border:1px solid #ebe8ee;border-radius:12px;background:#fff}
+.vimp-steps li.on{border-color:#cfc2ec;background:#fbfaff}
+.vimp-steps i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#f4f0fb;color:#5b3fa0;font:600 11px Inter,sans-serif;font-style:normal;margin-bottom:6px}
+.vimp-steps li.done i{background:#2f8f6a;color:#fff}.vimp-steps i svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.6}
+.vimp-steps b{font:600 14px Inter,sans-serif;color:var(--v-ink)}.vimp-steps small{font:400 12.5px/1.4 Inter,sans-serif;color:#8a8494}
+.vimp-k b small{font:400 13px Inter,sans-serif;color:#8a8494}
+.vimp-t{display:flex;flex-direction:column}
+.vimp-r{display:grid;grid-template-columns:minmax(0,1.6fr) 130px 170px 60px minmax(240px,auto);gap:14px;align-items:center;padding:12px 0;border-top:1px solid #f2eff4;font:400 13px Inter,sans-serif;color:#4a4453}
+.vimp-n{display:flex;flex-direction:column}.vimp-n b{font:600 13.5px Inter,sans-serif;color:var(--v-ink)}.vimp-n small{font:400 12px Inter,sans-serif;color:#8a8494}
+.vimp-st{font:500 12.5px Inter,sans-serif}.vimp-st.ok{color:#2f7a52}.vimp-st.mid{color:#5b3fa0}.vimp-st.warn{color:#a8641c}
+.vimp-m{font:600 13px Inter,sans-serif;color:var(--v-ink)}
+.vimp-a{display:flex;gap:10px;justify-content:flex-end;align-items:center}

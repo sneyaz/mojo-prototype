@@ -32,6 +32,7 @@
     rules:     { label: 'Rules',     sub: 'What Mojo may do on its own, and what needs a person', url: 'BestPractices.html' },
     ops:       { label: 'Data & sync', sub: 'Sync, lifecycle stages, scoring, duplicates, email health and consent', url: null },
     audit:     { label: 'Audit log', sub: 'Every change Mojo or your team made', url: null },
+    import:    { label: 'Bring campaigns in', sub: 'Move campaigns, lists, forms and scoring into Mojo', url: null },
     connections: { label: 'Connections', sub: 'Data sources and channels', url: 'Connections.html', parent: 'company' },
     settings:  { label: 'Action permissions', sub: 'What Mojo may do', url: 'Settings.html', parent: 'rules' }
   };
