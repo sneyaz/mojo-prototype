@@ -4079,3 +4079,9 @@ button.vnb-main:hover b{color:#5b3fa0}
 .vncb-r{grid-template-columns:28px minmax(0,1.6fr) 170px 120px!important}.vncb-st{text-align:left}
 .vopt-list{padding:6px 20px!important}.vopt-list .vc-drow{padding:12px 0}
 a.vie-obtn{text-decoration:none;display:inline-block}
+/* nav: + on the Initiatives header instead of its own row */
+.v-nav-sec{display:flex;align-items:center}
+.v-nav-secadd{margin-left:auto;margin-right:10px;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;color:#8a8494}
+.v-nav-secadd svg{width:13px;height:13px}.v-nav-secadd:hover{background:rgba(107,75,196,.1);color:#5b3fa0}
+/* one highlight surface: sand. The bottleneck note uses it too */
+.vsys-b{background:#faf8f3!important;border:1px solid #efe7da!important;border-left:3px solid #b5562a!important;color:#4a4453!important}
