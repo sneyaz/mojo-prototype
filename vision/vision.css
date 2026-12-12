@@ -4029,3 +4029,5 @@ html body.vision-body:not(.v-feedpage) #v-root.aud-content > .fx.fx-rolestep{max
 .vision-body.v-setup .rail a.v-peek::after{content:'';position:absolute;right:12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#a58ce8}
 .vision-body.v-setup .rail a.v-peek{position:relative}
 @media (max-width:1180px){.fx-rolecols{grid-template-columns:1fr}.fx-prev{position:static}}
+.fx-opt-ic.fx-art,.fx-opt.on .fx-opt-ic.fx-art{width:64px;height:64px}.fx-art svg{width:64px;height:64px}
+.fx-rolestep .fx-opt{padding-top:8px;padding-bottom:8px}
