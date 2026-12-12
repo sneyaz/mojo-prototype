@@ -3211,6 +3211,31 @@
       ['Message', 'Retire the “Every buyer. One flow.” ads', '0 opportunities after $9k', 'do']] }
   };
   var NXSRC = { winback: ['salesforce', 'linkedin', 'demandbase'], healthcare: ['salesforce', 'linkedin', 'demandbase', 'marketo'], answers: ['ai', 'mojo'], campaigns: ['salesforce', 'linkedin', 'google'], pipeline: ['salesforce'], audiences: ['demandbase', 'salesforce', 'linkedin'], aeo: ['ai', 'mojo'], audres: ['demandbase', 'salesforce'] };
+  var TOOLS_BY_TAG = { Audience: [['demandbase.png', 'Demandbase'], ['linkedin.png', 'LinkedIn']], Budget: [['linkedin.png', 'LinkedIn'], ['google-ads.svg', 'Google Ads']], Channels: [['salesforce.png', 'Salesforce'], ['slack.svg', 'Slack']], Message: [[null, 'Mojo email'], [null, 'Landing pages']] };
+  function nxReview(btn) {
+    var row = btn.closest('.vnx-a'), id = btn.getAttribute('data-nx'), tag = $('.vnx-tag', row).textContent, what = btn.textContent.replace(/\s*→$/, ''), exp = $('.vnx-t small', row).textContent;
+    var amt = (what.match(/\$(\d+)k/) || [])[1], lim = parseInt(((S.ruleLim || {}).spend || '$5k').replace(/\D/g, ''), 10) || 5;
+    var needs = tag === 'Budget' && amt && +amt > lim && lens() !== 'cmo', cmo = people().filter(function (p) { return (p.seats || []).indexOf('cmo') > -1; })[0] || { name: 'the CMO' };
+    var A_ = +amt || 8, changes = tag === 'Budget' ? (/Google/.test(what) ? [['LinkedIn', '$42k', '$' + (42 + A_) + 'k'], ['Google Ads', '$24k', '$' + Math.max(0, 24 - A_) + 'k'], ['Total spend', '$66k', '$66k, no change']] : /retargeting/i.test(what) ? [['Retargeting ads', '$14k', '$' + (14 - A_) + 'k'], ['Recap follow-up ads', '$3k', '$' + (3 + A_) + 'k'], ['Total spend', '$17k', '$17k, no change']] : [['Ads on the full healthcare list', '$24k', '$' + (24 - A_) + 'k'], ['Ads on surging accounts and pricing-page visitors', '$9k', '$' + (9 + A_) + 'k'], ['Total spend', '$33k', '$33k, no change']]) :
+      tag === 'Audience' ? [['Starting audience for 4 healthcare campaigns', 'Mid-market healthcare ICP (212)', 'Surging this week (38, refreshed daily)'], ['Ads running on it', '3 campaigns', '3 campaigns, same creative'], ['People who’ll stop seeing ads', '—', '174 accounts that aren’t surging']] :
+      tag === 'Channels' ? [['When a pricing page is visited twice', 'SDR sees it in the next daily list', 'SDR gets a Slack message within 4 hours'], ['Who gets it', '—', 'The account’s SDR, then their AE']] :
+      [['Product pages with plain answers', '0 of 4', '4 of 4'], ['Who approves', '—', 'Sam, before it goes live']];
+    var tools = TOOLS_BY_TAG[tag] || TOOLS_BY_TAG.Channels;
+    openDrawerHtml('<div class="v-drawer-head"><div><h3>Review this change</h3><p>' + esc(tag) + ' · nothing happens until you confirm</p></div><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vie vrv">' +
+      '<h4 class="vrv-t">' + esc(what) + '</h4>' +
+      '<section><span class="vnx-k">What changes</span><div class="vrv-tab"><div class="vrv-r vrv-hd"><span></span><span>Now</span><span>After</span></div>' + changes.map(function (c) { return '<div class="vrv-r"><b>' + esc(c[0]) + '</b><span>' + esc(c[1]) + '</span><span class="after">' + esc(c[2]) + '</span></div>'; }).join('') + '</div></section>' +
+      '<section><span class="vnx-k">Where</span><p class="vrv-tools">' + tools.map(function (t) { return '<span class="vsrc-i">' + (t[0] ? '<img src="assets/' + t[0] + '" alt="">' : '<span class="vops-mojo">M</span>') + esc(t[1]) + '</span>'; }).join('') + '</p></section>' +
+      '<section><span class="vnx-k">What to expect</span><p>' + esc(exp) + '. Mojo checks in 2 weeks and tells you whether it worked.</p></section>' +
+      (needs ? '<div class="vrv-need"><b>Needs ' + esc(first(cmo.name)) + '’s OK</b><span>It’s over the $' + lim + 'k limit in your rules. ' + esc(first(cmo.name)) + ' gets it in the Feed with this same review.</span></div>' : '<p class="vrv-safe">You can undo it for 24 hours. It goes in the audit log either way.</p>') +
+      '</div><div class="vie-foot"><button type="button" class="vt-btn" data-v-close2>Cancel</button><button type="button" class="vt-btn primary" data-rv-go>' + (needs ? 'Send to ' + esc(first(cmo.name)) + ' to approve' : 'Make this change') + '</button></div>', function (el) {
+        $('[data-v-close2]', el).addEventListener('click', closeDrawer);
+        $('[data-rv-go]', el).addEventListener('click', function () {
+          closeDrawer();
+          if (needs) { S.nxDone = S.nxDone || {}; S.nxDone[id] = 'wait'; save(); btn.outerHTML = '<b>' + esc(what) + '</b>'; row.classList.add('done'); row.lastChild.outerHTML = '<span class="vnx-done wait">Waiting on ' + esc(first(cmo.name)) + '</span>'; vToast('Sent to ' + esc(first(cmo.name)) + '. You’ll see it here when it’s approved.'); return; }
+          var fake = document.createElement('button'); fake.setAttribute('data-nx', id); fake.setAttribute('data-nx-go', '1'); fake._src = btn; btn.setAttribute('data-nx-go', '1'); btn.click();
+        });
+      });
+  }
   function nextUp(k, actsOnly) {
     var x = NX[k]; if (!x) return '';
     S.nxDone = S.nxDone || {};
@@ -3223,7 +3248,8 @@
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-nx]');
-    if (b) { var id = b.getAttribute('data-nx'); S.nxDone = S.nxDone || {}; S.nxDone[id] = 1; var row = b.closest('.vnx-a'), what = b.textContent.replace(/\s*→$/, ''), exp = $('.vnx-t small', row).textContent, tag = $('.vnx-tag', row).textContent; S.rcpt = S.rcpt || []; S.rcpt.unshift(['Just now', 'mojo', what, { Audience: 'Demandbase, LinkedIn', Budget: 'LinkedIn, Google Ads', Channels: 'Salesforce, Slack', Message: 'Mojo email' }[tag] || 'Mojo', 'You said “Do it”']); save(); row.classList.add('done'); b.outerHTML = '<b>' + esc(what) + '</b>'; row.lastChild.outerHTML = '<span class="vnx-done">' + I.check + 'Done</span>'; var rc = document.createElement('div'); rc.className = 'vnx-rcpt'; rc.innerHTML = '<span><b>Changed in</b>' + esc(S.rcpt[0][3]) + '</span><span><b>Expect</b>' + esc(exp) + '</span><span><b>Undo until</b>tomorrow, same time</span><span><b>Mojo checks</b>in 2 weeks whether it worked</span>'; row.after(rc); vToast('Done. The receipt is in the audit log.', function () { delete S.nxDone[id]; S.rcpt.shift(); save(); render(); }); return; }
+    if (b && !b.hasAttribute('data-nx-go')) { nxReview(b); return; }
+    if (b) { b = b._src || b; var id = b.getAttribute('data-nx'); S.nxDone = S.nxDone || {}; S.nxDone[id] = 1; var row = b.closest('.vnx-a'), what = b.textContent.replace(/\s*→$/, ''), exp = $('.vnx-t small', row).textContent, tag = $('.vnx-tag', row).textContent; S.rcpt = S.rcpt || []; S.rcpt.unshift(['Just now', 'mojo', what, { Audience: 'Demandbase, LinkedIn', Budget: 'LinkedIn, Google Ads', Channels: 'Salesforce, Slack', Message: 'Mojo email' }[tag] || 'Mojo', 'You said “Do it”']); save(); row.classList.add('done'); b.outerHTML = '<b>' + esc(what) + '</b>'; row.lastChild.outerHTML = '<span class="vnx-done">' + I.check + 'Done</span>'; var rc = document.createElement('div'); rc.className = 'vnx-rcpt'; rc.innerHTML = '<span><b>Changed in</b>' + esc(S.rcpt[0][3]) + '</span><span><b>Expect</b>' + esc(exp) + '</span><span><b>Undo until</b>tomorrow, same time</span><span><b>Mojo checks</b>in 2 weeks whether it worked</span>'; row.after(rc); vToast('Done. The receipt is in the audit log.', function () { delete S.nxDone[id]; S.rcpt.shift(); save(); render(); }); return; }
     var q = e.target.closest && e.target.closest('[data-nx-ask]');
     if (q && typeof askChat === 'function') askChat('What should we do about these results?');
   });
@@ -3340,12 +3366,29 @@
     var n = Math.max(3, Math.round(base * f)), ppl = Math.round(n * { rc: 2.1, all: 5.4, ex: 1.3 }[b.who]);
     var sample = acctAll().slice(0, 5);
     var h = '<div class="v-ns vab">' + wsHead('Build an audience', 'Say who you want. Mojo finds them across your CRM, Demandbase and your website, then keeps the list fresh.');
-    h += '<div class="vst vab-sent"><p>Accounts that ' + sel('base') + ', with ' + sel('size') + ', that are ' + sel('sig') + ' in the last ' + sel('when') + '. Reach their ' + sel('who') + '.</p></div>';
+    if (S.abAdv) { h += abFilters(); return h + '</div>'; }
+    h += '<div class="vst vab-sent"><p>Accounts that ' + sel('base') + ', with ' + sel('size') + ', that are ' + sel('sig') + ' in the last ' + sel('when') + '. Reach their ' + sel('who') + '.</p></div><p class="vab-more">Need more conditions, OR groups or exclusions? <button type="button" class="vie-lnk" data-ab-adv>Build it with filters →</button> <span>or</span> <button type="button" class="vie-lnk" data-ab-csv>upload a list</button></p>';
     h += '<div class="vab-grid"><section class="vpp-card vab-est"><h3 class="v-sub-h">Who that is today</h3><div class="vab-big"><div><b>' + n + '</b><span>accounts</span></div><div><b>' + ppl.toLocaleString() + '</b><span>people</span></div><div><b>' + Math.min(92, 60 + n % 30) + '%</b><span>match on LinkedIn</span></div></div><ul class="vab-acc">' + sample.map(function (a) { return '<li><a class="vab-al" href="' + HOME + '#acct/' + a.slug + '">' + acctLogo(a) + '<span><b>' + esc(a.name) + '</b><small>' + esc(a.why) + '</small></span></a></li>'; }).join('') + '</ul></section>' +
       '<section class="vpp-card vab-side"><h3 class="v-sub-h">How it stays fresh</h3><p>Mojo re-checks the list every morning. Accounts that stop matching drop off. New ones are added, and the campaigns using the list pick them up.</p><h3 class="v-sub-h">Where it can run</h3><p>Demandbase Ads, LinkedIn, Google Customer Match, email, and as a signal in Routines.</p><div class="vab-act"><button type="button" class="vt-btn primary" data-ab-save>Save audience</button><button type="button" class="vie-obtn" data-ab-use>Use in a campaign</button></div></section></div>';
     return h + '</div>';
   }
+  var ABF_FIELDS = ['Industry', 'Employees', 'Country', 'Intent topic', 'Engagement score', 'Pricing page visits', 'Uses technology', 'Buying-group role', 'Open opportunity', 'Current customer', 'Competitor', 'In Salesforce list'];
+  var ABF0 = { inc: [['Industry', 'is', 'Healthcare providers'], ['Employees', 'between', '200 and 2,000'], ['Country', 'is one of', 'United States, Canada'], ['Intent topic', 'includes', 'claim denials, in the last 14 days'], ['Uses technology', 'includes', 'Epic or Cerner']], or: [['Pricing page visits', 'at least', '2, in the last 14 days']], not: [['Open opportunity', 'is', 'true'], ['Current customer', 'is', 'true'], ['Competitor', 'is', 'true']] };
+  function abFilters() {
+    var F = S.abF = S.abF || JSON.parse(JSON.stringify(ABF0));
+    var n = Math.max(4, 212 - F.inc.length * 34 + F.or.length * 9 - F.not.length * 2), ppl = Math.round(n * 2.4);
+    var grp = function (k, title, sub) { return '<div class="vabf-g"><div class="vabf-gh"><b>' + title + '</b><small>' + sub + '</small></div>' + F[k].map(function (r, i) { return '<div class="vabf-r"><select data-abf="' + k + ':' + i + ':0">' + ABF_FIELDS.map(function (f) { return '<option' + (f === r[0] ? ' selected' : '') + '>' + f + '</option>'; }).join('') + '</select><select data-abf="' + k + ':' + i + ':1">' + ['is', 'is one of', 'includes', 'between', 'at least', 'is not'].map(function (o) { return '<option' + (o === r[1] ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select><input value="' + esc(r[2]) + '" data-abf="' + k + ':' + i + ':2"><button type="button" class="vie-x" data-abf-del="' + k + ':' + i + '" aria-label="Remove">×</button></div>'; }).join('') + '<button type="button" class="vie-lnk vabf-add" data-abf-add="' + k + '">+ Add a condition</button></div>'; };
+    var h = '<div class="vabf"><div class="vabf-main">' + grp('inc', 'Include accounts where', 'All of these are true') + '<div class="vabf-or">OR</div>' + grp('or', 'Also include accounts where', 'Any of these is true') + grp('not', 'Never include', 'Mojo leaves these out everywhere') + '</div>';
+    h += '<aside class="vpp-card vabf-side"><h3 class="v-sub-h">Who that is today</h3><div class="vab-big vabf-big"><div><b>' + n + '</b><span>accounts</span></div><div><b>' + ppl + '</b><span>people</span></div></div><p class="vabf-plain"><b>In plain words:</b> ' + esc(F.inc.map(function (r) { return r[0].toLowerCase() + ' ' + r[1] + ' ' + r[2]; }).join(', ')) + (F.or.length ? '; plus anyone where ' + esc(F.or.map(function (r) { return r[0].toLowerCase() + ' ' + r[1] + ' ' + r[2]; }).join(' or ')) : '') + '. Never ' + esc(F.not.map(function (r) { return r[0].toLowerCase() + 's'; }).join(', ').replace('opportunitys', 'opportunities')) + '.</p><div class="vab-act"><button type="button" class="vt-btn primary" data-ab-save>Save audience</button><button type="button" class="vie-lnk" data-ab-simple>Back to the simple version</button></div></aside></div>';
+    return h;
+  }
   function wireAudBuild(root) {
+    var adv = $('[data-ab-adv]', root); if (adv) adv.addEventListener('click', function () { S.abAdv = 1; save(); render(); });
+    var sim = $('[data-ab-simple]', root); if (sim) sim.addEventListener('click', function () { S.abAdv = 0; save(); render(); });
+    var csv = $('[data-ab-csv]', root); if (csv) csv.addEventListener('click', function () { vToast('Drop a CSV of companies or emails. Mojo matches them to accounts and shows what it couldn’t match.'); });
+    $$('[data-abf]', root).forEach(function (el) { el.addEventListener('change', function () { var v = el.getAttribute('data-abf').split(':'); S.abF[v[0]][+v[1]][+v[2]] = el.value; save(); render(); }); });
+    $$('[data-abf-del]', root).forEach(function (b) { b.addEventListener('click', function () { var v = b.getAttribute('data-abf-del').split(':'); S.abF[v[0]].splice(+v[1], 1); save(); render(); }); });
+    $$('[data-abf-add]', root).forEach(function (b) { b.addEventListener('click', function () { S.abF[b.getAttribute('data-abf-add')].push(['Buying-group role', 'includes', 'CFO']); save(); render(); }); });
     $$('[data-ab]', root).forEach(function (s) { s.addEventListener('change', function () { S.ab[s.getAttribute('data-ab')] = s.value; save(); render(); }); });
     var sv = $('[data-ab-save]', root); if (sv) sv.addEventListener('click', function () { vToast('Saved. Mojo will keep it fresh every morning.', function () {}); });
     var us = $('[data-ab-use]', root); if (us) us.addEventListener('click', function () { pickIniThen('add'); });
