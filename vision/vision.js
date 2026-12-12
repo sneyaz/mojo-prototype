@@ -260,7 +260,7 @@
   var SRCH_L = { ini: 'Initiative', prog: 'Program', content: 'Content', aud: 'Audience', acct: 'Account', person: 'Person', dec: 'Decision', report: 'Report', page: 'Page' };
   function srchIndex() {
     var out = [], add = function (t, name, meta, go, extra) { out.push({ t: t, name: name, meta: meta || '', go: go, x: extra || [] }); };
-    [['Plan', '#plan', 'Your week, by initiative'], ['Feed', '#feed', 'What needs you'], ['Big picture', '#system', 'How the six areas connect'], ['Reports', '#reports', 'Every report'], ['Routines', '#signals', 'Buying signals and Mojo’s checks'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Company', '#w/company', 'Team, seats and connections'], ['Rules', '#w/rules', 'What Mojo may do on its own']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Media', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
+    [['Plan', '#plan', 'Your week, by initiative'], ['Feed', '#feed', 'What needs you'], ['Big picture', '#system', 'How the six areas connect'], ['Reports', '#reports', 'Every report'], ['Routines', '#signals', 'What runs on a signal or a schedule'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Settings', '#w/company', 'Company, connected tools and rules'], ['Rules', '#w/rules', 'Settings: what Mojo may do on its own'], ['Connected tools', '#w/connections', 'Settings: every tool Mojo reads']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Media', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
     initiatives().forEach(function (i) {
       var A = assetsFor(i.id), own = holderFor(i.owner, i.id);
       add('ini', i.name, metricText(i.metric) + ' · ' + paceText(i.metric.pace), '#i/' + i.id, [['Owner', own ? own.name : 'Mojo'], ['Due', fmtDate(i.to)], ['Open decisions', String(openDecisions(function (d) { return d.initiative === i.id; }).length)]]);
@@ -642,12 +642,12 @@
     if (id === 'content' && q.go) sub = /^a-/.test(q.go) ? 'results' : 'build';
     var AUD = 'AppWorkspace.html?app=audience-builder', AEO = 'AppWorkspace.html?app=aeo';
     var TABS = {
-      audiences: [['', 'Overview', AUD + '#dashboards'], ['accounts', 'Accounts', null], ['build', 'Build', AUD + '#build'], ['improve', 'Improve', AUD + '#strategy'], ['results', 'Results', null]],
-      content: [['', 'Overview', null], ['build', 'Build', 'Creatives.html#library'], ['improve', 'Improve', null], ['results', 'Results', null]],
-      campaigns: [['', 'Overview', null], ['plan', 'Plan', 'Strategy.html'], ['build', 'Build', 'CampaignLifecycle.html?view=build'], ['optimize', 'Optimize', null], ['report', 'Report', 'Portfolio.html#campaigns']],
-      media: [['', 'Overview', null], ['build', 'Build', null], ['improve', 'Improve', null], ['results', 'Results', null]],
-      aeo: [['', 'Overview', AEO + '#dashboards'], ['build', 'Build', AEO + '#build'], ['improve', 'Improve', AEO + '#strategy'], ['results', 'Results', null]],
-      pipeline: [['', 'Overview', null], ['handoffs', 'Sales handoffs', null], ['improve', 'Improve', null], ['results', 'Results', null, [['', 'This quarter', null], ['review', 'Last quarter', 'Portfolio.html']]]]
+      audiences: [['', 'Overview', AUD + '#dashboards'], ['accounts', 'Accounts', null], ['build', 'Build', AUD + '#build'], ['improve', 'Optimize', AUD + '#strategy'], ['results', 'Results', null]],
+      content: [['', 'Overview', null], ['build', 'Build', 'Creatives.html#library'], ['improve', 'Optimize', null], ['results', 'Results', null]],
+      campaigns: [['', 'Overview', null], ['plan', 'Plan', 'Strategy.html'], ['build', 'Build', 'CampaignLifecycle.html?view=build'], ['optimize', 'Optimize', null], ['report', 'Results', 'Portfolio.html#campaigns']],
+      media: [['', 'Overview', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
+      aeo: [['', 'Overview', AEO + '#dashboards'], ['build', 'Build', AEO + '#build'], ['improve', 'Optimize', AEO + '#strategy'], ['results', 'Results', null]],
+      pipeline: [['', 'Overview', null], ['handoffs', 'Sales handoffs', null], ['improve', 'Optimize', null], ['results', 'Results', null, [['', 'This quarter', null], ['review', 'Last quarter', 'Portfolio.html']]]]
     }, tabs = TABS[id], cur = null, tabSrc = null, subNav = '', curSub = null;
     if (tabs) {
       cur = tabs.filter(function (t) { return t[0] === (sub || ''); })[0] || tabs[0];
@@ -1177,7 +1177,7 @@
     var tab = ['all', 'scheduled', 'wraps'].indexOf(a) > -1 ? a : 'you', L = lens();
     $('.wtitle').innerHTML = '<span class="v-cur">Reports</span>';
     document.title = 'Reports · Mojo';
-    setTabs([[HOME + '#reports', 'you', 'For you'], [HOME + '#reports/all', 'all', 'All reports'], [HOME + '#reports/scheduled', 'scheduled', 'Scheduled'], [HOME + '#reports/wraps', 'wraps', 'Weekly wraps']], tab, '<button type="button" class="mojo-create-cta aud-create-cta" data-r-new>' + I.plus + 'New report</button>');
+    setTabs([[HOME + '#reports', 'you', 'For you'], [HOME + '#reports/all', 'all', 'All reports'], [HOME + '#reports/wraps', 'wraps', 'Weekly wraps']], tab, '<button type="button" class="mojo-create-cta aud-create-cta" data-r-new>' + I.plus + 'New report</button>');
     var h = '<div class="v-ns vr-lib">' + scopeBar({ note: 'Every report below uses these.' });
     if (tab === 'you') {
       var mine = all.filter(function (x) { return x.roles.indexOf(L) > -1; }).sort(function (x, y) { return (x.custom ? -1 : x.roles.indexOf(L)) - (y.custom ? -1 : y.roles.indexOf(L)); });
@@ -1186,7 +1186,8 @@
       h += '<div class="vr-wrapcta"><span><b>This week’s wrap is ready.</b> Mojo drafted it from your week.</span><button type="button" class="vr-link" data-v-wrap>Review and post →</button></div>';
     } else if (tab === 'all') {
       RAREA.forEach(function (ar) { var list = all.filter(function (x) { return x.area === ar[0]; }); if (!list.length) return; h += '<section class="vr-group"><h3>' + esc(ar[1]) + '</h3><div class="vr-list">' + list.map(rRow).join('') + '</div></section>'; });
-    } else if (tab === 'scheduled') {
+    } else if (tab === 'scheduled') { location.replace(HOME + '#signals/checks'); return;
+    } else if (tab === '__sched_unused') {
       var sch = all.filter(function (x) { return rSched(x).cad !== 'none'; }), un = all.filter(function (x) { return rSched(x).cad === 'none'; });
       h += '<p class="vr-intro">Mojo refreshes the numbers, writes the read and sends each one on schedule.</p><section class="vr-card"><table class="vr-t"><thead><tr><th>Report</th><th>How often</th><th>Sent to</th><th>Next send</th><th></th></tr></thead><tbody>' + sch.map(function (x) { var s = rSched(x); return '<tr class="go" data-r-go="#reports/' + x.id + '" tabindex="0"><td><b>' + esc(x.name) + '</b></td><td>' + esc(CAD[s.cad][0]) + '</td><td>' + esc(s.to) + '</td><td>' + (s.paused ? '<span class="vr-paused">Paused</span>' : esc(CAD[s.cad][1])) + '</td><td class="n"><button type="button" class="vr-link" data-r-pause="' + x.id + '">' + (s.paused ? 'Resume' : 'Pause') + '</button></td></tr>'; }).join('') + '</tbody></table></section>';
       if (un.length) h += '<p class="vr-intro">Not scheduled: ' + un.map(function (x) { return '<a href="' + HOME + '#reports/' + x.id + '">' + esc(x.name) + '</a>'; }).join(', ') + '.</p>';
@@ -1978,12 +1979,13 @@
     var inWin = function (a, b) { return day(b) >= T0 && day(a) <= T1; };
     var list = only ? [initiative(only)] : initiatives();
     if (S.mine && !only) list = list.filter(function (i) { return onInitiative(i); });
+    if (S.layout === 'grid') S.layout = 'overview';
     var people_ = S.view === 'person' && !only;
-    var MENU = { view: [['initiative', 'By initiative'], ['person', 'By person']], mine: [['0', 'Everyone'], ['1', 'Just mine']], layout: [['overview', 'Overview'], ['timeline', 'Timeline'], ['calendar', 'Calendar'], ['grid', 'Grid']], zoom: [['6w', 'Next 6 weeks'], ['q', 'This quarter']] };
+    var MENU = { view: [['initiative', 'By initiative'], ['person', 'By person']], mine: [['0', 'Everyone'], ['1', 'Just mine']], layout: [['overview', 'Overview'], ['timeline', 'Timeline'], ['calendar', 'Calendar']], zoom: [['6w', 'Next 6 weeks'], ['q', 'This quarter']] };
     var cur = { view: S.view === 'person' ? 'person' : 'initiative', mine: String(+!!S.mine), layout: S.layout || 'timeline', zoom: S.zoom === 'q' ? 'q' : '6w' };
     var menuBtn = function (k) { var o = MENU[k].filter(function (m) { return m[0] === cur[k]; })[0]; return '<button type="button" class="vg2-menu" data-v-menu="' + k + '">' + esc(o[1]) + I.chev + '</button>'; };
     var h = '<div class="v-gantt-head vg2-head"><h3>' + (only ? 'Plan' : 'Initiatives') + '</h3><div class="vg2-tools">' + (only ? menuBtn('zoom') : menuBtn('view') + menuBtn('mine') + menuBtn('layout') + (S.layout === 'grid' || S.layout === 'overview' || S.layout === 'calendar' ? '' : menuBtn('zoom'))) + '</div></div>';
-    if (S.layout === 'grid' && !only) return h + statusGrid(list);
+    if (S.layout === 'grid' && !only) S.layout = 'overview';
     if (S.layout === 'calendar' && !only) return h + calView(list);
     if (S.layout === 'overview' && !only && !people_) return h + overview(list);
     var ticks = [], tx = x(D.timeline.today);
@@ -2152,7 +2154,7 @@
     $$('[data-calit]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); var x = calFind(b.getAttribute('data-calit')); if (x) calPop(b, x); }); });
     $$('[data-calday]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); var iso = b.getAttribute('data-calday'), its = calItems(initiatives()).filter(function (x) { return x.d === iso; }); openPop(b, '<div class="vcal-daypop"><b>' + fmtDate(iso) + '</b>' + its.map(function (x) { return calChip(x, iso); }).join('') + '</div>', 280); $$('.vg-pop [data-calit]').forEach(function (c) { c.addEventListener('click', function (e2) { e2.stopPropagation(); var x = calFind(c.getAttribute('data-calit')); if (x) calPop(b, x); }); }); }); });
     $$('[data-v-menu]', root).forEach(function (b) { b.addEventListener('click', function () {
-      var k = b.getAttribute('data-v-menu'), opts = { view: [['initiative', 'By initiative'], ['person', 'By person']], mine: [['0', 'Everyone'], ['1', 'Just mine']], layout: [['overview', 'Overview', 'One card per initiative'], ['timeline', 'Timeline', 'Bars over time'], ['calendar', 'Calendar', 'What reaches buyers, by day'], ['grid', 'Grid', 'Status of every workstream']], zoom: [['6w', 'Next 6 weeks'], ['q', 'This quarter']] }[k];
+      var k = b.getAttribute('data-v-menu'), opts = { view: [['initiative', 'By initiative'], ['person', 'By person']], mine: [['0', 'Everyone'], ['1', 'Just mine']], layout: [['overview', 'Overview', 'One card per initiative'], ['timeline', 'Timeline', 'Bars over time'], ['calendar', 'Calendar', 'What reaches buyers, by day']], zoom: [['6w', 'Next 6 weeks'], ['q', 'This quarter']] }[k];
       var curV = { view: S.view === 'person' ? 'person' : 'initiative', mine: String(+!!S.mine), layout: S.layout || 'timeline', zoom: S.zoom === 'q' ? 'q' : '6w' }[k];
       openPop(b, '<div class="v-fopts">' + opts.map(function (o) { return '<button type="button" class="v-fopt' + (o[0] === curV ? ' on' : '') + '" data-mv="' + o[0] + '"><span>' + esc(o[1]) + (o[2] ? '<small>' + esc(o[2]) + '</small>' : '') + '</span>' + (o[0] === curV ? '<b>✓</b>' : '') + '</button>'; }).join('') + '</div>', 230);
       $$('.vg-pop [data-mv]').forEach(function (o) { o.addEventListener('click', function () { var v = o.getAttribute('data-mv'); closePop(true); if (k === 'view') S.view = v; if (k === 'mine') S.mine = v === '1'; if (k === 'layout') S.layout = v; if (k === 'zoom') S.zoom = v; save(); render(); }); });
@@ -2270,7 +2272,7 @@
         '<div class="vacp-next' + (sent ? ' sent' : '') + '"><span>Next step Mojo drafted</span><b><em>' + esc(p.step[0]) + '</em>' + esc(p.step[1]) + '</b>' + (sent ? '<p class="vacp-ok">' + I.check + 'Approved. Goes out ' + (p.step[0] === 'AE call' ? 'as a call brief to ' + esc(a.ae.split(' ')[0]) : 'tomorrow at 9am their time') + '</p>' : '<div class="vacp-btns"><button type="button" class="vacp-ap" data-acct-send="' + p.id + '">Approve</button><button type="button" class="vacp-ed" data-acct-ask="' + esc(p.name + ' (' + p.role + ') at ' + a.name) + '">Change it</button></div>') + '</div></div>';
     }).join('') + '</section>';
     var fired = sigAll().filter(function (g) { return g.live && g.fired; }).filter(function (g, n) { return (hsh(a.slug + g.id) % 3) !== 0; }).slice(0, a.surging ? 3 : 1);
-    if (fired.length) h += '<section class="vpp-card vacp-sigs"><h3 class="v-sub-h">Signals from ' + esc(a.name) + ' <small>What Mojo sent to sales, and why</small><a href="' + HOME + '#signals">All signals →</a></h3>' + fired.map(function (g, n) { return '<a class="vopt-r" href="' + HOME + '#signals/s/' + g.id + '"><span class="vsig-ic">' + I.signal + '</span><span><b>' + esc(g.name) + '</b><small>' + ['Today', 'Tuesday', 'Last week'][n] + ' · sent to ' + esc(g.who === 'AE' ? a.ae : g.who) + ' in ' + g.to.map(function (k) { return SIG_TO[k][1]; }).join(' and ') + '</small></span></a>'; }).join('') + '</section>';
+    if (fired.length) h += '<section class="vpp-card vacp-sigs"><h3 class="v-sub-h">Signals from ' + esc(a.name) + ' <small>What Mojo sent to sales, and why</small><a href="' + HOME + '#signals">Routines →</a></h3>' + fired.map(function (g, n) { return '<a class="vopt-r" href="' + HOME + '#signals/s/' + g.id + '"><span class="vsig-ic">' + I.signal + '</span><span><b>' + esc(g.name) + '</b><small>' + ['Today', 'Tuesday', 'Last week'][n] + ' · sent to ' + esc(g.who === 'AE' ? a.ae : g.who) + ' in ' + g.to.map(function (k) { return SIG_TO[k][1]; }).join(' and ') + '</small></span></a>'; }).join('') + '</section>';
     h += '<section class="vpp-card vacp-tailor"><h3 class="v-sub-h">What Mojo tailored for ' + esc(a.name) + ' <small>Running now, inside your rules</small></h3>' + [['linkedin.png', 'LinkedIn ads that name their claim volume', 'Shown to 11 people there'], ['moj-mdot.svg', 'A landing page at /for/' + a.slug, (2 + hsh(a.slug) % 6) + ' visits this week'], ['salesforce.png', 'AE talking points in Salesforce', 'Updated after every touch']].map(function (x) { return '<div class="vopt-r"><img src="assets/' + x[0] + '" alt=""><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></span></div>'; }).join('') + '</section>';
     $('#v-root').innerHTML = h + '</div>';
     $$('[data-acct-send]').forEach(function (b) { b.addEventListener('click', function () { S.acctSent[b.getAttribute('data-acct-send')] = 1; save(); renderAccount(slug); }); });
@@ -2287,8 +2289,15 @@
     h += '<div class="vac-t vho"><div class="vac-r vac-h"><span></span><span>Account</span><span>Why it’s ready</span><span>AE</span><span>Waiting</span><span></span></div>' + list.map(function (a) {
       var st = S.hand[a.slug] || (a.stage === 'Opportunity' ? 'accepted' : '');
       return '<div class="vac-r"><span></span><a class="vac-a" href="' + HOME + '#acct/' + a.slug + '">' + acctLogo(a) + '<span><b>' + esc(a.name) + '</b><small>' + stagePill(a.stage) + ' ' + a.engaged + ' active</small></span></a><span class="vac-why">' + esc(a.why) + '</span><span class="vho-ae">' + esc(a.ae) + '</span><span class="vho-w' + (!st && a.waitH > 4 ? ' late' : '') + '">' + (st ? '—' : a.waitH + 'h') + '</span><span class="vho-a">' + (st === 'accepted' ? '<em class="ok">' + I.check + 'Accepted</em>' : st === 'sent' ? '<em>' + I.check + 'Sent</em>' : st === 'nurture' ? '<em>Back in nurture</em>' : '<button type="button" class="vt-btn primary" data-ho-send="' + a.slug + '">Send to ' + esc(a.ae.split(' ')[0]) + '</button><button type="button" class="vr-link" data-ho-back="' + a.slug + '">Not yet</button>') + '</span></div>';
-    }).join('') + '</div><p class="v-ns-pointer">Closed-lost deals come back to Mojo after 7 days and go into nurture. <a href="' + HOME + '#w/rules">See the rules →</a></p></div>';
+    }).join('') + '</div>' + sentLog() + '<p class="v-ns-pointer">Closed-lost deals come back to Mojo after 7 days and go into nurture. <a href="' + HOME + '#w/rules">See the rules →</a></p></div>';
     return h;
+  }
+  function sentLog() {
+    var accts = acctAll(), live = sigAll().filter(function (g) { return g.live; });
+    return '<section class="vsig-sec"><h3 class="v-sub-h">Signals sent to sales this week <small>Where each one went and what happened</small><a href="' + HOME + '#signals">Routines →</a></h3><div class="vac-t vsig-del"><div class="vac-r vac-h"><span></span><span>Account</span><span>Signal</span><span>Sent to</span><span>When</span><span>What happened</span></div>' + live.slice(0, 6).map(function (g, n) {
+      var a2 = accts[n % accts.length], res = [['Meeting booked', 'ok'], ['AE replied in Slack', ''], ['Called within 1h', 'ok'], ['Not acted on yet', 'warn'], ['Opp created', 'ok'], ['Snoozed 1 week', '']][n];
+      return '<div class="vac-r"><span></span><a class="vac-a" href="' + HOME + '#acct/' + a2.slug + '">' + acctLogo(a2) + '<span><b>' + esc(a2.name) + '</b><small>' + esc(a2.people[0].name + ', ' + a2.people[0].role) + '</small></span></a><a class="vsig-dn" href="' + HOME + '#signals/s/' + g.id + '">' + esc(g.name) + '</a><span class="vsig-to"><span class="vsig-logos">' + sigLogos(g.to, SIG_TO) + '</span>' + esc(g.who === 'AE' ? a2.ae : g.who) + '</span><span class="vsig-when">' + ['Today 9:12', 'Today 8:40', 'Yesterday', 'Yesterday', 'Mon', 'Mon'][n] + '</span><span class="vsig-res ' + res[1] + '">' + res[0] + '</span></div>';
+    }).join('') + '</div></section>';
   }
   function wireAccounts(root) {
     $$('[data-ho-send]', root).forEach(function (b) { b.addEventListener('click', function () { var a = acctBy(b.getAttribute('data-ho-send')); S.hand[a.slug] = 'sent'; save(); render(); chatSay('Sent <b>' + esc(a.name) + '</b> to ' + esc(a.ae) + ' in Slack and Salesforce, with the buying group and talking points.'); }); });
@@ -2333,7 +2342,7 @@
     $('.wtitle').innerHTML = tab === 'new' || tab === 's' ? '<a class="v-crumb" href="' + HOME + '#signals">Routines</a><span class="v-crumb-sep">/</span><span class="v-cur">' + (tab === 'new' ? 'New signal' : esc((sigById(route().b) || {}).name || 'Signal')) + '</span>' : '<span class="v-cur">Routines</span>';
     document.title = 'Routines · Mojo';
     if (tab === 'new' || tab === 's') { $('#v-tabs').innerHTML = ''; return sigBuilder(tab === 's' ? sigById(route().b) : null); }
-    setTabs([[HOME + '#signals', 'lib', 'When a signal fires'], [HOME + '#signals/checks', 'checks', 'On a schedule'], [HOME + '#signals/delivered', 'delivered', 'Sent to sales'], [HOME + '#signals/jobs', 'switch', 'Follow-up jobs']], tab, '<button type="button" class="mojo-create-cta aud-create-cta" data-sig-new>' + I.plus + 'New signal</button>');
+    setTabs([[HOME + '#signals', 'lib', 'When a signal fires'], [HOME + '#signals/checks', 'checks', 'On a schedule'], [HOME + '#signals/jobs', 'switch', 'Follow-up jobs']], tab, '<button type="button" class="mojo-create-cta aud-create-cta" data-sig-new>' + I.plus + 'New signal</button>');
     var sn = $('[data-sig-new]'); if (sn) sn.addEventListener('click', function () { S.sigDraft = null; save(); location.hash = '#signals/new'; });
     var all = sigAll(), live = all.filter(function (g) { return g.live; }), h = '<div class="v-ns vsig">';
     if (tab === 'lib') {
@@ -2346,7 +2355,10 @@
     } else if (tab === 'checks') {
       S.chkOn = S.chkOn || {};
       h += '<header class="vsig-h"><h2>On a schedule</h2><p>Routines that run on a clock instead of a signal. They keep the plan honest and write the updates nobody has time for. Anything they find shows up in your feed.</p></header><div class="vsig-list">' + CHECKS.map(function (c) { var on = S.chkOn[c.id] != null ? S.chkOn[c.id] : 1; return '<div class="vsig-r' + (on ? '' : ' off') + '"><div class="vsig-main"><b>' + esc(c.name) + '</b><p><span>' + esc(c.every) + '</span> ' + esc(c.does) + '</p></div><span class="vsig-flow"><span class="vsig-logos">' + sigLogos(c.src, SIG_SRC) + '</span><i>→</i><span class="vsig-logos">' + sigLogos(c.to, SIG_TO) + '</span><small>' + esc(c.who) + '</small></span><span class="vsig-n"><b>' + esc(c.last) + '</b><small>last run</small></span><span class="vsig-n"><b>' + c.found + '</b><small>found this week</small></span><button type="button" class="fx-ikeep" role="switch" aria-checked="' + !!on + '" aria-label="Turn ' + esc(c.name) + ' on or off" data-chk-on="' + c.id + '"><i></i></button></div>'; }).join('') + '</div>';
-    } else if (tab === 'delivered') {
+      var rall = rptAll(), sch = rall.filter(function (x) { return rSched(x).cad !== 'none'; });
+      h += '<section class="vsig-sec"><h3 class="v-sub-h">Report sends <small>Mojo refreshes the numbers, writes the read and sends each one</small><a href="' + HOME + '#reports/all">All reports →</a></h3><div class="vsig-list">' + sch.map(function (x) { var sd = rSched(x); return '<div class="vsig-r' + (sd.paused ? ' off' : '') + '"><a class="vsig-main" href="' + HOME + '#reports/' + x.id + '"><b>' + esc(x.name) + '</b><p><span>' + esc(CAD[sd.cad][0]) + '.</span> Sends to ' + esc(sd.to) + '.</p></a><span class="vsig-flow"><span class="vsig-logos">' + sigLogos(['salesforce'], SIG_SRC) + '</span><i>→</i><span class="vsig-logos">' + sigLogos([/#|slack/i.test(sd.to) ? 'slack' : 'email'], SIG_TO) + '</span><small>' + esc(sd.to) + '</small></span><span class="vsig-n"><b>' + (sd.paused ? '—' : esc(CAD[sd.cad][1])) + '</b><small>next send</small></span><span class="vsig-n"></span><button type="button" class="fx-ikeep" role="switch" aria-checked="' + !sd.paused + '" data-r-pause="' + x.id + '" aria-label="Pause or resume ' + esc(x.name) + '"><i></i></button></div>'; }).join('') + '</div></section>';
+    } else if (tab === 'delivered') { location.replace(HOME + '#w/pipeline/handoffs'); return;
+    } else if (tab === '__delivered_unused') {
       var accts = acctAll();
       h += '<header class="vsig-h"><h2>Sent to sales</h2><p>Every signal Mojo delivered this week, where it went, and what happened next. Sales sees these in Slack and Salesforce. They never have to open Mojo.</p></header><div class="vac-t vsig-del"><div class="vac-r vac-h"><span></span><span>Account</span><span>Signal</span><span>Sent to</span><span>When</span><span>What happened</span></div>' + live.slice(0, 6).map(function (g, n) {
         var a2 = accts[n % accts.length], res = [['Meeting booked', 'ok'], ['AE replied in Slack', ''], ['Called within 1h', 'ok'], ['Not acted on yet', 'warn'], ['Opp created', 'ok'], ['Snoozed 1 week', '']][n];
@@ -2361,6 +2373,7 @@
     }
     $('#v-root').innerHTML = h + '</div>';
     $$('[data-sig-on]').forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-sig-on'), g = sigById(id); S.sigOn[id] = g.live ? 0 : 1; save(); renderSignals(a); }); });
+    $$('[data-r-pause]').forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-r-pause'), x = rptAll().filter(function (y) { return y.id === id; })[0]; if (!x) return; var sd = Object.assign({}, rSched(x)); sd.paused = !sd.paused; S.rsched = S.rsched || {}; S.rsched[id] = sd; save(); renderSignals(a); }); });
     $$('[data-chk-on]').forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-chk-on'); S.chkOn[id] = (S.chkOn[id] != null ? S.chkOn[id] : 1) ? 0 : 1; save(); renderSignals(a); }); });
     $$('[data-job-mv]').forEach(function (b) { b.addEventListener('click', function () { S.jobMv[b.getAttribute('data-job-mv')] = 1; save(); renderSignals(a); }); });
   }
@@ -2404,7 +2417,7 @@
     $$('[data-sig-ex]').forEach(function (b) { b.addEventListener('click', function () { S.sigDraft = sigParse(b.getAttribute('data-sig-ex')); save(); renderSignals('new'); }); });
     $$('[data-copy]').forEach(function (b) { b.addEventListener('click', function () { try { navigator.clipboard.writeText(b.getAttribute('data-copy')); } catch (e) {} b.textContent = 'Copied'; }); });
     var tg = $('[data-sig-toggle]'); if (tg) tg.addEventListener('click', function () {
-      if (isNew && draft) { draft.live = 1; draft.draft = 0; S.sigCustom = (S.sigCustom || []).concat([draft]); S.sigDraft = null; save(); chatSay('<b>' + esc(draft.name) + '</b> is live. I’ll send the first one the moment it happens, and you’ll see it under Sent to sales.'); location.hash = '#signals/s/' + draft.id; return; }
+      if (isNew && draft) { draft.live = 1; draft.draft = 0; S.sigCustom = (S.sigCustom || []).concat([draft]); S.sigDraft = null; save(); chatSay('<b>' + esc(draft.name) + '</b> is live. I’ll send the first one the moment it happens, and you’ll see it in Sales handoffs.'); location.hash = '#signals/s/' + draft.id; return; }
       S.sigOn[cur.id] = cur.live ? 0 : 1; save(); renderSignals('s');
     });
     $$('[data-sig-f]').forEach(function (p) { p.addEventListener('blur', function () { var f = p.getAttribute('data-sig-f'), v = p.textContent.trim(); if (isNew && draft) { draft[f] = v; S.sigDraft = draft; } else if (cur.custom) { (S.sigCustom || []).forEach(function (x) { if (x.id === cur.id) x[f] = v; }); } save(); }); });

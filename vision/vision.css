@@ -3815,7 +3815,7 @@ html body.vision-body .aud-feed-actions > .mojo-card-tools > *{display:inline-gr
 html body.vision-body .aud-feed-actions .v-nudge{padding:0!important;border:0!important;background:none!important;color:#4e3590!important;font:600 14px Inter,sans-serif!important}
 html body.vision-body .aud-feed-actions .v-nudge:hover{text-decoration:underline;text-underline-offset:3px;background:none!important;box-shadow:none!important}
 html body.vision-body .aud-feed-actions .v-mins{display:none}
-.mojo-why-answer dt.v-why-time{color:#8a7654}
+.mojo-why-answer dt.v-why-time{color:inherit}
 /* initiatives review: more texture */
 .fx-irow{min-height:76px}
 .fx-ibar{display:block;width:100%;max-width:120px;height:4px;margin-top:7px;border-radius:2px;background:#efecf2;overflow:hidden}
@@ -3864,3 +3864,7 @@ html body.vision-body .fx-tcard{position:relative;display:block;padding:26px 26p
 .fx-swipe .fx-sortopts .fx-sortlink{flex-basis:100%;text-align:center}
 .fx-swipe .fx-sortstack::before,.fx-swipe .fx-sortstack::after{border-radius:18px}
 .vsb-skills{display:flex;flex-wrap:wrap;gap:6px;font:inherit!important}.vsb-skills span{padding:3px 9px;border:1px solid #e4dfe9;border-radius:7px;background:#fff;font:500 12.5px Inter,sans-serif;color:#4a4453}
+.vsig-sec{margin-top:28px}.vsig-sec h3{display:flex;align-items:baseline;gap:8px}.vsig-sec h3 a{margin-left:auto;font:600 12.5px Inter,sans-serif;color:#5b3fa0;text-decoration:none;text-transform:none;letter-spacing:0}
+.vho{container-type:inline-size}
+.vho .vac-a small{flex-wrap:wrap;row-gap:2px}
+@container (max-width:860px){.vho .vac-r{grid-template-columns:0 minmax(0,1fr) 100px 56px auto}.vho .vac-r > :nth-child(3){display:none}.vho .vac-a small{white-space:normal}}
