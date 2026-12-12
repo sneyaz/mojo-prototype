@@ -1073,6 +1073,11 @@
         kpis: [['Pipeline', g.now, 6.1, '$M', 1], ['Sourced by marketing', mix.sourced, 2.6, '$M', 1], ['Cost per opportunity', 2.4, 2.9, '$k', -1], ['Win rate', 24, 22, '%', 1]],
         chart: { type: 'bars', title: 'Pipeline by initiative', note: 'Quarter to date, against the same point last quarter', unit: '$M', nowL: 'This quarter', prevL: 'Last quarter', rows: iniRows },
         src: [['Pipeline overview', '#w/pipeline'], ['Big picture', '#system']] },
+      { id: 'mojo', name: 'What Mojo did this month', area: 'pipeline', roles: ['cmo', 'ops', 'demand'], owner: 'cmo', q: 'What did Mojo do for us, and what is it worth?', period: 'November, compared with October', sched: { cad: 'monthly', to: 'Maya (email)' }, sent: ['Dec 1', 'Nov 1'],
+        read: 'Mojo took <b>412 actions</b> in November inside your rules, and your team approved 38 more it suggested. That saved about <b>64 hours</b>. Campaigns Mojo ran or changed influenced <b>$1.9M</b> of pipeline. Your team undid 6 actions; each one is in the audit log with the reason. 5 of the 14 campaigns that ran in Marketo now run in Mojo, and 5 more run side by side.',
+        kpis: [['Actions Mojo took', 412, 288, '', 1], ['Hours saved', 64, 41, 'h', 1], ['Pipeline influenced', 1.9, 1.2, '$M', 1], ['Undone by your team', 6, 9, '', -1]],
+        table: { title: 'Tools you pay for, and how much of their work runs in Mojo', cols: ['Tool', 'What it does for you', 'Now in Mojo', 'Still there'], num: [], rows: [['Marketo', 'Nurture emails, smart lists, forms, scoring', '5 of 14 campaigns, 5 more side by side', 'Newsletter, partner webhook, 2 others'], ['Zoom', 'Webinars', 'Registration and follow-up', 'Hosting the webinar'], ['Salesforce', 'Opportunities and sales activity', 'Campaign membership written back', 'Stays: it’s your system of record'], ['LinkedIn and Google Ads', 'Ads', 'Audiences, budgets and creative tests', 'Stays: Mojo runs them through the API']] },
+        src: [['Audit log', '#w/audit'], ['Bring campaigns in', '#w/import']] },
       { id: 'roi', name: 'Spend and return', area: 'media', roles: ['cmo', 'paid'], owner: 'paid', q: 'Where is the money going, and what is it buying?', period: 'Quarter to date', sched: { cad: 'weekly', to: '#marketing' }, sent: ['Dec 4', 'Nov 27', 'Nov 20'], act: 'd_budget',
         read: 'You’ve spent <b>' + rfmt(Math.round(sp), '$k') + '</b> of ' + rfmt(tot, '$k') + ', ' + Math.abs(ahead) + ' points ' + (ahead > 0 ? 'ahead of' : 'behind') + ' the calendar. At this rate it runs out before March. Healthcare is the best use of the money at 30× pipeline per dollar. Win-back returns more per dollar, but it’s small.',
         kpis: [['Media spent', Math.round(sp), 82, '$k', 0], ['Pipeline per $1 spent', g.now * 1000 / sp, 61, 'x', 1], ['Budget used', Math.round(sp / tot * 100), null, '%', 0, 'The calendar is at ' + Math.round(gm.f * 100) + '%']],
@@ -1224,7 +1229,7 @@
       r.parts.forEach(function (p) { var x = rpt(p); if (x) h += '<section class="vr-part"><h3 class="vr-ph"><a href="' + HOME + '#reports/' + x.id + '">' + esc(x.name) + '</a><small>' + esc(x.period) + '</small></h3>' + reportBody(x) + '</section>'; });
       h += '<footer class="vr-src"><button type="button" class="vr-link danger" data-r-del>Delete this report</button></footer>';
     } else {
-      h += reportBody(r) + nextUp(r.area === 'aeo' ? 'answers' : r.area === 'campaigns' || r.area === 'media' ? 'campaigns' : 'pipeline', true);
+      h += reportBody(r) + nextUp(r.id === 'mojo' ? 'mojo' : r.area === 'aeo' ? 'answers' : r.area === 'campaigns' || r.area === 'media' ? 'campaigns' : 'pipeline', true);
       h += '<footer class="vr-src"><span>The details: ' + r.src.map(function (x) { return '<a href="' + HOME + x[1] + '">' + esc(x[0]) + ' →</a>'; }).join(' ') + '</span>' + (r.sent && r.sent.length ? '<span>Sent ' + r.sent.join(', ') + '</span>' : '') + '</footer>';
     }
     $('#v-root').innerHTML = h + '</div>';
@@ -2986,7 +2991,7 @@
     var steps = lane ? lane.items.slice().sort(function (a, b) { return day(a[0]) - day(b[0]); }) : [], nextK = -1;
     steps.forEach(function (it, k) { if (nextK < 0 && day(it[0]) >= TODAY) nextK = k; });
     closeDrawer();
-    var h = '<div class="v-drawer-head">' + (back ? '<button type="button" class="vpd-back" data-vpd-back>←</button>' : '') + '<span class="v-node-ic" style="color:' + t[1] + '">' + t[2] + '</span><div><h3>' + esc(name) + '</h3><p>' + esc(p.type) + ' · <a href="' + HOME + '#i/' + iid + '">' + esc(i.name) + '</a></p></div>' + statusChip(p.status) + '<button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vpd">' + progStory(iid, p) + (/Email/.test(p.type) ? '<a class="vie-obtn vpd-open" href="' + HOME + '#w/campaigns/build?e=' + slugify(p.name) + '">Open the emails</a>' : '');
+    var h = '<div class="v-drawer-head">' + (back ? '<button type="button" class="vpd-back" data-vpd-back>←</button>' : '') + '<span class="v-node-ic" style="color:' + t[1] + '">' + t[2] + '</span><div><h3>' + esc(name) + '</h3><p>' + esc(p.type) + ' · <a href="' + HOME + '#i/' + iid + '">' + esc(i.name) + '</a></p></div>' + statusChip(p.status) + '<button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vpd">' + progStory(iid, p) + '<p class="vpd-sf"><img src="assets/salesforce.png" alt="">In Salesforce as “' + esc((initiative(iid) || {}).name || '') + ' · ' + esc(p.name) + '”, kept in sync</p>' + (/Email/.test(p.type) ? '<a class="vie-obtn vpd-open" href="' + HOME + '#w/campaigns/build?e=' + slugify(p.name) + '">Open the emails</a>' : '');
     h += '<div class="vpd-facts vpd-own"><div><span>Owner</span><b>' + (owner ? av(owner, 'xs') + ' ' + esc(first(owner.name)) : 'Mojo') + '</b></div></div>';
     if (f && (f[0] || f[1])) h += '<section class="vpd-sec"><h4>How it’s doing ' + verdChip(f[3]) + '</h4><div class="vpd-kpis"><div><b>' + (f[0] || '—') + '</b><span>opportunities</span></div><div><b>' + (f[1] ? rfmt(f[1], '$k') : '—') + '</b><span>pipeline</span></div><div><b>' + esc(f[2]) + '</b><span>cost per opportunity</span></div></div><p class="vpd-why">' + esc(f[4]) + '</p></section>';
     else if (f) h += '<section class="vpd-sec"><h4>How it’s doing ' + verdChip(f[3]) + '</h4><p class="vpd-why">' + esc(f[4]) + '</p></section>';
@@ -3204,6 +3209,10 @@
     $$('[data-v-pback]', root).forEach(function (b) { b.addEventListener('click', function () { S.period = 'q1'; save(); render(); }); });
   }
   /* ---------- Native workspace tabs (replacing the older embedded pages) ---------- */
+  NX.mojo = { read: '', acts: [
+    ['Channels', 'Switch the 4 side-by-side pieces that match 96% or better', 'They’ve matched Marketo for 3 weeks', '#w/import'],
+    ['Budget', 'Let Mojo pause tired ads on its own', 'It asked you 11 times this month and you said yes every time', '#w/rules'],
+    ['Audience', 'Send this report to the exec team each month', 'It goes out the first of the month with Mojo’s read', 'do']] };
   NX.audiences = { read: 'The healthcare ICP is in good shape: 78% of it matches on LinkedIn and 38 accounts are surging. The gap is people: 38 accounts have no VP of Payments on file, so the buying group is incomplete where it matters most.', acts: [
     ['Audience', 'Find the 38 missing VPs of Payments', 'Mojo found 31 in Demandbase. 7 need a lookup.', 'do'],
     ['Audience', 'Drop 22 accounts that haven’t engaged in 90 days', 'They cost $1,400 a month in ads', 'do'],
@@ -3364,6 +3373,8 @@
       var iss = x[5] && !fx[x[5][2]];
       return '<div class="vops-sr"><img src="assets/' + x[2] + '" alt=""><span class="vops-st"><b>' + esc(x[1]) + '</b><small>' + esc(x[4]) + '</small></span><span class="vops-when">Synced ' + esc(x[3]) + '</span>' + (iss ? '<span class="vops-iss">' + esc(x[5][0]) + '</span><button type="button" class="vnx-go" data-ops-fix="' + x[5][2] + '">' + esc(x[5][1]) + '</button>' : '<span class="vops-iss ok">' + (x[5] ? 'Fixed' : 'No errors') + '</span><span></span>') + '</div>';
     }).join('') + '</div>', 'sync');
+    // salesforce campaigns
+    h += opsCard('Campaigns in Salesforce', true, 'Mojo keeps a matching Salesforce campaign for each of its campaigns, so your Salesforce reports keep working', '<div class="vops-sfc">' + [['Healthcare · Surging account play', 212, 38, '$1.3M'], ['Healthcare · Denials nurture', 1140, 96, '$0.4M'], ['Healthcare · Webinar: Denials in 2027', 41, 41, '—'], ['Win-back · Personal recap', 40, 17, '$1.1M']].map(function (r) { return '<div class="vops-sfr"><img src="assets/salesforce.png" alt=""><b>' + esc(r[0]) + '</b><span>' + r[1].toLocaleString() + ' members</span><span>' + r[2] + ' responded</span><span>' + r[3] + ' influenced</span><span class="vops-iss ok">Synced</span></div>'; }).join('') + '</div><p class="vops-proof">Members, who responded and the pipeline they touched are written back every 15 minutes, with the same campaign types and statuses you use today.</p>', 'sfc');
     // field mapping
     var fm = S.opsMap = S.opsMap || {}, maps = [['Lead Source (Marketo)', ['Lead source', 'Original source', 'Campaign']], ['Region__c (Salesforce)', ['Region', 'Territory', 'Country']]];
     var left = maps.filter(function (m, k) { return !fm[k]; }).length;

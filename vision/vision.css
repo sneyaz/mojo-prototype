@@ -4184,3 +4184,6 @@ a.vie-obtn{text-decoration:none;display:inline-block}
 @media (max-width:1180px){.vnur-grid{grid-template-columns:1fr}}
 a.vnb-main{text-decoration:none}
 .vnur-rule .fx-ikeep,.vsig-r .fx-ikeep{flex:none}
+.vops-sfr{display:grid;grid-template-columns:22px minmax(0,1.6fr) 120px 110px 110px 70px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f2eff4;font:400 13px Inter,sans-serif;color:#4a4453}
+.vops-sfc > .vops-sfr:first-child{border-top:0}.vops-sfr img{width:20px;height:20px;object-fit:contain}.vops-sfr b{font:600 13px Inter,sans-serif;color:var(--v-ink)}
+.vpd-sf{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:400 12.5px Inter,sans-serif;color:#6f6878}.vpd-sf img{width:16px;height:16px;object-fit:contain}
