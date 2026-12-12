@@ -2272,7 +2272,7 @@
     var h = '<div class="v-ns vacp"><header class="vacp-h"><div class="vacp-id">' + acctLogo(a) + '<div><h2>' + esc(a.name) + '</h2><p>' + a.inis.map(function (iid) { var i = initiative(iid); return i ? '<a href="' + HOME + '#i/' + iid + '"><span class="v-nav-dot" style="background:' + hue(iid) + '"></span>' + esc(i.name) + '</a>' : ''; }).join('') + '<span>AE: ' + esc(a.ae) + '</span></p></div></div>';
     h += '<div class="vacp-act">' + (hs ? '<span class="vacp-handed">' + I.check + (hs === 'sent' ? 'Sent to ' + esc(a.ae.split(' ')[0]) : hs === 'accepted' ? 'Accepted by ' + esc(a.ae.split(' ')[0]) : 'Back in nurture') + '</span>' : ready ? '<button type="button" class="vt-btn primary" data-hand="' + a.slug + '">Hand to ' + esc(a.ae.split(' ')[0]) + '</button>' : '<button type="button" class="vt-btn" data-acct-play>Start a play</button>') + '</div></header>';
     h += '<div class="vacp-kpi"><div><span>Mojo score</span><b>' + a.score + '<em class="t-' + a.trend + '">' + (a.trend === 'up' ? '↑ rising' : a.trend === 'cooling' ? '↓ cooling' : 'steady') + '</em></b></div><div><span>Stage</span><b>' + stagePill(a.stage) + '</b></div><div><span>Buying group</span><b>' + a.engaged + ' active</b></div><div><span>' + (a.opp ? 'Open opportunity' : 'Last touch') + '</span><b>' + (a.opp ? '$' + a.opp : a.last ? esc(a.last.t) + ' <small>' + fmtDate(a.last.d) + '</small>' : '—') + '</b></div></div>';
-    h += '<section class="vacp-why"><span class="vr-lab">Why Mojo ranks them here</span><p>' + esc(a.why) + '. ' + (ready ? 'They match the pattern of your last 6 won deals at this point.' : a.trend === 'cooling' ? 'Mojo suggests a different angle before they go quiet.' : 'Worth one more touch before sales gets involved.') + '</p></section>';
+    h += '<section class="vacp-why"><span class="vr-lab">The proof</span><p>' + (ready ? 'They match the pattern of your last 6 won deals at this point.' : a.trend === 'cooling' ? 'Mojo suggests a different angle before they go quiet.' : 'Worth one more touch before sales gets involved.') + '</p></section>';
     h += '<section class="vacp-bg"><div class="v-ns-h"><b class="vpp-t">The buying group, and what’s next for each</b><small>Mojo drafted every next step from what each person has seen. Nothing goes out until you approve it.</small></div>' + a.people.map(function (p) {
       var sent = S.acctSent[p.id];
       return '<div class="vacp-p"><div class="vacp-who"><span class="vg-av sm" style="--avc:' + avColor(p.name) + '">' + esc(initials(p.name)) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.role) + '</small></span><em class="lvl-' + p.lvl + '">' + ({ hot: 'Very active', warm: 'Some activity', cold: 'Quiet' }[p.lvl]) + '</em></div>' +
@@ -2282,6 +2282,7 @@
     var fired = sigAll().filter(function (g) { return g.live && g.fired; }).filter(function (g, n) { return (hsh(a.slug + g.id) % 3) !== 0; }).slice(0, a.surging ? 3 : 1);
     if (fired.length) h += '<section class="vpp-card vacp-sigs"><h3 class="v-sub-h">Signals from ' + esc(a.name) + ' <small>What Mojo sent to sales, and why</small><a href="' + HOME + '#signals">Routines →</a></h3>' + fired.map(function (g, n) { return '<a class="vopt-r" href="' + HOME + '#signals/s/' + g.id + '"><span class="vsig-ic">' + I.signal + '</span><span><b>' + esc(g.name) + '</b><small>' + ['Today', 'Tuesday', 'Last week'][n] + ' · sent to ' + esc(g.who === 'AE' ? a.ae : g.who) + ' in ' + g.to.map(function (k) { return SIG_TO[k][1]; }).join(' and ') + '</small></span></a>'; }).join('') + '</section>';
     h += '<section class="vpp-card vacp-tailor"><h3 class="v-sub-h">What Mojo tailored for ' + esc(a.name) + ' <small>Running now, inside your rules</small></h3>' + [['linkedin.png', 'LinkedIn ads that name their claim volume', 'Shown to 11 people there'], ['moj-mdot.svg', 'A landing page at /for/' + a.slug, (2 + hsh(a.slug) % 6) + ' visits this week'], ['salesforce.png', 'AE talking points in Salesforce', 'Updated after every touch']].map(function (x) { return '<div class="vopt-r"><img src="assets/' + x[0] + '" alt=""><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></span></div>'; }).join('') + '</section>';
+    h = h.replace('</header>', '</header>' + acctStory(a));
     $('#v-root').innerHTML = h + '</div>';
     $$('[data-acct-send]').forEach(function (b) { b.addEventListener('click', function () { S.acctSent[b.getAttribute('data-acct-send')] = 1; save(); renderAccount(slug); }); });
     $$('[data-acct-ask]').forEach(function (b) { b.addEventListener('click', function () { askChat('Change the next step for ' + b.getAttribute('data-acct-ask')); }); });
@@ -2556,6 +2557,7 @@
     var m = i.metric, owner = routeTo(i.owner, id);
     var team = []; i.bars.forEach(function (b) { var p = holderFor(b[5], id); if (p && team.indexOf(p) < 0) team.push(p); });
     var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '<button type="button" class="v-iedit" data-v-iedit>' + SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>') + 'Edit</button></span><h2>' + esc(i.goal) + '</h2><p>' + ownBtn(id, i.owner, 'this initiative', av(owner, 'xs') + '<span>' + esc(first(owner.name)) + ' owns it</span>') + '<span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span>' + (dn ? '<span class="v-dotsep">·</span><a class="v-idec" href="' + HOME + '#feed/' + (openDecisions(function (d) { return d.initiative === id && mine(d); }).length ? 'you' : 'team') + '?i=' + id + '"><i></i>' + dn + (dn === 1 ? ' decision' : ' decisions') + ' in the feed →</a>' : '') + ((S.custom || []).some(function (c) { return c.id === id; }) ? '<span class="v-dotsep">·</span><button type="button" class="v-idel" data-v-idel="' + id + '">Delete</button>' : '') + '</p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
+    h += iniStory(i);
     if (tab === 'plan') h += gantt(id);
     else if (tab === 'journey') h += journey(i);
     else if (tab === 'flow') h += flow(i);
@@ -2944,8 +2946,8 @@
     var steps = lane ? lane.items.slice().sort(function (a, b) { return day(a[0]) - day(b[0]); }) : [], nextK = -1;
     steps.forEach(function (it, k) { if (nextK < 0 && day(it[0]) >= TODAY) nextK = k; });
     closeDrawer();
-    var h = '<div class="v-drawer-head">' + (back ? '<button type="button" class="vpd-back" data-vpd-back>←</button>' : '') + '<span class="v-node-ic" style="color:' + t[1] + '">' + t[2] + '</span><div><h3>' + esc(name) + '</h3><p>' + esc(p.type) + ' · <a href="' + HOME + '#i/' + iid + '">' + esc(i.name) + '</a></p></div>' + statusChip(p.status) + '<button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vpd">';
-    h += '<div class="vpd-facts"><div><span>Reaches</span><b>' + esc(p.size) + '</b></div><div><span>So far</span><b>' + esc(p.metric) + '</b></div><div><span>Runs on</span><b>' + (p.ch && p.ch.length ? logos(p.ch) : 'Mojo') + '</b></div><div><span>Owner</span><b>' + (owner ? av(owner, 'xs') + ' ' + esc(first(owner.name)) : 'Mojo') + '</b></div></div>';
+    var h = '<div class="v-drawer-head">' + (back ? '<button type="button" class="vpd-back" data-vpd-back>←</button>' : '') + '<span class="v-node-ic" style="color:' + t[1] + '">' + t[2] + '</span><div><h3>' + esc(name) + '</h3><p>' + esc(p.type) + ' · <a href="' + HOME + '#i/' + iid + '">' + esc(i.name) + '</a></p></div>' + statusChip(p.status) + '<button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vpd">' + progStory(iid, p);
+    h += '<div class="vpd-facts vpd-own"><div><span>Owner</span><b>' + (owner ? av(owner, 'xs') + ' ' + esc(first(owner.name)) : 'Mojo') + '</b></div></div>';
     if (f && (f[0] || f[1])) h += '<section class="vpd-sec"><h4>How it’s doing ' + verdChip(f[3]) + '</h4><div class="vpd-kpis"><div><b>' + (f[0] || '—') + '</b><span>opportunities</span></div><div><b>' + (f[1] ? rfmt(f[1], '$k') : '—') + '</b><span>pipeline</span></div><div><b>' + esc(f[2]) + '</b><span>cost per opportunity</span></div></div><p class="vpd-why">' + esc(f[4]) + '</p></section>';
     else if (f) h += '<section class="vpd-sec"><h4>How it’s doing ' + verdChip(f[3]) + '</h4><p class="vpd-why">' + esc(f[4]) + '</p></section>';
     if (steps.length) h += '<section class="vpd-sec"><h4>Steps <small>' + steps.filter(function (it) { return day(it[0]) < TODAY; }).length + ' of ' + steps.length + ' done</small></h4><ol class="vpd-steps">' + steps.map(function (it, k) { var past = day(it[0]) < TODAY; return '<li class="' + (past ? 'done' : k === nextK ? 'next' : '') + '"><span class="vpd-dot"></span><span class="vpd-d">' + esc(fmtDate(it[0])) + '</span><span class="vpd-t">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '') + esc(it[1]) + (k === nextK ? '<em>Next</em>' : '') + '</span><span class="vpd-n">' + (it[3] != null ? Number(it[3]).toLocaleString() + ' ' + esc(it[4]) : esc(it[4] === 'planned' ? 'Planned' : it[4] || '')) + '</span></li>'; }).join('') + '</ol></section>';
@@ -3058,6 +3060,55 @@
     return h + '</div>';
   }
 
+  /* ---------- The one-line brief: audience, message, channels, why now, results ---------- */
+  var ST_SLOTS = [['who', 'Who', 'Audience', 'Reach ', 'Pick an audience'], ['what', 'What', 'Message', ' with ', 'Add a message'], ['where', 'Where', 'Channels', ' on ', 'Pick channels'], ['why', 'Why', 'Signal', ', because ', 'Say why now'], ['how', 'How', 'Results', '. So far, ', 'Nothing yet']];
+  var CH_WORD = { dbads: 'Demandbase Ads', google: 'Google Ads', linkedin: 'LinkedIn', memail: 'email', marketo: 'Marketo', hubspot: 'HubSpot', pages: 'landing pages', chat: 'website chat', gated: 'gated content', field: 'field events', webinar: 'a webinar', virtual: 'digital events' };
+  var IST = {
+    healthcare: { why: '38 of them are researching claim denials this week' },
+    winback: { why: '9 have a new executive and 3 woke up this week' },
+    answers: { who: 'buyers asking AI about healthcare ABM', where: 'ChatGPT, Perplexity and Gemini answers', why: 'a competitor is cited first in 6 of 10 answers', how: '22% of answers name you, the goal is 40%' }
+  };
+  var PWHY = { 'Surging account play': 'they’re researching denials this week', 'Denials nurture': 'they read but aren’t ready to talk yet', 'Webinar: Denials in 2027': 'CFOs want peer proof before a demo', 'Healthcare web experience': 'every visit should feel built for them', 'Executive kit': 'Tier 1 executives ignore cold email', 'Personal recap': 'their AE already has the relationship', 'Executive dinners': 'their new executives haven’t met you', 'Buying-group retargeting': 'the rest of the buying group went quiet' };
+  var TWHY = { 'Sales play': 'they’re showing intent right now', 'Email nurture': 'they’re interested but not ready to talk', 'Email': 'they’re interested but not ready to talk', 'Event': 'buyers trust peers more than vendors', 'Website': 'visits should turn into conversations', 'Direct mail': 'senior buyers ignore email', 'Paid': 'the buying group needs to see you first' };
+  function lowerFirst(t) { t = String(t || ''); return /^[A-Z][a-z]/.test(t) && !/^(LinkedIn|Google|Tier|CFO|AE|AI)/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
+  function listWords(arr, max) { arr = arr.filter(function (x, n) { return x && arr.indexOf(x) === n; }); max = max || 3; if (arr.length > max) return arr.slice(0, max - 1).join(', ') + ' and ' + (arr.length - max + 1) + ' more'; return arr.length > 1 ? arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1] : (arr[0] || ''); }
+  function progWhere(p) { var k = chanOf(p), ch = (p.ch || []).join(' '), w = []; if (p.type === 'Sales play') { if (/linkedin/.test(ch)) w.push('LinkedIn'); w.push('their AE'); } else if (p.type === 'Direct mail') w.push('direct mail'); else if (k) w.push(CH_WORD[k]); if (p.type !== 'Sales play' && /salesforce/.test(ch) && !/Email/.test(p.type)) w.push('their AE'); return listWords(w); }
+  function storyLine(v, o) {
+    o = o || {};
+    var h = '<div class="vst' + (o.cls ? ' ' + o.cls : '') + '"><p>';
+    ST_SLOTS.forEach(function (s, n) {
+      var x = v[s[0]] || {}, txt = x.t, k = ' data-st-k="' + n + '" title="' + s[2] + '"';
+      h += s[3];
+      if (txt) h += x.href ? '<a class="vst-v" href="' + HOME + x.href + '"' + k + '>' + esc(txt) + '</a>' : x.field ? '<button type="button" class="vst-v" data-st-field="' + x.field + '"' + k + '>' + esc(txt) + '</button>' : '<b class="vst-v"' + k + '>' + esc(txt) + '</b>';
+      else h += '<button type="button" class="vst-v is-missing" data-st-field="' + (x.field || s[0]) + '"' + k + '>' + esc(x.empty || s[4]) + '</button>';
+    });
+    h += '.</p><div class="vst-key">' + ST_SLOTS.map(function (s, n) { return '<span data-st-k="' + n + '">' + s[2] + '</span>'; }).join('<i aria-hidden="true">→</i>') + '</div>';
+    return h + '</div>';
+  }
+  document.addEventListener('mouseover', function (e) {
+    var t = e.target.closest && e.target.closest('.vst [data-st-k]'), box = t && t.closest('.vst');
+    $$('.vst .is-hl').forEach(function (x) { if (!box || !box.contains(x) || x.getAttribute('data-st-k') !== t.getAttribute('data-st-k')) x.classList.remove('is-hl'); });
+    if (t) $$('[data-st-k="' + t.getAttribute('data-st-k') + '"]', box).forEach(function (x) { x.classList.add('is-hl'); });
+  });
+  function iniStory(i) {
+    var A = assetsFor(i.id), o = IST[i.id] || {}, l = ((A.audiences || {}).lists || [])[0], m = (A.content || {}).message || {}, progs = (A.journey || {}).programs || [];
+    var who = o.who || (l ? l[2] + ' ' + lowerFirst(l[0].replace(/\s*ICP$/, '')) + ' accounts' : '');
+    var ws_ = progs.map(progWhere).join(', ').split(/, | and /).filter(Boolean); ws_.sort(function (a, b) { return (a === 'their AE') - (b === 'their AE'); }); var where = o.where || listWords(ws_);
+    var mt = i.metric, how = o.how || (mt ? metricText(mt) + (mt.unit === '$M' ? ' pipeline' : '') + ', ' + (mt.pace >= 100 ? 'ahead of pace' : mt.pace >= 90 ? 'on pace' : 'behind pace') : '');
+    return storyLine({ who: { t: who, href: '#w/audiences?from=' + i.id }, what: { t: m.angle ? '“' + m.angle + '”' : '', href: '#w/content?from=' + i.id }, where: { t: where, href: '#w/campaigns/channels' }, why: { t: o.why || '', href: '#w/audiences/accounts' }, how: { t: how, href: '#i/' + i.id + '/flow' } }, { cls: 'vst-ini' });
+  }
+  function progStory(iid, p, edit) {
+    var i = initiative(iid) || {}, m = ((rawAssetsFor(iid).content || {}).message || {});
+    var says = p.says != null ? p.says : (m.angle ? '“' + m.angle + '”' : ''), why = p.because != null ? p.because : (PWHY[p.orig || p.name] || TWHY[p.type] || '');
+    var started = !(p.isNew || /draft|planned/.test(p.status));
+    var how = started ? (p.metric || '') : '';
+    var f = function (t, k) { return edit ? { t: t, field: k } : { t: t }; };
+    return storyLine({ who: f(p.aud || p.size || '', 'aud'), what: f(says, 'says'), where: f(progWhere(p), 'chan'), why: f(why, 'because'), how: { t: how, empty: p.status === 'planned' ? 'it hasn’t started' : 'nothing yet, it’s a draft' } }, { cls: 'vst-prog' });
+  }
+  function acctStory(a) {
+    var ppl = a.people || [], m = ((rawAssetsFor(a.i.id).content || {}).message || {});
+    return storyLine({ who: { t: ppl.length + ' people in their buying group', href: '#acct/' + a.slug }, what: { t: m.angle ? '“' + m.angle + '”' : '' }, where: { t: 'LinkedIn, a page made for them and their AE' }, why: { t: lowerFirst(a.why) }, how: { t: a.stage.toLowerCase() + ', score ' + a.score + (a.trend === 'up' ? ' and rising' : a.trend === 'cooling' ? ' and cooling' : '') } }, { cls: 'vst-acct' });
+  }
   /* ---------- Editing an initiative and the programs inside it ---------- */
   function progOverlay(id, A) {
     var P = (S.prog || {})[id]; if (!P) return A;
@@ -3112,10 +3163,12 @@
       var p = get(arg); if (!p) return iniEditor(id, 'main');
       var live = p.status === 'live', isNew = arg.indexOf('a:') === 0 && p.isNew;
       h = '<div class="v-drawer-head"><button type="button" class="vpd-back" data-ie-back>←</button><div><h3>' + (isNew ? 'New program' : 'Edit program') + '</h3><p>' + esc(IE.name) + '</p></div><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vie">' +
-        (p.copied ? '<div class="vie-tok"><b>Mojo filled in ' + p.copied.length + ' things</b>' + p.copied.map(function (c) { return '<span><s>' + esc(c[1]) + '</s> → ' + esc(c[2]) + '<small>' + esc(c[0]) + '</small></span>'; }).join('') + '</div>' : '') +
+        progStory(id, p, true) + (p.copied ? '<div class="vie-tok"><b>Mojo filled in ' + p.copied.length + ' things</b>' + p.copied.map(function (c) { return '<span><s>' + esc(c[1]) + '</s> → ' + esc(c[2]) + '<small>' + esc(c[0]) + '</small></span>'; }).join('') + '</div>' : '') +
         '<label class="vie-f"><span>Name</span><input data-iep="name" value="' + esc(p.name) + '"></label>' +
         '<label class="vie-f"><span>Channel</span><select data-iep="chan">' + CHAN.map(function (m) { return '<optgroup label="' + esc(m[1]) + '">' + m[3].map(function (c) { return '<option value="' + c[0] + '"' + (chanOf(p) === c[0] ? ' selected' : '') + '>' + esc(c[1]) + (c[3] === 'off' ? ' (connect first)' : '') + '</option>'; }).join('') + '</optgroup>'; }).join('') + '<optgroup label="Other"><option value=""' + (chanOf(p) ? '' : ' selected') + '>Sales play or direct mail</option></optgroup></select></label>' +
         '<label class="vie-f"><span>Audience</span><select data-iep="aud">' + ['Everyone in this initiative'].concat(auds).map(function (a) { return '<option' + ((p.aud || 'Everyone in this initiative') === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' + (live ? '<small class="vie-hint">It’s live. Change it anyway: Mojo swaps the audience on the running ads and emails and keeps the results together.</small>' : '') + '</label>' +
+        '<label class="vie-f"><span>Message</span><input data-iep="says" value="' + esc(p.says != null ? p.says : '') + '" placeholder="' + esc(((rawAssetsFor(id).content || {}).message || {}).angle || 'The one idea this program carries') + '"></label>' +
+        '<label class="vie-f"><span>Why now</span><input data-iep="because" value="' + esc(p.because != null ? p.because : '') + '" placeholder="' + esc(PWHY[p.orig || p.name] || TWHY[p.type] || 'What tells you this is the right moment') + '"></label>' +
         '<div class="vie-two"><label class="vie-f"><span>Starts</span><input type="date" data-iep="from" value="' + esc(p.from || '') + '"></label><label class="vie-f"><span>Ends</span><input type="date" data-iep="to" value="' + esc(p.to || '') + '"></label></div>' +
         '<div class="vie-f"><span>Status</span><div class="vie-seg">' + [['draft', 'Draft'], ['live', 'Live'], ['paused', 'Paused']].map(function (s) { return '<button type="button" data-iep-st="' + s[0] + '"' + ((p.status === s[0] || (s[0] === 'draft' && /building|planned|draft/.test(p.status))) ? ' aria-pressed="true"' : '') + '>' + s[1] + '</button>'; }).join('') + '</div></div>' +
         '<p class="vie-note">Mojo writes the first version of the ads, emails or pages. They land in your feed to approve before anything reaches a buyer.</p></div>';
@@ -3152,6 +3205,9 @@
       addNew(c, { name: words.length ? words.map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ') : 'New ' + c[1].toLowerCase() + ' program' });
     });
     $$('[data-iep]', el).forEach(function (inp) { inp.addEventListener('change', function () { var f = inp.getAttribute('data-iep'), o = {}; o[f] = inp.value; if (f === 'chan') { var c = chanBy(inp.value); if (c) { o.type = c[4]; o.ch = /^[\w-]+\.(png|svg|ico)$/.test(c[2]) ? [c[2]] : []; } } if (f === 'aud') o.size = inp.value; if (f === 'from' && inp.value) o.metric = 'Starts ' + fmtDate(inp.value); setP(arg, o); }); inp.addEventListener('input', function () { if (inp.getAttribute('data-iep') === 'name') setP(arg, { name: inp.value }); }); });
+    var reStory = function () { var cur = $('.vst', el), pp = get(arg); if (cur && pp) cur.outerHTML = progStory(id, pp, true); wireSt(); };
+    var wireSt = function () { $$('.vst [data-st-field]', el).forEach(function (b) { b.addEventListener('click', function () { var t = $('[data-iep="' + b.getAttribute('data-st-field') + '"]', el); if (t) { t.focus(); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }); }); };
+    if (view === 'prog') { wireSt(); $$('[data-iep]', el).forEach(function (inp) { inp.addEventListener('input', function () { var f = inp.getAttribute('data-iep'); if (f === 'says' || f === 'because') { var o = {}; o[f] = inp.value; setP(arg, o); } setTimeout(reStory, 0); }); inp.addEventListener('change', function () { setTimeout(reStory, 0); }); }); }
     $$('[data-iep-st]', el).forEach(function (b) { b.addEventListener('click', function () { setP(arg, { status: b.getAttribute('data-iep-st') }); go('prog', arg); }); });
     var cn = $('[data-ie-cancel]', el); if (cn) cn.addEventListener('click', function () { IE = null; closeDrawer(); });
     var sv = $('[data-ie-save]', el); if (sv) sv.addEventListener('click', function () {
