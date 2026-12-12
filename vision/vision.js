@@ -201,7 +201,7 @@
     h += item(HOME + '#plan', 'Plan', I.plan, r.page === 'plan' || r.page === 'system');
     h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
     h += item(HOME + '#signals', 'Routines', I.signal, r.page === 'signals') + item(HOME + '#reports', 'Reports', I.reports, r.page === 'reports');
-    h += '<span class="v-nav-sec">Initiatives<a class="v-nav-secadd" href="' + HOME + '#new" aria-label="New initiative" data-tip="New initiative">' + I.plus + '</a></span><div class="mojo-pinned-apps">';
+    h += '<span class="v-nav-sec">Initiatives<a class="v-nav-secadd" href="' + HOME + '#new" aria-label="New initiative" data-tip="New initiative">' + I.plus + '<span>New</span></a></span><div class="mojo-pinned-apps">';
     var inis = initiatives(), iniTop = inis.slice(0, 3), iniRest = inis.slice(3);
     if (r.page === 'i' && iniRest.some(function (i) { return i.id === r.a; })) { iniTop.push(iniRest.filter(function (i) { return i.id === r.a; })[0]); iniRest = iniRest.filter(function (i) { return i.id !== r.a; }); }
     var iniOpen = !!S.iniMore;
@@ -993,9 +993,20 @@
     h += '<div class="vpp-cols"><div class="v-mod">' + parts[1] + '</div><section class="vpp-card"><h3 class="v-sub-h">Pipeline by channel <small>This quarter</small></h3>' + (mix.channels || []).map(function (c) { return '<div class="vpp-row ch"><span class="vpp-n">' + (c[2] ? '<img src="assets/' + c[2] + '" alt="">' : '<span class="vpp-noic"></span>') + esc(c[0]) + '</span><span class="vpp-b"><i style="width:' + (c[1] / cmx * 100) + '%"></i></span><b>' + money(c[1]) + '</b><span class="vpp-pct">' + Math.round(c[1] / D.goal.now * 100) + '%</span></div>'; }).join('') + '</section></div>';
     return h + '</div>';
   }
+  /* engaged %, meeting %, opps, pipeline $M, cost per opp; null = too early to judge */
+  var AUD_RES = { 'Mid-market healthcare ICP': [56, 6, 41, 2.6, 2900], 'Surging this week': [89, 37, 9, 1.3, 1900], 'Revenue-cycle buying group': [61, 9, 8, 0.6, 3400], 'Pricing-page visitors': [100, 19, 4, 0.3, 1600], 'Closed-lost Tier 1': [65, 30, 9, 1.1, 4200], 'Woke up this week': [100, 33, 1, 0.1, 900], 'Webinar registrants': null, 'Tier 1 executives': null, 'New executives': null };
   function audienceResults() {
-    var rows = []; initiatives().forEach(function (i) { var a = assetsFor(i.id).audiences; (a && a.lists || []).forEach(function (l) { rows.push({ i: i, l: l }); }); });
-    return '<div class="v-ns"><section class="vpp-card"><h3 class="v-sub-h">What each audience produced <small>This quarter, by initiative</small></h3><div class="var-t"><div class="var-r var-h"><span>Audience</span><span>Accounts</span><span>Used by</span><span>Result</span></div>' + rows.map(function (r) { var go = audGo(r.l[0]); return '<a class="var-r" href="' + HOME + '#w/audiences' + (go ? '?go=' + go : '') + '"><span class="vco-n"><b>' + esc(r.l[0]) + '</b><small><span class="v-nav-dot" style="background:' + hue(r.i.id) + '"></span>' + esc(r.i.name) + ' · ' + esc(r.l[1]) + '</small></span><span class="vcp-num">' + Number(r.l[2]).toLocaleString() + '</span><span class="vcp-st">' + esc(r.l[4]) + '</span><b class="var-res">' + esc(r.l[7] || '—') + '</b></a>'; }).join('') + '</div></section></div>';
+    var rows = []; initiatives().forEach(function (i) { var a = assetsFor(i.id).audiences; (a && a.lists || []).forEach(function (l) { rows.push({ i: i, l: l, r: AUD_RES[l[0]] }); }); });
+    var judged = rows.filter(function (x) { return x.r; }).map(function (x) { x.per = x.r[3] * 1000 / x.l[2]; return x; }).sort(function (a, b) { return b.per - a.per; });
+    var mx = Math.max.apply(null, judged.map(function (x) { return x.per; }).concat([1]));
+    var verdict = function (x) { if (!x.r) return ['Too early', '']; return x.r[1] >= 25 ? ['Working', 'ok'] : x.r[1] >= 9 ? ['Watch', 'mid'] : ['Broad, low yield', 'warn']; };
+    var h = '<div class="v-ns var2">' + nextUp('audres');
+    h += '<section class="vpp-card"><h3 class="v-sub-h">Pipeline per 100 accounts <small>Which lists are worth reaching. Bigger isn’t better.</small></h3><div class="var2-bars">' + judged.map(function (x) { return '<div class="var2-b"><span class="var2-n"><span class="v-nav-dot" style="background:' + hue(x.i.id) + '"></span>' + esc(x.l[0]) + '</span><span class="var2-tr"><i style="width:' + Math.max(2, x.per / mx * 100) + '%"></i></span><b>$' + (Math.round(x.per * 100) / 10).toLocaleString() + 'k</b></div>'; }).join('') + '</div></section>';
+    h += '<section class="vpp-card"><h3 class="v-sub-h">From reached to pipeline <small>This quarter, every audience</small></h3><div class="var2-t"><div class="var2-r vna-h"><span>Audience</span><span>Accounts</span><span>Engaged</span><span>Booked a meeting</span><span>Opps</span><span>Cost per opp</span><span>Verdict</span></div>' + rows.map(function (x) {
+      var r = x.r, v = verdict(x), bar = function (p) { return '<span class="var2-m"><i style="width:' + p + '%"></i></span><em>' + p + '%</em>'; };
+      return '<div class="var2-r"><span class="vna-n"><span class="v-nav-dot" style="background:' + hue(x.i.id) + '"></span><span><b>' + esc(x.l[0]) + '</b><small>' + esc(x.l[1]) + ' · ' + esc(x.i.name) + '</small></span></span><span class="vna-num">' + Number(x.l[2]).toLocaleString() + '</span><span class="var2-c">' + (r ? bar(r[0]) : '<small>—</small>') + '</span><span class="var2-c">' + (r ? bar(r[1]) : '<small>' + esc(x.l[7]) + '</small>') + '</span><span class="vna-num">' + (r ? r[2] : '—') + '</span><span>' + (r && r[4] ? '$' + r[4].toLocaleString() : '—') + '</span><span class="var2-v ' + v[1] + '">' + v[0] + '</span></div>';
+    }).join('') + '</div></section>';
+    return h + pointer([['Every target account:', '#w/audiences/accounts', 'Accounts'], ['Change who’s in a list:', '#w/audiences/build', 'Build']]) + '</div>';
   }
   function aeoResults() {
     var w = webTiles(), t = w[0].split(SEPX);
@@ -3223,6 +3234,10 @@
     ['Channels', 'Switch the 4 side-by-side pieces that match 96% or better', 'They’ve matched your current tool for 3 weeks', '#w/import'],
     ['Budget', 'Let Mojo pause tired ads on its own', 'It asked you 11 times this month and you said yes every time', '#w/rules'],
     ['Audience', 'Send this report to the exec team each month', 'It goes out the first of the month with Mojo’s read', 'do']] };
+  NX.audres = { read: 'Surging accounts are your best audience by far: 37% of them booked a meeting, against 6% of the full healthcare list, at $1,900 an opportunity. The buying-group list produces, but slowly and at the highest cost.', acts: [
+    ['Audience', 'Make “Surging this week” the starting audience for every healthcare campaign', 'It converts 6× better than the full list', 'do'],
+    ['Budget', 'Move $8k of ads from the full list to surging accounts and pricing-page visitors', 'Projected 4 more opportunities this quarter', 'do'],
+    ['Audience', 'Fold webinar registrants into the buying group after Jan 14', 'One less list to keep fresh', 'do']] };
   NX.audiences = { read: 'The healthcare ICP is in good shape: 78% of it matches on LinkedIn and 38 accounts are surging. The gap is people: 38 accounts have no VP of Payments on file, so the buying group is incomplete where it matters most.', acts: [
     ['Audience', 'Find the 38 missing VPs of Payments', 'Mojo found 31 in Demandbase. 7 need a lookup.', 'do'],
     ['Audience', 'Drop 22 accounts that haven’t engaged in 90 days', 'They cost $1,400 a month in ads', 'do'],
@@ -3409,7 +3424,8 @@
     var rows = (S.rcpt || []).concat(OPS_AUDIT).filter(function (r) { return f === 'all' || (f === 'mojo' ? r[1] === 'mojo' : r[1] !== 'mojo'); });
     var h = '<div class="v-ns vops">' + wsHead('Audit log', 'Every change Mojo or your team made, where it happened and why. Undo anything Mojo did.');
     h += '<nav class="vie-tabs vops-tabs">' + [['all', 'Everything'], ['mojo', 'Mojo'], ['people', 'People']].map(function (t) { return '<button type="button" data-audit-f="' + t[0] + '"' + (f === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join('') + '</nav>';
-    h += '<section class="vpp-card"><div class="vops-at">' + rows.map(function (r, n) { var p = opsPerson(r[1]); return '<div class="vops-ar"><span class="vops-aw">' + esc(r[0]) + '</span>' + (r[1] === 'mojo' ? '<span class="vops-mojo">M</span>' : av(p, 'xs')) + '<span class="vops-at-t"><b>' + esc(r[2]) + '</b><small>' + esc(p.name === 'Mojo' ? 'Mojo' : first(p.name)) + ' · ' + esc(r[4]) + '</small></span><span class="vops-tool">' + esc(r[3]) + '</span>' + (r[1] === 'mojo' ? '<button type="button" class="vie-lnk" data-ops-undo="a' + n + '">Undo</button>' : '<span></span>') + '</div>'; }).join('') + '</div></section>';
+    var grp = function (w) { return /^Today/.test(w) ? 'Today' : /^Yesterday/.test(w) ? 'Yesterday' : /^Just now/.test(w) ? 'Today' : 'Earlier this week'; };
+    h += '<section class="vpp-card">' + stream(rows.map(function (r, n) { var p = opsPerson(r[1]), t = r[0].replace(/^(Today|Yesterday)\s*/, ''); return { g: grp(r[0]), t: t || (r[0] === 'Just now' ? 'Just now' : ''), ic: r[1] === 'mojo' ? '<span class="vops-mojo">M</span>' : av(p, 'xs'), mojo: r[1] === 'mojo', text: '<b>' + esc(r[1] === 'mojo' ? 'Mojo' : first(p.name)) + '</b> ' + esc(r[2].charAt(0).toLowerCase() + r[2].slice(1)), sub: esc(r[3]) + ' · ' + esc(r[4]), act: r[1] === 'mojo' ? '<button type="button" class="vie-lnk" data-ops-undo="a' + n + '">Undo</button>' : '' }; })) + '</section>';
     return h + '</div>';
   }
   function wireOps(root) {
@@ -3508,21 +3524,41 @@
     $$('[data-f-tog]', root).forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-f-tog') === 'smart' ? 'fSmart' : 'fProg'; S[k] = b.getAttribute('aria-checked') === 'true' ? 0 : 1; save(); render(); }); });
     $$('[data-nur-ask]', root).forEach(function (b) { b.addEventListener('click', function () { if (typeof askChat === 'function') askChat('In the denials nurture, '); }); });
   }
+  /* ---------- Shared activity stream: day groups, a connecting rail, one line per event ---------- */
+  function stream(items, o) {
+    o = o || {}; var groups = [], by = {};
+    items.forEach(function (x) { if (!by[x.g]) { by[x.g] = []; groups.push(x.g); } by[x.g].push(x); });
+    return '<div class="vsm' + (o.cls ? ' ' + o.cls : '') + '">' + groups.map(function (g) {
+      return '<div class="vsm-g"><h4>' + esc(g) + '</h4><ol>' + by[g].map(function (x) {
+        return '<li class="' + (x.key ? 'key' : '') + (x.mojo ? ' mojo' : '') + '"><span class="vsm-ic">' + (x.ic || '') + '</span><div class="vsm-b"><p>' + x.text + '</p>' + (x.sub ? '<small>' + x.sub + '</small>' : '') + '</div><span class="vsm-r">' + (x.act || '') + (x.t ? '<time>' + esc(x.t) + '</time>' : '') + '</span></li>';
+      }).join('') + '</ol></div>';
+    }).join('') + '</div>';
+  }
+  /* 30 days at a glance: one lane per channel, a mark per touch, larger marks for moments that matter */
+  function laneStrip(lanes, days) {
+    days = days || 30;
+    var W = 100 / days;
+    return '<div class="vln"><div class="vln-h"><span></span><div><small>' + days + ' days ago</small><small>Today</small></div></div>' + lanes.map(function (l) {
+      return '<div class="vln-r"><span class="vln-l">' + l[0] + '</span><div class="vln-t">' + l[1].map(function (d) { var key = (l[2] || []).indexOf(d) > -1; return '<i class="' + (key ? 'key' : '') + '" style="left:calc(' + ((days - 1 - d) * W) + '% + ' + (W / 2) + '%)" title="' + (d === 0 ? 'Today' : d === 1 ? 'Yesterday' : d + ' days ago') + '"></i>'; }).join('') + '</div><span class="vln-n">' + l[1].length + '</span></div>';
+    }).join('') + '</div>';
+  }
   /* ---------- One timeline per account, across every channel ---------- */
   function acctTimeline(a) {
-    var p = a.people || [], P = function (k) { var x = p[k % Math.max(1, p.length)] || { name: 'Someone', role: '' }; return x.name + (x.role ? ', ' + x.role : ''); };
+    var p = a.people || [], nm = function (k) { var x = p[k % Math.max(1, p.length)] || { name: 'Someone', role: '' }; return x; };
+    var who = function (k) { var x = nm(k); return '<b>' + esc(x.name) + '</b>' + (x.role ? ' <span class="vsm-role">' + esc(x.role) + '</span>' : ''); };
+    var img = function (f) { return '<img src="assets/' + f + '" alt="">'; };
     var ev = [
-      ['Today', 'website', 'Visited the pricing page twice', P(0), 'Website'],
-      ['Today', 'slack', 'Mojo sent “Pricing page, twice” to the SDR', a.ae || 'SDR', 'Mojo'],
-      ['Yesterday', 'mail', 'Opened “How Lakeshore cut denials 31%” and clicked through', P(1), 'Mojo email'],
-      ['Mon', 'linkedin', 'Saw the “Cost of denials” ad 3 times', '4 people in the buying group', 'LinkedIn'],
-      ['Mon', 'ai', 'Arrived from a Perplexity answer that cites your FAQ', P(2), 'AI answers'],
-      ['Fri', 'salesforce', 'AE call, 30 minutes: asked how pricing works for 3 hospitals', (a.ae || 'AE') + ' with ' + P(0), 'Salesforce'],
-      ['Thu', 'event', 'Registered for the Jan 14 webinar', P(1), 'Zoom'],
-      ['Nov 28', 'demandbase', 'Started researching claim denials (intent)', 'The whole account', 'Demandbase']
+      { g: 'Today', t: '9:02 AM', ic: CI.page, text: who(0) + ' visited the pricing page twice', sub: 'Website', key: 1 },
+      { g: 'Today', t: '9:12 AM', ic: '<span class="vops-mojo">M</span>', mojo: 1, text: 'Mojo sent <b>Pricing page, twice</b> to ' + esc(a.ae || 'the SDR') + ' in Slack', sub: 'Routine · they replied in 4 minutes', act: '<a href="' + HOME + '#signals">Routine</a>' },
+      { g: 'Yesterday', t: '4:18 PM', ic: CI.mail, text: who(1) + ' opened <i>How Lakeshore cut denials 31%</i> and clicked through', sub: 'Mojo email · Denials nurture' },
+      { g: 'Earlier this week', t: 'Mon', ic: img('linkedin.png'), text: '<b>4 people</b> in the buying group saw the <i>Cost of denials</i> ad, 3 times each', sub: 'LinkedIn' },
+      { g: 'Earlier this week', t: 'Mon', ic: CI.chat, text: who(2) + ' came to your site from a Perplexity answer that cites your FAQ', sub: 'AI answers' },
+      { g: 'Last week', t: 'Fri', ic: img('salesforce.png'), text: '<b>' + esc(a.ae || 'Their AE') + '</b> had a 30-minute call with ' + esc(nm(0).name) + ': asked how pricing works for 3 hospitals', sub: 'Salesforce', key: 1 },
+      { g: 'Last week', t: 'Thu', ic: CI.pin, text: who(1) + ' registered for the Jan 14 webinar', sub: 'Zoom' },
+      { g: 'Earlier', t: 'Nov 28', ic: img('demandbase.png'), text: 'The account started researching <b>claim denials</b>', sub: 'Demandbase intent' }
     ];
-    var ic = { website: CI.page, slack: '<img src="assets/slack.svg" alt="">', mail: CI.mail, linkedin: '<img src="assets/linkedin.png" alt="">', ai: CI.chat, salesforce: '<img src="assets/salesforce.png" alt="">', event: CI.pin, demandbase: '<img src="assets/demandbase.png" alt="">' };
-    return '<section class="vpp-card vtl"><h3 class="v-sub-h">Everything that happened with ' + esc(a.name) + ' <small>Ads, email, web, AI answers, events and sales, in one place</small></h3><ol class="vtl-l">' + ev.map(function (e) { return '<li><span class="vtl-d">' + e[0] + '</span><span class="vtl-ic">' + ic[e[1]] + '</span><span class="vtl-t"><b>' + esc(e[2]) + '</b><small>' + esc(e[3]) + ' · ' + esc(e[4]) + '</small></span></li>'; }).join('') + '</ol></section>';
+    var lanes = [['Ads', [3, 5, 6, 8, 10, 13, 15, 17, 20, 22]], ['Email', [1, 7, 14, 21]], ['Website', [0, 4, 9, 12, 16], [0]], ['AI answers', [3, 19]], ['Events', [8], [8]], ['Sales', [7, 18], [7]], ['Intent', [13, 14, 15, 16, 17, 18, 19, 20]], ['Mojo', [0, 11, 24], [0]]];
+    return '<section class="vpp-card vtl"><h3 class="v-sub-h">Everything that happened with ' + esc(a.name) + ' <small>Ads, email, web, AI answers, events and sales in one place</small></h3>' + laneStrip(lanes, 30) + stream(ev) + '</section>';
   }
   /* ---------- Guardrailed autopilot for a campaign ---------- */
   function autopilotBox(iid, p) {
