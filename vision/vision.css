@@ -4273,3 +4273,10 @@ a.vnb-main{text-decoration:none}
 .v-nav-secadd{width:auto!important;height:22px!important;padding:0 8px 0 6px;gap:3px;display:inline-flex!important;align-items:center;border:1px solid #d6cbee;border-radius:7px!important;background:#fff;color:#5b3fa0!important;font:600 11.5px Inter,sans-serif;letter-spacing:0;text-transform:none;text-decoration:none}
 .v-nav-secadd:hover{border-color:#6b4bc4;background:#faf8fe!important}
 .v-nav-secadd svg{width:12px;height:12px}
+a.v-acct{text-decoration:none;color:inherit;cursor:pointer}a.v-acct:hover span{color:#5b3fa0;text-decoration:underline}
+.vab-al{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit}.vab-al:hover b{color:#5b3fa0}
+.v-node-logos a{display:inline-flex}
+.vnx-cta{display:inline;padding:0;border:0;background:none;text-align:left;font:600 14px/1.4 Inter,sans-serif;color:#5b3fa0;text-decoration:none;cursor:pointer}
+.vnx-cta:hover{text-decoration:underline;text-underline-offset:3px}
+.vnx-a{grid-template-columns:76px minmax(0,1fr) auto!important}
+.vnx-a.done .vnx-t b{font:600 14px/1.4 Inter,sans-serif;color:var(--v-ink)}

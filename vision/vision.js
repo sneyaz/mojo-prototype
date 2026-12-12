@@ -1001,7 +1001,7 @@
     var mx = Math.max.apply(null, judged.map(function (x) { return x.per; }).concat([1]));
     var verdict = function (x) { if (!x.r) return ['Too early', '']; return x.r[1] >= 25 ? ['Working', 'ok'] : x.r[1] >= 9 ? ['Watch', 'mid'] : ['Broad, low yield', 'warn']; };
     var h = '<div class="v-ns var2">' + nextUp('audres');
-    h += '<section class="vpp-card"><h3 class="v-sub-h">Pipeline per 100 accounts <small>Which lists are worth reaching. Bigger isn’t better.</small></h3><div class="var2-bars">' + judged.map(function (x) { return '<div class="var2-b"><span class="var2-n"><span class="v-nav-dot" style="background:' + hue(x.i.id) + '"></span>' + esc(x.l[0]) + '</span><span class="var2-tr"><i style="width:' + Math.max(2, x.per / mx * 100) + '%"></i></span><b>$' + (Math.round(x.per * 100) / 10).toLocaleString() + 'k</b></div>'; }).join('') + '</div></section>';
+    h += '<section class="vpp-card"><h3 class="v-sub-h">Pipeline per 100 accounts <small>Which lists are worth reaching. Bigger isn’t better.</small></h3><div class="var2-bars">' + judged.map(function (x) { return '<div class="var2-b"><span class="var2-n"><span class="v-nav-dot" style="background:' + hue(x.i.id) + '"></span>' + esc(x.l[0]) + '</span><span class="var2-tr"><i style="width:' + Math.max(2, x.per / mx * 100) + '%"></i></span><b>' + (x.per * 100 >= 1000 ? '$' + (Math.round(x.per) / 10) + 'M' : '$' + Math.round(x.per * 100) + 'k') + '</b></div>'; }).join('') + '</div></section>';
     h += '<section class="vpp-card"><h3 class="v-sub-h">From reached to pipeline <small>This quarter, every audience</small></h3><div class="var2-t"><div class="var2-r vna-h"><span>Audience</span><span>Accounts</span><span>Engaged</span><span>Booked a meeting</span><span>Opps</span><span>Cost per opp</span><span>Verdict</span></div>' + rows.map(function (x) {
       var r = x.r, v = verdict(x), bar = function (p) { return '<span class="var2-m"><i style="width:' + p + '%"></i></span><em>' + p + '%</em>'; };
       return '<div class="var2-r"><span class="vna-n"><span class="v-nav-dot" style="background:' + hue(x.i.id) + '"></span><span><b>' + esc(x.l[0]) + '</b><small>' + esc(x.l[1]) + ' · ' + esc(x.i.name) + '</small></span></span><span class="vna-num">' + Number(x.l[2]).toLocaleString() + '</span><span class="var2-c">' + (r ? bar(r[0]) : '<small>—</small>') + '</span><span class="var2-c">' + (r ? bar(r[1]) : '<small>' + esc(x.l[7]) + '</small>') + '</span><span class="vna-num">' + (r ? r[2] : '—') + '</span><span>' + (r && r[4] ? '$' + r[4].toLocaleString() : '—') + '</span><span class="var2-v ' + v[1] + '">' + v[0] + '</span></div>';
@@ -2274,10 +2274,13 @@
   var AES = ['Chris Alvarez', 'Hannah Lee', 'Ben Torres', 'Grace Kim'];
   var STAGES = ['Aware', 'Engaged', 'Considering', 'Sales-ready', 'Opportunity'];
   var acctCache = null;
+  var ACC_EXTRA = {};
+  function acctHref(name) { var k = slugify(name); ACC_EXTRA[k] = ACC_EXTRA[k] || name; return HOME + '#acct/' + k; }
   function acctAll() {
     if (acctCache) return acctCache;
     var map = {};
     D.initiatives.forEach(function (i) { var A = D.assets[i.id] || {}, au = A.audiences || {}; (au.accounts || []).forEach(function (a) { var key = slugify(a[0]); if (!map[key]) map[key] = { slug: key, name: a[0], surging: !!a[1], inis: [], roles: [] }; else map[key].surging = map[key].surging || !!a[1]; map[key].inis.push(i.id); (au.roles || []).forEach(function (r) { if (map[key].roles.indexOf(r[0]) < 0 && /[A-Z]/.test(r[0]) && !/questions/.test(r[0])) map[key].roles.push(r[0]); }); }); });
+    Object.keys(ACC_EXTRA).forEach(function (k) { if (!map[k]) map[k] = { slug: k, name: ACC_EXTRA[k], surging: hsh(k) % 3 === 0, inis: [D.initiatives[0].id], roles: [] }; });
     acctCache = Object.keys(map).map(function (k) {
       var a = map[k], h = hsh(a.name), sc = (a.surging ? 70 : 38) + (h % 27);
       a.score = Math.min(97, sc);
@@ -2322,7 +2325,7 @@
     return '<section class="v-tile vt-quiet"><div class="vt-head"><span class="v-tile-k">Accounts to go after</span><span class="vt-meta">Ranked by Mojo</span></div>' + accountsList(null, 5) + '<a class="v-tile-more" href="' + HOME + '#w/audiences/accounts">All ' + acctAll().length + ' accounts →</a></section>';
   }
   function renderAccount(slug) {
-    var a = acctBy(slug); if (!a) { location.hash = '#w/audiences/accounts'; return; }
+    var a = acctBy(slug); if (!a && slug) { ACC_EXTRA[slug] = slug.split('-').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); acctCache = null; a = acctBy(slug); } if (!a) { location.hash = '#w/audiences/accounts'; return; }
     S.acctSent = S.acctSent || {}; S.hand = S.hand || {};
     $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences/accounts">Accounts</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(a.name) + '</span>';
     document.title = a.name + ' · Mojo'; $('#v-tabs').innerHTML = '';
@@ -2587,7 +2590,7 @@
   function nodeParts(id, d, i) {
     if (id === 'audiences') {
       var acc = (d.accounts || []).slice(0, 5), total = parseInt(String(d.stats[0][0]).replace(/,/g, ''), 10);
-      var vis = acc.length ? '<div class="v-node-logos">' + acc.map(function (a) { return window.MojoAcctLogo ? window.MojoAcctLogo(a[0]) : ''; }).join('') + (total > acc.length ? '<span>+' + (total - acc.length).toLocaleString() + '</span>' : '') + '</div>' : '';
+      var vis = acc.length ? '<div class="v-node-logos">' + acc.map(function (a) { return '<a href="' + acctHref(a[0]) + '" title="' + esc(a[0]) + '">' + (window.MojoAcctLogo ? window.MojoAcctLogo(a[0]) : '') + '</a>'; }).join('') + (total > acc.length ? '<span>+' + (total - acc.length).toLocaleString() + '</span>' : '') + '</div>' : '';
       vis += miniRows(d.roles.slice(0, 3).map(function (r) { return [r[0], r[1]]; }), Math.max.apply(null, d.roles.map(function (r) { return r[1]; })));
       if (d.lists && d.lists.length > 1) return { hero: String(d.lists.length), unit: 'audiences', sub: esc(d.stats[0][0] + ' ' + d.stats[0][1]) + ' · <span class="surge">●</span> ' + esc(d.stats[1][0] + ' ' + d.stats[1][1]), vis: vis };
       return { hero: esc(d.stats[0][0]), unit: d.stats[0][1], sub: '<span class="surge">●</span> ' + esc(d.stats[1][0] + ' ' + d.stats[1][1]), vis: vis };
@@ -3045,7 +3048,7 @@
         return '<div class="v-alist-r v-go"' + goAt('audiences', audGo(l[0]), 'Open ' + l[0] + ' in Audiences') + '><span class="v-alist-n"><b>' + esc(l[0]) + '</b><small><em class="v-akind">' + esc(l[1]) + '</em>' + esc(l[6]) + '</small></span><span class="v-alist-s"><b>' + Number(l[2]).toLocaleString() + '</b><small>' + (l[1] === 'Roles' && l[0] === 'Customer admins' ? 'accounts' : 'accounts') + ' · ' + esc(l[3]) + '</small></span><span class="v-alist-u">' + esc(l[4]) + '</span><span class="v-alist-f' + (/live|hourly|daily/i.test(l[5]) ? ' live' : '') + '"><i></i>' + esc(l[5]) + '</span></div>';
       }).join('') + '</div>' + (d.exclude && d.exclude.length ? '<p class="v-aexcl"><b>Always left out</b>' + d.exclude.map(function (x) { return '<span>' + esc(x[0]) + ' <em>' + Number(x[1]).toLocaleString() + '</em></span>'; }).join('') + '</p>' : '');
     }
-    if (d.accounts.length) h += '<h4 class="v-sub-h">Target accounts</h4><div class="v-accts">' + d.accounts.map(function (a) { return '<span class="v-acct">' + (window.MojoAcctLogo ? window.MojoAcctLogo(a[0]) : '') + '<span>' + esc(a[0]) + '</span>' + (a[1] ? '<i class="surge" title="Surging">●</i>' : '') + '</span>'; }).join('') + '</div>';
+    if (d.accounts.length) h += '<h4 class="v-sub-h">Target accounts</h4><div class="v-accts">' + d.accounts.map(function (a) { return '<a class="v-acct" href="' + acctHref(a[0]) + '">' + (window.MojoAcctLogo ? window.MojoAcctLogo(a[0]) : '') + '<span>' + esc(a[0]) + '</span>' + (a[1] ? '<i class="surge" title="Surging">●</i>' : '') + '</a>'; }).join('') + '</div>';
     h += '<h4 class="v-sub-h">Buying group</h4>' + hbars(d.roles, Math.max.apply(null, d.roles.map(function (r) { return r[1]; })));
     return h + '<h4 class="v-sub-h">Intent topics</h4><div class="v-tags">' + d.topics.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
   }
@@ -3202,13 +3205,14 @@
     S.nxDone = S.nxDone || {};
     return '<section class="vnx' + (actsOnly ? ' vnx-only' : '') + '">' + (actsOnly ? '' : '<div class="vnx-read"><span class="vnx-k">What this tells you</span><p>' + esc(x.read) + '</p></div>') + '<div class="vnx-acts"><span class="vnx-k">What to do next</span>' + x.acts.map(function (a, n) {
       var id = k + n, done = S.nxDone[id];
-      var btn = done ? '<span class="vnx-done">' + I.check + 'Mojo is on it</span>' : /^#/.test(a[3]) ? '<a class="vnx-go" href="' + HOME + a[3] + '">Open</a>' : a[3] === 'copy' ? '<a class="vnx-go" href="' + HOME + '#i/winback">Open</a>' : '<button type="button" class="vnx-go" data-nx="' + id + '">Do it</button>';
-      return '<div class="vnx-a' + (done ? ' done' : '') + '"><span class="vnx-tag">' + esc(a[0]) + '</span><span class="vnx-t"><b>' + esc(a[1]) + '</b><small>' + esc(a[2]) + '</small></span>' + btn + '</div>';
+      var href = /^#/.test(a[3]) ? a[3] : a[3] === 'copy' ? '#i/winback' : null;
+      var cta = done ? '<b>' + esc(a[1]) + '</b>' : href ? '<a class="vnx-cta" href="' + HOME + href + '">' + esc(a[1]) + ' →</a>' : '<button type="button" class="vnx-cta" data-nx="' + id + '">' + esc(a[1]) + ' →</button>';
+      return '<div class="vnx-a' + (done ? ' done' : '') + '"><span class="vnx-tag">' + esc(a[0]) + '</span><span class="vnx-t">' + cta + '<small>' + esc(a[2]) + '</small></span>' + (done ? '<span class="vnx-done">' + I.check + 'Done</span>' : '<span></span>') + '</div>';
     }).join('') + '<button type="button" class="vnx-ask" data-nx-ask="' + esc(k) + '">Ask Mojo about this</button></div></section>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-nx]');
-    if (b) { var id = b.getAttribute('data-nx'); S.nxDone = S.nxDone || {}; S.nxDone[id] = 1; var row = b.closest('.vnx-a'), what = $('.vnx-t b', row).textContent, exp = $('.vnx-t small', row).textContent, tag = $('.vnx-tag', row).textContent; S.rcpt = S.rcpt || []; S.rcpt.unshift(['Just now', 'mojo', what, { Audience: 'Demandbase, LinkedIn', Budget: 'LinkedIn, Google Ads', Channels: 'Salesforce, Slack', Message: 'Mojo email' }[tag] || 'Mojo', 'You said “Do it”']); save(); row.classList.add('done'); b.outerHTML = '<span class="vnx-done">' + I.check + 'Done</span>'; var rc = document.createElement('div'); rc.className = 'vnx-rcpt'; rc.innerHTML = '<span><b>Changed in</b>' + esc(S.rcpt[0][3]) + '</span><span><b>Expect</b>' + esc(exp) + '</span><span><b>Undo until</b>tomorrow, same time</span><span><b>Mojo checks</b>in 2 weeks whether it worked</span>'; row.after(rc); vToast('Done. The receipt is in the audit log.', function () { delete S.nxDone[id]; S.rcpt.shift(); save(); render(); }); return; }
+    if (b) { var id = b.getAttribute('data-nx'); S.nxDone = S.nxDone || {}; S.nxDone[id] = 1; var row = b.closest('.vnx-a'), what = b.textContent.replace(/\s*→$/, ''), exp = $('.vnx-t small', row).textContent, tag = $('.vnx-tag', row).textContent; S.rcpt = S.rcpt || []; S.rcpt.unshift(['Just now', 'mojo', what, { Audience: 'Demandbase, LinkedIn', Budget: 'LinkedIn, Google Ads', Channels: 'Salesforce, Slack', Message: 'Mojo email' }[tag] || 'Mojo', 'You said “Do it”']); save(); row.classList.add('done'); b.outerHTML = '<b>' + esc(what) + '</b>'; row.lastChild.outerHTML = '<span class="vnx-done">' + I.check + 'Done</span>'; var rc = document.createElement('div'); rc.className = 'vnx-rcpt'; rc.innerHTML = '<span><b>Changed in</b>' + esc(S.rcpt[0][3]) + '</span><span><b>Expect</b>' + esc(exp) + '</span><span><b>Undo until</b>tomorrow, same time</span><span><b>Mojo checks</b>in 2 weeks whether it worked</span>'; row.after(rc); vToast('Done. The receipt is in the audit log.', function () { delete S.nxDone[id]; S.rcpt.shift(); save(); render(); }); return; }
     var q = e.target.closest && e.target.closest('[data-nx-ask]');
     if (q && typeof askChat === 'function') askChat('What should we do about these results?');
   });
@@ -3326,7 +3330,7 @@
     var sample = acctAll().slice(0, 5);
     var h = '<div class="v-ns vab">' + wsHead('Build an audience', 'Say who you want. Mojo finds them across your CRM, Demandbase and your website, then keeps the list fresh.');
     h += '<div class="vst vab-sent"><p>Accounts that ' + sel('base') + ', with ' + sel('size') + ', that are ' + sel('sig') + ' in the last ' + sel('when') + '. Reach their ' + sel('who') + '.</p></div>';
-    h += '<div class="vab-grid"><section class="vpp-card vab-est"><h3 class="v-sub-h">Who that is today</h3><div class="vab-big"><div><b>' + n + '</b><span>accounts</span></div><div><b>' + ppl.toLocaleString() + '</b><span>people</span></div><div><b>' + Math.min(92, 60 + n % 30) + '%</b><span>match on LinkedIn</span></div></div><ul class="vab-acc">' + sample.map(function (a) { return '<li>' + acctLogo(a) + '<span><b>' + esc(a.name) + '</b><small>' + esc(a.why) + '</small></span></li>'; }).join('') + '</ul></section>' +
+    h += '<div class="vab-grid"><section class="vpp-card vab-est"><h3 class="v-sub-h">Who that is today</h3><div class="vab-big"><div><b>' + n + '</b><span>accounts</span></div><div><b>' + ppl.toLocaleString() + '</b><span>people</span></div><div><b>' + Math.min(92, 60 + n % 30) + '%</b><span>match on LinkedIn</span></div></div><ul class="vab-acc">' + sample.map(function (a) { return '<li><a class="vab-al" href="' + HOME + '#acct/' + a.slug + '">' + acctLogo(a) + '<span><b>' + esc(a.name) + '</b><small>' + esc(a.why) + '</small></span></a></li>'; }).join('') + '</ul></section>' +
       '<section class="vpp-card vab-side"><h3 class="v-sub-h">How it stays fresh</h3><p>Mojo re-checks the list every morning. Accounts that stop matching drop off. New ones are added, and the campaigns using the list pick them up.</p><h3 class="v-sub-h">Where it can run</h3><p>Demandbase Ads, LinkedIn, Google Customer Match, email, and as a signal in Routines.</p><div class="vab-act"><button type="button" class="vt-btn primary" data-ab-save>Save audience</button><button type="button" class="vie-obtn" data-ab-use>Use in a campaign</button></div></section></div>';
     return h + '</div>';
   }
