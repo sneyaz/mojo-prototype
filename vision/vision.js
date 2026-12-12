@@ -256,9 +256,9 @@
 
   /* ---------- Search: one box for everything, plus "ask Mojo" ---------- */
   var SRCH_IC = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>';
-  var SRCH_T = [['all', 'Everything'], ['ini', 'Initiatives'], ['prog', 'Programs'], ['content', 'Content'], ['aud', 'Audiences'], ['acct', 'Accounts'], ['person', 'People'], ['dec', 'Decisions'], ['report', 'Reports']];
-  var SRCH_G = { ini: 'Initiatives', prog: 'Programs', content: 'Content', aud: 'Audiences', acct: 'Accounts', person: 'People', dec: 'Decisions', report: 'Reports', page: 'Pages' };
-  var SRCH_L = { ini: 'Initiative', prog: 'Program', content: 'Content', aud: 'Audience', acct: 'Account', person: 'Person', dec: 'Decision', report: 'Report', page: 'Page' };
+  var SRCH_T = [['all', 'Everything'], ['ini', 'Initiatives'], ['prog', 'Campaigns'], ['content', 'Content'], ['aud', 'Audiences'], ['acct', 'Accounts'], ['person', 'People'], ['dec', 'Decisions'], ['report', 'Reports']];
+  var SRCH_G = { ini: 'Initiatives', prog: 'Campaigns', content: 'Content', aud: 'Audiences', acct: 'Accounts', person: 'People', dec: 'Decisions', report: 'Reports', page: 'Pages' };
+  var SRCH_L = { ini: 'Initiative', prog: 'Campaign', content: 'Content', aud: 'Audience', acct: 'Account', person: 'Person', dec: 'Decision', report: 'Report', page: 'Page' };
   function srchIndex() {
     var out = [], add = function (t, name, meta, go, extra) { out.push({ t: t, name: name, meta: meta || '', go: go, x: extra || [] }); };
     [['Plan', '#plan', 'Your week, by initiative'], ['Feed', '#feed', 'What needs you'], ['Big picture', '#system', 'How the six areas connect'], ['Reports', '#reports', 'Every report'], ['Routines', '#signals', 'What runs on a signal or a schedule'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Settings', '#w/company', 'Company, connected tools and rules'], ['Rules', '#w/rules', 'Settings: what Mojo may do on its own'], ['Connected tools', '#w/connections', 'Settings: every tool Mojo reads']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Media', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
@@ -288,7 +288,7 @@
   function openSearch(pre) {
     if ($('.vsr-ov')) return;
     var ov = document.createElement('div'); ov.className = 'vsr-ov';
-    ov.innerHTML = '<div class="vsr" role="dialog" aria-label="Search Mojo"><div class="vsr-in">' + SRCH_IC + '<input type="text" placeholder="Search initiatives, programs, content, accounts, people… or ask Mojo" aria-label="Search or ask"><kbd>esc</kbd></div><div class="vsr-tabs" role="tablist">' + SRCH_T.map(function (t, k) { return '<button type="button" role="tab" data-st="' + t[0] + '"' + (k ? '' : ' class="on" aria-selected="true"') + '>' + t[1] + '</button>'; }).join('') + '</div><div class="vsr-body"><div class="vsr-list" role="listbox"></div><aside class="vsr-prev"></aside></div><footer class="vsr-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>tab</kbd> filter</span><button type="button" class="vsr-hl" data-v-headless>' + I.chatnav + 'Mojo is headless too: ask this from Slack, Claude or your own agents →</button></footer></div>';
+    ov.innerHTML = '<div class="vsr" role="dialog" aria-label="Search Mojo"><div class="vsr-in">' + SRCH_IC + '<input type="text" placeholder="Search initiatives, campaigns, content, accounts, people… or ask Mojo" aria-label="Search or ask"><kbd>esc</kbd></div><div class="vsr-tabs" role="tablist">' + SRCH_T.map(function (t, k) { return '<button type="button" role="tab" data-st="' + t[0] + '"' + (k ? '' : ' class="on" aria-selected="true"') + '>' + t[1] + '</button>'; }).join('') + '</div><div class="vsr-body"><div class="vsr-list" role="listbox"></div><aside class="vsr-prev"></aside></div><footer class="vsr-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>tab</kbd> filter</span><button type="button" class="vsr-hl" data-v-headless>' + I.chatnav + 'Mojo is headless too: ask this from Slack, Claude or your own agents →</button></footer></div>';
     document.body.appendChild(ov);
     var inp = $('input', ov), list = $('.vsr-list', ov), prev = $('.vsr-prev', ov), idx = srchIndex(), on = 0, rows = [], typ = 'all';
     var close = function () { ov.remove(); document.removeEventListener('keydown', esc2, true); };
@@ -309,7 +309,7 @@
         rows = rows.concat(idx.filter(function (o) { return (typ === 'all' ? o.t === 'ini' || o.t === 'dec' : o.t === typ); }).slice(0, typ === 'all' ? 6 : 40).map(function (o) { return Object.assign({ grp: typ === 'all' ? 'Jump to' : SRCH_G[typ] }, o); }));
       } else {
         var hits = idx.filter(function (o) { return typ === 'all' || o.t === typ; }).map(function (o) { return [srchScore(o, words), o]; }).filter(function (x) { return x[0]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, typ === 'all' ? 14 : 40).map(function (x) { return Object.assign({ grp: SRCH_G[x[1].t] }, x[1]); });
-        if (typ === 'all') { var order = ['Initiatives', 'Decisions', 'Programs', 'Content', 'Audiences', 'Accounts', 'People', 'Reports', 'Pages']; hits.sort(function (a, b) { return order.indexOf(a.grp) - order.indexOf(b.grp); }); hits.forEach(function (x) { if (x.grp === 'Persons' || x.grp === 'Personle') x.grp = 'People'; if (x.grp === 'Contents') x.grp = 'Content'; }); }
+        if (typ === 'all') { var order = ['Initiatives', 'Decisions', 'Campaigns', 'Content', 'Audiences', 'Accounts', 'People', 'Reports', 'Pages']; hits.sort(function (a, b) { return order.indexOf(a.grp) - order.indexOf(b.grp); }); hits.forEach(function (x) { if (x.grp === 'Persons' || x.grp === 'Personle') x.grp = 'People'; if (x.grp === 'Contents') x.grp = 'Content'; }); }
         var ask = { ask: 1, q: qv, grp: 'Ask Mojo' };
         rows = isQ(qv) || !hits.length ? [ask].concat(hits) : hits.concat([ask]);
       }
@@ -827,7 +827,7 @@
     initiatives().forEach(function (i) { var j = assetsFor(i.id).journey; if (!j || !j.programs) return; j.programs.forEach(function (p) { rows.push({ i: i, p: p, f: (D.programPerf || {})[p.name] || [0, 0, '—', 'new', ''] }); }); });
     var order = { working: 0, watch: 1, not: 2, 'new': 3, notlive: 4 };
     rows.sort(function (a, b) { return b.f[1] - a.f[1] || order[a.f[3]] - order[b.f[3]]; });
-    return '<section class="v-ns-sec"><div class="v-ns-h"><b class="vpp-t">How each program is doing</b><small>Ranked by pipeline. Click one for its details.</small></div><div class="vcp-table vpg"><div class="vcp-tr vcp-th"><span>Program</span><span>Reaches</span><span>Result</span><span>Opps</span><span>Pipeline</span><span>Cost per opp</span><span>Verdict</span></div>' + rows.map(function (r) {
+    return '<section class="v-ns-sec"><div class="v-ns-h"><b class="vpp-t">How each campaign is doing</b><small>Ranked by pipeline. Click one for its details.</small></div><div class="vcp-table vpg"><div class="vcp-tr vcp-th"><span>Campaign</span><span>Reaches</span><span>Result</span><span>Opps</span><span>Pipeline</span><span>Cost per opp</span><span>Verdict</span></div>' + rows.map(function (r) {
       var t = PT[r.p.type] || ['play', '#6147ad', ''];
       return '<div class="vcp-tr" data-v-prog="' + esc(r.i.id + '::' + r.p.name) + '" tabindex="0" role="button" title="' + esc(r.f[4]) + '"><span class="vcp-name"><span class="vpg-ic" style="color:' + t[1] + '">' + t[2] + '</span><span><b>' + esc(r.p.name) + '</b><small><span class="v-nav-dot" style="background:' + hue(r.i.id) + '"></span>' + esc(r.i.name) + ' · ' + esc(r.p.type) + '</small></span></span><span class="vcp-st">' + esc(r.p.size) + '</span><span class="vcp-st">' + esc(r.p.metric) + '</span><span class="vcp-num">' + (r.f[0] || '—') + '</span><span class="vcp-num">' + (r.f[1] ? '$' + (r.f[1] >= 1000 ? (r.f[1] / 1000).toFixed(1) + 'M' : r.f[1] + 'k') : '—') + '</span><span class="vcp-num">' + esc(r.f[2]) + '</span><span>' + verdChip(r.f[3]) + '</span></div>';
     }).join('') + '</div></section>';
@@ -878,7 +878,7 @@
     var A = [
       { k: 'audiences', ws: 'audiences', label: 'Audiences', ic: I.audiences, big: String(accts), unit: 'target accounts', sub: one && aud1 && aud1.stats[1] ? aud1.stats[1][0] + ' surging now' : '38 surging now', d: dec('audiences'), r: [], x: [] },
       { k: 'content', ws: 'content', label: 'Content', ic: I.content, big: String(all.length), unit: 'assets', sub: all.filter(function (a) { return a.p && a.p[9] === 'working'; }).length + ' working, ' + notW.length + ' not', d: dec('content'), r: reqTo('content'), x: notW },
-      { k: 'campaigns', ws: 'campaigns', label: 'Campaigns', ic: I.campaigns, big: String(progs), unit: 'programs', sub: live + ' running, ' + weekTouches(TODAY, TODAY + 4 * 864e5) + ' touches this week', d: dec('campaigns'), r: reqTo('demand'), x: [] },
+      { k: 'campaigns', ws: 'campaigns', label: 'Campaigns', ic: I.campaigns, big: String(progs), unit: 'campaigns', sub: live + ' running, ' + weekTouches(TODAY, TODAY + 4 * 864e5) + ' touches this week', d: dec('campaigns'), r: reqTo('demand'), x: [] },
       { k: 'media', ws: 'paid', label: 'Media', ic: I.paid, big: '$' + Math.round(sp * 10) / 10 + 'k', unit: sc.r === 'q' ? 'of $' + tot + 'k' : 'spent', sub: sc.r !== 'q' ? 'In ' + RANGES[sc.r][0].toLowerCase() : Math.abs(ahead) <= 5 ? 'On pace' : Math.abs(ahead) + ' points ' + (ahead > 0 ? 'ahead of' : 'behind') + ' pace', d: dec('paid'), r: reqTo('paid'), x: notW.filter(function (a) { return a.it.kind === 'ad'; }) },
       { k: 'aeo', ws: 'aeo', label: 'AEO', ic: I.aeo, big: '22%', unit: 'of AI answers', sub: 'Goal 40% by end of Q1', d: dec('aeo'), r: reqTo('web'), x: [] },
       { k: 'pipeline', ws: 'pipeline', label: 'Pipeline', ic: I.pipeline, big: pipeNow, unit: pipeOf, sub: one ? paceText(one.metric.pace) : sc.r === 'q' ? g.pace + '% of pace' : 'Sourced in ' + RANGES[sc.r][0].toLowerCase(), d: dec('pipeline'), r: [], x: [] }
@@ -889,7 +889,7 @@
   function bottleneck(A) {
     var b = A.slice().sort(function (x, y) { return y.load - x.load; })[0]; if (!b || !b.load) return null;
     var parts = []; if (b.d.length) parts.push(b.d.length + ' decision' + (b.d.length === 1 ? '' : 's')); if (b.r.length) parts.push(b.r.length + ' request' + (b.r.length === 1 ? '' : 's'));
-    var lead = b.k === 'content' && decision('d_angle') && isOpen(decision('d_angle')) ? ' The healthcare lead message alone holds up 3 programs and the Dec 11 ad launch.' : '';
+    var lead = b.k === 'content' && decision('d_angle') && isOpen(decision('d_angle')) ? ' The healthcare lead message alone holds up 3 campaigns and the Dec 11 ad launch.' : '';
     return { a: b, text: '<b>' + esc(b.label) + ' is this week’s bottleneck.</b> ' + (parts.length ? parts.join(' and ') + (parts.length > 1 || (b.d.length + b.r.length) > 1 ? ' are' : ' is') + ' waiting there' : '') + (b.x.length ? (parts.length ? ', and ' : '') + b.x.length + ' asset' + (b.x.length === 1 ? ' isn’t' : 's aren’t') + ' working' : '') + '.' + lead };
   }
   function systemFlow(compact) {
@@ -934,17 +934,17 @@
     return '';
   }
   /* one feed, filtered: an area shows the same cards as the Feed, never its own kind */
+  function decRow(d) { var p2 = routeTo(d.seat, d.initiative); return '<div class="vc-drow"><span class="vc-dec-dot"></span>' + av(p2, 'xs') + '<span class="vc-dec-who">' + esc(p2.id === me().id ? 'You decide' : first(p2.name) + ' to decide') + '</span><span class="vc-dec-t">' + esc(d.title) + ' <small>· ' + esc(initiative(d.initiative).name) + '</small></span><button type="button" class="vc-dec-go" data-v-dec="' + d.id + '">' + (p2.id === me().id ? 'Decide' : 'View') + '</button></div>'; }
+  /* Optimize: a count and a short list that opens the same decisions as the Feed; the Feed stays the one queue */
   function areaQueue(id, q) {
     var wsSet = SPACE_WS[id] || [id], lab = (D.spaces[id] || {}).label || id, okI = function (iid) { return !q.from || iid === q.from; };
     var ds = openDecisions(function (d) { return wsSet.indexOf(d.ws) > -1 && okI(d.initiative); });
-    var mineD = ds.filter(mine), others = ds.filter(function (d) { return !mine(d); });
+    var mineD = ds.filter(mine);
     var did = (D.receipts || []).filter(function (r) { return wsSet.indexOf(r.ws) > -1 && okI(r.initiative); });
-    var h = '<div class="v-ns vopt"><header class="vopt-h"><div><h2>Optimize</h2><p>What in ' + esc(lab) + ' needs a person. These are the same cards as your Feed, so anything you decide here is done there too.</p></div><a class="vopt-feed" href="' + HOME + '#feed?ws=' + id + (q.from ? '&i=' + q.from : '') + '">Open in your Feed →</a></header>';
-    if (mineD.length) h += '<section class="v-qsec"><div class="v-qh"><b>Needs you</b><span class="v-count">' + mineD.length + '</span></div>' + feedWrap(mineD.map(decisionCard).join('')) + '</section>';
-    if (others.length) h += '<section class="v-qsec"><div class="v-qh"><b>With teammates</b><span class="v-count">' + others.length + '</span><small>Nudge anyone if it’s holding things up</small></div>' + feedWrap(others.map(decisionCard).join('')) + '</section>';
-    if (!ds.length) h += '<div class="v-clear"><strong>Nothing in ' + esc(lab) + ' needs a person right now.</strong></div>';
-    if (did.length) h += '<section class="vpp-card vopt-did"><h3 class="v-sub-h">What Mojo changed on its own <small>Inside your rules. Undo anything.</small></h3>' + did.map(function (r) { return '<div class="vopt-r">' + I.check + '<span><b>' + esc(r.title) + '</b><small>' + esc(r.type) + ' · ' + esc(initiative(r.initiative) ? initiative(r.initiative).name : '') + '</small></span><button type="button" class="vr-link">Undo</button></div>'; }).join('') + '</section>';
-    return h + pointer([['How each program is doing:', '#w/' + id, 'Overview']]) + '</div>';
+    var h = '<div class="v-ns vopt">' + wsHead('Optimize', ds.length ? ds.length + (ds.length === 1 ? ' call' : ' calls') + ' in ' + esc(lab) + ' ' + (ds.length === 1 ? 'is' : 'are') + ' waiting on a person' + (mineD.length ? ', ' + mineD.length + ' on you' : '') + '. They live in your Feed; decide here or there, it’s the same item.' : 'Nothing in ' + esc(lab) + ' is waiting on a person.', '<a class="vie-obtn" href="' + HOME + '#feed">Open your Feed</a>');
+    if (ds.length) h += '<section class="vpp-card vc-decs2 vopt-list">' + ds.map(decRow).join('') + '</section>';
+    if (did.length) h += '<section class="vpp-card vopt-did"><h3 class="v-sub-h">What Mojo changed on its own <small>Inside your rules. Undo anything.</small></h3>' + did.map(function (r) { return '<div class="vopt-r">' + I.check + '<span><b>' + esc(r.title) + '</b><small>' + esc(r.type) + ' · ' + esc(initiative(r.initiative) ? initiative(r.initiative).name : '') + '</small></span><button type="button" class="vr-link">Undo</button></div>';  }).join('') + '</section>';
+    return h + pointer([['How each campaign is doing:', '#w/' + id, 'Overview']]) + '</div>';
   }
   function pointer(links) { return '<p class="v-ns-pointer">' + links.map(function (l) { return esc(l[0]) + ' <a href="' + HOME + l[1] + '">' + esc(l[2]) + ' →</a>'; }).join('<span>·</span>') + '</p>'; }
   function contentOverview() {
@@ -954,7 +954,7 @@
     var h = '<div class="v-ns vco"><p class="vco-sum"><b>' + by.live + '</b> live<span>·</span><b>' + by.decision.length + '</b> waiting on a decision<span>·</span><b>' + by.draft.length + '</b> in draft<span>·</span><b>' + by.planned.length + '</b> planned<span>·</span><b>' + reqs.length + '</b> requests</p>';
     h += '<section class="vpp-card"><h3 class="v-sub-h">Requests for content <small>From teammates, by due date</small></h3>' + (reqs.length ? reqs.map(function (r) { var f = rqFrom(r), st = rqState(r).st, dd = rqDue(r); return '<a class="vco-row" href="' + HOME + '#feed">' + av(f, 'xs') + '<span class="vco-n"><b>' + esc(r.title) + '</b><small>From ' + esc(first(f.name)) + ' · ' + esc(initiative(r.initiative).name) + ' · about ' + mins(r.mins) + '</small></span><span class="vco-st">' + (st === 'accepted' ? 'Accepted' : st === 'moved' ? 'New date asked' : 'Not accepted') + '</span><span class="v-due' + (day(dd) < TODAY ? ' late' : day(dd) - TODAY <= 864e5 ? ' soon' : '') + '">' + I.calendar + esc(dueText(dd)) + '</span></a>'; }).join('') : '<p class="v-calm">No open requests.</p>') + '</section>';
     var grp = function (title, sub, list) { if (!list.length) return ''; return '<section class="vpp-card"><h3 class="v-sub-h">' + title + ' <small>' + sub + '</small></h3>' + list.map(function (a) { return '<a class="vco-row" href="' + HOME + '#w/content?go=' + a.key + '">' + kindIc(a.it) + '<span class="vco-n"><b>' + esc(a.it.name) + '</b><small><span class="v-nav-dot" style="background:' + hue(a.i.id) + '"></span>' + esc(a.i.name) + ' · ' + esc(KIND_LABEL[a.it.kind] || '') + '</small></span><span class="vco-st">' + esc(a.it.status === 'decision' ? 'Needs a decision' : a.it.status === 'planned' ? 'Planned' : 'Draft') + '</span></a>'; }).join('') + '</section>'; };
-    h += '<div class="vpp-cols">' + grp('Waiting on a decision', 'Holding up programs', by.decision) + grp('In draft', 'Being made now', by.draft) + '</div>' + grp('Planned', 'Not started', by.planned);
+    h += '<div class="vpp-cols">' + grp('Waiting on a decision', 'Holding up campaigns', by.decision) + grp('In draft', 'Being made now', by.draft) + '</div>' + grp('Planned', 'Not started', by.planned);
     return h + pointer([['What’s working and what isn’t:', '#w/content/results', 'Results'], ['What to fix and what’s missing:', '#w/content/improve', 'Improve']]) + '</div>';
   }
   function mediaTab(key) {
@@ -1004,7 +1004,7 @@
       h += goingOut() + programTable();
       initiatives().forEach(function (i) {
         var j = assetsFor(i.id).journey; if (!j || !j.programs || !j.programs.length) return; GO.from = i.id; GO.native = true;
-        h += '<section class="v-ns-sec"><div class="v-ns-h"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><a href="' + HOME + '#i/' + i.id + '/journey">' + esc(i.name) + '</a><small>' + j.programs.length + ' programs</small><a class="v-ns-more" href="' + HOME + '#i/' + i.id + '/journey">See the journey →</a></div>' + progCards(j.programs) + '</section>';
+        h += '<section class="v-ns-sec"><div class="v-ns-h"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><a href="' + HOME + '#i/' + i.id + '/journey">' + esc(i.name) + '</a><small>' + j.programs.length + ' campaigns</small><a class="v-ns-more" href="' + HOME + '#i/' + i.id + '/journey">See the journey →</a></div>' + progCards(j.programs) + '</section>';
       });
     } else if (id === 'media') {
       var parts = paidTiles().split(SEPX);
@@ -1079,10 +1079,10 @@
         kpis: [['Sourced by marketing', mix.sourced, 2.6, '$M', 1], ['Influenced', mix.influenced, 3.5, '$M', 1], ['Share sourced', Math.round(mix.sourced / g.now * 100), 43, '%', 1]],
         chart: { type: 'bars', title: 'Pipeline by channel', note: 'First and last touch, shared evenly', unit: '$M', nowL: 'This quarter', prevL: 'Last quarter', rows: (mix.channels || []).map(function (c) { return [c[0], c[1], chPrev[c[0]] || 0]; }) },
         src: [['Pipeline results', '#w/pipeline/results']] },
-      { id: 'programs', name: 'Program performance', area: 'campaigns', roles: ['demand', 'cmo'], owner: 'demand', q: 'Which programs are producing, and which aren’t?', period: 'Quarter to date', sched: { cad: 'weekly', to: '#demand-gen' }, sent: ['Dec 4', 'Nov 27'],
-        read: 'The surging account play is your best program: <b>22 opportunities</b> and $1.3M in three weeks. Personal recaps are the cheapest at $420 per opportunity. Buying-group retargeting is above your $3,000 limit, and webinar registrations need to double by Jan 14.',
-        kpis: [['Opportunities from programs', pOpps, 41, 'n', 1], ['Pipeline from programs', pPipe / 1000, 3.4, '$M', 1], ['Programs working', pWork, null, 'n', 0, 'of ' + progs.length + ' programs']],
-        table: { title: 'Every program', cols: ['Program', 'Initiative', 'Opps', 'Pipeline', 'Cost per opp', 'Verdict'], num: [2, 3, 4], rows: progs.map(function (x) { return [esc(x[1].name), '<span class="v-nav-dot" style="background:' + hue(x[0].id) + '"></span>' + esc(x[0].name), x[2][0] || '—', x[2][1] ? rfmt(x[2][1], '$k') : '—', esc(x[2][2]), verdChip(x[2][3])]; }), links: progs.map(function (x) { return '#w/campaigns?go=prog-' + slugify(x[1].name) + '&from=' + x[0].id; }) },
+      { id: 'programs', name: 'Campaign performance', area: 'campaigns', roles: ['demand', 'cmo'], owner: 'demand', q: 'Which campaigns are producing, and which aren’t?', period: 'Quarter to date', sched: { cad: 'weekly', to: '#demand-gen' }, sent: ['Dec 4', 'Nov 27'],
+        read: 'The surging account play is your best campaign: <b>22 opportunities</b> and $1.3M in three weeks. Personal recaps are the cheapest at $420 per opportunity. Buying-group retargeting is above your $3,000 limit, and webinar registrations need to double by Jan 14.',
+        kpis: [['Opportunities from campaigns', pOpps, 41, 'n', 1], ['Pipeline from campaigns', pPipe / 1000, 3.4, '$M', 1], ['Campaigns working', pWork, null, 'n', 0, 'of ' + progs.length + ' campaigns']],
+        table: { title: 'Every campaign', cols: ['Campaign', 'Initiative', 'Opps', 'Pipeline', 'Cost per opp', 'Verdict'], num: [2, 3, 4], rows: progs.map(function (x) { return [esc(x[1].name), '<span class="v-nav-dot" style="background:' + hue(x[0].id) + '"></span>' + esc(x[0].name), x[2][0] || '—', x[2][1] ? rfmt(x[2][1], '$k') : '—', esc(x[2][2]), verdChip(x[2][3])]; }), links: progs.map(function (x) { return '#w/campaigns?go=prog-' + slugify(x[1].name) + '&from=' + x[0].id; }) },
         src: [['Campaigns overview', '#w/campaigns'], ['Campaigns report', '#w/campaigns/report']] },
       { id: 'funnel', name: 'Funnel by stage', area: 'pipeline', roles: ['demand', 'cmo'], owner: 'demand', q: 'Where do accounts drop out?', period: 'Quarter to date vs last quarter', sched: { cad: 'none', to: '' }, sent: [],
         read: 'More accounts are reaching meetings: <b>22%</b> of engaged accounts, up from 20%. The weak step is meeting to opportunity, which slipped to 66%. Most of that is win-back, where meetings aren’t turning into deals yet.',
@@ -1304,7 +1304,7 @@
     ['ga4', 'Google Analytics', 'ga4-clean.svg', 'Website visits and conversions', false, [[18400, 'site visits this month'], [1840, 'came from AI answers']], ['aeo', 'content']],
     ['slack', 'Slack', 'slack.svg', 'Where Mojo checks in with you and the team', true, [[5, 'teammates found'], [2, 'channels to post in']], []],
     ['gong', 'Gong', 'gong.svg', 'What buyers say on sales calls', false, [[212, 'calls mention “denials”']], []],
-    ['marketo', 'Marketo', 'marketo-mono.svg', 'Programs, emails and lists. Mojo can build and send through it.', false, [[14, 'programs running'], [9800, 'people in nurture']], ['campaigns', 'content']],
+    ['marketo', 'Marketo', 'marketo-mono.svg', 'Campaigns, emails and lists. Mojo can build and send through it.', false, [[14, 'campaigns running'], [9800, 'people in nurture']], ['campaigns', 'content']],
     ['hubspot', 'HubSpot', 'hubspot-mono.svg', 'Emails, forms and lists, if your team uses it', false, [[6, 'active workflows'], [4200, 'contacts']], ['campaigns']],
     ['zoom', 'Zoom', 'zoom-mono.svg', 'Webinars and who showed up', false, [[3, 'webinars this quarter'], [41, 'registered for Jan 14']], ['campaigns']],
     ['asana', 'Asana', 'asana-clean.svg', 'Your team’s tasks and due dates. Syncs both ways.', false, [[38, 'open marketing tasks'], [4, 'overdue']], ['content', 'campaigns']]
@@ -1312,7 +1312,7 @@
   var UNPLACED = [['GO Prep', 'Google Ads · $27k', 'healthcare'], ['Enterprise Retargeting', 'LinkedIn · $18k', 'winback'], ['2026-Q4-eBook-ConnectedGTM', 'Demandbase · $9k', '']];
   var SETUP_RULES = [['pause', 'Pause ads that are wasting money', 'Up to $2k a week. Mojo tells you after.', true], ['move', 'Move budget between campaigns', 'Up to $5k at a time, inside the initiative’s budget.', true], ['launch', 'Send emails, publish pages or launch campaigns', 'Mojo always asks first.', false]];
   var FX_FIND = {
-    marketo: ['14 programs running', 'tags', [['Denials nurture', 'working'], ['Q4 webinar follow-up', 'watch'], ['Legacy newsletter', 'not']], 'Mojo can keep sending through Marketo, or send from Mojo. Your call, per program.'],
+    marketo: ['14 campaigns running', 'tags', [['Denials nurture', 'working'], ['Q4 webinar follow-up', 'watch'], ['Legacy newsletter', 'not']], 'Mojo can keep sending through Marketo, or send from Mojo. Your call, per campaign.'],
     hubspot: ['6 active workflows', 'kv', [['Contacts', '4,200'], ['Forms on your site', '11']], 'Form fills become signals, and Mojo can enroll people in your workflows.'],
     zoom: ['3 webinars this quarter', 'kv', [['Registered for Jan 14', '41'], ['Showed up last time', '58%']], 'Who registered and who showed up goes straight into the journey.'],
     asana: ['38 open marketing tasks', 'kv', [['Due this week', '9'], ['Overdue', '4'], ['Tied to an initiative', '31 of 38']], 'Tasks show up on your timeline, and anything Mojo asks of a person becomes an Asana task.'],
@@ -1377,7 +1377,7 @@
   var fxKoi = null, fxKois = [];
   var FX_REACT = {
     cmo: 'The CMO! I’ll keep the whole quarter in one view <span>and only bring you the big calls.</span>',
-    demand: 'Demand gen, love it. I’ll keep your programs moving <span>and tell you the moment something gets stuck.</span>',
+    demand: 'Demand gen, love it. I’ll keep your campaigns moving <span>and tell you the moment something gets stuck.</span>',
     paid: 'Paid and digital! I’ll watch every dollar <span>and tell you where the next one should go.</span>',
     content: 'Content, my favorite. I’ll track what’s due <span>and show you which pieces are actually working.</span>',
     web: 'Web and AEO! I’ll check what AI answers say about you <span>every single day, so you don’t have to.</span>'
@@ -1513,7 +1513,7 @@
       h += '<h1>I grouped two quarters of campaigns into ' + all.length + ' initiatives.</h1><p class="fx-sub">Give them a once-over. Rename, reassign or drop anything that isn’t right.</p>';
       h += '<div class="fx-itab"><div class="fx-itab-h"><span>Initiative</span><span>Goal</span><span>Owner</span><span>What Mojo found</span><span>Keep</span></div>' + all.slice(0, showAll ? all.length : 6).map(function (i) {
         var e = ed[i.id] || {}, A = D.assets[i.id] || {}, owner = holderFor(i.owner, i.id), progs = ((A.journey || {}).programs || []).length, auds = ((A.audiences || {}).lists || []).length, drop = !!e.drop;
-        return '<div class="fx-irow' + (drop ? ' off' : '') + '"><span class="fx-iname"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc((e.name || i.name).charAt(0)) + '</span><input class="fx-name" data-fx-name="' + i.id + '" value="' + esc(e.name || i.name) + '" aria-label="Initiative name"' + (drop ? ' disabled' : '') + '></span><span class="fx-igoal"><b>' + esc(metricText(i.metric).replace(/^.* of /, '')) + '</b><small>by ' + esc(fmtDate(i.to)) + '</small><i class="fx-ibar" title="' + Math.round(i.metric.now / i.metric.target * 100) + '% there, ' + (i.metric.pace || 0) + '% of pace"><s style="width:' + Math.min(100, Math.round(i.metric.now / i.metric.target * 100)) + '%;background:' + ((i.metric.pace || 0) >= 95 ? '#2f9e6a' : (i.metric.pace || 0) >= 85 ? '#d29a1e' : '#d2691e') + '"></s></i></span><span class="fx-iown">' + (drop ? '<small>—</small>' : ownBtn(i.id, i.owner, 'this initiative', (owner ? av(owner, 'xs') + esc(first(owner.name)) : 'Mojo'))) + '</span><span class="fx-ifound"><span class="fx-ichs">' + (function () { var seen = []; ((A.journey || {}).programs || []).forEach(function (pg) { (pg.ch || []).forEach(function (c) { if (seen.indexOf(c) < 0) seen.push(c); }); }); return seen.slice(0, 5).map(function (c) { return '<img src="assets/' + c + '" alt="">'; }).join(''); })() + '</span><button type="button" class="fx-iexpb" data-fx-iexp="' + i.id + '"' + (progs ? '' : ' disabled') + '>' + progs + ' programs' + (auds ? ' · ' + auds + ' audiences' : '') + (progs ? '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>' : '') + '</button><small>' + esc(metricText(i.metric).split(' of ')[0]) + ' so far</small></span><button type="button" class="fx-ikeep" role="switch" aria-checked="' + !drop + '" aria-label="Keep ' + esc(e.name || i.name) + '" data-fx-drop="' + i.id + '"><i></i></button></div>' + (((A.journey || {}).programs || []).length ? '<div class="fx-iexp" data-fx-iexpbox="' + i.id + '" hidden>' + ((A.journey || {}).programs || []).map(function (pg) { return '<div><span class="fx-ichs">' + (pg.ch || []).slice(0, 3).map(function (c) { return '<img src="assets/' + c + '" alt="">'; }).join('') + '</span><b>' + esc(pg.name) + '</b><small>' + esc(pg.type) + ' · ' + esc(pg.size || '') + '</small><em class="st-' + esc(pg.status) + '">' + esc(pg.metric || pg.status) + '</em></div>'; }).join('') + '</div>' : '');
+        return '<div class="fx-irow' + (drop ? ' off' : '') + '"><span class="fx-iname"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc((e.name || i.name).charAt(0)) + '</span><input class="fx-name" data-fx-name="' + i.id + '" value="' + esc(e.name || i.name) + '" aria-label="Initiative name"' + (drop ? ' disabled' : '') + '></span><span class="fx-igoal"><b>' + esc(metricText(i.metric).replace(/^.* of /, '')) + '</b><small>by ' + esc(fmtDate(i.to)) + '</small><i class="fx-ibar" title="' + Math.round(i.metric.now / i.metric.target * 100) + '% there, ' + (i.metric.pace || 0) + '% of pace"><s style="width:' + Math.min(100, Math.round(i.metric.now / i.metric.target * 100)) + '%;background:' + ((i.metric.pace || 0) >= 95 ? '#2f9e6a' : (i.metric.pace || 0) >= 85 ? '#d29a1e' : '#d2691e') + '"></s></i></span><span class="fx-iown">' + (drop ? '<small>—</small>' : ownBtn(i.id, i.owner, 'this initiative', (owner ? av(owner, 'xs') + esc(first(owner.name)) : 'Mojo'))) + '</span><span class="fx-ifound"><span class="fx-ichs">' + (function () { var seen = []; ((A.journey || {}).programs || []).forEach(function (pg) { (pg.ch || []).forEach(function (c) { if (seen.indexOf(c) < 0) seen.push(c); }); }); return seen.slice(0, 5).map(function (c) { return '<img src="assets/' + c + '" alt="">'; }).join(''); })() + '</span><button type="button" class="fx-iexpb" data-fx-iexp="' + i.id + '"' + (progs ? '' : ' disabled') + '>' + progs + ' campaigns' + (auds ? ' · ' + auds + ' audiences' : '') + (progs ? '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>' : '') + '</button><small>' + esc(metricText(i.metric).split(' of ')[0]) + ' so far</small></span><button type="button" class="fx-ikeep" role="switch" aria-checked="' + !drop + '" aria-label="Keep ' + esc(e.name || i.name) + '" data-fx-drop="' + i.id + '"><i></i></button></div>' + (((A.journey || {}).programs || []).length ? '<div class="fx-iexp" data-fx-iexpbox="' + i.id + '" hidden>' + ((A.journey || {}).programs || []).map(function (pg) { return '<div><span class="fx-ichs">' + (pg.ch || []).slice(0, 3).map(function (c) { return '<img src="assets/' + c + '" alt="">'; }).join('') + '</span><b>' + esc(pg.name) + '</b><small>' + esc(pg.type) + ' · ' + esc(pg.size || '') + '</small><em class="st-' + esc(pg.status) + '">' + esc(pg.metric || pg.status) + '</em></div>'; }).join('') + '</div>' : '');
       }).join('') + (many && !showAll ? '<button type="button" class="fx-imore" data-fx-iall>Show ' + (all.length - 6) + ' more initiatives</button>' : '') + '<div class="fx-itab-f">' + kept + ' of ' + all.length + ' kept</div></div>';
       var sk = st.sortK || 0, U = UNPLACED, cur = U[sk];
       h += '<section class="fx-sec fx-sortsec"><div class="fx-sorth"><h3>' + (cur ? 'Help me place ' + U.length + ' campaigns I wasn’t sure about' : 'All ' + U.length + ' campaigns placed') + '</h3><span class="fx-sortn">' + U.map(function (u, k) { return '<i class="' + (k < sk ? 'done' : k === sk ? 'on' : '') + '"></i>'; }).join('') + '</span></div>';
@@ -1645,7 +1645,7 @@
   /* ---------- Role views: same plan, different front page per job ---------- */
   var LENSES = {
     cmo: { label: 'CMO', title: 'The quarter at a glance', sub: 'Pipeline, efficiency and risk across every initiative.' },
-    demand: { label: 'Demand gen', title: 'Your programs this week', sub: 'What reaches buyers, who’s sales-ready and what’s stuck.' },
+    demand: { label: 'Demand gen', title: 'Your campaigns this week', sub: 'What reaches buyers, who’s sales-ready and what’s stuck.' },
     paid: { label: 'Paid & digital', title: 'Channels and spend', sub: 'Where the money goes and what it buys.' },
     content: { label: 'Content', title: 'Messages and assets', sub: 'What’s due, what’s working and what teammates need from you.' },
     web: { label: 'Web & AEO', title: 'AI answers and the website', sub: 'Where buyers find you, and where they find a competitor instead.' }
@@ -1730,7 +1730,7 @@
     initiatives().forEach(function (i) { ((D.touches || {})[i.id] || []).forEach(function (l) { l.items.forEach(function (it) { var t = day(it[0]); weeks.forEach(function (w) { if (t >= w.a && t < w.b) w.items.push([t, it, l.program, i]); }); }); }); });
     if (!weeks.some(function (w) { return w.items.length; })) return '';
     var lab = ['This week', 'Next week', 'Week after'];
-    var h = '<section class="v-go2"><div class="v-gantt-head"><h3>What reaches buyers next</h3><span class="v-go-sub">Every touch across every program</span></div><div class="v-go2-cols">';
+    var h = '<section class="v-go2"><div class="v-gantt-head"><h3>What reaches buyers next</h3><span class="v-go-sub">Every touch across every campaign</span></div><div class="v-go2-cols">';
     weeks.forEach(function (w, n) {
       w.items.sort(function (x, y) { return x[0] - y[0]; });
       h += '<div class="v-go2-col"><div class="v-go2-h"><b>' + lab[n] + '</b><span>' + fmtDate(new Date(w.a).toISOString().slice(0, 10)) + ' – ' + fmtDate(new Date(w.b - 864e5).toISOString().slice(0, 10)) + '</span><em>' + w.items.length + '</em></div>';
@@ -1797,7 +1797,7 @@
   function weekTouches(from, to) { var n = 0; Object.keys(D.touches || {}).forEach(function (iid) { (D.touches[iid] || []).forEach(function (l) { l.items.forEach(function (it) { var t = day(it[0]); if (t >= from && t <= to) n++; }); }); }); return n; }
   var WINS = {
     cmo: ['Healthcare is at 106% of pace', '$2.6M of its $4.2M goal, at 30× pipeline per media dollar. It’s the strongest initiative this quarter.'],
-    demand: ['Your surging account play is the best program this quarter', '22 opportunities and $1.3M in three weeks, from 38 accounts.'],
+    demand: ['Your surging account play is the best campaign this quarter', '22 opportunities and $1.3M in three weeks, from 38 accounts.'],
     paid: ['You cut LinkedIn cost per opportunity by 36%', 'It’s down to $1,900 from $2,950 since budget moved toward LinkedIn.'],
     content: ['Your Lakeshore case study touched $1.1M in pipeline', 'More than any other piece this quarter. Sales used it in 9 deals.'],
     web: ['Your FAQ fix tripled AI citations', 'The healthcare FAQ went from 4 to 12 citations, and share of AI answers is up to 22%.']
@@ -1805,7 +1805,7 @@
   function myNumber() {
     var L = lens(), g = D.goal;
     if (L === 'cmo') return { label: 'Q1 pipeline', val: '$' + g.now + 'M', of: 'of $' + g.target + 'M goal', pct: g.now / g.target, pace: g.pace, spark: [4.1, 4.6, 5.0, 5.4, 6.2, 6.9, 7.2, 7.4], note: 'On track to finish near ' + rfmt(goalModel().proj, '$M') + '.', href: '#reports/board' };
-    if (L === 'demand') return { label: 'Pipeline sourced by marketing', val: '$3.1M', of: 'of $5M Q1 goal', pct: 0.62, pace: 96, spark: [1.6, 1.8, 2.0, 2.2, 2.5, 2.7, 2.9, 3.1], note: 'Programs added $0.4M this week, mostly from surging accounts.', href: '#reports/attribution' };
+    if (L === 'demand') return { label: 'Pipeline sourced by marketing', val: '$3.1M', of: 'of $5M Q1 goal', pct: 0.62, pace: 96, spark: [1.6, 1.8, 2.0, 2.2, 2.5, 2.7, 2.9, 3.1], note: 'Campaigns added $0.4M this week, mostly from surging accounts.', href: '#reports/attribution' };
     if (L === 'paid') return { label: 'Cost per opportunity', val: '$1,900', of: 'target: under $2,500', delta: '36% lower than last month', spark: [3.4, 3.2, 3.1, 2.95, 2.7, 2.4, 2.1, 1.9], down: true, note: 'Spend is 34 points ahead of the calendar, so watch pacing.', href: '#reports/channels' };
     if (L === 'content') return { label: 'Pipeline touched by content', val: '$2.4M', of: 'this quarter', delta: '$0.5M more this week', spark: [0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2.1, 2.4], note: 'Case studies and recaps are doing most of the work.', href: '#reports/content' };
     return { label: 'Share of AI answers', val: '22%', of: 'of 40% Q1 goal', pct: 0.55, pace: 92, spark: [14, 15, 16, 18, 19, 20, 22, 22], note: 'Perplexity now cites the healthcare FAQ.', href: '#reports/aeo' };
@@ -2086,7 +2086,7 @@
     var A = assetsFor(i.id), d = A[nd.key]; if (!d) return '';
     try {
       if (nd.id === 'content') return (d.items || []).length + ' assets';
-      if (nd.id === 'campaigns') return (d.programs || []).length + ' programs';
+      if (nd.id === 'campaigns') return (d.programs || []).length + ' campaigns';
       var p = nodeParts(nd.id, d, i); var u = String(p.unit || ''); return String(p.hero).replace(/<[^>]+>/g, '') + (/^[a-z]+$/i.test(u) && u.length <= 9 && !/pipeline/i.test(u) ? ' ' + u : '');
     } catch (e) { return ''; }
   }
@@ -2124,7 +2124,7 @@
     if (!n) return '';
     if (nd.id === 'audiences') return t.toLocaleString() + ' <small>accounts</small>';
     if (nd.id === 'content') return t + ' <small>assets · ' + t2 + ' live</small>';
-    if (nd.id === 'campaigns') return t + ' <small>programs · ' + t2 + ' running</small>';
+    if (nd.id === 'campaigns') return t + ' <small>campaigns · ' + t2 + ' running</small>';
     if (nd.id === 'paid') return '$' + (Math.round(t * 10) / 10) + 'k <small>of $' + t2 + 'k</small>';
     if (nd.id === 'aeo') return Math.round(t / n) + '% <small>average</small>';
     if (nd.id === 'pipeline') return '$' + (Math.round(t * 10) / 10) + 'M <small>pipeline</small>';
@@ -2217,7 +2217,7 @@
 
   var DOES = {
     audiences: 'Who this initiative goes after. Mojo refreshes the list daily from intent and CRM.',
-    content: 'The message and creative every program in this initiative uses.',
+    content: 'The message and creative every campaign in this initiative uses.',
     campaigns: 'The touches that go out to accounts, in order, across channels.',
     paid: 'Where the media budget runs and how it is split across channels.',
     aeo: 'How AI answer engines describe you to buyers in this space.',
@@ -2412,7 +2412,7 @@
       S.jobMv = S.jobMv || {};
       h += '<header class="vsig-h"><h2>Follow-up jobs</h2><p>The work that happens after someone shows interest: knowing who’s ready, getting a rep on it, and keeping everyone else warm. This is how Mojo does each job now, and what you have doing it today.</p></header><div class="vjob">' + FJOBS.map(function (j2, n) {
         var g = j2[2] ? sigById(j2[2]) : null, mv = S.jobMv[n], keep = !j2[2];
-        return '<div class="vjob-r"><div class="vjob-t"><b>' + esc(j2[0]) + '</b><p>' + esc(j2[1]) + '</p>' + (g ? '<a href="' + HOME + '#signals/s/' + g.id + '"><span class="vsig-ic">' + I.signal + '</span>' + esc(g.name) + '</a>' : '') + '</div><div class="vjob-now"><span>Doing it today</span><b>' + esc(j2[3]) + '</b><small>' + j2[4] + ' program' + (j2[4] > 1 ? 's' : '') + ' in your email tool</small></div><div class="vjob-a">' + (keep ? '<em>Stays where it is</em>' : mv ? '<em class="ok">' + I.check + 'Mojo handles it</em>' : '<button type="button" class="vt-btn" data-job-mv="' + n + '">Let Mojo do it</button><small>Runs side by side for 2 weeks first</small>') + '</div></div>';
+        return '<div class="vjob-r"><div class="vjob-t"><b>' + esc(j2[0]) + '</b><p>' + esc(j2[1]) + '</p>' + (g ? '<a href="' + HOME + '#signals/s/' + g.id + '"><span class="vsig-ic">' + I.signal + '</span>' + esc(g.name) + '</a>' : '') + '</div><div class="vjob-now"><span>Doing it today</span><b>' + esc(j2[3]) + '</b><small>' + j2[4] + ' campaign' + (j2[4] > 1 ? 's' : '') + ' in your email tool</small></div><div class="vjob-a">' + (keep ? '<em>Stays where it is</em>' : mv ? '<em class="ok">' + I.check + 'Mojo handles it</em>' : '<button type="button" class="vt-btn" data-job-mv="' + n + '">Let Mojo do it</button><small>Runs side by side for 2 weeks first</small>') + '</div></div>';
       }).join('') + '</div><p class="v-ns-pointer">Mojo still sends email when email is the right step. It just picks the step per person instead of following a flowchart. <a href="' + HOME + '#w/rules">See what Mojo may send on its own →</a></p>';
     }
     $('#v-root').innerHTML = h + '</div>';
@@ -2511,7 +2511,7 @@
   var NODES = [
     { id: 'audiences', key: 'audiences', label: 'Audiences', sub: 'Target accounts, buying groups and intent', icon: 'audiences' },
     { id: 'content', key: 'content', label: 'Content', sub: 'Messaging, creative and assets', icon: 'content' },
-    { id: 'campaigns', key: 'journey', label: 'Campaigns', sub: 'Programs and journeys across channels', icon: 'campaigns' },
+    { id: 'campaigns', key: 'journey', label: 'Campaigns', sub: 'Campaigns and journeys across channels', icon: 'campaigns' },
     { id: 'paid', key: 'media', label: 'Media', sub: 'Paid spend and what it buys', icon: 'paid' },
     { id: 'aeo', key: 'aeo', label: 'AEO', sub: 'Visibility in search and AI answers', icon: 'aeo' },
     { id: 'pipeline', key: 'results', label: 'Pipeline', sub: 'Engagement to revenue', icon: 'pipeline' }
@@ -2567,7 +2567,7 @@
       var progs = d.programs.slice().sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0); });
       var vis3 = '<ul class="v-node-list">' + progs.slice(0, 4).map(function (p) { return '<li class="' + (p.isNew ? 'v-new' : '') + '" title="' + esc(p.type) + '"><i class="d-' + p.status + '"></i><span>' + esc(p.name) + '</span></li>'; }).join('') + (progs.length > 4 ? '<li class="more">+' + (progs.length - 4) + ' more</li>' : '') + '</ul>';
       var sla = d.handoffs.filter(function (x) { return x.warn; })[0];
-      return { hero: String(d.programs.length), unit: 'programs', sub: esc(hot[1].toLocaleString() + ' ' + hot[0].toLowerCase()) + (sla ? ' · <span class="down">SLA missed</span>' : ''), vis: vis3 };
+      return { hero: String(d.programs.length), unit: 'campaigns', sub: esc(hot[1].toLocaleString() + ' ' + hot[0].toLowerCase()) + (sla ? ' · <span class="down">SLA missed</span>' : ''), vis: vis3 };
     }
     if (id === 'paid') {
       var best = d.channels.filter(function (c) { return c.trend === 'best'; })[0];
@@ -2631,7 +2631,7 @@
   }
 
   /* ---------- Canvas: one calm strip, one part in focus ---------- */
-  var SEG_SUB = { audiences: 'Target accounts, buying groups and intent', content: 'Messaging, creative and assets', campaigns: 'Programs and journeys across channels', paid: 'Paid spend and what it buys', aeo: 'Visibility in search and AI answers', pipeline: 'Pipeline, revenue and lift' };
+  var SEG_SUB = { audiences: 'Target accounts, buying groups and intent', content: 'Messaging, creative and assets', campaigns: 'Campaigns and journeys across channels', paid: 'Paid spend and what it buys', aeo: 'Visibility in search and AI answers', pipeline: 'Pipeline, revenue and lift' };
   function focusCanvas(i, A) {
     S.seg = S.seg || {};
     var open = function (id) { return openDecisions(function (d) { return d.initiative === i.id && d.ws === id; }); };
@@ -2858,7 +2858,7 @@
     var A = assetsFor(i.id), j = A.journey;
     if (!lanes.length && j && j.programs) lanes = j.programs.map(function (p) { return { program: p.name, type: p.type, items: [['2027-01-15', 'Starts', null, null, 'planned']] }; });
     var all = []; lanes.forEach(function (l) { l.items.forEach(function (t) { all.push(day(t[0])); }); });
-    if (!all.length) return '<div class="aud-feed-empty"><strong>No programs yet.</strong><p>Ask Mojo to draft one in the chat.</p></div>';
+    if (!all.length) return '<div class="aud-feed-empty"><strong>No campaigns yet.</strong><p>Ask Mojo to draft one in the chat.</p></div>';
     var T0 = Math.min(TODAY - 7 * 864e5, Math.min.apply(null, all) - 3 * 864e5), T1 = Math.max(TODAY + 21 * 864e5, Math.max.apply(null, all) + 6 * 864e5);
     var x = function (t) { return (t - T0) / (T1 - T0) * 100; };
     var h = '';
@@ -2871,7 +2871,7 @@
     }
     var KIND_L = { handoff: 'Handoff to sales', event: 'Event' }, CH_IC = { 'linkedin.png': 'LinkedIn', 'salesforce.png': 'Salesforce', 'gong.svg': 'Gong', 'slack.svg': 'Slack', 'demandbase.png': 'Demandbase' };
     var jv = S.jv || 'seq';
-    h += '<div class="vj4-bar"><div class="aud-pill-group" role="group" aria-label="Journey view"><label class="' + (jv === 'seq' ? 'is-on' : '') + '" data-jv="seq">Sequence</label><label class="' + (jv === 'cal' ? 'is-on' : '') + '" data-jv="cal">Calendar</label></div><span class="vj4-hint">' + (jv === 'seq' ? 'Each program, step by step. Click a step to see it or change it.' : 'Every touch on one calendar. Drag a planned touch to move it.') + '</span></div>';
+    h += '<div class="vj4-bar"><div class="aud-pill-group" role="group" aria-label="Journey view"><label class="' + (jv === 'seq' ? 'is-on' : '') + '" data-jv="seq">Sequence</label><label class="' + (jv === 'cal' ? 'is-on' : '') + '" data-jv="cal">Calendar</label></div><span class="vj4-hint">' + (jv === 'seq' ? 'Each campaign, step by step. Click a step to see it or change it.' : 'Every touch on one calendar. Drag a planned touch to move it.') + '</span></div>';
     if (jv === 'seq') {
       h += '<div class="vj4-progs">';
       lanes.forEach(function (l) {
@@ -2980,7 +2980,7 @@
     if (f && (f[0] || f[1])) h += '<section class="vpd-sec"><h4>How it’s doing ' + verdChip(f[3]) + '</h4><div class="vpd-kpis"><div><b>' + (f[0] || '—') + '</b><span>opportunities</span></div><div><b>' + (f[1] ? rfmt(f[1], '$k') : '—') + '</b><span>pipeline</span></div><div><b>' + esc(f[2]) + '</b><span>cost per opportunity</span></div></div><p class="vpd-why">' + esc(f[4]) + '</p></section>';
     else if (f) h += '<section class="vpd-sec"><h4>How it’s doing ' + verdChip(f[3]) + '</h4><p class="vpd-why">' + esc(f[4]) + '</p></section>';
     if (steps.length) h += '<section class="vpd-sec"><h4>Steps <small>' + steps.filter(function (it) { return day(it[0]) < TODAY; }).length + ' of ' + steps.length + ' done</small></h4><ol class="vpd-steps">' + steps.map(function (it, k) { var past = day(it[0]) < TODAY; return '<li class="' + (past ? 'done' : k === nextK ? 'next' : '') + '"><span class="vpd-dot"></span><span class="vpd-d">' + esc(fmtDate(it[0])) + '</span><span class="vpd-t">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '') + esc(it[1]) + (k === nextK ? '<em>Next</em>' : '') + '</span><span class="vpd-n">' + (it[3] != null ? Number(it[3]).toLocaleString() + ' ' + esc(it[4]) : esc(it[4] === 'planned' ? 'Planned' : it[4] || '')) + '</span></li>'; }).join('') + '</ol></section>';
-    h += '<section class="vpd-sec vpd-go"><h4>Go further</h4><a href="' + HOME + '#i/' + iid + '/journey"><b>Change the steps</b><span>The journey for ' + esc(i.name) + '</span></a><a href="' + HOME + '#w/campaigns?go=prog-' + slugify(name) + '&from=' + iid + '"><b>See it next to other programs</b><span>Campaigns workspace</span></a><a href="' + HOME + '#reports/programs"><b>Compare results</b><span>Program performance report</span></a></section></div>';
+    h += '<section class="vpd-sec vpd-go"><h4>Go further</h4><a href="' + HOME + '#i/' + iid + '/journey"><b>Change the steps</b><span>The journey for ' + esc(i.name) + '</span></a><a href="' + HOME + '#w/campaigns?go=prog-' + slugify(name) + '&from=' + iid + '"><b>See it next to other campaigns</b><span>Campaigns workspace</span></a><a href="' + HOME + '#reports/programs"><b>Compare results</b><span>Campaign performance report</span></a></section></div>';
     var el = document.createElement('aside'); el.className = 'v-drawer vpd-drawer'; el.setAttribute('aria-label', name); el.innerHTML = h;
     ($('.canvaspane') || document.body).appendChild(el);
     $('[data-v-close]', el).addEventListener('click', function () { closeDrawer(); });
@@ -3048,7 +3048,7 @@
       ['linkedin', 'LinkedIn', 'linkedin.png', 'on', 'Paid', 'And Meta, X and other social']]],
     ['email', 'Email', 'Move people from first touch to sales-ready', [
       ['memail', 'Mojo email', CI.mail, 'native', 'Email nurture', 'Sends from your domain, no contact limits'],
-      ['marketo', 'Marketo', 'marketo-mono.svg', 'on', 'Email nurture', 'Mojo builds the program, Marketo sends it'],
+      ['marketo', 'Marketo', 'marketo-mono.svg', 'on', 'Email nurture', 'Mojo builds the campaign, Marketo sends it'],
       ['hubspot', 'HubSpot', 'hubspot-mono.svg', 'off', 'Email nurture', 'Or any other email tool you keep']]],
     ['web', 'Web & content', 'Turn visits into conversations', [
       ['pages', 'Landing pages', CI.page, 'native', 'Website', 'Change by account, stage and intent'],
@@ -3074,10 +3074,10 @@
   function channelsView() {
     var cnt = {}; initiatives().forEach(function (i) { ((assetsFor(i.id).journey || {}).programs || []).forEach(function (p) { var k = chanOf(p); if (k) cnt[k] = (cnt[k] || 0) + 1; }); });
     var ST = { native: 'Built into Mojo', on: 'Connected', off: '' };
-    var h = '<div class="v-ns vchn"><header class="vchn-h"><h2>Where campaigns run</h2><p>Every program runs on one of these. Add one from any initiative: Mojo builds it, runs it where it belongs and reads the results back here.</p></header><div class="vchn-grid">';
+    var h = '<div class="v-ns vchn"><header class="vchn-h"><h2>Where campaigns run</h2><p>Every campaign runs on one of these. Add one from any initiative: Mojo builds it, runs it where it belongs and reads the results back here.</p></header><div class="vchn-grid">';
     h += CHAN.map(function (m) {
       return '<section class="vchn-m"><h3>' + esc(m[1]) + '</h3><p>' + esc(m[2]) + '</p><ul>' + m[3].map(function (c) {
-        return '<li>' + chanIc(c) + '<span class="vchn-t"><b>' + esc(c[1]) + '</b><small>' + esc(c[5]) + '</small></span><span class="vchn-s">' + (c[3] === 'off' ? '<a href="' + HOME + '#w/connections">Connect</a>' : '<em class="' + c[3] + '">' + ST[c[3]] + '</em>') + (cnt[c[0]] ? '<small>' + cnt[c[0]] + (cnt[c[0]] === 1 ? ' program' : ' programs') + '</small>' : '') + '</span></li>';
+        return '<li>' + chanIc(c) + '<span class="vchn-t"><b>' + esc(c[1]) + '</b><small>' + esc(c[5]) + '</small></span><span class="vchn-s">' + (c[3] === 'off' ? '<a href="' + HOME + '#w/connections">Connect</a>' : '<em class="' + c[3] + '">' + ST[c[3]] + '</em>') + (cnt[c[0]] ? '<small>' + cnt[c[0]] + (cnt[c[0]] === 1 ? ' campaign' : ' campaigns') + '</small>' : '') + '</span></li>';
       }).join('') + '</ul></section>';
     }).join('') + '</div>';
     var JL = [['Engagement', 'Opens, clicks, replies, meetings'], ['Intent', 'What the account is researching'], ['Site activity', 'Pages visited, by whom'], ['Stage', 'Where the account is in the journey']];
@@ -3156,8 +3156,8 @@
       ['Audience', 'Put the 760 engaged accounts that never met into the surging play', 'That’s the step where most accounts stall', 'do'],
       ['Budget', 'Move $10k from Google Ads to LinkedIn', 'Google costs $7,100 per opportunity, LinkedIn $1,900', 'do'],
       ['Channels', 'Have SDRs call within 4 hours of a pricing-page visit', 'Accounts called that fast book twice as often', '#signals']] },
-    campaigns: { read: 'Two programs produce most of the pipeline: the surging account play and the AE recap. Retargeting and the Q4 display program cost the most per opportunity.', acts: [
-      ['Budget', 'Shift $8k from display into the two programs that work', 'Projected 3 more opportunities this quarter', 'do'],
+    campaigns: { read: 'Two campaigns produce most of the pipeline: the surging account play and the AE recap. Retargeting and the Q4 display campaign cost the most per opportunity.', acts: [
+      ['Budget', 'Shift $8k from display into the two campaigns that work', 'Projected 3 more opportunities this quarter', 'do'],
       ['Channels', 'Copy the surging account play into Tier 1 win-back', 'Mojo fills in the audience and dates for you', 'copy'],
       ['Message', 'Retire the “Every buyer. One flow.” ads', '0 opportunities after $9k', 'do']] }
   };
@@ -3343,13 +3343,13 @@
         '<label class="vie-f"><span>Name</span><input data-ie="name" value="' + esc(IE.name) + '"></label>' +
         '<label class="vie-f"><span>Goal</span><input data-ie="goal" value="' + esc(IE.goal) + '"></label>' +
         '<label class="vie-f vie-half"><span>Due</span><input type="date" data-ie="to" value="' + esc(IE.to) + '"></label>' +
-        '<div class="vie-sec"><h4>Programs <small>' + list.filter(function (p) { return !p.drop; }).length + '</small></h4><button type="button" class="vie-obtn" data-ie-add>Add program</button></div><div class="vie-progs">' +
+        '<div class="vie-sec"><h4>Campaigns <small>' + list.filter(function (p) { return !p.drop; }).length + '</small></h4><button type="button" class="vie-obtn" data-ie-add>Add campaign</button></div><div class="vie-progs">' +
         list.map(function (p) { var c = chanBy(chanOf(p)); return '<div class="vie-prow' + (p.drop ? ' off' : '') + '">' + ic(p) + '<span class="vie-pt"><b>' + esc(p.name) + '</b><small>' + esc(p.type) + (c ? ' · ' + esc(c[1]) : '') + ' · ' + esc(p.status === 'live' ? 'Live' : p.status === 'paused' ? 'Paused' : p.status === 'building' ? 'Building' : p.status === 'planned' ? 'Planned' : 'Draft') + '</small></span>' + (p.drop ? '<button type="button" class="vie-lnk" data-ie-keep="' + p.key + '">Bring back</button>' : '<button type="button" class="vie-lnk" data-ie-prog="' + p.key + '">Edit</button><button type="button" class="vie-x" aria-label="Remove ' + esc(p.name) + '" data-ie-drop="' + p.key + '">×</button>') + '</div>'; }).join('') +
-        (list.length ? '' : '<p class="vie-empty">No programs yet. Add the first one and Mojo drafts it for you.</p>') + '</div></div>';
+        (list.length ? '' : '<p class="vie-empty">No campaigns yet. Add the first one and Mojo drafts it for you.</p>') + '</div></div>';
       foot = '<button type="button" class="vt-btn" data-ie-cancel>Cancel</button><button type="button" class="vt-btn primary" data-ie-save>Save changes</button>';
     } else if (view === 'add') {
       var tab = arg || 'chan';
-      h = '<div class="v-drawer-head"><button type="button" class="vpd-back" data-ie-back>←</button><div><h3>Add a program</h3><p>To ' + esc(IE.name) + '</p></div><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vie">' +
+      h = '<div class="v-drawer-head"><button type="button" class="vpd-back" data-ie-back>←</button><div><h3>Add a campaign</h3><p>To ' + esc(IE.name) + '</p></div><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vie">' +
         '<nav class="vie-tabs">' + [['chan', 'Pick a channel'], ['copy', 'Copy one that worked'], ['say', 'Describe it']].map(function (t) { return '<button type="button" data-ie-tab="' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join('') + '</nav>';
       if (tab === 'chan') h += CHAN.map(function (m) { return '<div class="vie-cm"><h4>' + esc(m[1]) + '</h4><div class="vie-cg">' + m[3].map(function (c) { return '<button type="button" class="vie-ch" data-ie-chan="' + c[0] + '">' + chanIc(c) + '<span><b>' + esc(c[1]) + '</b><small>' + esc(c[5]) + '</small></span></button>'; }).join('') + '</div></div>'; }).join('');
       if (tab === 'copy') {
@@ -3363,12 +3363,12 @@
     } else if (view === 'prog') {
       var p = get(arg); if (!p) return iniEditor(id, 'main');
       var live = p.status === 'live', isNew = arg.indexOf('a:') === 0 && p.isNew;
-      h = '<div class="v-drawer-head"><button type="button" class="vpd-back" data-ie-back>←</button><div><h3>' + (isNew ? 'New program' : 'Edit program') + '</h3><p>' + esc(IE.name) + '</p></div><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vie">' +
+      h = '<div class="v-drawer-head"><button type="button" class="vpd-back" data-ie-back>←</button><div><h3>' + (isNew ? 'New campaign' : 'Edit campaign') + '</h3><p>' + esc(IE.name) + '</p></div><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vie">' +
         progStory(id, p, true) + (p.copied ? '<div class="vie-tok"><b>Mojo filled in ' + p.copied.length + ' things</b>' + p.copied.map(function (c) { return '<span><s>' + esc(c[1]) + '</s> → ' + esc(c[2]) + '<small>' + esc(c[0]) + '</small></span>'; }).join('') + '</div>' : '') +
         '<label class="vie-f"><span>Name</span><input data-iep="name" value="' + esc(p.name) + '"></label>' +
         '<label class="vie-f"><span>Channel</span><select data-iep="chan">' + CHAN.map(function (m) { return '<optgroup label="' + esc(m[1]) + '">' + m[3].map(function (c) { return '<option value="' + c[0] + '"' + (chanOf(p) === c[0] ? ' selected' : '') + '>' + esc(c[1]) + (c[3] === 'off' ? ' (connect first)' : '') + '</option>'; }).join('') + '</optgroup>'; }).join('') + '<optgroup label="Other"><option value=""' + (chanOf(p) ? '' : ' selected') + '>Sales play or direct mail</option></optgroup></select></label>' +
         '<label class="vie-f"><span>Audience</span><select data-iep="aud">' + ['Everyone in this initiative'].concat(auds).map(function (a) { return '<option' + ((p.aud || 'Everyone in this initiative') === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' + (live ? '<small class="vie-hint">It’s live. Change it anyway: Mojo swaps the audience on the running ads and emails and keeps the results together.</small>' : '') + '</label>' +
-        '<label class="vie-f"><span>Message</span><input data-iep="says" value="' + esc(p.says != null ? p.says : '') + '" placeholder="' + esc(((rawAssetsFor(id).content || {}).message || {}).angle || 'The one idea this program carries') + '"></label>' +
+        '<label class="vie-f"><span>Message</span><input data-iep="says" value="' + esc(p.says != null ? p.says : '') + '" placeholder="' + esc(((rawAssetsFor(id).content || {}).message || {}).angle || 'The one idea this campaign carries') + '"></label>' +
         '<label class="vie-f"><span>Why now</span><input data-iep="because" value="' + esc(p.because != null ? p.because : '') + '" placeholder="' + esc(PWHY[p.orig || p.name] || TWHY[p.type] || 'What tells you this is the right moment') + '"></label>' +
         '<div class="vie-two"><label class="vie-f"><span>Starts</span><input type="date" data-iep="from" value="' + esc(p.from || '') + '"></label><label class="vie-f"><span>Ends</span><input type="date" data-iep="to" value="' + esc(p.to || '') + '"></label></div>' +
         '<div class="vie-f"><span>Status</span><div class="vie-seg">' + [['draft', 'Draft'], ['live', 'Live'], ['paused', 'Paused']].map(function (s) { return '<button type="button" data-iep-st="' + s[0] + '"' + ((p.status === s[0] || (s[0] === 'draft' && /building|planned|draft/.test(p.status))) ? ' aria-pressed="true"' : '') + '>' + s[1] + '</button>'; }).join('') + '</div></div>' +
@@ -3390,7 +3390,7 @@
     $$('[data-ie-tab]', el).forEach(function (b) { b.addEventListener('click', function () { go('add', b.getAttribute('data-ie-tab')); }); });
     var nextMon = function (w) { var d = new Date(TODAY); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7) + (w || 0) * 7); return d.toISOString().slice(0, 10); };
     var addNew = function (c, extra) {
-      var p = Object.assign({ name: 'New ' + c[1].toLowerCase() + ' program', type: c[4], ch: /^[\w-]+\.(png|svg|ico)$/.test(c[2]) ? [c[2]] : [], chan: c[0], status: 'draft', size: auds[0] ? auds[0] : 'Not set', metric: 'Starts ' + fmtDate(nextMon()), from: nextMon(), to: nextMon(6), aud: auds[0] || 'Everyone in this initiative', isNew: true }, extra || {});
+      var p = Object.assign({ name: 'New ' + c[1].toLowerCase() + ' campaign', type: c[4], ch: /^[\w-]+\.(png|svg|ico)$/.test(c[2]) ? [c[2]] : [], chan: c[0], status: 'draft', size: auds[0] ? auds[0] : 'Not set', metric: 'Starts ' + fmtDate(nextMon()), from: nextMon(), to: nextMon(6), aud: auds[0] || 'Everyone in this initiative', isNew: true }, extra || {});
       IE.P.add.push(p); go('prog', 'a:' + (IE.P.add.length - 1));
     };
     $$('[data-ie-chan]', el).forEach(function (b) { b.addEventListener('click', function () { addNew(chanBy(b.getAttribute('data-ie-chan'))); }); });
@@ -3403,7 +3403,7 @@
       var t = ($('[data-ie-say]', el).value || '').toLowerCase();
       var k = /webinar|virtual/.test(t) ? 'webinar' : /dinner|roundtable|event|booth|field/.test(t) ? 'field' : /chat/.test(t) ? 'chat' : /page|landing|site/.test(t) ? 'pages' : /linkedin|social/.test(t) ? 'linkedin' : /google|search/.test(t) ? 'google' : /ad|display|retarget/.test(t) ? 'dbads' : /marketo/.test(t) ? 'marketo' : /hubspot/.test(t) ? 'hubspot' : 'memail';
       var c = chanBy(k), words = t.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 3 && ['with', 'that', 'what', 'should', 'everyone', 'their', 'from', 'late', 'early'].indexOf(w) < 0; }).slice(0, 3);
-      addNew(c, { name: words.length ? words.map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ') : 'New ' + c[1].toLowerCase() + ' program' });
+      addNew(c, { name: words.length ? words.map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ') : 'New ' + c[1].toLowerCase() + ' campaign' });
     });
     $$('[data-iep]', el).forEach(function (inp) { inp.addEventListener('change', function () { var f = inp.getAttribute('data-iep'), o = {}; o[f] = inp.value; if (f === 'chan') { var c = chanBy(inp.value); if (c) { o.type = c[4]; o.ch = /^[\w-]+\.(png|svg|ico)$/.test(c[2]) ? [c[2]] : []; } } if (f === 'aud') o.size = inp.value; if (f === 'from' && inp.value) o.metric = 'Starts ' + fmtDate(inp.value); setP(arg, o); }); inp.addEventListener('input', function () { if (inp.getAttribute('data-iep') === 'name') setP(arg, { name: inp.value }); }); });
     var reStory = function () { var cur = $('.vst', el), pp = get(arg); if (cur && pp) cur.outerHTML = progStory(id, pp, true); wireSt(); };
@@ -3421,7 +3421,7 @@
   }
   var RI = { who: SV('<circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5M21 19a6 6 0 0 0-4-5.6"/>'), res: SV('<path d="M4 17 10 11l4 4 6-7"/><path d="M15 8h5v5"/>'), when: SV('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>') };
   function journeyArea(j) {
-    var h = '<div class="v-progs-h"><h4 class="v-sub-h">Programs</h4>' + (/^#i\//.test(location.hash) ? '<button type="button" class="vie-obtn" data-v-addprog>Add program</button>' : '') + '</div><div class="v-programs v-programs2">' + j.programs.map(function (p) {
+    var h = '<div class="v-progs-h"><h4 class="v-sub-h">Campaigns</h4>' + (/^#i\//.test(location.hash) ? '<button type="button" class="vie-obtn" data-v-addprog>Add campaign</button>' : '') + '</div><div class="v-programs v-programs2">' + j.programs.map(function (p) {
       var t = PT[p.type] || ['play', '#6147ad', SV('<circle cx="12" cy="12" r="7"/>')], isDate = /^[A-Z][a-z]{2} \d/.test(p.size), resDate = /^(Ships|Email \d|Dec|Jan|Feb|Mar)/.test(p.metric);
       return '<div class="v-prog2 v-go' + (p.isNew ? ' v-new' : '') + '" style="--pc:' + t[1] + '"' + progAt(p.name) + '><div class="v-prog2-top"><span class="v-prog2-ic">' + t[2] + '</span><span class="v-prog2-type">' + esc(p.type) + '</span>' + statusChip(p.status) + '</div><b class="v-prog2-name">' + esc(p.name) + '</b><dl class="v-prog2-facts"><div><dt title="' + (isDate ? 'When' : 'Who it reaches') + '">' + (isDate ? RI.when : RI.who) + '</dt><dd>' + esc(p.size) + '</dd></div><div><dt title="' + (resDate ? 'Next' : 'Result so far') + '">' + (resDate ? RI.when : RI.res) + '</dt><dd>' + esc(p.metric) + '</dd></div></dl>' + (p.ch && p.ch.length ? '<div class="v-prog2-via"><span>Runs on</span>' + logos(p.ch) + '</div>' : '<div class="v-prog2-via"><span>Runs on</span><em>Mojo</em></div>') + '</div>';
     }).join('') + '</div>';
@@ -3567,7 +3567,7 @@
     if (!g.segment) q.push({ k: 'segment', q: 'Who is this for?', why: 'These are your closest Demandbase segments.', opts: SEGS.map(function (s2) { var n = 90 + hnum(s2) % 520; return [s2, n + ' accounts · ' + Math.round(n * 0.14) + ' surging']; }) });
     if (!g.target) q.push({ k: 'target', q: 'What does success look like?', why: 'Pipeline targets your team hit last quarter ranged $1–4M.', opts: [['$2M pipeline', 'About $66k media'], ['$3M pipeline', 'About $100k media'], ['$4M pipeline', 'Stretch']] });
     if (!g.by) q.push({ k: 'by', q: 'By when?', why: 'Sales cycles here run about 70 days.', opts: [['end of Q1', 'Mar 31'], ['end of Q2', 'Jun 30'], ['end of Q3', 'Sep 30']] });
-    q.push({ k: 'budget', q: 'Is there media budget for this?', why: 'Healthcare is getting 30× pipeline per $1 on LinkedIn.', opts: [['$50k', '≈ ' + budgetEst(50) + ' opportunities'], ['$100k', '≈ ' + budgetEst(100) + ' opportunities'], ['No paid media', 'Programs and AI answers only'], ['Suggest one', 'Mojo sizes it from the target']] });
+    q.push({ k: 'budget', q: 'Is there media budget for this?', why: 'Healthcare is getting 30× pipeline per $1 on LinkedIn.', opts: [['$50k', '≈ ' + budgetEst(50) + ' opportunities'], ['$100k', '≈ ' + budgetEst(100) + ' opportunities'], ['No paid media', 'Campaigns and AI answers only'], ['Suggest one', 'Mojo sizes it from the target']] });
     q.push({ k: 'reuse', q: 'Start from something that worked?', why: 'Your two best results in the last two quarters.', opts: [['Healthcare playbook', '30× pipeline per $1'], ['Win-back dinners', '9 accounts back in pipeline'], ['Start fresh', '']] });
     q.push({ k: 'team', q: 'Who should be on it?', why: 'Based on who ran similar work.', opts: [['The usual team', staffNames()], ['Just me and Mojo', 'Mojo covers the other parts'], ['I’ll choose', 'Pick people after the draft']] });
     return q;
@@ -3642,7 +3642,7 @@
       else h += '<div class="vn4-row' + (a ? ' done' : '') + '"><span class="vn4-n">' + (a ? '✓' : n + 1) + '</span><span class="vn4-l">' + esc(q.q) + '</span><span class="vn4-a">' + (a ? esc(a) : '') + '</span>' + (a ? '<button type="button" class="vn2-chg" data-vn-chg="' + q.k + '">Change</button>' : '') + '</div>';
     });
     h += '</section><div class="vn2-next"><button type="button" class="vn2-go" data-vn-draft' + (ready ? '' : ' disabled') + '>Draft the plan</button><button type="button" class="vn2-skip" data-vn-skip>' + (ready ? 'Start over' : 'Skip the rest, use Mojo’s defaults') + '</button></div></div>';
-    h += '<aside class="vn2-side"><span class="vn2-side-h">Then Mojo drafts</span>' + NODES.map(function (n) { return '<div>' + I[n.icon] + '<span><b>' + esc(n.label) + '</b><small>' + esc(({ audiences: 'Accounts and buying groups', content: 'Three angles to pick from', campaigns: 'Programs and handoffs to sales', paid: 'Channels and budget split', aeo: 'Questions to win in AI answers', pipeline: 'Measured with a holdout' })[n.id]) + '</small></span></div>'; }).join('') + '<p>From Demandbase intent, Salesforce history, Gong calls and your Rules. Nothing goes live until your team approves.</p></aside></div>';
+    h += '<aside class="vn2-side"><span class="vn2-side-h">Then Mojo drafts</span>' + NODES.map(function (n) { return '<div>' + I[n.icon] + '<span><b>' + esc(n.label) + '</b><small>' + esc(({ audiences: 'Accounts and buying groups', content: 'Three angles to pick from', campaigns: 'Campaigns and handoffs to sales', paid: 'Channels and budget split', aeo: 'Questions to win in AI answers', pipeline: 'Measured with a holdout' })[n.id]) + '</small></span></div>'; }).join('') + '<p>From Demandbase intent, Salesforce history, Gong calls and your Rules. Nothing goes live until your team approves.</p></aside></div>';
     $('#v-root').innerHTML = h;
     $$('[data-vn-ans]').forEach(function (x) { x.addEventListener('click', function () { var v = x.getAttribute('data-vn-ans'); msg('me', v); answerQ(v); }); });
     $$('[data-vn-chg]').forEach(function (x) { x.addEventListener('click', function () { var k = x.getAttribute('data-vn-chg'), q = b.qs.filter(function (y) { return y.k === k; })[0]; openPop(x, '<div class="vn-popl"><b>' + esc(q.q) + '</b><p>' + esc(q.why) + '</p>' + q.opts.map(function (o) { return '<button type="button" class="vn-opt" data-v="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b><small>' + esc(o[1]) + '</small></button>'; }).join('') + '</div>', 300); $$('.vg-pop .vn-opt').forEach(function (o) { o.addEventListener('click', function () { closePop(true); answerQ(o.getAttribute('data-v'), k); chatSay('Updated: <b>' + esc(o.getAttribute('data-v')) + '</b>.'); }); }); }); });
@@ -3676,7 +3676,7 @@
   var BUILD_MSG = {
     audiences: function (A) { return 'Found <b>' + A.audiences.stats[0][0] + ' ' + esc(A.audiences.stats[0][1]) + '</b>. ' + A.audiences.stats[1][0] + ' are ' + A.audiences.stats[1][1] + '.'; },
     content: function (A) { return 'Lead message: <b>“' + esc(A.content.message.angle) + '”</b>. Drafted ' + A.content.items.length + ' assets.'; },
-    campaigns: function (A) { return '<b>' + A.journey.programs.length + ' programs</b>: ' + A.journey.programs.map(function (p) { return esc(p.name); }).join(', ') + '.'; },
+    campaigns: function (A) { return '<b>' + A.journey.programs.length + ' campaigns</b>: ' + A.journey.programs.map(function (p) { return esc(p.name); }).join(', ') + '.'; },
     paid: function (A) { return 'Media: <b>$' + A.media.budget.total + 'k</b> on LinkedIn and Demandbase, named accounts only.'; },
     aeo: function (A) { return 'You show up in <b>' + A.aeo.share + '%</b> of AI answers for this. I’ll fix what’s missing.'; },
     pipeline: function () { return 'I’ll track results in Salesforce, with a 10% holdout so the lift is real.'; }
@@ -3686,7 +3686,7 @@
     var clip = function (d) { return day(d) > day(to) ? to : d; };
     var i = { id: 'n' + Date.now().toString(36), name: shortName(g.segment ? (g.kind === 'ai' ? 'AI answers on ' : '') + g.segment : text), goal: text.charAt(0).toUpperCase() + text.slice(1), owner: 'demand', from: '2026-12-14', to: to,
       metric: metricFrom(g), share: 0, learned: [], assets: A, assign: {}, parse: g,
-      bars: [['audiences', 'Find accounts', '2026-12-14', clip('2026-12-28'), 'active', 'demand'], ['content', 'Message + assets', '2026-12-15', clip('2027-01-10'), 'planned', 'content'], ['campaigns', 'Programs', '2027-01-05', to, 'planned', 'demand'], ['paid', 'Media', '2027-01-12', to, 'planned', 'paid'], ['aeo', 'Answer check', '2026-12-14', clip('2027-01-10'), 'active', 'web'], ['pipeline', 'Track pipeline', '2027-01-12', to, 'planned', 'cmo']],
+      bars: [['audiences', 'Find accounts', '2026-12-14', clip('2026-12-28'), 'active', 'demand'], ['content', 'Message + assets', '2026-12-15', clip('2027-01-10'), 'planned', 'content'], ['campaigns', 'Campaigns', '2027-01-05', to, 'planned', 'demand'], ['paid', 'Media', '2027-01-12', to, 'planned', 'paid'], ['aeo', 'Answer check', '2026-12-14', clip('2027-01-10'), 'active', 'web'], ['pipeline', 'Track pipeline', '2027-01-12', to, 'planned', 'cmo']],
       milestones: [['2027-01-15', 'Launch']] };
     var state = {}; NODES.forEach(function (n) { state[n.id] = 'building'; });
     building = { stage: 'build', i: i, A: {}, full: A, state: state, done: false, step: 0, with: invited || [], reviewers: {} };
@@ -3694,7 +3694,7 @@
     chatSay('On it. Planning <b>' + esc(i.name) + '</b>' + (building.with.length ? ' with ' + building.with.map(function (id) { return esc(first(person(id).name)); }).join(' and ') : '') + '…');
     var k = 0;
     (function next() {
-      if (k >= NODES.length) { building.done = true; renderNew(); chatSay('Draft ready, staffed with ' + esc(staffNames(i)) + ' + Mojo. Three things need a person before it goes live: <b>pick the lead message</b>, <b>confirm the programs</b> and <b>approve the budget</b>. Share it for review when you’re ready.'); return; }
+      if (k >= NODES.length) { building.done = true; renderNew(); chatSay('Draft ready, staffed with ' + esc(staffNames(i)) + ' + Mojo. Three things need a person before it goes live: <b>pick the lead message</b>, <b>confirm the campaigns</b> and <b>approve the budget</b>. Share it for review when you’re ready.'); return; }
       var n = NODES[k++];
       setTimeout(function () {
         if (!building) return;
@@ -3752,7 +3752,7 @@
       $('[data-vn-est]').textContent = v ? '≈ ' + budgetEst(v) + ' opportunities' : 'No paid media';
       var node = $('[data-v-node="paid"]'); if (node) { var tmp = document.createElement('div'); tmp.innerHTML = nodeHtml(i, NODES[3], building.A); node.replaceWith(tmp.firstChild); var nn = $('[data-v-node="paid"]'); nn.addEventListener('click', function () { openDrawer(i, 'paid'); }); }
     });
-    if (r) r.addEventListener('change', function () { chatSay('Media budget set to <b>$' + r.value + 'k</b>. ' + (+r.value ? 'That buys about ' + budgetEst(+r.value) + ' opportunities at today’s LinkedIn cost.' : 'I’ll lean on programs and AI answers instead.')); });
+    if (r) r.addEventListener('change', function () { chatSay('Media budget set to <b>$' + r.value + 'k</b>. ' + (+r.value ? 'That buys about ' + budgetEst(+r.value) + ' opportunities at today’s LinkedIn cost.' : 'I’ll lean on campaigns and AI answers instead.')); });
     var t = $('[data-vn-team]'); if (t) t.addEventListener('click', function () { teamPop(t); });
     var s = $('[data-vn-share]'); if (s) s.addEventListener('click', function () { sharePop(s); });
   }
@@ -3786,7 +3786,7 @@
       if (!building) return;
       hit.forEach(function (id) { var n = NODES.filter(function (x) { return x.id === id; })[0]; building.A[n.key] = fresh[n.key]; delete building.state[id]; });
       renderNew(); hit.forEach(function (id) { var el = $('[data-v-node="' + id + '"]'); if (el) el.classList.add('v-pop-in'); });
-      chatSay(k === 'segment' ? 'Re-planned for <b>' + esc(val) + '</b>: ' + fresh.audiences.stats[0][0] + ' accounts, lead message “' + esc(fresh.content.message.angle) + '”.' : k === 'target' ? 'Target is now <b>' + esc(val) + '</b>. Media budget adjusted to $' + fresh.media.budget.total + 'k.' : 'Deadline moved to <b>' + fmtDate(i.to) + '</b>. Programs and tracking now run until then.');
+      chatSay(k === 'segment' ? 'Re-planned for <b>' + esc(val) + '</b>: ' + fresh.audiences.stats[0][0] + ' accounts, lead message “' + esc(fresh.content.message.angle) + '”.' : k === 'target' ? 'Target is now <b>' + esc(val) + '</b>. Media budget adjusted to $' + fresh.media.budget.total + 'k.' : 'Deadline moved to <b>' + fmtDate(i.to) + '</b>. Campaigns and tracking now run until then.');
     }, 700);
   }
   function ownerPop(anchor, iid, seat, what) {
@@ -3930,7 +3930,7 @@
         var prog = { name: /dinner/.test(t) ? 'Executive dinner' : /mail/.test(t) ? 'Executive kit' : 'Webinar', type: /mail/.test(t) ? 'Direct mail' : 'Event', ch: [], status: 'draft', size: '10 Tier 1 accounts', metric: 'Mojo drafted the invite', isNew: true };
         A.journey.programs.push(prog);
         setTimeout(function () { renderWorkspace(i.id, 'canvas'); var n = $('[data-v-node="campaigns"]'); if (n) n.classList.add('v-pop-in'); }, 250);
-        return 'Added <b>' + esc(prog.name) + '</b> for the 10 largest accounts to Programs. I drafted the invite; ' + esc(first(routeTo('content', i.id).name)) + ' should check the copy.';
+        return 'Added <b>' + esc(prog.name) + '</b> for the 10 largest accounts to Campaigns. I drafted the invite; ' + esc(first(routeTo('content', i.id).name)) + ' should check the copy.';
       }
     }
     var see = function (label, hash) { return ' <a class="v-chat-link" href="' + HOME + hash + '">' + esc(label) + ' →</a>'; };

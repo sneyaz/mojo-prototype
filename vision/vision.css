@@ -4077,3 +4077,5 @@ button.vnb-main:hover b{color:#5b3fa0}
 .vncb-r{grid-template-columns:28px minmax(0,1.6fr) auto minmax(0,.8fr)}
 .vncb-st{font:500 12.5px Inter,sans-serif;color:#6f6878;white-space:nowrap}.vncb-st.decision{color:#b5562a}.vncb-st.draft{color:#5b3fa0}
 .vncb-r{grid-template-columns:28px minmax(0,1.6fr) 170px 120px!important}.vncb-st{text-align:left}
+.vopt-list{padding:6px 20px!important}.vopt-list .vc-drow{padding:12px 0}
+a.vie-obtn{text-decoration:none;display:inline-block}

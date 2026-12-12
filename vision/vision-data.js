@@ -24,7 +24,7 @@
   var spaces = {
     audiences: { label: 'Audiences', sub: 'Target accounts, buying groups and intent', url: 'AppWorkspace.html?app=audience-builder#dashboards' },
     content:   { label: 'Content',   sub: 'Messaging, creative and every asset', url: 'Creatives.html#library' },
-    campaigns: { label: 'Campaigns', sub: 'Programs and journeys across email, web, ads and sales', native: true },
+    campaigns: { label: 'Campaigns', sub: 'Campaigns and journeys across email, web, ads and sales', native: true },
     media:     { label: 'Media',     sub: 'Paid spend across every channel, and what it buys', native: true },
     aeo:       { label: 'AEO',       sub: 'Visibility in search and AI answer engines', url: 'AppWorkspace.html?app=aeo#dashboards' },
     pipeline:  { label: 'Pipeline',  sub: 'Pipeline, revenue and what to fund next', url: 'Portfolio.html' },
@@ -237,7 +237,7 @@
       audiences: {
         stats: [['212', 'target accounts'], ['38', 'surging now'], ['1,140', 'buying-group contacts']],
         lists: [
-          ['Mid-market healthcare ICP', 'Base list', 212, '1,140 contacts', 'Every program', 'Fresh · 2 days', '78% LinkedIn match', '$2.6M pipeline, 41 opps'],
+          ['Mid-market healthcare ICP', 'Base list', 212, '1,140 contacts', 'Every campaign', 'Fresh · 2 days', '78% LinkedIn match', '$2.6M pipeline, 41 opps'],
           ['Surging this week', 'Intent', 38, '204 contacts', 'Surging account play · LinkedIn', 'Updates daily', 'Demandbase intent', '14 meetings'],
           ['Revenue-cycle buying group', 'Roles', 188, '640 contacts', 'Denials nurture · Webinar', 'Fresh · 4 days', 'CFO, VP Rev Cycle, CIO', '8 opps'],
           ['Pricing-page visitors', 'Website', 27, '61 contacts', 'Retargeting on LinkedIn + Demandbase', 'Updates hourly', 'Visited twice in 14 days', '5 meetings'],
@@ -366,7 +366,7 @@
     ]
   };
 
-  /* Performance: what's working, per asset and per program. Benchmarks are Acme's own last-two-quarter medians. */
+  /* Performance: what's working, per asset and per campaign. Benchmarks are Acme's own last-two-quarter medians. */
   // [metric, value, benchmark, unit ('%','x','n'), trend (8 weeks, oldest first), accounts engaged, pipeline influenced $k, stage, roles, verdict, why, next]
   var contentPerf = {
     'Every buyer. One flow.': ['CTR', 0.21, 0.35, '%', [0.52, 0.5, 0.46, 0.41, 0.34, 0.29, 0.24, 0.21], 64, 180, 'Aware', ['CFO', 'VP Revenue Cycle'], 'not', 'Shown 7.2 times per person. Clicks fell 60% in four weeks: the audience has seen it too often.', 'Swap in the new “cost of denials” angle for surging accounts.'],
@@ -391,7 +391,7 @@
   };
   // [opps, pipeline $k, cost per opp, verdict, why]
   var programPerf = {
-    'Surging account play': [22, 1300, '$1,900', 'working', '14 meetings in three weeks from 38 accounts. Your best program this quarter.'],
+    'Surging account play': [22, 1300, '$1,900', 'working', '14 meetings in three weeks from 38 accounts. Your best campaign this quarter.'],
     'Denials nurture': [8, 520, '$650', 'working', 'Opens above benchmark; replies at 6% vs 4% usual.'],
     'Webinar: Denials in 2027': [0, 0, '—', 'watch', 'Registrations need to double to hit 150 by Jan 14.'],
     'Healthcare web experience': [11, 780, '$1,100', 'working', 'Converts 4.1% of target-account visitors, 58% above your average.'],
@@ -440,7 +440,7 @@
     cmo: { head: 'Healthcare is pulling ahead. Give it $60k more.', tags: ['Pipeline', 'Win-back', 'Media'], last: ['Q1 pipeline rose $0.5M to $7.4M; healthcare drove $0.4M of it.', 'Win-back slipped to 82% of pace: 17 of 40 accounts re-engaged.', 'Media spend is 34 points ahead of the calendar, mostly on LinkedIn.'], rec: ['Approve $60k more for healthcare', 'It returns 30× per media dollar and is ahead of pace. Win-back gets its recovery plan Tuesday.', 'd_budget'] },
     demand: { head: 'Six campaigns stopped counting conversions. Fix that first.', tags: ['Surging accounts', 'Tracking', 'Handoffs'], last: ['The surging account play booked 14 meetings from 38 accounts.', '6 healthcare campaigns stopped recording conversions on Nov 3.', 'Handoffs to SDRs ran 92% on time; 3 accounts waited over 6 hours.'], rec: ['Fix conversion tracking on the 6 campaigns first', 'Until it’s fixed, healthcare results are undercounted by about 30 conversions a week.', 'd_track'] },
     paid: { head: 'LinkedIn is doing the work. Move $18k off Google.', tags: ['Spend', 'Creative', 'Pacing'], last: ['Spent $11.2k. LinkedIn brought opportunities at $1,900 each, Google at $7,100.', 'The “Every buyer” ad reached frequency 7.2 and its clicks fell 60%.', 'Budget is 34 points ahead of the calendar.'], rec: ['Move $18k from Google to LinkedIn', 'Same accounts at a third of the cost per opportunity, and it slows the overspend.', 'd_shift'] },
-    content: { head: 'Three programs are waiting on one call: the healthcare message.', tags: ['Case study', 'Creative', 'Requests'], last: ['The Lakeshore case study reached 3 more accounts; 9 readers now have opportunities.', 'The “Every buyer” ad is tired: clicks down 60% in four weeks.', 'Two requests came in: Email 5 from Jordan and new creative from Priya.'], rec: ['Pick the healthcare lead message today', 'Three programs and the new ads are waiting on it.', 'd_angle'] },
+    content: { head: 'Three campaigns are waiting on one call: the healthcare message.', tags: ['Case study', 'Creative', 'Requests'], last: ['The Lakeshore case study reached 3 more accounts; 9 readers now have opportunities.', 'The “Every buyer” ad is tired: clicks down 60% in four weeks.', 'Two requests came in: Email 5 from Jordan and new creative from Priya.'], rec: ['Pick the healthcare lead message today', 'Three campaigns and the new ads are waiting on it.', 'd_angle'] },
     web: { head: 'A competitor is named first for healthcare ABM. Publish the fixes.', tags: ['AI answers', 'Competitors', 'Website'], last: ['Share of AI answers held at 22%. Perplexity now cites the healthcare FAQ.', 'ChatGPT and Gemini still name a competitor first for “best ABM for healthcare”.', 'The healthcare page converts at 4.1%, up from 3.6%.'], rec: ['Publish the answer fixes for healthcare ABM', 'It’s the most-asked buyer question, and a competitor is named first in 2 of 3 engines.', 'd_answers'] }
   };
   root.MojoVisionData = { workstreams: workstreams, seats: seats, seatOrder: seatOrder, orgs: orgs,
