@@ -108,8 +108,17 @@
   function ownerChip(p) { return '<span class="mojo-card-owner" aria-label="Owner: ' + esc(p.name) + '" title="Owner: ' + esc(p.name) + '">' + I.person + '<span>' + esc(p.name) + '</span></span>'; }
 
   /* ---------- Feed cards (v2 markup) ---------- */
+  function vizBox(v, inner, cls) { return '<div class="aud-feed-visual aud-viz vz ' + (cls || '') + '" role="img" aria-label="' + esc(v.title) + '"><div class="aud-viz-title">' + esc(v.title) + '</div>' + inner + '</div>'; }
   function viz(v) {
     if (!v) return '';
+    var R = v.rows || [], W = R.filter(function (r) { return r[3] === 'warn'; })[0], B = R.filter(function (r) { return r[3] === 'base'; })[0] || R[0];
+    if (v.type === 'drop') { var mx = Math.max.apply(null, v.series), n = v.series.length, X = function (k) { return 4 + k * (292 / (n - 1)); }, Y = function (y) { return 64 - y / mx * 54; }, pts = v.series.map(function (y, k) { return X(k) + ',' + Y(y); }); return vizBox(v, '<div class="vz-drop"><svg viewBox="0 0 300 72" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.slice(0, v.at).join(' ') + '" class="ok"/><polyline points="' + pts.slice(v.at - 1).join(' ') + '" class="bad"/><line x1="' + X(v.at - 0.5) + '" x2="' + X(v.at - 0.5) + '" y1="0" y2="72"/></svg><span class="vz-at" style="left:' + (X(v.at - 0.5) / 3) + '%">' + esc(v.atLabel) + '</span><div class="vz-kv"><span>' + R.map(function (r) { return '<b class="' + r[3] + '">' + esc(r[2]) + '</b> ' + esc(r[0].charAt(0).toLowerCase() + r[0].slice(1)); }).join('</span><span>') + '</span></div></div>'); }
+    if (v.type === 'limit' || v.type === 'target') { var mx2 = v.max, lim = v.type === 'limit' ? B : W, val = v.type === 'limit' ? W : B, over = v.type === 'limit'; return vizBox(v, '<div class="vz-lim"><div class="vz-big"><b class="' + (over ? 'warn' : '') + '">' + esc(val[2]) + '</b><span>' + esc(val[0].toLowerCase()) + '</span></div><div class="vz-track"><i class="' + (over ? 'warn' : 'base') + '" style="width:' + Math.min(100, val[1] / mx2 * 100) + '%"></i><s style="left:' + (lim[1] / mx2 * 100) + '%"><em>' + esc(lim[0]) + ' ' + esc(lim[2]) + '</em></s></div><p class="vz-cap">' + (over ? esc(Math.round((val[1] / lim[1] - 1) * 100)) + '% over your limit' : esc(lim[1] - val[1]) + ' short of where pace needs to be') + '</p></div>'); }
+    if (v.type === 'versus') { var a1 = R[0], b1 = R[1], hi = Math.max(a1[1], b1[1]), lo = Math.min(a1[1], b1[1]); return vizBox(v, '<div class="vz-vs"><div class="' + (a1[3] || '') + '"><b>' + esc(a1[2]) + '</b><span>' + esc(a1[0]) + '</span></div><em>' + (hi / lo >= 1.3 ? (Math.round(hi / lo * 10) / 10) + '× the cost' : '+' + (/M$/.test(a1[2]) ? '$' + Math.round((hi - lo) * 100) / 100 + 'M' : Math.round(hi - lo))) + '</em><div class="' + (b1[3] || '') + '"><b>' + esc(b1[2]) + '</b><span>' + esc(b1[0]) + '</span></div></div>'); }
+    if (v.type === 'clock') { var mx3 = v.max, sla = B, wt = W; return vizBox(v, '<div class="vz-lim vz-clock"><div class="vz-big"><b class="warn">' + esc(wt[2]) + '</b><span>waiting, against a ' + esc(sla[2]) + ' goal</span></div><div class="vz-track"><i class="base" style="width:' + (sla[1] / mx3 * 100) + '%"></i><i class="warn over" style="left:' + (sla[1] / mx3 * 100) + '%;width:' + ((wt[1] - sla[1]) / mx3 * 100) + '%"></i><s style="left:' + (sla[1] / mx3 * 100) + '%"><em>Goal ' + esc(sla[2]) + '</em></s></div></div>'); }
+    if (v.type === 'share') { var tot = 0, segs = R.map(function (r) { tot += r[1]; return r; }); if (tot < 100) segs = segs.concat([['Everyone else', 100 - tot, (100 - tot) + '%', 'rest']]); return vizBox(v, '<div class="vz-share"><div class="vz-bar">' + segs.map(function (r) { return '<i class="' + (r[3] || 'rest') + '" style="flex:' + r[1] + '"></i>'; }).join('') + '</div><div class="vz-leg">' + segs.map(function (r) { return '<span><i class="' + (r[3] || 'rest') + '"></i>' + esc(r[0]) + ' <b>' + esc(r[2]) + '</b></span>'; }).join('') + '</div></div>'); }
+    if (v.type === 'waffle' || v.type === 'people' || v.type === 'dots') { var cells = []; if (v.type === 'dots') return vizBox(v, '<div class="vz-dots">' + R.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><span class="vz-dr">' + Array.apply(null, Array(v.of)).map(function (x, k) { return '<i class="' + (k < r[1] ? (r[3] === 'warn' ? 'warn' : 'on') : '') + '"></i>'; }).join('') + '</span><b>' + esc(r[2]) + '</b></div>'; }).join('') + '</div>'); var tot2 = v.type === 'people' ? R[0][1] : R.reduce(function (s2, r) { return s2 + r[1]; }, 0); var nw = v.type === 'people' ? R[1][1] : (W ? W[1] : 0); for (var k = 0; k < tot2; k++) cells.push(k >= tot2 - nw ? 'warn' : 'on'); return vizBox(v, '<div class="vz-waf ' + v.type + '"><div class="vz-cells">' + cells.map(function (c) { return '<i class="' + c + '"></i>'; }).join('') + '</div><div class="vz-leg">' + R.map(function (r) { return '<span><i class="' + (r[3] === 'warn' ? 'warn' : 'on') + '"></i>' + esc(r[0]) + ' <b>' + esc(r[2]) + '</b></span>'; }).join('') + '</div></div>'); }
+    if (v.type === 'pace') return vizBox(v, '<div class="vz-pace">' + R.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><span class="vz-track"><i class="' + (r[1] >= 100 ? 'ok' : 'warn') + '" style="width:' + Math.min(100, r[1] / v.max * 100) + '%"></i><s style="left:' + (100 / v.max * 100) + '%"></s></span><b class="' + (r[1] >= 100 ? 'ok' : 'warn') + '">' + esc(r[2]) + '</b></div>'; }).join('') + '<p class="vz-cap">Line marks 100% of pace</p></div>');
     return '<div class="aud-feed-visual aud-viz" role="img" aria-label="' + esc(v.title) + '"><div class="aud-viz-title">' + esc(v.title) + '</div><div class="aud-viz-bars">' +
       v.rows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><progress max="' + v.max + '" value="' + r[1] + '" class="' + (r[3] || '') + '">' + esc(r[2]) + '</progress><b>' + esc(r[2]) + '</b></div>'; }).join('') + '</div></div>';
   }
@@ -2437,7 +2446,7 @@
       var sent = S.acctSent[p.id];
       return '<div class="vacp-p"><div class="vacp-who"><span class="vg-av sm" style="--avc:' + avColor(p.name) + '">' + esc(initials(p.name)) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.role) + '</small></span><em class="lvl-' + p.lvl + '">' + ({ hot: 'Very active', warm: 'Some activity', cold: 'Quiet' }[p.lvl]) + '</em></div>' +
         '<div class="vacp-saw"><span>What they’ve seen</span>' + (p.saw.length ? p.saw.map(function (x) { return '<div>' + (x.logo ? '<img src="assets/' + x.logo + '" alt="">' : '<span class="vacp-mail">' + CI.mail + '</span>') + '<span>' + esc(x.t) + '</span><small>' + fmtDate(x.d) + '</small></div>'; }).join('') : '<div><span>Nothing yet</span></div>') + '</div>' +
-        '<div class="vacp-next' + (sent ? ' sent' : '') + '"><span>Next step Mojo drafted</span><b><em>' + esc(p.step[0]) + '</em>' + esc(p.step[1]) + '</b>' + (sent ? '<p class="vacp-ok">' + I.check + 'Approved. Goes out ' + (p.step[0] === 'AE call' ? 'as a call brief to ' + esc(a.ae.split(' ')[0]) : 'tomorrow at 9am their time') + '</p>' : '<div class="vacp-btns"><button type="button" class="vacp-ap" data-acct-send="' + p.id + '">Approve</button><button type="button" class="vacp-ed" data-acct-ask="' + esc(p.name + ' (' + p.role + ') at ' + a.name) + '">Change it</button></div>') + '</div></div>';
+        '<div class="vacp-next' + (sent ? ' sent' : '') + '"><span>Next step Mojo drafted</span><b><em>' + esc(p.step[0]) + '</em>' + esc(p.step[1]) + '</b>' + (sent ? '<p class="vacp-ok">' + I.check + 'Approved. Goes out ' + (p.step[0] === 'AE call' ? 'as a call brief to ' + esc(a.ae.split(' ')[0]) : 'tomorrow at 9am their time') + '</p>' : '<div class="vacp-btns"><button type="button" class="vacp-ap" data-acct-send="' + p.id + '">Approve →</button><button type="button" class="vacp-ed" data-acct-ask="' + esc(p.name + ' (' + p.role + ') at ' + a.name) + '">Change it</button></div>') + '</div></div>';
     }).join('') + '</section>';
     var fired = sigAll().filter(function (g) { return g.live && g.fired; }).filter(function (g, n) { return (hsh(a.slug + g.id) % 3) !== 0; }).slice(0, a.surging ? 3 : 1);
     h += acctTimeline(a);
@@ -3747,13 +3756,22 @@
     }).join('') + '</div>';
   }
   /* 30 days at a glance: one lane per channel, a mark per touch, larger marks for moments that matter */
-  function laneStrip(lanes, days) {
-    days = days || 30;
-    var W = 100 / days;
-    return '<div class="vln"><div class="vln-h"><span></span><div><small>' + days + ' days ago</small><small>Today</small></div></div>' + lanes.map(function (l) {
-      return '<div class="vln-r"><span class="vln-l">' + l[0] + '</span><div class="vln-t">' + l[1].map(function (d) { var key = (l[2] || []).indexOf(d) > -1; return '<i class="' + (key ? 'key' : '') + '" style="left:calc(' + ((days - 1 - d) * W) + '% + ' + (W / 2) + '%)" title="' + (d === 0 ? 'Today' : d === 1 ? 'Yesterday' : d + ' days ago') + '"></i>'; }).join('') + '</div><span class="vln-n">' + l[1].length + '</span></div>';
-    }).join('') + '</div>';
+  function laneStrip(lanes, days, o) {
+    days = days || 30; o = o || {};
+    var W = 100 / days, pos = function (d) { return 'calc(' + ((days - 1 - d) * W) + '% + ' + (W / 2) + '%)'; }, dt = function (d) { return d === 0 ? 'Today' : d === 1 ? 'Yesterday' : fmtDate(isoDay(TODAY - d * 864e5)); };
+    var weeks = [7, 14, 21, 28].filter(function (d) { return d < days; });
+    var h = '<div class="vln">' + (o.story ? '<p class="vln-story">' + o.story + '</p>' : '') + '<div class="vln-h"><span></span><div>' + weeks.map(function (d) { return '<small style="left:' + pos(d) + '">' + fmtDate(isoDay(TODAY - d * 864e5)) + '</small>'; }).join('') + '<small style="left:' + pos(0) + '">Today</small></div></div>';
+    h += '<div class="vln-body"><div class="vln-ov">' + (o.phases || []).map(function (ph) { return '<span class="vln-ph" style="left:' + pos(ph[1]) + ';right:calc(100% - ' + pos(ph[2]) + ')"><em>' + ph[0] + '</em></span>'; }).join('') + weeks.map(function (d) { return '<i class="vln-wk" style="left:' + pos(d) + '"></i>'; }).join('') + '</div>';
+    h += lanes.map(function (l) {
+      var tips = l[3] || {}, notes = l[4] || {};
+      return '<div class="vln-r"><span class="vln-l">' + l[0] + '<small>' + l[1].length + '</small></span><div class="vln-t">' + l[1].map(function (d) { var key = (l[2] || []).indexOf(d) > -1, tip = typeof tips === 'function' ? tips(d) : tips[d] || ''; return '<i class="' + (key ? 'key' : '') + '" style="left:' + pos(d) + '" tabindex="0" data-ln-h="' + esc(dt(d) + ' · ' + l[0]) + '" data-ln-b="' + esc(tip || '') + '" aria-label="' + esc(dt(d) + ', ' + l[0] + (tip ? ': ' + tip : '')) + '"></i>' + (notes[d] ? '<em class="vln-note" style="left:' + pos(d) + '">' + esc(notes[d]) + '</em>' : ''); }).join('') + '</div></div>';
+    }).join('');
+    return h + '</div></div>';
   }
+  (function () {
+    var tip = null, show = function (e) { var i = e.target.closest && e.target.closest('.vln-t i[data-ln-h]'); if (!i) return; var box = i.closest('.vln'); if (!tip) { tip = document.createElement('div'); tip.className = 'vln-tipf'; } box.appendChild(tip); tip.innerHTML = '<b>' + esc(i.getAttribute('data-ln-h')) + '</b>' + esc(i.getAttribute('data-ln-b') || ''); var r = i.getBoundingClientRect(), b = box.getBoundingClientRect(); tip.style.left = Math.max(8, Math.min(b.width - 268, r.left - b.left + r.width / 2 - 130)) + 'px'; tip.style.top = (r.top - b.top) + 'px'; tip.classList.add('on'); }, hide = function (e) { var i = e.target.closest && e.target.closest('.vln-t i[data-ln-h]'); if (i && tip) tip.classList.remove('on'); };
+    document.addEventListener('mouseover', show); document.addEventListener('focusin', show); document.addEventListener('mouseout', hide); document.addEventListener('focusout', hide);
+  })();
   /* ---------- One timeline per account, across every channel ---------- */
   function acctTimeline(a) {
     var p = a.people || [], nm = function (k) { var x = p[k % Math.max(1, p.length)] || { name: 'Someone', role: '' }; return x; };
@@ -3769,8 +3787,26 @@
       { g: 'Last week', t: 'Thu', ic: CI.pin, text: who(1) + ' registered for the Jan 14 webinar', sub: 'Zoom' },
       { g: 'Earlier', t: 'Nov 28', ic: img('demandbase.png'), text: 'The account started researching <b>claim denials</b>', sub: 'Demandbase intent' }
     ];
-    var lanes = [['Ads', [3, 5, 6, 8, 10, 13, 15, 17, 20, 22]], ['Email', [1, 7, 14, 21]], ['Website', [0, 4, 9, 12, 16], [0]], ['AI answers', [3, 19]], ['Events', [8], [8]], ['Sales', [7, 18], [7]], ['Intent', [13, 14, 15, 16, 17, 18, 19, 20]], ['Mojo', [0, 11, 24], [0]]];
-    return '<section class="vpp-card vtl"><h3 class="v-sub-h">Everything that happened with ' + esc(a.name) + ' <small>Ads, email, web, AI answers, events and sales in one place</small></h3>' + laneStrip(lanes, 30) + stream(ev) + '</section>';
+    var n0 = nm(0).name, n1 = nm(1).name, n2 = nm(2).name, ae = a.ae || 'their AE';
+    var LI = {
+      research: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+      ads: '<svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>',
+      mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+      web: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+      sales: '<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>'
+    };
+    var lab = function (ic, t) { return '<span class="vln-ic">' + LI[ic] + '</span>' + t; };
+    var intent = {}; [13, 14, 15, 16, 17, 18, 19, 20].forEach(function (d) { intent[d] = 'Researching claim denials, ' + (d > 16 ? 'rising' : 'steady') + ' (Demandbase intent)'; });
+    intent[3] = n2 + ' arrived from a Perplexity answer citing your FAQ'; intent[19] = 'ChatGPT recommended you for “denial management software”';
+    var lanes = [
+      [lab('research', 'Research'), [3, 13, 14, 15, 16, 17, 18, 19, 20], [20], intent, { 20: 'Started researching' }],
+      [lab('ads', 'Ads'), [3, 5, 6, 8, 10, 13, 15, 17, 20, 22], [], function (d) { return (d % 2 ? 4 : 2) + ' people saw the ' + (d > 12 ? 'Integration checklist' : 'Cost of denials') + ' ad on LinkedIn'; }],
+      [lab('mail', 'Email, events'), [1, 7, 8, 14, 21], [8], { 1: n1 + ' opened How Lakeshore cut denials 31% and clicked', 7: n0 + ' opened Email 2 of the nurture', 8: n1 + ' registered for the Jan 14 webinar', 14: n1 + ' opened Email 1', 21: 'Delivered Email 1 to 3 people, no opens' }, { 8: 'Webinar sign-up' }],
+      [lab('web', 'Website'), [0, 4, 9, 12, 16], [0], { 0: n0 + ' visited the pricing page twice', 4: n2 + ' read the denials guide', 9: n1 + ' read 3 pages, 6 minutes', 12: 'Someone from the account visited the homepage', 16: 'First visit from a LinkedIn ad' }, { 0: 'Pricing ×2' }],
+      [lab('sales', 'Sales'), [0, 7, 11, 18], [7], { 0: 'Mojo sent “Pricing page, twice” to ' + ae + ' in Slack. They replied in 4 minutes', 7: ae + ' had a 30-minute call with ' + n0 + ' about pricing for 3 hospitals', 11: 'Mojo added 2 new people to the buying group', 18: 'SDR intro email, no reply' }, { 7: 'AE call' }]
+    ];
+    var story = '<b>Heating up.</b> Research started ' + fmtDate(isoDay(TODAY - 20 * 864e5)) + ', ads reached 4 of 5 buying-group roles, ' + esc(ae.split(' ')[0]) + ' had a pricing call last week, and today the CFO came back to pricing. Activity this week is 3× what it was three weeks ago. <a href="#" onclick="event.preventDefault();var n=document.querySelector(\'.vacp-next\');if(n)n.scrollIntoView({behavior:\'smooth\',block:\'center\'})">What to do next ↓</a>';
+    return '<section class="vpp-card vtl"><h3 class="v-sub-h">Everything that happened with ' + esc(a.name) + ' <small>Every channel in one line per kind of touch. Point at a dot for details.</small></h3>' + laneStrip(lanes, 30, { story: story, phases: [['Researching', 29, 15], ['Engaging', 14, 6], ['Talking to sales', 5, 0]] }) + stream(ev) + '</section>';
   }
   /* ---------- Guardrailed autopilot for a campaign ---------- */
   function autopilotBox(iid, p) {
