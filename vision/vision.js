@@ -521,6 +521,7 @@
     var sub = tab === 'waiting' ? 'What you asked for, and decisions sitting with teammates. Nudge anyone holding you up.' : tab === 'team' ? 'How much is on each person’s plate, and anything overdue.' : tab === 'done' ? 'What you finished, and what Mojo did on its own.' : (sum.text || '');
     h += '<div class="aud-section-head aud-feed-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub) + '</p></div>' + (tab !== 'team' ? feedFilters(tab, filt) : '') + '</div><div class="aud-feed v-queue">';
     if (tab === 'you') {
+      if (lens() === 'ops') { var ow = []; Object.keys(OPS_AREA).forEach(function (k) { OPS_AREA[k].forEach(function (r) { if (r[0] === 'warn') ow.push([k, r]); }); }); h += '<section class="vpp-card vopc vopc-feed"><h3 class="v-sub-h">Ops checks across every area <small>' + ow.length + ' need a look. Mojo fixes what it’s sure about and lists the rest here.</small><a href="' + HOME + '#w/ops">Data & sync →</a></h3>' + ow.slice(0, 5).map(function (x) { var r = x[1]; return '<div class="vopc-r"><i class="warn"></i><span><small>' + esc(D.spaces[x[0]].label) + '</small>' + esc(r[1]) + '</span><a href="' + HOME + r[3] + '">' + esc(r[2]) + ' →</a></div>'; }).join('') + (ow.length > 5 ? '<a class="vopc-more" href="' + HOME + '#w/ops">' + (ow.length - 5) + ' more in Data & sync →</a>' : '') + '</section>'; }
       if (!items.length) h += '<div class="v-clear"><span class="v-clear-ic">' + I.check + '</span><strong>You’re clear.</strong><p>Mojo is running everything else inside your rules.' + (nextDue() ? ' Next thing due: ' + esc(nextDue()) + '.' : '') + '</p></div>';
       ['decide', 'do', 'review'].forEach(function (k) {
         var list = items.filter(function (x) { return x.kind === k; }); if (!list.length) return;
@@ -681,14 +682,14 @@
     }
     if (tabs && !tabSrc && !(id === 'campaigns' && !cur[0])) {
       document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace');
-      root.innerHTML = wsScope(id, fromI) + subNav + nativeTab(id, cur[0], q); if (audN && cur[0] !== 'list') $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences">Audiences</a><span class="v-crumb-sep">/</span><a class="v-crumb" href="' + HOME + '#w/audiences/list?n=' + q.n + '">' + esc(audN[1][0]) + '</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(cur[1]) + '</span>'; wireScope(root); if (cur[0] === "optimize" || (cur[0] === "improve" && (id === "audiences" || id === "aeo"))) wireCards(root); wireAccounts(root); wireNativeTabs(root, q);
+      root.innerHTML = wsScope(id, fromI) + subNav + (!cur[0] ? opsChecks(id) : '') + nativeTab(id, cur[0], q); if (audN && cur[0] !== 'list') $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences">Audiences</a><span class="v-crumb-sep">/</span><a class="v-crumb" href="' + HOME + '#w/audiences/list?n=' + q.n + '">' + esc(audN[1][0]) + '</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(cur[1]) + '</span>'; wireScope(root); if (cur[0] === "optimize" || (cur[0] === "improve" && (id === "audiences" || id === "aeo"))) wireCards(root); wireAccounts(root); wireNativeTabs(root, q);
       if (id === 'content') { wireContent(); if (q.go && /^a-/.test(q.go)) setTimeout(function () { openAsset(q.go); var r0 = $('.vcp-tr[data-asset="' + q.go + '"]'); if (r0) r0.scrollIntoView({ block: 'center' }); }, 40); }
       $$('[data-v-dec]', root).forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
       $$('[data-progjump]', root).forEach(function (r0) { var go3 = function () { location.hash = r0.getAttribute('data-progjump'); }; r0.addEventListener('click', go3); r0.addEventListener('keydown', function (e) { if (e.key === 'Enter') go3(); }); });
       $$('[data-askcreative]', root).forEach(function (b) { b.addEventListener('click', function () { var who = routeTo('content', b.getAttribute('data-i')); b.outerHTML = '<span class="v-req-st">' + I.check + ' Asked ' + esc(first(who.name)) + '</span>'; chatSay('I sent <b>' + esc(first(who.name)) + '</b> a request for new creative, due in 3 days. It’s in their feed and in your Waiting on others.'); }); });
       return;
     }
-    if (sp.native && !tabSrc) { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = nativeSpace(id);
+    if (sp.native && !tabSrc) { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = nativeSpace(id); if (lens() === 'ops' && !sub) root.insertAdjacentHTML('afterbegin', opsChecks(id));
       $$('[data-progjump]', root).forEach(function (r0) { var go2 = function () { var t2 = document.getElementById(r0.getAttribute('data-progjump')); if (t2) { t2.scrollIntoView({ block: 'center', behavior: 'smooth' }); t2.classList.remove('v-flash'); void t2.offsetWidth; t2.classList.add('v-flash'); } }; r0.addEventListener('click', go2); r0.addEventListener('keydown', function (e) { if (e.key === 'Enter') go2(); }); });
       if (q.go) setTimeout(function () { var t = document.getElementById('go-' + q.from + '-' + q.go) || $('[id$="-' + q.go + '"]'); if (t) { t.scrollIntoView({ block: 'center' }); t.classList.add('v-flash'); setTimeout(function () { t.classList.remove('v-flash'); }, 2400); } }, 60); $$('[data-v-dec]', root).forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); }); return; }
     document.body.classList.remove('v-nativespace');
@@ -1025,6 +1026,19 @@
     var w = webTiles(), t = w[0].split(SEPX);
     return '<div class="v-ns"><div class="v-home-grid v-g2"><div class="v-mod">' + t[0] + '</div><div class="v-mod">' + t[1] + '</div></div><div class="v-mod-full">' + w[1] + '</div></div>';
   }
+  var OPS_AREA = {
+    campaigns: [['warn', '6 campaigns stopped recording conversions on Nov 3', 'Fix tracking', '#feed'], ['warn', '4 campaigns have no matching Salesforce campaign', 'Create them', '#w/ops'], ['ok', 'UTMs on 96% of links; 3 are missing a campaign tag', 'See the 3', '#w/ops'], ['ok', 'Names follow your convention on 31 of 33 campaigns']],
+    audiences: [['warn', 'LinkedIn match rate dropped from 84% to 78%', 'Add 214 company pages', '#w/ops'], ['warn', '34 possible duplicate contacts across these lists', 'Review them', '#w/ops'], ['ok', 'EU contacts without consent are left out automatically (2,040)'], ['ok', 'Every list refreshed in the last 2 days']],
+    pipeline: [['warn', 'Mojo → SDR handoff is at 92%, below your 95% goal', 'See routing', '#w/pipeline/handoffs'], ['warn', '$0.4M of pipeline has no campaign attached', 'Attach with Mojo’s matches', '#w/ops'], ['ok', 'Lifecycle stages write to Salesforce every hour'], ['ok', 'Scoring re-checked against won deals on Dec 1: still predictive']],
+    media: [['warn', 'Google Ads conversions aren’t importing to Salesforce for 2 campaigns', 'Fix the import', '#w/ops'], ['ok', 'Spend syncs hourly from 3 ad platforms'], ['ok', 'No campaign is over its budget cap']],
+    content: [['warn', 'Demo form: 12 submissions missing Company', 'Fill from email domain', '#w/ops'], ['ok', 'Every form maps to Salesforce fields'], ['ok', 'Spam filter blocked 41 junk submissions this week']],
+    aeo: [['warn', '2 pages have no structured data, so AI answers can’t read their facts', 'See the 2 pages', '#w/aeo/improve'], ['ok', 'AI answer tracking ran today across 4 engines']]
+  };
+  function opsChecks(id) {
+    var rows = OPS_AREA[id]; if (!rows || lens() !== 'ops') return '';
+    var n = rows.filter(function (r) { return r[0] === 'warn'; }).length;
+    return '<section class="vpp-card vopc"><h3 class="v-sub-h">Ops checks <small>' + (n ? n + ' need' + (n === 1 ? 's' : '') + ' a look' : 'All clear') + ' · data, tracking and sync for this area</small><a href="' + HOME + '#w/ops">Data & sync →</a></h3>' + rows.map(function (r) { return '<div class="vopc-r"><i class="' + r[0] + '"></i><span>' + esc(r[1]) + '</span>' + (r[2] ? '<a href="' + HOME + r[3] + '">' + esc(r[2]) + ' →</a>' : '<em>OK</em>') + '</div>'; }).join('') + '</section>';
+  }
   function nativeSpace(id) {
     var h = '<div class="v-ns">';
     var decs = openDecisions(function (d) { return SPACE_WS[id].indexOf(d.ws) >= 0; });
@@ -1108,7 +1122,7 @@
         kpis: [['Media spent', Math.round(sp), 82, '$k', 0], ['Pipeline per $1 spent', g.now * 1000 / sp, 61, 'x', 1], ['Budget used', Math.round(sp / tot * 100), null, '%', 0, 'The calendar is at ' + Math.round(gm.f * 100) + '%']],
         table: { title: 'By initiative', cols: ['Initiative', 'Spent', 'Budget', 'Pipeline', 'Return'], num: [1, 2, 3], rows: spRows },
         src: [['Media results', '#w/media/results'], ['What to fund next', '#w/pipeline/improve']] },
-      { id: 'attribution', name: 'Sourced and influenced pipeline', area: 'pipeline', roles: ['cmo', 'demand', 'paid'], owner: 'demand', q: 'Which channels create pipeline, and which help close it?', period: 'Quarter to date vs last quarter', sched: { cad: 'monthly', to: '#marketing' }, sent: ['Dec 1', 'Nov 1'],
+      { id: 'attribution', name: 'Sourced and influenced pipeline', area: 'pipeline', roles: ['cmo', 'demand', 'paid', 'ops'], owner: 'demand', q: 'Which channels create pipeline, and which help close it?', period: 'Quarter to date vs last quarter', sched: { cad: 'monthly', to: '#marketing' }, sent: ['Dec 1', 'Nov 1'],
         read: 'LinkedIn is now the top channel at <b>$2.1M</b>, up from $1.5M. Google Ads fell to $0.2M; it reaches the same accounts at a much higher cost. Website and AI answers grew fastest, mostly from the healthcare FAQ and landing page.',
         kpis: [['Sourced by marketing', mix.sourced, 2.6, '$M', 1], ['Influenced', mix.influenced, 3.5, '$M', 1], ['Share sourced', Math.round(mix.sourced / g.now * 100), 43, '%', 1]],
         chart: { type: 'bars', title: 'Pipeline by channel', note: 'First and last touch, shared evenly', unit: '$M', nowL: 'This quarter', prevL: 'Last quarter', rows: (mix.channels || []).map(function (c) { return [c[0], c[1], chPrev[c[0]] || 0]; }) },
@@ -1118,12 +1132,22 @@
         kpis: [['Opportunities from campaigns', pOpps, 41, 'n', 1], ['Pipeline from campaigns', pPipe / 1000, 3.4, '$M', 1], ['Campaigns working', pWork, null, 'n', 0, 'of ' + progs.length + ' campaigns']],
         table: { title: 'Every campaign', cols: ['Campaign', 'Initiative', 'Opps', 'Pipeline', 'Cost per opp', 'Verdict'], num: [2, 3, 4], rows: progs.map(function (x) { return [esc(x[1].name), '<span class="v-nav-dot" style="background:' + hue(x[0].id) + '"></span>' + esc(x[0].name), x[2][0] || '—', x[2][1] ? rfmt(x[2][1], '$k') : '—', esc(x[2][2]), verdChip(x[2][3])]; }), links: progs.map(function (x) { return '#w/campaigns?go=prog-' + slugify(x[1].name) + '&from=' + x[0].id; }) },
         src: [['Campaigns overview', '#w/campaigns'], ['Campaigns report', '#w/campaigns/report']] },
-      { id: 'funnel', name: 'Funnel by stage', area: 'pipeline', roles: ['demand', 'cmo'], owner: 'demand', q: 'Where do accounts drop out?', period: 'Quarter to date vs last quarter', sched: { cad: 'none', to: '' }, sent: [],
+      { id: 'funnel', name: 'Funnel by stage', area: 'pipeline', roles: ['demand', 'cmo', 'ops'], owner: 'demand', q: 'Where do accounts drop out?', period: 'Quarter to date vs last quarter', sched: { cad: 'none', to: '' }, sent: [],
         read: 'More accounts are reaching meetings: <b>22%</b> of engaged accounts, up from 20%. The weak step is meeting to opportunity, which slipped to 66%. Most of that is win-back, where meetings aren’t turning into deals yet.',
         kpis: fun.length ? [['Target accounts engaged', rate(fun[1][1], fun[0][1]), rate(fPrev[1], fPrev[0]), '%', 1], ['Engaged to meeting', rate(fun[2][1], fun[1][1]), rate(fPrev[2], fPrev[1]), '%', 1], ['Meeting to opportunity', rate(fun[3][1], fun[2][1]), rate(fPrev[3], fPrev[2]), '%', 1]] : [],
         chart: { type: 'funnel', title: 'From target account to won', note: 'Each step as a share of the one before', rows: fun.map(function (f, k) { return [f[0], f[1], fPrev[k]]; }) },
         src: [['Pipeline results', '#w/pipeline/results'], ['Audiences', '#w/audiences/results']] },
-      { id: 'handoffs', name: 'Speed to sales', area: 'campaigns', roles: ['demand', 'cmo'], owner: 'demand', q: 'Are sales-ready accounts followed up fast enough?', period: 'Last 30 days vs the 30 before', sched: { cad: 'weekly', to: '#sales-marketing' }, sent: ['Dec 4', 'Nov 27'],
+      { id: 'datahealth', name: 'Data health', area: 'pipeline', roles: ['ops'], owner: 'demand', q: 'Is the data clean enough to trust the numbers?', period: 'This week vs last week', sched: { cad: 'weekly', to: 'Jordan (email)' }, sent: ['Dec 7', 'Nov 30'],
+        read: 'Cleaner than last week: <b>99.97%</b> of records synced and Mojo merged 180 duplicates. Two things still need a person: 12 leads with an empty Company field, and the LinkedIn match rate slipping to 78%.',
+        kpis: [['Records syncing cleanly', 99.97, 99.81, '%', 1], ['Duplicates merged', 180, 96, 'n', 1], ['Fields mapped', 46, 44, 'n', 1]],
+        chart: { type: 'bars', title: 'Sync health by tool', note: 'Share of records that synced without an error', unit: '%', nowL: 'This week', prevL: 'Last week', rows: [['Salesforce', 99.9, 99.7], ['Marketo', 100, 99.8], ['Demandbase', 100, 100], ['LinkedIn match', 78, 84], ['Google Ads', 100, 100]] },
+        src: [['Data & sync', '#w/ops'], ['Audit log', '#w/audit']] },
+      { id: 'routing', name: 'Lead routing and lifecycle', area: 'pipeline', roles: ['ops', 'demand'], owner: 'demand', q: 'Are leads moving through stages and reaching the right person?', period: 'Last 30 days vs the 30 before', sched: { cad: 'weekly', to: '#revops' }, sent: ['Dec 4', 'Nov 27'],
+        read: 'Routing is healthy: <b>98%</b> of leads reached an owner in under an hour. Engaged to sales-ready conversion rose to 21% after the scoring change on Nov 18. $0.4M of pipeline still has no campaign attached.',
+        kpis: [['Routed in under an hour', 98, 95, '%', 1], ['Engaged → sales-ready', 21, 17, '%', 1], ['Pipeline with no campaign', 0.4, 0.7, '$M', -1]],
+        chart: { type: 'bars', title: 'Accounts by lifecycle stage', note: 'Where accounts sit today', unit: 'n', nowL: 'Today', prevL: '30 days ago', rows: [['Aware', 1480, 1530], ['Engaged', 690, 640], ['Considering', 250, 228], ['Sales-ready', 98, 81], ['Opportunity', 41, 36]] },
+        src: [['Lifecycle stages', '#w/ops'], ['Handoffs', '#w/pipeline/handoffs']] },
+      { id: 'handoffs', name: 'Speed to sales', area: 'campaigns', roles: ['ops', 'demand', 'cmo'], owner: 'demand', q: 'Are sales-ready accounts followed up fast enough?', period: 'Last 30 days vs the 30 before', sched: { cad: 'weekly', to: '#sales-marketing' }, sent: ['Dec 4', 'Nov 27'],
         read: '<b>92%</b> of sales-ready accounts got a call within 4 hours, up from 88%. The 3 misses were healthcare accounts that surged overnight and waited 6 hours for an SDR.',
         kpis: [['Followed up within 4 hours', 92, 88, '%', 1], ['Median time to first call', 2.6, 3.9, 'h', -1], ['Missed the window', 3, 7, 'n', -1]],
         chart: { type: 'bars', title: 'On time, by handoff', note: 'Share handed off inside the window your rules set', unit: '%', nowL: 'Last 30 days', prevL: 'The 30 before', rows: [['Mojo → SDR', 92, 88], ['SDR → AE', 100, 96], ['AE → Mojo', 100, 100], ['Mojo → AE', 100, 94]] },
