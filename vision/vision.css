@@ -4148,3 +4148,39 @@ a.vie-obtn{text-decoration:none;display:inline-block}
 .vimp-st{font:500 12.5px Inter,sans-serif}.vimp-st.ok{color:#2f7a52}.vimp-st.mid{color:#5b3fa0}.vimp-st.warn{color:#a8641c}
 .vimp-m{font:600 13px Inter,sans-serif;color:var(--v-ink)}
 .vimp-a{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+/* Nurture editor + smart forms */
+.vnur-top{display:flex;align-items:center;gap:10px;margin:4px 0 20px;font:400 14px Inter,sans-serif}
+.vnur-top b{font:400 24px Lora,Georgia,serif;color:var(--v-ink)}.vnur-st{font:400 13px Inter,sans-serif;color:#8a8494;margin-left:6px}.vnur-top .vie-obtn{margin-left:auto}
+.vnur-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start;margin-bottom:18px}
+.vnur-flow{display:flex;flex-direction:column;gap:0;padding:16px;border:1px solid #ebe8ee;border-radius:14px;background:#fff}
+.vnur-step{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #ebe8ee;border-radius:10px;background:#fff;text-align:left;cursor:pointer}
+.vnur-step.on{border-color:#6b4bc4;box-shadow:0 0 0 3px rgba(107,75,196,.1)}.vnur-step:hover{border-color:#cfc2ec}
+.vnur-step > span:last-child{display:flex;flex-direction:column}.vnur-step b{font:600 13px Inter,sans-serif;color:var(--v-ink)}.vnur-step small{font:400 12px Inter,sans-serif;color:#8a8494;margin-top:2px}
+.vnur-wait{display:flex;align-items:center;gap:8px;padding:8px 0;font:500 12px Inter,sans-serif;color:#8a8494}.vnur-wait span{flex:1;height:1px;background:#ece6ef}
+.vnur-br{margin:4px 0 10px;padding:12px;border-radius:10px;background:#faf8f3;border:1px solid #efe7da}
+.vnur-br b{display:block;font:600 12.5px Inter,sans-serif;color:var(--v-ink);margin-bottom:8px}
+.vnur-br div{display:flex;flex-direction:column;gap:4px}.vnur-br span{font:400 12.5px Inter,sans-serif;color:#4a4453}.vnur-br span::before{content:'↳ ';color:#a39a8c}.vnur-br span.stop{color:#2f7a52}
+.vnur-add{margin-top:12px;padding:10px;border:1px dashed #d6cbee;border-radius:10px;background:none;font:600 13px Inter,sans-serif;color:#5b3fa0;cursor:pointer}
+.vnur-mail{display:flex;flex-direction:column;gap:14px}
+.vnur-fields{display:flex;flex-direction:column;gap:10px}
+.vnur-b em{font:400 12px Inter,sans-serif;font-style:normal;color:#8a8494;margin-left:6px}
+.vnur-abbtn{align-self:flex-start;padding:0}
+.vnur-prev{border:1px solid #ebe8ee;border-radius:14px;background:#f6f4f8;padding:16px}
+.vnur-env{margin:0 0 12px;font:400 12.5px Inter,sans-serif;color:#6f6878}.vnur-env span{display:block;margin-top:3px;color:#8a8494}
+.vnur-body{max-width:560px;margin:0 auto;padding:26px 30px;border-radius:10px;background:#fff;box-shadow:0 4px 14px rgba(40,20,60,.06)}
+.vnur-brand{font:700 15px Inter,sans-serif;color:#5b3fa0;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #f0ecf3}
+.vnur-body p{margin:0 0 12px;font:400 14.5px/1.6 Inter,sans-serif;color:#2a2433}
+.vnur-body mark{background:#efe8fb;color:#5b3fa0;padding:0 3px;border-radius:3px}
+.vnur-cta{display:inline-block;margin:6px 0 18px;padding:10px 18px;border-radius:8px;background:#6b4bc4;color:#fff;font:600 14px Inter,sans-serif}
+.vnur-foot{font-size:11.5px!important;color:#8a8494!important;border-top:1px solid #f0ecf3;padding-top:12px}
+.vnur-rule{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #f2eff4;font:400 13.5px Inter,sans-serif;color:#4a4453}
+.vnur-rules .vnur-rule:first-of-type{border-top:0}
+.vnur-rule.big span{display:flex;flex-direction:column;gap:3px}.vnur-rule.big b{font:600 13.5px Inter,sans-serif;color:var(--v-ink)}.vnur-rule.big small{font:400 12.5px/1.45 Inter,sans-serif;color:#8a8494}
+.vform-f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.vform-f span{font:500 12.5px Inter,sans-serif;color:#4a4453}.vform-f small{color:#8a8494;font-weight:400}
+.vform-f i{display:block;height:36px;border:1px solid #e1dbe7;border-radius:8px;background:#fff}
+.vform-known{font-size:12.5px!important;color:#2f7a52!important}
+.vncb-st.live{color:#2f7a52}
+.vpd-open{display:inline-block;margin:0 0 14px}
+@media (max-width:1180px){.vnur-grid{grid-template-columns:1fr}}
+a.vnb-main{text-decoration:none}
+.vnur-rule .fx-ikeep,.vsig-r .fx-ikeep{flex:none}

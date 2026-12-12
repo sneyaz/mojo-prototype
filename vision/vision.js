@@ -916,7 +916,7 @@
   }
   /* ---------- Native tabs for the four-tab workspaces ---------- */
   function nativeTab(id, key, q) {
-    if (id === 'content' && key === 'build') return contentBuild();
+    if (id === 'content' && key === 'build') return q.f ? formEditor() : contentBuild();
     if (id === 'content') return key ? nativeContent(q, key) : contentOverview();
     if (id === 'audiences' && key === 'accounts') return accountsList(q);
     if (id === 'campaigns' && key === 'channels') return channelsView();
@@ -924,6 +924,8 @@
     if (id === 'pipeline') return nativePipeline(key || 'overview');
     if (id === 'campaigns' && key === 'optimize') return areaQueue(id, q);
     if (id === 'campaigns' && (key === 'results' || key === 'report')) return '<div class="v-ns">' + nextUp('campaigns') + programTable() + '</div>';
+    if (id === 'campaigns' && key === 'build' && q.e) return nurtureEditor(q);
+    if (id === 'content' && key === 'build' && q.f) return formEditor();
     if (id === 'campaigns' && key === 'build') return campaignBuild(q);
     if (id === 'audiences' && !key) return audienceOverview();
     if (id === 'audiences' && key === 'build') return audienceBuild();
@@ -2984,7 +2986,7 @@
     var steps = lane ? lane.items.slice().sort(function (a, b) { return day(a[0]) - day(b[0]); }) : [], nextK = -1;
     steps.forEach(function (it, k) { if (nextK < 0 && day(it[0]) >= TODAY) nextK = k; });
     closeDrawer();
-    var h = '<div class="v-drawer-head">' + (back ? '<button type="button" class="vpd-back" data-vpd-back>←</button>' : '') + '<span class="v-node-ic" style="color:' + t[1] + '">' + t[2] + '</span><div><h3>' + esc(name) + '</h3><p>' + esc(p.type) + ' · <a href="' + HOME + '#i/' + iid + '">' + esc(i.name) + '</a></p></div>' + statusChip(p.status) + '<button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vpd">' + progStory(iid, p);
+    var h = '<div class="v-drawer-head">' + (back ? '<button type="button" class="vpd-back" data-vpd-back>←</button>' : '') + '<span class="v-node-ic" style="color:' + t[1] + '">' + t[2] + '</span><div><h3>' + esc(name) + '</h3><p>' + esc(p.type) + ' · <a href="' + HOME + '#i/' + iid + '">' + esc(i.name) + '</a></p></div>' + statusChip(p.status) + '<button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vpd">' + progStory(iid, p) + (/Email/.test(p.type) ? '<a class="vie-obtn vpd-open" href="' + HOME + '#w/campaigns/build?e=' + slugify(p.name) + '">Open the emails</a>' : '');
     h += '<div class="vpd-facts vpd-own"><div><span>Owner</span><b>' + (owner ? av(owner, 'xs') + ' ' + esc(first(owner.name)) : 'Mojo') + '</b></div></div>';
     if (f && (f[0] || f[1])) h += '<section class="vpd-sec"><h4>How it’s doing ' + verdChip(f[3]) + '</h4><div class="vpd-kpis"><div><b>' + (f[0] || '—') + '</b><span>opportunities</span></div><div><b>' + (f[1] ? rfmt(f[1], '$k') : '—') + '</b><span>pipeline</span></div><div><b>' + esc(f[2]) + '</b><span>cost per opportunity</span></div></div><p class="vpd-why">' + esc(f[4]) + '</p></section>';
     else if (f) h += '<section class="vpd-sec"><h4>How it’s doing ' + verdChip(f[3]) + '</h4><p class="vpd-why">' + esc(f[4]) + '</p></section>';
@@ -3248,7 +3250,7 @@
     $$('[data-nb-edit]', root).forEach(function (b) { b.addEventListener('click', function () { IE = null; iniEditor(b.getAttribute('data-nb-edit')); }); });
     $$('[data-nb-open]', root).forEach(function (b) { b.addEventListener('click', function () { var v = b.getAttribute('data-nb-open').split('|'); programDrawer(v[0], v[1]); }); });
     if (q && q.create && /#w\/campaigns\/build/.test(location.hash)) { history.replaceState(null, '', location.href.replace(/[?&]create=1/, '')); pickIniThen('add'); }
-    wireAudBuild(root);
+    wireAudBuild(root); wireNurture(root);
     $$('[data-cb-asset]', root).forEach(function (b) { b.addEventListener('click', function () { if (typeof openAsset === 'function') openAsset(b.getAttribute('data-cb-asset')); }); });
     $$('[data-cb-way]', root).forEach(function (b) { b.addEventListener('click', function () { var w = b.getAttribute('data-cb-way'); if (w === 'write' && typeof askChat === 'function') askChat('Write a first draft for '); else vToast(w === 'up' ? 'Drop files anywhere on this page. Mojo tags each one by initiative, audience and stage.' : 'Pick who it’s for in chat. Mojo writes the brief from the initiative.'); }); });
     $$('[data-aeo-pub]', root).forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-aeo-pub'); S.aeoPub = S.aeoPub || {}; S.aeoPub[k] = 1; save(); render(); vToast('Sent to Sam to approve. It goes live on the site when he does.', function () { delete S.aeoPub[k]; save(); render(); }); }); });
@@ -3263,6 +3265,7 @@
       var st = a.it.status, lab = st === 'decision' ? 'Needs a decision' : st === 'planned' ? 'Planned' : st === 'building' ? 'Mojo is drafting' : 'Draft ready for review';
       return '<div class="vnb-r vncb-r"><span class="vchn-ic">' + CI[KIND_IC[a.it.kind] || 'doc'] + '</span><button type="button" class="vnb-main" data-cb-asset="' + a.key + '"><b>' + esc(a.it.name) + '</b><small>' + esc(a.i.name) + ' · ' + esc(a.it.stat || a.it.kind) + '</small></button><span class="vncb-st ' + st + '">' + lab + '</span><span class="vnb-next">' + (who ? esc(first(who.name)) + ' owns it' : '') + '</span></div>';
     }).join('') + '</div></section>';
+    h += '<section class="vpp-card"><h3 class="v-sub-h">Forms <small>Smart forms that don’t ask what Mojo already knows</small></h3><div class="vnb-list">' + [['Demo request form', 'On 4 pages · 3.8% fill rate'], ['Webinar registration', '41 registered for Jan 14'], ['Denials guide download', '212 downloads this quarter']].map(function (f) { return '<div class="vnb-r vncb-r"><span class="vchn-ic">' + CI.doc + '</span><a class="vnb-main" href="' + HOME + '#w/content/build?f=' + slugify(f[0]) + '"><b>' + esc(f[0]) + '</b><small>' + esc(f[1]) + '</small></a><span class="vncb-st live">Live</span><span class="vnb-next">Smart fields on</span></div>'; }).join('') + '</div></section>';
     return h + pointer([['Everything that’s live:', '#w/content', 'Overview'], ['What’s working:', '#w/content/results', 'Results']]) + '</div>';
   }
   /* Audiences */
@@ -3439,6 +3442,50 @@
     $$('[data-imp-set]', root).forEach(function (b) { b.addEventListener('click', function () { var v = b.getAttribute('data-imp-set').split(':'), prev = (S.imp || {})[v[0]]; S.imp = S.imp || {}; S.imp[v[0]] = v[1]; save(); render(); vToast(v[1] === 'switched' ? 'Switched. It runs in Mojo now and is paused in Marketo, not deleted.' : v[1] === 'shadow' ? 'Running side by side. Mojo will list every difference.' : 'Kept.', function () { if (prev) S.imp[v[0]] = prev; else delete S.imp[v[0]]; save(); render(); }); }); });
     $$('[data-imp-diff]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); var d = IMP_DIFF[b.getAttribute('data-imp-diff')] || ['They matched on every account and person.']; openPop(b, '<div class="vn-popl"><b>Where they differed</b>' + d.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>', 360); }); });
     $$('[data-imp-why]', root).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); openPop(b, '<div class="vn-popl"><b>Why this one needs you</b><p>It posts to a partner system through a custom webhook. Mojo can call the same webhook from a routine once someone confirms the URL and what to send.</p></div>', 340); }); });
+  }
+  /* ---------- Email nurture editor and smart forms ---------- */
+  var NURT = [
+    { id: 'e1', day: 0, kind: 'email', name: 'Email 1: The $118 claim', subj: 'What one denied claim really costs', prev: 'The math most revenue-cycle teams never see', body: ['Hi {first name},', 'The average denied claim costs $118 to rework, and most teams rework 1 in 10. At {company}, that’s roughly {estimate} a year.', 'We put the math in a one-page guide, with the three fixes that cut denials fastest.'], cta: 'Get the denials guide', sent: 1140, open: 46, click: 9 },
+    { id: 'w1', kind: 'wait', name: 'Wait 4 days' },
+    { id: 'b1', kind: 'branch', name: 'Did they read the guide?', paths: [['Read it', 'e2a'], ['Didn’t open', 'e2b'], ['Booked a meeting', 'stop']] },
+    { id: 'e2a', day: 4, kind: 'email', name: 'Email 2: How Lakeshore cut denials 31%', subj: 'How Lakeshore cut denials 31% in a quarter', prev: 'Their three changes, in order', body: ['Hi {first name},', 'Since you read the guide, here’s how one team put it to work. Lakeshore Health cut denials 31% in a quarter with three changes.', 'Want the same walkthrough for {company}? It takes 20 minutes.'], cta: 'Pick a time', sent: 512, open: 51, click: 12, path: 'Read it' },
+    { id: 'e2b', day: 4, kind: 'email', name: 'Email 2: New subject, same guide', subj: '{first name}, 2 minutes on denials?', prev: 'The one-page version', body: ['Hi {first name},', 'Short version: denied claims cost more than they look. This page shows how much, and what to fix first.'], cta: 'See the one-page version', sent: 628, open: 33, click: 5, path: 'Didn’t open' },
+    { id: 'w2', kind: 'wait', name: 'Wait 6 days' },
+    { id: 'e3', day: 10, kind: 'email', name: 'Email 3: Invite to the January webinar', subj: 'Denials in 2027: live, Jan 14', prev: 'With two revenue-cycle leaders', body: ['Hi {first name},', 'On January 14, two revenue-cycle leaders walk through what changed in 2026 and what they’re fixing first in 2027.'], cta: 'Save my seat', sent: 0, open: 0, click: 0 }
+  ];
+  var SEND_RULES = [['bh', 'Send in business hours, in each person’s time zone', 1], ['cap', 'At most 2 emails a week per person, across every campaign', 1], ['opp', 'Skip anyone in an open opportunity', 1], ['mtg', 'Stop the moment someone books a meeting, and tell their AE', 1], ['warm', 'Keep the daily limit at 5,000 while the new domain warms up', 1]];
+  function nurtureEditor(q) {
+    var sel = S.nSel || 'e1', e = NURT.filter(function (x) { return x.id === sel; })[0] || NURT[0], ab = (S.nAB || {})[e.id], rules = S.nRules || {};
+    var h = '<div class="v-ns vnur"><div class="vnur-top"><a class="v-crumb" href="' + HOME + '#w/campaigns/build">Build</a><span class="v-crumb-sep">/</span><b>Denials nurture</b><span class="vnur-st">Live · 3 emails · 1,140 people</span><button type="button" class="vie-obtn" data-nur-ask>Describe a change</button></div>';
+    h += '<div class="vnur-grid"><section class="vnur-flow" aria-label="Steps">' + NURT.map(function (x) {
+      if (x.kind === 'wait') return '<div class="vnur-wait"><span></span>' + esc(x.name) + '<span></span></div>';
+      if (x.kind === 'branch') return '<div class="vnur-br"><b>' + esc(x.name) + '</b><div>' + x.paths.map(function (p) { return '<span class="' + (p[1] === 'stop' ? 'stop' : '') + '">' + esc(p[0]) + (p[1] === 'stop' ? ' → stop, tell the AE' : '') + '</span>'; }).join('') + '</div></div>';
+      return '<button type="button" class="vnur-step' + (x.id === e.id ? ' on' : '') + '" data-nur-sel="' + x.id + '"><span class="vchn-ic">' + CI.mail + '</span><span><b>' + esc(x.name) + '</b><small>' + (x.path ? esc(x.path) + ' · ' : '') + 'Day ' + x.day + (x.sent ? ' · ' + x.open + '% open · ' + x.click + '% click' : ' · not sent yet') + '</small></span></button>';
+    }).join('') + '<button type="button" class="vnur-add" data-nur-ask>Add a step</button></section>';
+    h += '<section class="vnur-mail"><div class="vnur-fields"><label class="vie-f"><span>Subject</span><input data-nur-subj value="' + esc(((S.nSubj || {})[e.id]) || e.subj) + '"></label>' +
+      (ab ? '<label class="vie-f vnur-b"><span>Subject B <em>Mojo sends A and B to 20% each, then the winner to everyone else after 4 hours</em></span><input value="' + esc(ab) + '" data-nur-ab></label>' : '<button type="button" class="vie-lnk vnur-abbtn" data-nur-abon>Test a second subject line</button>') + '</div>';
+    h += '<div class="vnur-prev"><div class="vnur-env"><b>From:</b> Jordan Reyes, Acme <span>Preview text: ' + esc(e.prev) + '</span></div><div class="vnur-body"><div class="vnur-brand">Acme</div>' + e.body.map(function (t) { return '<p>' + esc(t).replace(/\{([^}]+)\}/g, '<mark title="Mojo fills this in for each person">$1</mark>') + '</p>'; }).join('') + '<span class="vnur-cta">' + esc(e.cta) + '</span><p class="vnur-foot">Acme · 500 Market St · <u>Email preferences</u> · <u>Unsubscribe</u></p></div></div>';
+    h += '<p class="vops-proof">Uses your brand template from Settings › Company. Purple words are filled in per person. Click any sentence to change it, or describe the change and Mojo rewrites it.</p></section></div>';
+    h += '<section class="vpp-card vnur-rules"><h3 class="v-sub-h">Sending rules <small>Apply to every email in this campaign</small></h3>' + SEND_RULES.map(function (r) { var on = rules[r[0]] != null ? rules[r[0]] : r[2]; return '<div class="vnur-rule"><span>' + esc(r[1]) + '</span><button type="button" class="fx-ikeep" role="switch" aria-checked="' + !!on + '" data-nur-rule="' + r[0] + '"><i></i></button></div>'; }).join('') + '</section>';
+    return h + '</div>';
+  }
+  var FORM_F = [['Work email', 1, 0], ['First name', 1, 0], ['Company', 1, 1], ['Role', 1, 1], ['Company size', 0, 1], ['What are you trying to fix?', 0, 0]];
+  function formEditor() {
+    var smart = S.fSmart != null ? S.fSmart : 1, prog = S.fProg != null ? S.fProg : 1;
+    var h = '<div class="v-ns vnur"><div class="vnur-top"><a class="v-crumb" href="' + HOME + '#w/content/build">Build</a><span class="v-crumb-sep">/</span><b>Demo request form</b><span class="vnur-st">On 4 pages · 3.8% of visitors fill it in</span></div>';
+    h += '<div class="vnur-grid"><section class="vpp-card"><h3 class="v-sub-h">How it behaves</h3>' +
+      [['smart', smart, 'Don’t ask what we already know', 'Mojo fills Company, Role and size from Demandbase and hides those fields. Most visitors see two fields.'], ['prog', prog, 'Ask one new question each visit', 'Returning visitors get one new question instead of the whole form again.']].map(function (r) { return '<div class="vnur-rule big"><span><b>' + r[2] + '</b><small>' + r[3] + '</small></span><button type="button" class="fx-ikeep" role="switch" aria-checked="' + !!r[1] + '" data-f-tog="' + r[0] + '"><i></i></button></div>'; }).join('') +
+      '<h3 class="v-sub-h" style="margin-top:18px">Where it goes</h3><p class="vops-proof" style="margin-top:0">Each fill joins the “Demo request” campaign in Salesforce, gets scored, and runs the “Demo request” routine: the SDR gets it in Slack within a minute.</p></section>';
+    h += '<section class="vnur-prev vform"><p class="vnur-env"><b>What a known visitor from Calder Health sees</b></p><div class="vnur-body"><div class="vnur-brand">Acme</div><p><b>See Mojo on your accounts</b></p>' + FORM_F.map(function (f) { var hide = smart && f[2]; return hide ? '' : '<label class="vform-f"><span>' + esc(f[0]) + (f[1] ? '' : ' <small>optional</small>') + '</span><i></i></label>'; }).join('') + (smart ? '<p class="vform-known">Already known: Calder Health · VP Revenue Cycle · 2,400 employees</p>' : '') + '<span class="vnur-cta">Request a demo</span></div></section></div>';
+    return h + '</div>';
+  }
+  function wireNurture(root) {
+    $$('[data-nur-sel]', root).forEach(function (b) { b.addEventListener('click', function () { S.nSel = b.getAttribute('data-nur-sel'); save(); render(); }); });
+    var ab = $('[data-nur-abon]', root); if (ab) ab.addEventListener('click', function () { var e = S.nSel || 'e1'; S.nAB = S.nAB || {}; S.nAB[e] = 'Quick question about denials at {company}'; save(); render(); });
+    var sj = $('[data-nur-subj]', root); if (sj) sj.addEventListener('change', function () { S.nSubj = S.nSubj || {}; S.nSubj[S.nSel || 'e1'] = sj.value; save(); vToast('Saved. It goes out with the next send, after approval.'); });
+    $$('[data-nur-rule]', root).forEach(function (b) { b.addEventListener('click', function () { S.nRules = S.nRules || {}; var k = b.getAttribute('data-nur-rule'); S.nRules[k] = b.getAttribute('aria-checked') === 'true' ? 0 : 1; save(); render(); }); });
+    $$('[data-f-tog]', root).forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-f-tog') === 'smart' ? 'fSmart' : 'fProg'; S[k] = b.getAttribute('aria-checked') === 'true' ? 0 : 1; save(); render(); }); });
+    $$('[data-nur-ask]', root).forEach(function (b) { b.addEventListener('click', function () { if (typeof askChat === 'function') askChat('In the denials nurture, '); }); });
   }
   /* ---------- Editing an initiative and the programs inside it ---------- */
   function progOverlay(id, A) {
