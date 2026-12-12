@@ -3946,3 +3946,5 @@ html body.vision-body .fx-tcard{position:relative;display:block;padding:26px 26p
 .vie-tok{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:12px;background:#faf8f3;border:1px solid #efe7da}
 .vie-tok b{font:600 13px Inter,sans-serif;color:var(--v-ink)}.vie-tok span{font:400 12.5px Inter,sans-serif;color:#4a4453}.vie-tok s{color:#a39cab}.vie-tok small{margin-left:8px;color:#8a8494}
 .vie-drawer .v-drawer-head > div{flex:1;min-width:0}.vie-foot{padding-right:96px}
+.vopt-r .vsig-ic{flex:none;display:grid;flex-direction:row}.vacp-sigs h3 a,.vacp-tailor h3 a{text-transform:none;letter-spacing:0}.vacp-sigs .vopt-r:hover b{color:#5b3fa0}
+.vacp-tailor .vopt-r img{width:28px;height:28px;padding:6px;box-sizing:border-box;border:1px solid #efeaf2;border-radius:8px;background:#fff}
