@@ -203,7 +203,7 @@
   function renderNav() {
     var rail = $('.rail'), r = route(), n = queueItems().length;
     var item = function (href, label, icon, on, extra) { return '<a href="' + href + '" class="' + (on ? 'mojo-nav-active' : '') + '" data-tip="' + esc(label) + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + icon + '<span class="mojo-nav-label">' + esc(label) + '</span>' + (extra || '') + '</a>'; };
-    var h = '<div class="mojo-nav-header"><a class="mojo-board-reset" href="' + HOME + '#start" aria-label="Run first-time setup" data-tip="Run first-time setup" data-v-logosetup><img class="mojo-nav-mark" src="assets/moj-mdot.svg" alt="" aria-hidden="true"><img class="mojo-nav-wordmark" src="assets/moj-wordmark-black.svg" alt="Mojo"></a><button type="button" class="mojo-nav-toggle" aria-label="Collapse navigation" data-v-navtoggle>' + I.collapse + '</button></div>';
+    var h = '<div class="mojo-nav-header"><a class="mojo-board-reset" href="' + HOME + '#start" aria-label="Run first-time setup" data-tip="Run first-time setup" data-v-logosetup><img class="mojo-nav-mark" src="assets/moj-mdot.svg" alt="" aria-hidden="true"><img class="mojo-nav-wordmark" src="assets/moj-wordmark-' + (document.documentElement.classList.contains('v-dark') ? 'white' : 'black') + '.svg" alt="Mojo"></a><button type="button" class="mojo-nav-toggle" aria-label="Collapse navigation" data-v-navtoggle>' + I.collapse + '</button></div>';
     var chatOn = !!($('#chatOn') || {}).checked;
     h += '<a href="#" role="button" class="v-searchnav" data-v-search data-tip="Search everything" aria-label="Search everything">' + SRCH_IC + '<span class="mojo-nav-label">Search</span></a>';
     h += '<a href="#" role="button" class="v-chatnav' + (chatOn ? ' mojo-nav-active' : '') + '" data-v-chatnav data-tip="Chat" aria-label="Chat" aria-pressed="' + chatOn + '">' + I.chatnav + '<span class="mojo-nav-label">Chat</span></a>';
@@ -3870,7 +3870,7 @@
     return h + pointer([['What Mojo may do on its own:', '#w/rules', 'Rules'], ['What it reads and writes:', '#w/connections', 'Connected tools']]) + '</div>';
   }
   function themeGet() { try { return localStorage.getItem('mojo-vision-theme') || 'light'; } catch (e) { return 'light'; } }
-  function themeApply() { var t = themeGet(), dark = t === 'dark' || (t === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.classList.toggle('v-dark', dark); }
+  function themeApply() { var t = themeGet(), dark = t === 'dark' || (t === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.classList.toggle('v-dark', dark); $$('img.mojo-nav-wordmark').forEach(function (im) { im.src = 'assets/moj-wordmark-' + (dark ? 'white' : 'black') + '.svg'; }); }
   themeApply(); if (window.matchMedia) try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeApply); } catch (e) {}
   var CONN_ON = { demandbase: 1, salesforce: 1, linkedin: 1, google: 1, slack: 1, marketo: 1 };
   function connOn(k) { var st = (typeof setupS === 'function' ? (setupS().conn || {}) : {}), ov = (S.connOv || {})[k]; return ov != null ? ov : st[k] === 2 || !!CONN_ON[k]; }

@@ -4755,6 +4755,6 @@ html.v-dark{background:#111}
 html.v-dark body{filter:invert(.9) hue-rotate(180deg);background:#fff}
 html.v-dark img,html.v-dark video,html.v-dark picture,html.v-dark .vthm-pv,html.v-dark .vfr-art,html.v-dark [class*="role-art"],html.v-dark .v-companion,html.v-dark canvas{filter:invert(1) hue-rotate(180deg)}
 html.v-dark ::selection{background:#c9bdf0}
-html.v-dark img.mojo-nav-mark,html.v-dark .mojo-nav-wordmark img,html.v-dark img[src*="moj-mdot"],html.v-dark img[src*="-mono"]{filter:none}
+html.v-dark img.mojo-nav-mark,html.v-dark img[src*="moj-mdot"],html.v-dark img[src*="-mono"]{filter:none}
 html.v-dark .vg-pop,html.v-dark .v-drawer{box-shadow:0 0 0 1px rgba(0,0,0,.12),0 20px 50px rgba(0,0,0,.18)}
-html.v-dark img.mojo-nav-wordmark{filter:none!important}
+html.v-dark img.mojo-nav-wordmark{filter:invert(1) hue-rotate(180deg)!important}
