@@ -199,7 +199,7 @@
     h += '<a href="#" role="button" class="v-chatnav' + (chatOn ? ' mojo-nav-active' : '') + '" data-v-chatnav data-tip="Chat" aria-label="Chat" aria-pressed="' + chatOn + '">' + I.chatnav + '<span class="mojo-nav-label">Chat</span></a>';
     h += item(HOME + '#plan', 'Plan', I.plan, r.page === 'plan');
     h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
-    var zoom = ((lens() === 'cmo' || lens() === 'demand') ? item(HOME + '#system', 'Big picture', I.system, r.page === 'system') : '') + item(HOME + '#reports', 'Reports', I.reports, r.page === 'reports');
+    var zoom = ((lens() === 'cmo' || lens() === 'demand') ? item(HOME + '#system', 'Big picture', I.system, r.page === 'system') : '') + item(HOME + '#signals', 'Signals', I.signal, r.page === 'signals') + item(HOME + '#reports', 'Reports', I.reports, r.page === 'reports');
     if (lens() === 'cmo') h += zoom;
     h += '<span class="v-nav-sec">Initiatives</span><div class="mojo-pinned-apps">';
     var inis = initiatives(), iniTop = inis.slice(0, 3), iniRest = inis.slice(3);
@@ -262,7 +262,7 @@
   var SRCH_L = { ini: 'Initiative', prog: 'Program', content: 'Content', aud: 'Audience', acct: 'Account', person: 'Person', dec: 'Decision', report: 'Report', page: 'Page' };
   function srchIndex() {
     var out = [], add = function (t, name, meta, go, extra) { out.push({ t: t, name: name, meta: meta || '', go: go, x: extra || [] }); };
-    [['Plan', '#plan', 'Your week, by initiative'], ['Feed', '#feed', 'What needs you'], ['Big picture', '#system', 'How the six areas connect'], ['Reports', '#reports', 'Every report'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Company', '#w/company', 'Team, seats and connections'], ['Rules', '#w/rules', 'What Mojo may do on its own']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Media', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
+    [['Plan', '#plan', 'Your week, by initiative'], ['Feed', '#feed', 'What needs you'], ['Big picture', '#system', 'How the six areas connect'], ['Reports', '#reports', 'Every report'], ['Signals', '#signals', 'Moments that go to sales'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Company', '#w/company', 'Team, seats and connections'], ['Rules', '#w/rules', 'What Mojo may do on its own']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Media', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
     initiatives().forEach(function (i) {
       var A = assetsFor(i.id), own = holderFor(i.owner, i.id);
       add('ini', i.name, metricText(i.metric) + ' · ' + paceText(i.metric.pace), '#i/' + i.id, [['Owner', own ? own.name : 'Mojo'], ['Due', fmtDate(i.to)], ['Open decisions', String(openDecisions(function (d) { return d.initiative === i.id; }).length)]]);
@@ -424,6 +424,7 @@
     else if (r.page === 'system') renderSystem();
     else if (r.page === 'reports') renderReports(r.a);
     else if (r.page === 'acct') renderAccount(r.a);
+    else if (r.page === 'signals') renderSignals(r.a);
     else renderPlan();
     wireCards($('#v-root'));
   }
@@ -2247,6 +2248,8 @@
         '<div class="vacp-saw"><span>What they’ve seen</span>' + (p.saw.length ? p.saw.map(function (x) { return '<div>' + (x.logo ? '<img src="assets/' + x.logo + '" alt="">' : '<i class="vacp-mail"></i>') + '<span>' + esc(x.t) + '</span><small>' + fmtDate(x.d) + '</small></div>'; }).join('') : '<div><span>Nothing yet</span></div>') + '</div>' +
         '<div class="vacp-next' + (sent ? ' sent' : '') + '"><span>Next step Mojo drafted</span><b><em>' + esc(p.step[0]) + '</em>' + esc(p.step[1]) + '</b>' + (sent ? '<p class="vacp-ok">' + I.check + 'Approved. Goes out ' + (p.step[0] === 'AE call' ? 'as a call brief to ' + esc(a.ae.split(' ')[0]) : 'tomorrow at 9am their time') + '</p>' : '<div class="vacp-btns"><button type="button" class="vacp-ap" data-acct-send="' + p.id + '">Approve</button><button type="button" class="vacp-ed" data-acct-ask="' + esc(p.name + ' (' + p.role + ') at ' + a.name) + '">Change it</button></div>') + '</div></div>';
     }).join('') + '</section>';
+    var fired = sigAll().filter(function (g) { return g.live && g.fired; }).filter(function (g, n) { return (hsh(a.slug + g.id) % 3) !== 0; }).slice(0, a.surging ? 3 : 1);
+    if (fired.length) h += '<section class="vpp-card vacp-sigs"><h3 class="v-sub-h">Signals from ' + esc(a.name) + ' <small>What Mojo sent to sales, and why</small><a href="' + HOME + '#signals">All signals →</a></h3>' + fired.map(function (g, n) { return '<a class="vopt-r" href="' + HOME + '#signals/s/' + g.id + '"><span class="vsig-ic">' + I.signal + '</span><span><b>' + esc(g.name) + '</b><small>' + ['Today', 'Tuesday', 'Last week'][n] + ' · sent to ' + esc(g.who === 'AE' ? a.ae : g.who) + ' in ' + g.to.map(function (k) { return SIG_TO[k][1]; }).join(' and ') + '</small></span></a>'; }).join('') + '</section>';
     h += '<section class="vpp-card vacp-tailor"><h3 class="v-sub-h">What Mojo tailored for ' + esc(a.name) + ' <small>Running now, inside your rules</small></h3>' + [['linkedin.png', 'LinkedIn ads that name their claim volume', 'Shown to 11 people there'], ['moj-mdot.svg', 'A landing page at /for/' + a.slug, (2 + hsh(a.slug) % 6) + ' visits this week'], ['salesforce.png', 'AE talking points in Salesforce', 'Updated after every touch']].map(function (x) { return '<div class="vopt-r"><img src="assets/' + x[0] + '" alt=""><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></span></div>'; }).join('') + '</section>';
     $('#v-root').innerHTML = h + '</div>';
     $$('[data-acct-send]').forEach(function (b) { b.addEventListener('click', function () { S.acctSent[b.getAttribute('data-acct-send')] = 1; save(); renderAccount(slug); }); });
@@ -2269,6 +2272,106 @@
   function wireAccounts(root) {
     $$('[data-ho-send]', root).forEach(function (b) { b.addEventListener('click', function () { var a = acctBy(b.getAttribute('data-ho-send')); S.hand[a.slug] = 'sent'; save(); render(); chatSay('Sent <b>' + esc(a.name) + '</b> to ' + esc(a.ae) + ' in Slack and Salesforce, with the buying group and talking points.'); }); });
     $$('[data-ho-back]', root).forEach(function (b) { b.addEventListener('click', function () { S.hand[b.getAttribute('data-ho-back')] = 'nurture'; save(); render(); }); });
+  }
+  /* ---------- Signals: moments that matter, delivered to sales, no marketing automation needed ---------- */
+  I.signal = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12z"/></svg>';
+  var SIG_SRC = { demandbase: ['demandbase.png', 'Demandbase intent'], web: ['ga4-clean.svg', 'Website'], salesforce: ['salesforce.png', 'Salesforce'], linkedin: ['linkedin.png', 'LinkedIn'], gong: ['gong.svg', 'Gong calls'], aeo: ['aeo-claude.ico', 'AI answers'], product: ['moj-mdot.svg', 'Product usage'], g2: ['moj-mdot.svg', 'G2 reviews'], webhook: ['moj-mdot.svg', 'Webhook'] };
+  var SIG_TO = { slack: ['slack.svg', 'Slack'], salesforce: ['salesforce.png', 'Salesforce task'], email: ['moj-mdot.svg', 'Email'], linkedin: ['linkedin.png', 'LinkedIn audience'], mojo: ['moj-mdot.svg', 'Mojo play'] };
+  var SIGNALS = [
+    { id: 'surge', name: 'Buying group is reading', when: '3 or more people from a target account read healthcare content within 7 days', unless: 'they already have an open opportunity', then: 'Tell the account’s AE in Slack with who read what and 3 talking points, and add a Salesforce task', src: ['demandbase', 'web'], to: ['slack', 'salesforce'], who: 'AE', fired: 14, acted: 86, mtgs: 5, live: 1, mkto: 'Lead score > 80 → MQL' },
+    { id: 'pricing', name: 'Pricing page, twice', when: 'someone from a target account visits the pricing page twice in 14 days', unless: 'the visitor is an existing customer', then: 'Message the SDR in Slack within 5 minutes with the person, the pages and a suggested first line', src: ['web', 'demandbase'], to: ['slack'], who: 'SDR', fired: 9, acted: 92, mtgs: 4, live: 1, mkto: 'Pricing page smart campaign' },
+    { id: 'champion', name: 'Champion changed jobs', when: 'a contact who was on a won deal starts a new job at a target account', unless: '', then: 'Draft a congrats note from their old AE, and start a 3-touch play for their new company', src: ['salesforce', 'linkedin'], to: ['email', 'mojo'], who: 'AE', fired: 3, acted: 100, mtgs: 2, live: 1, mkto: '' },
+    { id: 'gong', name: 'Competitor came up on a call', when: 'a competitor is named on a sales call with an open opportunity', unless: '', then: 'Send the AE the right battlecard and add the buying group to the comparison ads', src: ['gong', 'salesforce'], to: ['slack', 'linkedin'], who: 'AE', fired: 6, acted: 67, mtgs: 0, live: 1, mkto: '' },
+    { id: 'aeo', name: 'An AI answer recommends a rival', when: 'ChatGPT or Claude recommends a competitor for a question your buyers ask', unless: '', then: 'Tell the web team, and draft a page that answers the question better', src: ['aeo'], to: ['mojo', 'slack'], who: 'Web team', fired: 4, acted: 75, mtgs: 0, live: 1, mkto: '' },
+    { id: 'cold', name: 'Going quiet', when: 'an account in an open opportunity has no activity for 21 days', unless: 'a meeting is already booked', then: 'Nudge the AE and switch the account to the re-engage ads', src: ['salesforce', 'demandbase'], to: ['slack', 'linkedin'], who: 'AE', fired: 7, acted: 57, mtgs: 1, live: 1, mkto: 'Re-engagement nurture (7 emails)' },
+    { id: 'usage', name: 'Free trial hits the paywall', when: 'a trial account uses a paid feature 3 times', unless: '', then: 'Create a Salesforce task for the AE with what they tried', src: ['product'], to: ['salesforce', 'slack'], who: 'AE', fired: 0, acted: 0, mtgs: 0, live: 0, mkto: 'PQL scoring model', draft: 1 }
+  ];
+  var FJOBS = [
+    ['Know which accounts are ready', 'Readiness comes from what the whole buying group is doing across every channel, not one person’s points.', 'surge', 'Lead scoring model', 2],
+    ['Get the right rep on it, fast', 'The account owner hears in Slack or Salesforce within minutes, with who, what and a first line.', 'pricing', 'Form-fill routing, pricing page alerts', 3],
+    ['Keep warm accounts warm', 'Each person gets the next step that fits what they’ve seen: an ad, an email or a call from their AE.', 'cold', 'Two nurture streams (19 emails)', 2],
+    ['Follow up after events', 'One note per attendee, written from what they asked and who they listened to.', 'champion', 'Webinar follow-up (3 emails)', 1],
+    ['Bring back accounts that went quiet', 'Switches the account to re-engage ads and nudges the AE before it goes cold.', 'cold', 'Re-engagement nurture', 1],
+    ['Send the newsletter', 'Still email. Mojo can write and send it, or your current tool keeps doing it.', '', 'Weekly newsletter', 1]
+  ];
+  function sigAll() { S.sigOn = S.sigOn || {}; return SIGNALS.concat(S.sigCustom || []).map(function (g) { var o = Object.assign({}, g); if (S.sigOn[g.id] != null) o.live = S.sigOn[g.id]; return o; }); }
+  function sigById(id) { return sigAll().filter(function (g) { return g.id === id; })[0]; }
+  function sigLogos(keys, map) { return keys.map(function (k) { var x = map[k]; return x ? '<img src="assets/' + x[0] + '" alt="' + esc(x[1]) + '" title="' + esc(x[1]) + '">' : ''; }).join(''); }
+  function renderSignals(a) {
+    var tab = a === 'delivered' ? 'delivered' : a === 'switch' || a === 'jobs' ? 'switch' : a === 'new' ? 'new' : a === 's' ? 's' : 'lib';
+    $('.wtitle').innerHTML = tab === 'new' || tab === 's' ? '<a class="v-crumb" href="' + HOME + '#signals">Signals</a><span class="v-crumb-sep">/</span><span class="v-cur">' + (tab === 'new' ? 'New signal' : esc((sigById(route().b) || {}).name || 'Signal')) + '</span>' : '<span class="v-cur">Signals</span>';
+    document.title = 'Signals · Mojo';
+    if (tab === 'new' || tab === 's') { $('#v-tabs').innerHTML = ''; return sigBuilder(tab === 's' ? sigById(route().b) : null); }
+    setTabs([[HOME + '#signals', 'lib', 'Your signals'], [HOME + '#signals/delivered', 'delivered', 'Sent to sales'], [HOME + '#signals/jobs', 'switch', 'Follow-up jobs']], tab, '<button type="button" class="mojo-create-cta aud-create-cta" data-sig-new>' + I.plus + 'New signal</button>');
+    var sn = $('[data-sig-new]'); if (sn) sn.addEventListener('click', function () { S.sigDraft = null; save(); location.hash = '#signals/new'; });
+    var all = sigAll(), live = all.filter(function (g) { return g.live; }), h = '<div class="v-ns vsig">';
+    if (tab === 'lib') {
+      h += '<header class="vsig-h"><h2>Signals</h2><p>The moments that mean an account is ready, and what happens when they do. Mojo watches every tool you connect and gets each one to the right person, in the tool they already use. Describe a new one in plain words and it’s live in a minute.</p></header>';
+      h += '<div class="vho-sum"><div><b>' + live.reduce(function (s, g) { return s + g.fired; }, 0) + '</b><span>signals sent to sales this week</span></div><div><b>81%</b><span>acted on within 4 hours</span></div><div><b>' + live.reduce(function (s, g) { return s + g.mtgs; }, 0) + '</b><span>became meetings</span></div><div><b>' + live.length + '</b><span>signals live</span></div></div>';
+      h += '<a class="vsig-switch" href="' + HOME + '#signals/jobs"><span class="vsig-sw-ic"><img src="assets/moj-mdot.svg" alt=""></span><span><b>Follow-up, without the flowcharts.</b><small>Signals now cover 5 of the 6 follow-up jobs your team does today. Nothing you have running changes until you say so.</small></span><em>See the jobs →</em></a>';
+      h += '<div class="vsig-list">' + all.map(function (g) {
+        return '<div class="vsig-r' + (g.live ? '' : ' off') + '"><a class="vsig-main" href="' + HOME + '#signals/s/' + g.id + '"><b>' + esc(g.name) + (g.draft ? '<em class="vsig-draft">Draft</em>' : '') + '</b><p><span>When</span> ' + esc(g.when) + (g.unless ? ', <span>unless</span> ' + esc(g.unless) : '') + '. <span>Then</span> ' + esc(g.then.charAt(0).toLowerCase() + g.then.slice(1)) + '.</p></a><span class="vsig-flow"><span class="vsig-logos">' + sigLogos(g.src, SIG_SRC) + '</span><i>→</i><span class="vsig-logos">' + sigLogos(g.to, SIG_TO) + '</span><small>to ' + esc(g.who) + '</small></span><span class="vsig-n"><b>' + g.fired + '</b><small>this week</small></span><span class="vsig-n"><b>' + (g.fired ? g.acted + '%' : '—') + '</b><small>acted on</small></span><button type="button" class="fx-ikeep" role="switch" aria-checked="' + !!g.live + '" aria-label="Turn ' + esc(g.name) + ' on or off" data-sig-on="' + g.id + '"><i></i></button></div>';
+      }).join('') + '</div><a class="vsig-add" href="' + HOME + '#signals/new">' + I.plus + 'Describe a new signal</a>';
+    } else if (tab === 'delivered') {
+      var accts = acctAll();
+      h += '<header class="vsig-h"><h2>Sent to sales</h2><p>Every signal Mojo delivered this week, where it went, and what happened next. Sales sees these in Slack and Salesforce. They never have to open Mojo.</p></header><div class="vac-t vsig-del"><div class="vac-r vac-h"><span></span><span>Account</span><span>Signal</span><span>Sent to</span><span>When</span><span>What happened</span></div>' + live.slice(0, 6).map(function (g, n) {
+        var a2 = accts[n % accts.length], res = [['Meeting booked', 'ok'], ['AE replied in Slack', ''], ['Called within 1h', 'ok'], ['Not acted on yet', 'warn'], ['Opp created', 'ok'], ['Snoozed 1 week', '']][n];
+        return '<div class="vac-r"><span></span><a class="vac-a" href="' + HOME + '#acct/' + a2.slug + '">' + acctLogo(a2) + '<span><b>' + esc(a2.name) + '</b><small>' + esc(a2.people[0].name + ', ' + a2.people[0].role) + '</small></span></a><a class="vsig-dn" href="' + HOME + '#signals/s/' + g.id + '">' + esc(g.name) + '</a><span class="vsig-to"><span class="vsig-logos">' + sigLogos(g.to, SIG_TO) + '</span>' + esc(g.who === 'AE' ? a2.ae : g.who) + '</span><span class="vsig-when">' + ['Today 9:12', 'Today 8:40', 'Yesterday', 'Yesterday', 'Mon', 'Mon'][n] + '</span><span class="vsig-res ' + res[1] + '">' + res[0] + '</span></div>';
+      }).join('') + '</div>';
+    } else {
+      S.jobMv = S.jobMv || {};
+      h += '<header class="vsig-h"><h2>Follow-up jobs</h2><p>The work that happens after someone shows interest: knowing who’s ready, getting a rep on it, and keeping everyone else warm. This is how Mojo does each job now, and what you have doing it today.</p></header><div class="vjob">' + FJOBS.map(function (j2, n) {
+        var g = j2[2] ? sigById(j2[2]) : null, mv = S.jobMv[n], keep = !j2[2];
+        return '<div class="vjob-r"><div class="vjob-t"><b>' + esc(j2[0]) + '</b><p>' + esc(j2[1]) + '</p>' + (g ? '<a href="' + HOME + '#signals/s/' + g.id + '"><span class="vsig-ic">' + I.signal + '</span>' + esc(g.name) + '</a>' : '') + '</div><div class="vjob-now"><span>Doing it today</span><b>' + esc(j2[3]) + '</b><small>' + j2[4] + ' program' + (j2[4] > 1 ? 's' : '') + ' in your email tool</small></div><div class="vjob-a">' + (keep ? '<em>Stays where it is</em>' : mv ? '<em class="ok">' + I.check + 'Mojo handles it</em>' : '<button type="button" class="vt-btn" data-job-mv="' + n + '">Let Mojo do it</button><small>Runs side by side for 2 weeks first</small>') + '</div></div>';
+      }).join('') + '</div><p class="v-ns-pointer">Mojo still sends email when email is the right step. It just picks the step per person instead of following a flowchart. <a href="' + HOME + '#w/rules">See what Mojo may send on its own →</a></p>';
+    }
+    $('#v-root').innerHTML = h + '</div>';
+    $$('[data-sig-on]').forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-sig-on'), g = sigById(id); S.sigOn[id] = g.live ? 0 : 1; save(); renderSignals(a); }); });
+    $$('[data-job-mv]').forEach(function (b) { b.addEventListener('click', function () { S.jobMv[b.getAttribute('data-job-mv')] = 1; save(); renderSignals(a); }); });
+  }
+  var SIG_EX = ['When 3 people from a target account read our denials guide in a week, tell the AE in Slack', 'When a customer’s champion changes jobs, draft a note from their old AE', 'When someone asks ChatGPT about denials software and we’re not mentioned, tell the web team', 'When a trial account invites 5 teammates, create a Salesforce task for the AE'];
+  function sigParse(text) {
+    var t = text.toLowerCase(), g = { id: 'c' + Date.now().toString(36), name: '', when: '', unless: '', then: '', src: [], to: [], who: 'AE', fired: 0, acted: 0, mtgs: 0, live: 0, draft: 1, custom: 1 };
+    var m = text.match(/^\s*(?:when|if)\s+(.+?)(?:,\s*|\s+then\s+)(.+)$/i);
+    g.when = m ? m[1] : text; g.then = m ? m[2].replace(/\.$/, '') : 'Tell the account’s AE in Slack with the details';
+    g.then = g.then.charAt(0).toUpperCase() + g.then.slice(1);
+    if (/read|visit|page|guide|web|site/.test(t)) g.src.push('web'); if (/intent|surg|research/.test(t)) g.src.push('demandbase'); if (/chatgpt|claude|ai answer|perplexity/.test(t)) g.src.push('aeo'); if (/job|champion|linkedin/.test(t)) g.src.push('linkedin'); if (/call|gong|competitor/.test(t)) g.src.push('gong'); if (/trial|usage|invite|feature|product/.test(t)) g.src.push('product'); if (/opp|deal|customer|salesforce/.test(t)) g.src.push('salesforce'); if (/g2|review/.test(t)) g.src.push('g2');
+    if (!g.src.length) g.src = ['demandbase', 'web'];
+    if (/slack/.test(t)) g.to.push('slack'); if (/task|salesforce/.test(t)) g.to.push('salesforce'); if (/email|note/.test(t)) g.to.push('email'); if (/ads|audience|retarget/.test(t)) g.to.push('linkedin'); if (/draft|page|play/.test(t)) g.to.push('mojo'); if (!g.to.length) g.to = ['slack'];
+    g.who = /sdr/.test(t) ? 'SDR' : /web team/.test(t) ? 'Web team' : /cs\b|success/.test(t) ? 'CSM' : 'AE';
+    var NM = [[/chatgpt|claude|perplexity|ai answer/, 'Asking AI about us'], [/pricing/, 'Pricing page visits'], [/job|champion/, 'Champion on the move'], [/competitor/, 'Competitor in the deal'], [/trial|invite|usage|feature/, 'Trial is taking off'], [/webinar|event/, 'Event follow-up'], [/review|g2/, 'Researching on review sites'], [/read|guide|content/, 'Reading our content'], [/quiet|no activity|cold/, 'Going quiet']];
+    var nm = NM.filter(function (x) { return x[0].test(t); })[0];
+    var core = g.when.replace(/^(someone|somebody|anyone)\s+(from|at)\s+(a|an|our)\s+(target\s+)?account\s+/i, '').replace(/^(a|an|the)\s+/i, '').split(/\s+/).slice(0, 6).join(' ');
+    g.name = nm ? nm[1] : core.charAt(0).toUpperCase() + core.slice(1);
+    var h = hsh(text); g.bt = { n: 6 + h % 18, won: 40 + h % 35, base: 12 };
+    return g;
+  }
+  function sigBuilder(g) {
+    var isNew = !g, draft = isNew ? S.sigDraft : null, cur = g || draft, h = '<div class="v-ns vsig vsb">';
+    if (!cur) {
+      h += '<header class="vsig-h"><h2>Describe the moment</h2><p>In your own words. Mojo figures out which tools to watch, who should hear about it, and where.</p></header><form class="vsb-ask" data-sig-ask><textarea rows="3" placeholder="When… then…" aria-label="Describe the signal"></textarea><button type="submit" class="vt-btn primary">Build it</button></form><div class="vsb-ex"><span>Or start from one of these</span>' + SIG_EX.map(function (x) { return '<button type="button" data-sig-ex="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+      h += '<section class="vsb-srcs"><h3 class="v-sub-h">Signals can come from anywhere <small>Not just what’s already connected</small></h3><div class="vsb-srcl">' + [['product', 'Product usage', 'Segment, Amplitude, your warehouse'], ['g2', 'Review sites', 'G2, TrustRadius, Gartner'], ['gong', 'Sales calls', 'Gong, Chorus'], ['aeo', 'AI answers', 'ChatGPT, Claude, Perplexity'], ['webhook', 'Anything else', 'Send Mojo a webhook or use the API']].map(function (x) { return '<div><img src="assets/' + SIG_SRC[x[0]][0] + '" alt=""><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></div>'; }).join('') + '</div><div class="vhl-code"><code>curl -X POST https://api.mojo.demandbase.com/v1/signals -d \'{"account":"northbeam.com","event":"trial_invite","count":5}\'</code><button type="button" data-copy="curl -X POST https://api.mojo.demandbase.com/v1/signals">Copy</button></div></section>';
+    } else {
+      var bt = cur.bt || { n: cur.fired * 4 + 3, won: Math.min(80, cur.acted ? 30 + cur.mtgs * 6 : 40), base: 12 }, a0 = acctAll()[hsh(cur.id) % acctAll().length], who = cur.who === 'AE' ? a0.ae : cur.who === 'SDR' ? 'Jamie (SDR)' : cur.who;
+      h += '<header class="vsig-h vsb-h"><div><h2>' + esc(cur.name) + '</h2><p>' + (cur.live ? '<span class="vsb-live">Live</span> Sent ' + cur.fired + ' times this week, ' + cur.acted + '% acted on' : 'Not live yet. Check the recipe and the backtest, then turn it on.') + '</p></div><div class="vsb-acts">' + (cur.live ? '<button type="button" class="vt-btn" data-sig-toggle>Pause</button>' : '<button type="button" class="vt-btn primary" data-sig-toggle>Turn it on</button>') + '</div></header>';
+      h += '<div class="vsb-grid"><section class="vsb-recipe"><span class="vr-lab">The recipe</span>' +
+        '<div class="vsb-step"><em>When</em><p contenteditable="true" data-sig-f="when">' + esc(cur.when) + '</p><span class="vsig-logos">' + sigLogos(cur.src, SIG_SRC) + '<small>Watching ' + cur.src.map(function (k) { return SIG_SRC[k][1]; }).join(', ') + '</small></span></div>' +
+        '<div class="vsb-step"><em>Unless</em><p contenteditable="true" data-sig-f="unless" data-ph="Add an exception, or leave empty">' + esc(cur.unless || '') + '</p></div>' +
+        '<div class="vsb-step"><em>Then</em><p contenteditable="true" data-sig-f="then">' + esc(cur.then) + '</p><span class="vsig-logos">' + sigLogos(cur.to, SIG_TO) + '<small>Goes to ' + esc(cur.who === 'AE' ? 'the account’s AE' : cur.who) + ' in ' + cur.to.map(function (k) { return SIG_TO[k][1]; }).join(' and ') + '</small></span></div>' +
+        '<div class="vsb-step"><em>Limit</em><p>At most once per account every 14 days, and never at 2am their time.</p></div>' +
+        '<p class="vsb-note">Edit any line in plain words. Mojo re-checks the backtest as you type.</p></section>';
+      h += '<aside class="vsb-side"><section class="vsb-bt"><span class="vr-lab">Backtest, last 90 days</span><p><b>Would have fired ' + bt.n + ' times.</b> ' + Math.round(bt.n * bt.won / 100) + ' of those accounts opened an opportunity within 30 days (' + bt.won + '%), versus ' + bt.base + '% for accounts like them.</p><div class="vsb-btbar"><i style="width:' + bt.won + '%"></i><s style="left:' + bt.base + '%"></s></div><small>' + acctAll().slice(0, 4).map(function (x) { return esc(x.name); }).join(', ') + ' and others</small></section>';
+      h += '<section class="vsb-slack"><span class="vr-lab">What ' + esc(who.split(' ')[0]) + ' sees in Slack</span><div class="vsb-sl"><img src="assets/moj-mdot.svg" alt=""><div><b>Mojo <em>APP</em> <small>9:12 AM</small></b><p><strong>' + esc(a0.name) + '</strong>: ' + esc(cur.name.toLowerCase()) + '.</p><p>' + esc(a0.people[0].name) + ' (' + esc(a0.people[0].role) + ') and ' + (a0.people.length - 1) + ' others were active this week. They read the denials guide and the pricing page.</p><p class="vsb-sl-tp">Try: “Saw your team is looking at denial rates. We cut them 31% at a system your size.”</p><div class="vsb-sl-b"><span>Open account</span><span>Log a call</span><span>Snooze</span></div></div></div></section></aside></div>';
+    }
+    $('#v-root').innerHTML = h + '</div>';
+    var ask = $('[data-sig-ask]'); if (ask) { var ta = $('textarea', ask); ask.addEventListener('submit', function (e) { e.preventDefault(); if (!ta.value.trim()) return; S.sigDraft = sigParse(ta.value.trim()); save(); renderSignals('new'); }); ta.focus(); }
+    $$('[data-sig-ex]').forEach(function (b) { b.addEventListener('click', function () { S.sigDraft = sigParse(b.getAttribute('data-sig-ex')); save(); renderSignals('new'); }); });
+    $$('[data-copy]').forEach(function (b) { b.addEventListener('click', function () { try { navigator.clipboard.writeText(b.getAttribute('data-copy')); } catch (e) {} b.textContent = 'Copied'; }); });
+    var tg = $('[data-sig-toggle]'); if (tg) tg.addEventListener('click', function () {
+      if (isNew && draft) { draft.live = 1; draft.draft = 0; S.sigCustom = (S.sigCustom || []).concat([draft]); S.sigDraft = null; save(); chatSay('<b>' + esc(draft.name) + '</b> is live. I’ll send the first one the moment it happens, and you’ll see it under Sent to sales.'); location.hash = '#signals/s/' + draft.id; return; }
+      S.sigOn[cur.id] = cur.live ? 0 : 1; save(); renderSignals('s');
+    });
+    $$('[data-sig-f]').forEach(function (p) { p.addEventListener('blur', function () { var f = p.getAttribute('data-sig-f'), v = p.textContent.trim(); if (isNew && draft) { draft[f] = v; S.sigDraft = draft; } else if (cur.custom) { (S.sigCustom || []).forEach(function (x) { if (x.id === cur.id) x[f] = v; }); } save(); }); });
   }
   /* ---------- Calendar: the marketing calendar, by day ---------- */
   function calItems(list) {
