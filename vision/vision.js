@@ -196,7 +196,7 @@
     var item = function (href, label, icon, on, extra) { return '<a href="' + href + '" class="' + (on ? 'mojo-nav-active' : '') + '" data-tip="' + esc(label) + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + icon + '<span class="mojo-nav-label">' + esc(label) + '</span>' + (extra || '') + '</a>'; };
     var h = '<div class="mojo-nav-header"><a class="mojo-board-reset" href="' + HOME + '#start" aria-label="Run first-time setup" data-tip="Run first-time setup" data-v-logosetup><img class="mojo-nav-mark" src="assets/moj-mdot.svg" alt="" aria-hidden="true"><img class="mojo-nav-wordmark" src="assets/moj-wordmark-black.svg" alt="Mojo"></a><button type="button" class="mojo-nav-toggle" aria-label="Collapse navigation" data-v-navtoggle>' + I.collapse + '</button></div>';
     var chatOn = !!($('#chatOn') || {}).checked;
-    h += '<a href="#" role="button" class="v-searchnav" data-v-search data-tip="Search everything (⌘K)" aria-label="Search everything">' + SRCH_IC + '<span class="mojo-nav-label">Search</span><kbd class="mojo-nav-label">⌘K</kbd></a>';
+    h += '<a href="#" role="button" class="v-searchnav" data-v-search data-tip="Search everything" aria-label="Search everything">' + SRCH_IC + '<span class="mojo-nav-label">Search</span></a>';
     h += '<a href="#" role="button" class="v-chatnav' + (chatOn ? ' mojo-nav-active' : '') + '" data-v-chatnav data-tip="Chat" aria-label="Chat" aria-pressed="' + chatOn + '">' + I.chatnav + '<span class="mojo-nav-label">Chat</span></a>';
     h += item(HOME + '#plan', 'Plan', I.plan, r.page === 'plan' || r.page === 'system');
     h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
@@ -219,7 +219,7 @@
     h += '<span class="mojo-nav-divider"></span>' + item(HOME + '#w/company', 'Settings', I.company, r.page === 'w' && ['company', 'connections', 'rules', 'settings'].indexOf(r.a) > -1);
     h += '<span class="mojo-nav-spacer" aria-hidden="true"></span><div class="v-me-wrap"><button type="button" class="v-me" data-v-me data-tip="' + esc(me().name) + ', ' + esc(LENSES[lens()].label) + ' view" aria-expanded="false">' + av(me()) + '<span class="mojo-nav-label"><b>' + esc(me().name) + '</b><small>' + esc(LENSES[lens()].label) + ' view · switch</small></span></button>' + meMenu() + '</div>';
     rail.innerHTML = h;
-    $('[data-v-navtoggle]', rail).addEventListener('click', function (e) { document.body.classList.toggle('mojo-nav-expanded'); hideTip(); e.currentTarget.setAttribute('data-tip', document.body.classList.contains('mojo-nav-expanded') ? 'Collapse sidebar' : 'Expand sidebar'); });
+    $('[data-v-navtoggle]', rail).addEventListener('click', function (e) { var open = document.body.classList.toggle('mojo-nav-expanded'); try { localStorage.setItem('mojo-vision-navclosed', open ? '0' : '1'); } catch (e2) {} hideTip(); e.currentTarget.setAttribute('data-tip', document.body.classList.contains('mojo-nav-expanded') ? 'Collapse sidebar' : 'Expand sidebar'); });
     var im = $('[data-v-inimore]', rail); if (im) im.addEventListener('click', function () {
       if (!document.body.classList.contains('mojo-nav-expanded') && !S.iniMore) { hideTip(); openPop(im, '<div class="vn-popl v-navfly"><b>More initiatives</b>' + iniRest.map(function (i) { return '<a href="' + HOME + '#i/' + i.id + '"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.charAt(0).toUpperCase()) + '</span><span>' + esc(i.name) + '</span></a>'; }).join('') + '</div>', 240); $$('.vg-pop .v-navfly a').forEach(function (a) { a.addEventListener('click', function () { closePop(true); }); }); return; }
       S.iniMore = !S.iniMore; save(); renderNav(); });
@@ -409,7 +409,6 @@
     if (r.page !== 'start' && (fxPrev || fxDragged)) fxUndock();
     closeDrawer();
     var canvasPage = r.page === 'i' || r.page === 'new';
-    if (canvasPage !== document.body.classList.contains('v-canvas')) document.body.classList.toggle('mojo-nav-expanded', !canvasPage);
     document.body.classList.toggle('v-canvas', canvasPage);
     renderNav();
     var feedish = r.page === 'feed' || (r.page === 'i' && r.b === 'decisions');
@@ -4569,7 +4568,7 @@
   /* ---------- Boot ---------- */
   var chatReady = false, lastKey = null;
   function boot() {
-    document.body.classList.add('mojo-nav-expanded');
+    var navC = false; try { navC = localStorage.getItem('mojo-vision-navclosed') === '1'; } catch (e) {} document.body.classList.toggle('mojo-nav-expanded', !navC);
     var box = $('#chatOn');
     try { var c = localStorage.getItem('mojo-vision-chat'); if (c === null || c === '1') { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); } } catch (e) {}
     box.addEventListener('change', function () { setTimeout(fitCanvas, 320); try { localStorage.setItem('mojo-vision-chat', box.checked ? '1' : '0'); } catch (e) {} });

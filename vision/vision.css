@@ -4492,3 +4492,6 @@ a.vna-go{text-decoration:none;color:inherit;cursor:pointer;transition:background
 .vcv .vcv-q svg{flex:none;width:15px;height:15px;fill:none;stroke:#6f6878;stroke-width:2}
 .vcv .vcv-q{border:1px solid #e3dfe8;border-radius:9px;display:flex;align-items:center;gap:8px}
 .vcv-sec,.vcv section.vcv-sec{border:0!important;padding-top:0!important;box-shadow:none!important}
+.vsr-ic,.vsr-ic.t-ini,.vsr-ic.t-dec,.vsr-ic.t-acct,.vsr-ic.t-ask{background:none!important;width:22px}
+.vsr-ic.t-ask{color:#6b4bc4}
+.vsr-ic svg{width:18px;height:18px}
