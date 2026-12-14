@@ -89,7 +89,7 @@
       metric: { now: 2.6, target: 4.2, unit: '$M', pace: 106 }, share: 2.6,
       bars: [
         ['audiences', '212 accounts · 38 surging', '2026-11-18', '2027-03-31', 'active', 'demand'],
-        ['content', '"Cost of denials" + 6 ads', '2026-12-01', '2026-12-18', 'decision', 'content', 'd_angle'],
+        ['content', '"Get paid for the care you give" + 6 ads', '2026-12-01', '2026-12-18', 'decision', 'content', 'd_angle'],
         ['content', 'Webinar kit', '2026-12-19', '2027-01-12', 'planned', 'content'],
         ['campaigns', '4-touch journey', '2026-12-01', '2027-03-15', 'decision', 'demand', 'd_journey'],
         ['paid', 'LinkedIn + Demandbase', '2026-12-01', '2027-03-31', 'decision', 'paid', 'd_shift'],
@@ -139,7 +139,7 @@
     { id: 'd_angle', kind: 'decide', mins: 5, seat: 'content', initiative: 'healthcare', ws: 'content', type: 'Message',
       title: 'Pick the lead message for healthcare.',
       body: 'Three ads are fatigued. Mojo drafted three angles from 14 won-deal calls.',
-      options: ['"The cost of denials"', '"One view of the patient journey"', '"Do more with a flat budget"'],
+      options: ['"Get paid for the care you give"', '"One view of the patient journey"', '"Do more with a flat budget"'],
       cta: 'Use this angle', link: 'Compare angles', linkHref: '#w/content',
       viz: { type: 'dots', of: 14, title: 'Mentioned in won-deal calls', max: 14, rows: [['Denials', 9, '9 of 14', 'base'], ['Patient journey', 4, '4 of 14', ''], ['Flat budget', 1, '1 of 14', 'warn']] },
       why: '"Denials" came up in 9 of 14 won deals, and surging accounts read the denials guide 4× more than anything else.', source: 'Gong calls · Demandbase intent',
@@ -257,12 +257,12 @@
         topics: ['Denials management', 'Revenue cycle automation', 'Patient engagement', 'Prior authorization', 'Competitor: Waverly', 'Competitor: Clinix']
       },
       content: {
-        message: { angle: 'The cost of denials', line: 'Every denied claim costs $118 to rework. See which accounts are about to feel it.', decision: 'd_angle' },
+        message: { angle: 'Get paid for the care you give', line: 'Most denied claims can be recovered. See how much your team is leaving unpaid.', decision: 'd_angle' },
         items: [
           { kind: 'ad', img: 'assets/acme-creative-buyers.svg', name: 'Every buyer. One flow.', channel: 'LinkedIn', status: 'live', stat: 'Frequency 7.2 · fatigued' },
           { kind: 'ad', img: 'assets/acme-creative-handoff.svg', name: 'Clean handoffs', channel: 'Demandbase', status: 'live', stat: 'CTR 0.41%' },
           { kind: 'ad', img: 'assets/acme-creative-momentum.svg', name: 'Keep momentum', channel: 'LinkedIn', status: 'live', stat: 'CTR 0.38%' },
-          { kind: 'email', name: 'AE intro: the cost of denials', status: 'draft', stat: '3-email sequence' },
+          { kind: 'email', name: 'AE intro: get paid for the care you give', status: 'draft', stat: '3-email sequence' },
           { kind: 'page', name: 'Healthcare landing page', status: 'live', stat: '4.1% conversion' },
           { kind: 'event', name: 'Webinar: Denials in 2027', status: 'planned', stat: 'Jan 14 · 41 registered' },
           { kind: 'doc', name: 'Sales one-pager + talk track', status: 'draft', stat: 'For 6 AEs' },
@@ -376,10 +376,10 @@
   /* Performance: what's working, per asset and per campaign. Benchmarks are Acme's own last-two-quarter medians. */
   // [metric, value, benchmark, unit ('%','x','n'), trend (8 weeks, oldest first), accounts engaged, pipeline influenced $k, stage, roles, verdict, why, next]
   var contentPerf = {
-    'Every buyer. One flow.': ['CTR', 0.21, 0.35, '%', [0.52, 0.5, 0.46, 0.41, 0.34, 0.29, 0.24, 0.21], 64, 180, 'Aware', ['CFO', 'VP Revenue Cycle'], 'not', 'Shown 7.2 times per person. Clicks fell 60% in four weeks: the audience has seen it too often.', 'Swap in the new “cost of denials” angle for surging accounts.'],
+    'Every buyer. One flow.': ['CTR', 0.21, 0.35, '%', [0.52, 0.5, 0.46, 0.41, 0.34, 0.29, 0.24, 0.21], 64, 180, 'Aware', ['CFO', 'VP Revenue Cycle'], 'not', 'Shown 7.2 times per person. Clicks fell 60% in four weeks: the audience has seen it too often.', 'Swap in the new “get paid for the care you give” angle for surging accounts.'],
     'Clean handoffs': ['CTR', 0.41, 0.35, '%', [0.36, 0.38, 0.39, 0.4, 0.42, 0.41, 0.42, 0.41], 88, 420, 'Aware', ['VP Revenue Cycle', 'CIO'], 'working', 'Above benchmark for six weeks, and 31 of the accounts that clicked now have meetings.', 'Give it more of the LinkedIn budget.'],
     'Keep momentum': ['CTR', 0.36, 0.35, '%', [0.41, 0.4, 0.39, 0.38, 0.37, 0.37, 0.36, 0.36], 52, 210, 'Aware', ['Dir. Patient Access'], 'watch', 'At benchmark but slipping a little each week. Frequency is 4.1.', 'Plan a refresh for early January.'],
-    'AE intro: the cost of denials': ['Reply rate', null, 6, '%', [], 0, 0, 'Consider', ['CFO'], 'notlive', 'Draft. Waiting on the lead message decision.', 'Pick the lead message, then Mojo sends it to 6 AEs for review.'],
+    'AE intro: get paid for the care you give': ['Reply rate', null, 6, '%', [], 0, 0, 'Consider', ['CFO'], 'notlive', 'Draft. Waiting on the lead message decision.', 'Pick the lead message, then Mojo sends it to 6 AEs for review.'],
     'Healthcare landing page': ['Conversion', 4.1, 2.6, '%', [2.9, 3.1, 3.4, 3.6, 3.8, 3.9, 4.0, 4.1], 118, 960, 'Consider', ['VP Revenue Cycle', 'Dir. Patient Access'], 'working', 'Converts 58% better than your average page. Visitors from surging accounts convert at 7%.', 'Point the new denials ads here.'],
     'Webinar: Denials in 2027': ['Registered', 41, 150, 'n', [4, 9, 15, 21, 27, 32, 37, 41], 33, 0, 'Consider', ['VP Revenue Cycle', 'CFO'], 'watch', '41 of 150 registrations with five weeks to go. Pace needs to double.', 'Add the webinar to the LinkedIn retargeting and ask AEs to invite their top 10.'],
     'Sales one-pager + talk track': ['Used in deals', null, null, 'n', [], 0, 0, 'Decide', ['CFO', 'Procurement'], 'notlive', 'Draft. AEs have asked for it in 4 deal reviews.', 'Approve it so AEs can use it before the January calls.'],

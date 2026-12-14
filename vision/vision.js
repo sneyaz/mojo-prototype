@@ -2917,13 +2917,16 @@
   }
   var ACT_HREF = { 'Watch competitors': '#w/competitors', 'Respond': '#w/inbound', 'Launch': '#w/campaigns', 'Write ads': '#w/content' };
   function iniLoop(i) {
+    var h2 = '';
     var L = LOOP[i.id] || LOOP._, wait = L.act.filter(function (a) { return a[2] === 'review'; }).length;
     var step = function (k, t, items, cls) { return '<div class="vlp-s ' + cls + '"><span class="vlp-k">' + k + '</span><b>' + t + '</b>' + items + '</div>'; };
     var h = '<section class="vpp-card vlp"><h3 class="v-sub-h">How Mojo runs this <small>You set the outcome and the rules. Mojo plans, acts and adjusts every day, and pulls you in only for judgment calls.</small><a href="' + HOME + '#w/team">Your Mojo team →</a></h3>';
+    var flowStart = h.length;
     h += '<div class="vlp-flow">' + step('You set', 'Goal and guardrails', '<ul>' + L.guard.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>', 'you') + '<i class="vlp-arr"></i>' + step('Plan', 'Budget and channels', '<ul>' + L.plan.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>', 'plan') + '<i class="vlp-arr"></i>' + step('Act', 'Every day', '<div class="vlp-acts">' + L.act.map(function (a) { return '<div class="' + a[2] + '"><em>' + a[0] + '</em><span>' + esc(a[1]) + '</span>' + (a[2] === 'review' ? '<a href="' + HOME + '#feed/you?i=' + i.id + '">Review →</a>' : ACT_HREF[a[0]] ? '<a class="q" href="' + HOME + ACT_HREF[a[0]] + '">See it →</a>' : '') + '</div>'; }).join('') + '</div>', 'act') + '<i class="vlp-arr"></i>' + step('Adjust', 'Every night', '<ul>' + L.adjust.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>', 'adj') + '</div>';
     h += '<div class="vlp-back"><span>Every night the plan updates on what actually turned into pipeline</span></div>';
-    h += '<div class="vlp-score"><span class="vlp-sk">Today</span>' + L.score.map(function (s) { var v = s[1] || (i.metric ? (i.metric.unit === '$M' ? '$' + i.metric.now + 'M / $' + i.metric.target + 'M' : i.metric.now + ' / ' + i.metric.target) : '—'); return '<div' + (/Waiting/.test(s[0]) ? ' class="wait"' : '') + '><b>' + esc(v) + '</b><small>' + esc(s[0]) + '</small></div>'; }).join('') + '<a href="' + HOME + '#w/audit">Everything Mojo did →</a></div>';
-    return h + '</section>';
+    var flow = h.slice(flowStart); h = h.slice(0, flowStart);
+    h2 = '<div class="vlp-score"><span class="vlp-sk">Today</span>' + L.score.map(function (s) { var v = s[1] || (i.metric ? (i.metric.unit === '$M' ? '$' + i.metric.now + 'M / $' + i.metric.target + 'M' : i.metric.now + ' / ' + i.metric.target) : '—'); return '<div' + (/Waiting/.test(s[0]) ? ' class="wait"' : '') + '><b>' + esc(v) + '</b><small>' + esc(s[0]) + '</small></div>'; }).join('') + '<a href="' + HOME + '#w/audit">Everything Mojo did →</a></div>';
+    return h + h2 + '<details class="vlp-d"' + (S.loopOpen ? ' open' : '') + '><summary data-loop-t>' + (S.loopOpen ? 'Hide' : 'Show') + ' how Mojo plans, acts and adjusts</summary>' + flow + '</details></section>';
   }
   function renderWorkspace(id, tab, sub) {
     var i = initiative(id), A = assetsFor(id);
@@ -2943,6 +2946,7 @@
     $('#v-root').innerHTML = h;
     wireWorkspace(i);
     $$('[data-v-iedit]').forEach(function (b) { b.addEventListener('click', function () { IE = null; iniEditor(id); }); });
+    var ld = $('.vlp-d'); if (ld) ld.addEventListener('toggle', function () { S.loopOpen = ld.open; save(); var t = $('[data-loop-t]', ld); if (t) t.textContent = (ld.open ? 'Hide' : 'Show') + ' how Mojo plans, acts and adjusts'; });
     $$('[data-v-addprog]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); IE = null; iniEditor(id, 'add'); }); });
     wireGantt($('#v-root'));
     if (tab === 'flow') wireFlow();
@@ -3505,7 +3509,7 @@
     healthcare: { read: 'The surging account play books most of the meetings: 14 from 38 accounts. The nurture keeps people warm but rarely gets a reply, and 6 campaigns aren’t counting conversions, so paid looks worse than it is.', acts: [
       ['Channels', 'Fix conversion tracking on the 6 campaigns', 'Until then about 30 conversions a week go uncounted', '#feed'],
       ['Audience', 'Add the 11 accounts that started surging overnight to the surging play', 'Same pattern as the 38 that produced 14 meetings', 'do'],
-      ['Message', 'Lead the nurture with “The cost of denials”', 'It gets twice the replies of the other two angles', 'do']] },
+      ['Message', 'Lead the nurture with “Get paid for the care you give”', 'It gets twice the replies of the other two angles', 'do']] },
     answers: { read: 'Perplexity cites you. ChatGPT and Gemini mostly cite a competitor, because 4 product pages have no plain answers to quote.', acts: [
       ['Message', 'Add FAQs to the 4 product pages AI answers skip', 'Mojo drafted them from your sales calls', 'do'],
       ['Channels', 'Get listed on the 2 review sites ChatGPT cites most', 'They show up in 7 of 10 answers about healthcare ABM', 'do'],
@@ -3999,7 +4003,7 @@
       { g: 'Today', t: '9:02 AM', ic: CI.page, text: who(0) + ' visited the pricing page twice', sub: 'Website', key: 1 },
       { g: 'Today', t: '9:12 AM', ic: '<span class="vops-mojo">M</span>', mojo: 1, text: 'Mojo sent <b>Pricing page, twice</b> to ' + esc(a.ae || 'the SDR') + ' in Slack', sub: 'Routine · they replied in 4 minutes', act: '<a href="' + HOME + '#signals">Routine</a>' },
       { g: 'Yesterday', t: '4:18 PM', ic: CI.mail, text: who(1) + ' opened <i>How Lakeshore cut denials 31%</i> and clicked through', sub: 'Mojo email · Denials nurture' },
-      { g: 'Earlier this week', t: 'Mon', ic: img('linkedin.png'), text: '<b>4 people</b> in the buying group saw the <i>Cost of denials</i> ad, 3 times each', sub: 'LinkedIn' },
+      { g: 'Earlier this week', t: 'Mon', ic: img('linkedin.png'), text: '<b>4 people</b> in the buying group saw the <i>Get paid for the care you give</i> ad, 3 times each', sub: 'LinkedIn' },
       { g: 'Earlier this week', t: 'Mon', ic: CI.chat, text: who(2) + ' came to your site from a Perplexity answer that cites your FAQ', sub: 'AI answers' },
       { g: 'Last week', t: 'Fri', ic: img('salesforce.png'), text: '<b>' + esc(a.ae || 'Their AE') + '</b> had a 30-minute call with ' + esc(nm(0).name) + ': asked how pricing works for 3 hospitals', sub: 'Salesforce', key: 1 },
       { g: 'Last week', t: 'Thu', ic: CI.pin, text: who(1) + ' registered for the Jan 14 webinar', sub: 'Zoom' },
@@ -4018,7 +4022,7 @@
     intent[3] = n2 + ' arrived from a Perplexity answer citing your FAQ'; intent[19] = 'ChatGPT recommended you for “denial management software”';
     var lanes = [
       [lab('research', 'Research'), [3, 13, 14, 15, 16, 17, 18, 19, 20], [20], intent, { 20: 'Started researching' }],
-      [lab('ads', 'Ads'), [3, 5, 6, 8, 10, 13, 15, 17, 20, 22], [], function (d) { return (d % 2 ? 4 : 2) + ' people saw the ' + (d > 12 ? 'Integration checklist' : 'Cost of denials') + ' ad on LinkedIn'; }],
+      [lab('ads', 'Ads'), [3, 5, 6, 8, 10, 13, 15, 17, 20, 22], [], function (d) { return (d % 2 ? 4 : 2) + ' people saw the ' + (d > 12 ? 'Integration checklist' : 'Get paid for the care you give') + ' ad on LinkedIn'; }],
       [lab('mail', 'Email, events'), [1, 7, 8, 14, 21], [8], { 1: n1 + ' opened How Lakeshore cut denials 31% and clicked', 7: n0 + ' opened Email 2 of the nurture', 8: n1 + ' registered for the Jan 14 webinar', 14: n1 + ' opened Email 1', 21: 'Delivered Email 1 to 3 people, no opens' }, { 8: 'Webinar sign-up' }],
       [lab('web', 'Website'), [0, 4, 9, 12, 16], [0], { 0: n0 + ' visited the pricing page twice', 4: n2 + ' read the denials guide', 9: n1 + ' read 3 pages, 6 minutes', 12: 'Someone from the account visited the homepage', 16: 'First visit from a LinkedIn ad' }, { 0: 'Pricing ×2' }],
       [lab('sales', 'Sales'), [0, 7, 11, 18], [7], { 0: 'Mojo sent “Pricing page, twice” to ' + ae + ' in Slack. They replied in 4 minutes', 7: ae + ' had a 30-minute call with ' + n0 + ' about pricing for 3 hospitals', 11: 'Mojo added 2 new people to the buying group', 18: 'SDR intro email, no reply' }, { 7: 'AE call' }]
@@ -4454,7 +4458,7 @@
     building.brief = keep;
   }
 
-  var ANGLES = [[/health|clinic|hospital|denial/i, 'The cost of denials'], [/manufactur|plant|downtime|maintenance/i, 'Downtime is a revenue problem'], [/fintech|bank|finance|cfo/i, 'What peers cut, and what they kept'], [/abm|ai answers|revops|revenue op/i, 'Be the answer buyers find first'], [/customer|expansion|insights/i, 'You already own half of this'], [/.*/, 'Do more with a flat budget']];
+  var ANGLES = [[/health|clinic|hospital|denial/i, 'Get paid for the care you give'], [/manufactur|plant|downtime|maintenance/i, 'Downtime is a revenue problem'], [/fintech|bank|finance|cfo/i, 'What peers cut, and what they kept'], [/abm|ai answers|revops|revenue op/i, 'Be the answer buyers find first'], [/customer|expansion|insights/i, 'You already own half of this'], [/.*/, 'Do more with a flat budget']];
   function synthFor(g) {
     var A = synthAssets(g.text), seg = g.segment || 'target accounts', n = 90 + hnum(seg) % 520;
     var cfo = /cfo|roundtable|event|seats/i.test(g.text);

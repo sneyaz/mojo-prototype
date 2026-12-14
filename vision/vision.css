@@ -4935,3 +4935,10 @@ html.v-dark img.mojo-nav-wordmark{filter:invert(1) hue-rotate(180deg)!important}
 .vft-n{margin:0;font:400 12.5px/1.5 Inter,sans-serif;color:#8a8494}
 .vfg{display:flex;flex-direction:column;gap:12px}.vfg label{display:flex;flex-direction:column;gap:6px;font:500 12.5px Inter,sans-serif;color:#6f6878}.vfg .vpd-in{font-size:15px;font-weight:600}.vfg small{font:400 12.5px Inter,sans-serif;color:#2f7a52}
 .vfr-art svg{width:56px!important;height:56px!important}
+.vlp .vlp-score{margin-top:6px}
+.vlp-d{margin-top:14px}
+.vlp-d > summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font:600 13px Inter,sans-serif;color:#5b3fa0}
+.vlp-d > summary::-webkit-details-marker{display:none}
+.vlp-d > summary::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.vlp-d[open] > summary::after{transform:rotate(-135deg) translateY(-1px)}
+.vlp-d[open] > summary{margin-bottom:14px}
