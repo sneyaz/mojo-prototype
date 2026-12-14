@@ -5060,3 +5060,14 @@ a.vadt-r:hover{background:#fcfbfe}a.vadt-r:hover .vadt-n b{color:#5b3fa0}
 .vwsl{max-width:724px;margin:0 auto 18px;padding:0 2px;font-size:14px;line-height:1.55;color:var(--text-secondary,#5b5b66)}
 .vwsl a{color:var(--primary,#5b3fd6);font-weight:500;text-decoration:none;white-space:nowrap}
 .vwsl a:hover{text-decoration:underline}
+/* channel rows open that channel's ad campaigns */
+a.vch-r.vch-a{color:inherit;text-decoration:none;border-radius:8px;margin:0 -8px;padding-left:8px;padding-right:8px;transition:background .12s}
+a.vch-r.vch-a:hover{background:var(--surface-hover,#f5f3fb)}
+a.vch-r.vch-a:hover b{color:var(--primary,#5b3fd6)}
+.vch-more{display:inline-block;margin-top:14px;font-size:13px;font-weight:500;color:var(--primary,#5b3fd6);text-decoration:none}
+.vch-more:hover{text-decoration:underline}
+/* channel rows fit narrow cards: name shrinks, bar gives way first */
+.vch{container-type:inline-size}
+.vch-r{grid-template-columns:minmax(0,1.4fr) minmax(36px,.9fr) auto auto;gap:12px}
+.vch-v,.vch-c{text-align:right;white-space:nowrap}
+@container (max-width:380px){.vch-r{grid-template-columns:minmax(0,1fr) auto auto}.vch-bar{display:none}.vch-n em{display:none}}
