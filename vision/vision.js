@@ -1000,7 +1000,7 @@
       var ads = allAssets().filter(function (a) { return a.it.kind === 'ad' && a.p && (a.p[9] === 'not' || a.p[9] === 'watch'); });
       h += '<section class="vpp-card"><h3 class="v-sub-h">Tired creative <small>Ads slipping below your usual results</small></h3>' + ads.map(function (a) { return '<div class="vco-row">' + kindIc(a.it) + '<span class="vco-n"><b>' + esc(a.it.name) + ' ' + verdChip(a.p[9]) + '</b><small>' + esc(a.p[10]) + '</small></span><button type="button" class="vt-btn" data-askcreative data-i="' + a.i.id + '">Ask ' + esc(first(routeTo('content', a.i.id).name)) + ' for new creative</button></div>'; }).join('') + '</section>';
       var decs = openDecisions(function (d2) { return d2.ws === 'paid'; });
-      h += '<section class="vpp-card"><h3 class="v-sub-h">Rebalance spend <small>Moves Mojo recommends</small></h3>' + (decs.length ? decs.map(function (d2) { var who = routeTo(d2.seat, d2.initiative); return '<div class="vco-row"><span class="v-nav-dot" style="background:' + hue(d2.initiative) + '"></span><span class="vco-n"><b>' + esc(d2.title) + '</b><small>' + esc(d2.body) + '</small></span><button type="button" class="vt-btn' + (who.id === me().id ? ' primary' : '') + '" data-v-dec="' + d2.id + '">' + (who.id === me().id ? 'Decide' : 'See it') + '</button></div>'; }).join('') : '<p class="v-calm">Spend is where it should be.</p>') + '</section>';
+      h += '<section class="vpp-card"><h3 class="v-sub-h">Rebalance spend <small>Moves Mojo recommends</small></h3>' + (decs.length ? decs.map(function (d2) { var who = routeTo(d2.seat, d2.initiative); return '<div class="vco-row"><span class="v-nav-dot" style="background:' + hue(d2.initiative) + '"></span><span class="vco-n"><b>' + esc(d2.title) + '</b><small>' + esc(d2.body) + '</small></span><button type="button" class="vie-lnk vdec-l" data-v-dec="' + d2.id + '">' + (who.id === me().id ? 'Decide →' : 'See it →') + '</button></div>'; }).join('') : '<p class="v-calm">Spend is where it should be.</p>') + '</section>';
       return h + '</div>';
     }
     var mix = D.pipelineMix || {}, cmx = Math.max.apply(null, (mix.channels || []).map(function (c) { return c[1]; })) || 1;
@@ -2826,6 +2826,35 @@
     if (id === 'pipeline') return { hero: esc(d.pipeline), unit: 'pipeline', sub: esc(d.roi + ' ' + d.roiNote), vis: miniRows(d.funnel, d.funnel[0][1], hue(i.id)) };
     return { hero: '', vis: '' };
   }
+  /* ---------- Initiative: where it stands this week, and the loop Mojo runs for it ---------- */
+  var LOOP = {
+    healthcare: { changed: ['+$0.3M pipeline since last Monday', '11 accounts started surging', 'Tracking broke on 6 campaigns Nov 3'], guard: ['$140k media budget', 'Changes over $5k need Maya', 'Brand and legal review on new ads'],
+      plan: ['Split $140k across LinkedIn, Demandbase and Google', 'Re-planned last night: +$2k to LinkedIn'],
+      act: [['Watch competitors', 'A rival cut prices 10% Tuesday; Mojo drafted a response ad', 'review'], ['Write ads', '3 new ads in buyers’ words, one per role', 'review'], ['Launch', '“New denials ads” go live Dec 15 on LinkedIn', 'ok'], ['Respond', '186 replies today; 3 meetings booked into Salesforce', 'ok']],
+      adjust: ['Paused 2 tired ads', 'Moved $2k from display to LinkedIn', 'Flagged SDR delay to Jordan'],
+      score: [['Pipeline vs goal', '$2.6M / $4.2M'], ['Cost per opportunity', '$1,900'], ['Spend vs budget', '$86k / $140k'], ['Ads paused for losing', '4'], ['Replies sent today', '186'], ['Waiting on you', '2']] },
+    _: { changed: ['Pace steady since last Monday', '4 accounts woke up', 'One campaign behind schedule'], guard: ['Budget set in the plan', 'Changes over $5k need approval', 'Brand review on new work'],
+      plan: ['Turned the goal into a plan by channel', 'Re-planned last night on what sold'],
+      act: [['Watch competitors', 'Nothing new this week', 'ok'], ['Write ads', 'Drafted 2 versions for the next touch', 'review'], ['Launch', 'Next touch goes out this week', 'ok'], ['Respond', 'Replies answered within minutes', 'ok']],
+      adjust: ['Paused 1 tired ad', 'Shifted budget to the best channel'],
+      score: [['Progress vs goal', ''], ['Spend vs budget', 'On plan'], ['Waiting on you', '1']] }
+  };
+  function iniPulse(i) {
+    var L = LOOP[i.id] || LOOP._, m = i.metric, dn = openDecisions(function (d) { return d.initiative === i.id; }), top = dn[0];
+    var proj = m && m.pace ? Math.round(m.target * m.pace / 100 * 10) / 10 : null, unit = m ? m.unit : '';
+    var fmt = function (v) { return unit === '$M' ? '$' + v + 'M' : v + (unit === '%' ? '%' : ' ' + unit); };
+    var cls = paceCls(m && m.pace);
+    return '<section class="vip"><div class="vip-c"><span class="vip-k">Where it stands</span><b class="' + cls + '">' + (m ? fmt(m.now) + ' of ' + fmt(m.target) : 'Just started') + '</b><p>' + (m && m.pace ? paceText(m.pace) + '. At this rate you finish near <b>' + fmt(proj) + '</b>' + (proj >= m.target ? ', above goal.' : ', short of goal.') : 'Mojo will show pace after two weeks of results.') + '</p></div><div class="vip-c"><span class="vip-k">What changed this week</span><ul>' + L.changed.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div><div class="vip-c vip-next"><span class="vip-k">What happens next</span>' + (top ? '<p>' + esc(top.title) + '</p><a href="' + HOME + '#feed/you?i=' + i.id + '">' + (dn.length > 1 ? 'Decide this and ' + (dn.length - 1) + ' more' : 'Decide') + ' →</a>' : '<p>Nothing needs you. Mojo keeps running the plan inside your rules.</p>') + '</div></section>';
+  }
+  function iniLoop(i) {
+    var L = LOOP[i.id] || LOOP._, wait = L.act.filter(function (a) { return a[2] === 'review'; }).length;
+    var step = function (k, t, items, cls) { return '<div class="vlp-s ' + cls + '"><span class="vlp-k">' + k + '</span><b>' + t + '</b>' + items + '</div>'; };
+    var h = '<section class="vpp-card vlp"><h3 class="v-sub-h">How Mojo runs this <small>You set the outcome and the rules. Mojo plans, acts and adjusts every day, and pulls you in only for judgment calls.</small><a href="' + HOME + '#w/rules">Your rules →</a></h3>';
+    h += '<div class="vlp-flow">' + step('You set', 'Goal and guardrails', '<ul>' + L.guard.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>', 'you') + '<i class="vlp-arr"></i>' + step('Plan', 'Budget and channels', '<ul>' + L.plan.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>', 'plan') + '<i class="vlp-arr"></i>' + step('Act', 'Every day', '<div class="vlp-acts">' + L.act.map(function (a) { return '<div class="' + a[2] + '"><em>' + a[0] + '</em><span>' + esc(a[1]) + '</span>' + (a[2] === 'review' ? '<a href="' + HOME + '#feed/you?i=' + i.id + '">Review →</a>' : '') + '</div>'; }).join('') + '</div>', 'act') + '<i class="vlp-arr"></i>' + step('Adjust', 'Every night', '<ul>' + L.adjust.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>', 'adj') + '</div>';
+    h += '<div class="vlp-back"><span>Every night the plan updates on what actually turned into pipeline</span></div>';
+    h += '<div class="vlp-score"><span class="vlp-sk">Today</span>' + L.score.map(function (s) { var v = s[1] || (i.metric ? (i.metric.unit === '$M' ? '$' + i.metric.now + 'M / $' + i.metric.target + 'M' : i.metric.now + ' / ' + i.metric.target) : '—'); return '<div' + (/Waiting/.test(s[0]) ? ' class="wait"' : '') + '><b>' + esc(v) + '</b><small>' + esc(s[0]) + '</small></div>'; }).join('') + '<a href="' + HOME + '#w/audit">Everything Mojo did →</a></div>';
+    return h + '</section>';
+  }
   function renderWorkspace(id, tab, sub) {
     var i = initiative(id), A = assetsFor(id);
     $('.wtitle').innerHTML = '<a href="' + HOME + '#plan" class="v-crumb">Plan</a><span class="v-crumb-sep">/</span>' + esc(i.name);
@@ -2835,7 +2864,7 @@
     var m = i.metric, owner = routeTo(i.owner, id);
     var team = []; i.bars.forEach(function (b) { var p = holderFor(b[5], id); if (p && team.indexOf(p) < 0) team.push(p); });
     var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '<button type="button" class="v-iedit" data-v-iedit>' + SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>') + 'Edit</button></span><h2>' + esc(i.goal) + '</h2><p>' + ownBtn(id, i.owner, 'this initiative', av(owner, 'xs') + '<span>' + esc(first(owner.name)) + ' owns it</span>') + '<span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span>' + (dn ? '<span class="v-dotsep">·</span><a class="v-idec" href="' + HOME + '#feed/' + (openDecisions(function (d) { return d.initiative === id && mine(d); }).length ? 'you' : 'team') + '?i=' + id + '"><i></i>' + dn + (dn === 1 ? ' decision' : ' decisions') + ' in the feed →</a>' : '') + ((S.custom || []).some(function (c) { return c.id === id; }) ? '<span class="v-dotsep">·</span><button type="button" class="v-idel" data-v-idel="' + id + '">Delete</button>' : '') + '</p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
-    if (!tab || tab === 'canvas') h += iniStory(i);
+    if (!tab || tab === 'canvas') h += iniPulse(i) + iniStory(i) + iniLoop(i);
     if (tab === 'plan') h += gantt(id);
     else if (tab === 'journey') h += journey(i);
     else if (tab === 'flow') h += nextUp(i.id) + flow(i);
