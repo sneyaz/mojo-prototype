@@ -15,7 +15,7 @@
     { id: 'audiences', label: 'Audiences',  href: '../vision/index.html#w/audiences' },
     { id: 'content',   label: 'Content',    href: '../vision/index.html#w/content' },
     { id: 'campaigns', label: 'Campaigns',  href: '../vision/index.html#w/campaigns' },
-    { id: 'paid',      label: 'Paid ads', href: '../vision/index.html#w/media' },
+    { id: 'paid',      label: 'Ad campaigns', href: '../vision/index.html#w/media' },
     { id: 'aeo',       label: 'AEO',        href: '../vision/index.html#w/aeo' },
     { id: 'pipeline',  label: 'Pipeline',   href: '../vision/index.html#w/pipeline' }
   ];
@@ -24,8 +24,8 @@
   var spaces = {
     audiences: { label: 'Audiences', sub: 'Target accounts, buying groups and intent', url: 'AppWorkspace.html?app=audience-builder#dashboards' },
     content:   { label: 'Content',   sub: 'Messaging, creative and every asset', url: 'Creatives.html#library' },
-    campaigns: { label: 'Campaigns', sub: 'Email nurtures, events, webinars and sales plays, start to finish. Ads they use live in Paid ads', native: true },
-    media:     { label: 'Paid ads', sub: 'Every ad campaign on LinkedIn, Google and Demandbase: spend, pacing and what to do next', native: true },
+    campaigns: { label: 'Campaigns', sub: 'Email nurtures, events, webinars and sales plays, start to finish. Ads they use live in Ad campaigns', native: true },
+    media:     { label: 'Ad campaigns', sub: 'Every ad campaign on LinkedIn, Google and Demandbase: spend, pacing and what to do next', native: true },
     aeo:       { label: 'AEO',       sub: 'Visibility in search and AI answer engines', url: 'AppWorkspace.html?app=aeo#dashboards' },
     pipeline:  { label: 'Pipeline',  sub: 'Pipeline, revenue and what to fund next', url: 'Portfolio.html' },
     company:   { label: 'Company',   sub: 'ICP, brand and context every workspace uses', url: 'Company.html' },
