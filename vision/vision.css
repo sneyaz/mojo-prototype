@@ -4927,3 +4927,11 @@ html.v-dark img.mojo-nav-wordmark{filter:invert(1) hue-rotate(180deg)!important}
 .vlf-b i.raw em{left:8px}
 .vlf-b i.add em{left:100%;padding-left:8px;font-weight:600}
 .vcg text.lbl{display:none}
+.vfr-art svg{width:48px;height:48px}.vfr-role:hover .vfr-art svg{transform:translateY(-2px)}
+.vfr-role.on .vfr-art svg rect:first-child{stroke:#cfc2ec}
+.vft{display:flex;flex-direction:column;border:1px solid #ebe8ee;border-radius:12px;overflow:hidden}
+.vft-r{display:grid;grid-template-columns:18px 28px minmax(0,1fr) 150px;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid #f2eff4;cursor:pointer}.vft-r:first-child{border-top:0}
+.vft-r input{accent-color:#6b4bc4}.vft-r span{display:flex;flex-direction:column}.vft-r b{font:600 13.5px Inter,sans-serif;color:var(--v-ink)}.vft-r small{font:400 12px Inter,sans-serif;color:#8a8494}
+.vft-n{margin:0;font:400 12.5px/1.5 Inter,sans-serif;color:#8a8494}
+.vfg{display:flex;flex-direction:column;gap:12px}.vfg label{display:flex;flex-direction:column;gap:6px;font:500 12.5px Inter,sans-serif;color:#6f6878}.vfg .vpd-in{font-size:15px;font-weight:600}.vfg small{font:400 12.5px Inter,sans-serif;color:#2f7a52}
+.vfr-art svg{width:56px!important;height:56px!important}
