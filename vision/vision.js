@@ -2927,7 +2927,7 @@
     var proj = m && m.pace ? Math.round(m.target * m.pace / 100 * 10) / 10 : null, unit = m ? m.unit : '';
     var fmt = function (v) { return unit === '$M' ? '$' + v + 'M' : v + (unit === '%' ? '%' : ' ' + unit); };
     var cls = paceCls(m && m.pace);
-    return '<section class="vip"><div class="vip-c"><span class="vip-k">Where it stands</span><b class="' + cls + '">' + (m ? fmt(m.now) + ' of ' + fmt(m.target) : 'Just started') + '</b><p>' + (m && m.pace ? paceText(m.pace) + '. At this rate you finish near <b>' + fmt(proj) + '</b>' + (proj >= m.target ? ', above goal.' : ', short of goal.') : 'Mojo will show pace after two weeks of results.') + '</p></div><div class="vip-c"><span class="vip-k">What changed this week</span><ul>' + L.changed.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div><div class="vip-c vip-next"><span class="vip-k">What happens next</span>' + (top ? '<p>' + esc(top.title) + '</p><a href="' + HOME + '#feed/you?i=' + i.id + '">' + (dn.length > 1 ? 'Decide this and ' + (dn.length - 1) + ' more' : 'Decide') + ' →</a>' : '<p>Nothing needs you. Mojo keeps running the plan inside your rules.</p>') + '</div></section>';
+    return '<section class="vip vip2"><div class="vip-c"><span class="vip-k">This week</span><p class="vip-l">' + (m && m.pace ? 'At this rate you finish near <b>' + fmt(proj) + '</b>, ' + (proj >= m.target ? 'above goal' : 'short of goal') + '. ' : '') + esc(L.changed.slice(0, 2).join('. ')) + '.</p></div><div class="vip-c vip-next"><span class="vip-k">What happens next</span>' + (top ? '<p>' + esc(top.title) + '</p><a href="' + HOME + '#feed/you?i=' + i.id + '">' + (dn.length > 1 ? 'Decide this and ' + (dn.length - 1) + ' more' : 'Decide') + ' →</a>' : '<p>Nothing needs you. Mojo keeps running the plan inside your rules.</p>') + '</div></section>';
   }
   var ACT_HREF = { 'Watch competitors': '#w/competitors', 'Respond': '#w/inbound', 'Launch': '#w/campaigns', 'Write ads': '#w/content' };
   function iniLoop(i) {
@@ -2940,7 +2940,7 @@
     h += '<div class="vlp-back"><span>Every night the plan updates on what actually turned into pipeline</span></div>';
     var flow = h.slice(flowStart); h = h.slice(0, flowStart);
     h2 = '<div class="vlp-score"><span class="vlp-sk">Today</span>' + L.score.map(function (s) { var v = s[1] || (i.metric ? (i.metric.unit === '$M' ? '$' + i.metric.now + 'M / $' + i.metric.target + 'M' : i.metric.now + ' / ' + i.metric.target) : '—'); return '<div' + (/Waiting/.test(s[0]) ? ' class="wait"' : '') + '><b>' + esc(v) + '</b><small>' + esc(s[0]) + '</small></div>'; }).join('') + '<a href="' + HOME + '#w/audit">Everything Mojo did →</a></div>';
-    return h + h2 + '<details class="vlp-d"' + (S.loopOpen ? ' open' : '') + '><summary data-loop-t>' + (S.loopOpen ? 'Hide' : 'Show') + ' how Mojo plans, acts and adjusts</summary>' + flow + '</details></section>';
+    var head = h.slice(0, h.indexOf('<h3')) ; var line = '<div class="vlp-one"><span class="vops-mojo">M</span><span>Mojo handled <b>212 things</b> for this initiative this week' + (wait ? '. <b class="w">' + wait + ' wait' + (wait === 1 ? 's' : '') + ' on you</b>' : '') + '.</span></div>'; return '<section class="vlp vlp2"><details class="vlp-d"' + (S.loopOpen ? ' open' : '') + '><summary data-loop-t>' + line + '<em>' + (S.loopOpen ? 'Hide' : 'How Mojo runs this') + '</em></summary><div class="vlp-in">' + h.slice(h.indexOf('<h3')).replace(/^<h3 class="v-sub-h">How Mojo runs this <small>([^<]*)<\/small>/, '<p class="vlp-intro">$1 ') .replace('</h3>', '</p>') + h2 + flow + '</div></details></section>';
   }
   function renderWorkspace(id, tab, sub) {
     var i = initiative(id), A = assetsFor(id);
@@ -2960,7 +2960,7 @@
     $('#v-root').innerHTML = h;
     wireWorkspace(i);
     $$('[data-v-iedit]').forEach(function (b) { b.addEventListener('click', function () { IE = null; iniEditor(id); }); });
-    var ld = $('.vlp-d'); if (ld) ld.addEventListener('toggle', function () { S.loopOpen = ld.open; save(); var t = $('[data-loop-t]', ld); if (t) t.textContent = (ld.open ? 'Hide' : 'Show') + ' how Mojo plans, acts and adjusts'; });
+    var ld = $('.vlp-d'); if (ld) ld.addEventListener('toggle', function () { S.loopOpen = ld.open; save(); var t = $('[data-loop-t]', ld); var t2 = ld.querySelector('summary em'); if (t2) t2.textContent = ld.open ? 'Hide' : 'How Mojo runs this'; });
     $$('[data-v-addprog]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); IE = null; iniEditor(id, 'add'); }); });
     wireGantt($('#v-root'));
     if (tab === 'flow') wireFlow();
@@ -3477,7 +3477,7 @@
       if (txt) h += x.href ? '<a class="vst-v" href="' + HOME + x.href + '"' + k + '>' + esc(txt) + '</a>' : x.field ? '<button type="button" class="vst-v" data-st-field="' + x.field + '"' + k + '>' + esc(txt) + '</button>' : '<b class="vst-v"' + k + '>' + esc(txt) + '</b>';
       else h += '<button type="button" class="vst-v is-missing" data-st-field="' + (x.field || s[0]) + '"' + k + '>' + esc(x.empty || s[4]) + '</button>';
     });
-    h += '.</p><div class="vst-key">' + ST_SLOTS.map(function (s, n) { return '<span data-st-k="' + n + '">' + s[2] + '</span>'; }).join('<i aria-hidden="true">→</i>') + '</div>';
+    h += '.</p>';
     return h + '</div>';
   }
   document.addEventListener('mouseover', function (e) {
