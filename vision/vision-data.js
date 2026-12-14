@@ -15,7 +15,7 @@
     { id: 'audiences', label: 'Audiences',  href: '../vision/index.html#w/audiences' },
     { id: 'content',   label: 'Content',    href: '../vision/index.html#w/content' },
     { id: 'campaigns', label: 'Campaigns',  href: '../vision/index.html#w/campaigns' },
-    { id: 'paid',      label: 'Media', href: '../vision/index.html#w/media' },
+    { id: 'paid',      label: 'Ad campaigns', href: '../vision/index.html#w/media' },
     { id: 'aeo',       label: 'AEO',        href: '../vision/index.html#w/aeo' },
     { id: 'pipeline',  label: 'Pipeline',   href: '../vision/index.html#w/pipeline' }
   ];
@@ -25,7 +25,7 @@
     audiences: { label: 'Audiences', sub: 'Target accounts, buying groups and intent', url: 'AppWorkspace.html?app=audience-builder#dashboards' },
     content:   { label: 'Content',   sub: 'Messaging, creative and every asset', url: 'Creatives.html#library' },
     campaigns: { label: 'Campaigns', sub: 'Campaigns and journeys across email, web, ads and sales', native: true },
-    media:     { label: 'Media',     sub: 'Paid spend across every channel, and what it buys', native: true },
+    media:     { label: 'Ad campaigns', sub: 'Every ad campaign on LinkedIn, Google and Demandbase: spend, pacing and what to do next', native: true },
     aeo:       { label: 'AEO',       sub: 'Visibility in search and AI answer engines', url: 'AppWorkspace.html?app=aeo#dashboards' },
     pipeline:  { label: 'Pipeline',  sub: 'Pipeline, revenue and what to fund next', url: 'Portfolio.html' },
     company:   { label: 'Company',   sub: 'ICP, brand and context every workspace uses', url: 'Company.html' },
@@ -33,7 +33,7 @@
     ops:       { label: 'Data & sync', sub: 'Sync, lifecycle stages, scoring, duplicates, email health and consent', url: null },
     audit:     { label: 'Audit log', sub: 'Every change Mojo or your team made', url: null },
     canvases:  { label: 'Canvases', sub: 'Everything you and Mojo made', url: null },
-    team:      { label: 'Mojo team', sub: 'The agents that do the work, and their limits', url: null },
+    team:      { label: 'Apps', sub: 'Agents that do the work, their limits, and more to add', url: null },
     competitors: { label: 'Competitors', sub: 'What rivals changed and how to respond', url: null },
     inbound:   { label: 'Inbound', sub: 'Replies, chats and forms answered, meetings booked', url: null },
     import:    { label: 'Bring campaigns in', sub: 'Move campaigns, lists, forms and scoring into Mojo', url: null },
