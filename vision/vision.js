@@ -667,16 +667,17 @@
       pipeline: [['', 'Overview', null], ['handoffs', 'Sales handoffs', null], ['improve', 'Optimize', null], ['results', 'Results', null]]
     }, tabs = TABS[id], cur = null, tabSrc = null, subNav = '', curSub = null;
     var audN = id === 'audiences' && q.n ? audByslug(q.n) : null;
-    var adN = id === 'media' && (sub === 'ad') && q.c ? adBy(q.c) : null;
+    var adN = id === 'media' && (sub === 'ad') && q.c ? adBy(q.c) : null, cpN = id === 'campaigns' && sub === 'c' && q.c ? campBy(q.c) : null;
+    if (cpN) { tabs = [['c', 'Overview', null], ['c?s=steps', 'Steps', null], ['c?s=sales', 'Sales handoff', null]]; }
     if (adN) { tabs = [['ad', 'Overview', null], ['ad?s=creatives', 'Creatives', null], ['ad?s=results', 'Results', null], ['ad?s=optimize', 'Optimize', null]]; }
     if (audN) { tabs = [['list', 'Overview', null], ['accounts', 'Accounts', null], ['build', 'Build', null], ['results', 'Results', null]]; if (!sub) sub = 'list'; }
     if (tabs) {
-      cur = tabs.filter(function (t) { return t[0] === (adN ? 'ad' + (q.s ? '?s=' + q.s : '') : (sub || '')); })[0] || tabs[0];
+      cur = tabs.filter(function (t) { return t[0] === (adN || cpN ? (adN ? 'ad' : 'c') + (q.s ? '?s=' + q.s : '') : (sub || '')); })[0] || tabs[0];
       var CTA = { audiences: ['Create new audience', '#w/audiences/build'], content: ['Add content', '#w/content/build'], campaigns: ['Create new campaign', '#w/campaigns/build?create=1'] }[id];
       var cta = CTA ? '<button type="button" class="mojo-create-cta aud-create-cta" onclick="location.hash=\'' + CTA[1] + '\'">' + I.plus + CTA[0] + '</button>' : '';
       document.body.classList.add('v-hastabs');
       var fq = audN ? '?n=' + q.n : q.from ? '?from=' + q.from : '';
-      setTabs(tabs.map(function (t) { return [HOME + '#w/' + id + (t[0] ? '/' + t[0] : '') + (adN ? (t[0].indexOf('?') > -1 ? '&' : '?') + 'c=' + q.c : fq), t[0] || 'main', t[1]]; }), cur[0] || 'main', cta);
+      setTabs(tabs.map(function (t) { return [HOME + '#w/' + id + (t[0] ? '/' + t[0] : '') + (adN || cpN ? (t[0].indexOf('?') > -1 ? '&' : '?') + 'c=' + q.c : fq), t[0] || 'main', t[1]]; }), cur[0] || 'main', cta);
       if (cur[3]) {
         curSub = cur[3].filter(function (x) { return x[0] === (q.s || ''); })[0] || cur[3][0];
         subNav = '<nav class="v-subnav" aria-label="' + esc(cur[1]) + ' views">' + cur[3].map(function (x) { return '<a href="' + HOME + '#w/' + id + '/' + cur[0] + (x[0] ? '?s=' + x[0] + (q.from ? '&from=' + q.from : '') : fq) + '"' + (x === curSub ? ' aria-current="page"' : '') + '>' + esc(x[1]) + '</a>'; }).join('') + '</nav>';
@@ -686,7 +687,7 @@
     }
     if (tabs && !tabSrc && !(id === 'campaigns' && !cur[0])) {
       document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace');
-      root.innerHTML = wsScope(id, fromI) + subNav + (!cur[0] ? opsChecks(id) : '') + nativeTab(id, adN ? 'ad' : cur[0], q); if (adN) { $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/media/list">Ad campaigns</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(adN[0]) + '</span>'; wireAds(root); } if (id === 'media' && !adN) wireAds(root); if (audN && cur[0] !== 'list') $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences">Audiences</a><span class="v-crumb-sep">/</span><a class="v-crumb" href="' + HOME + '#w/audiences/list?n=' + q.n + '">' + esc(audN[1][0]) + '</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(cur[1]) + '</span>'; wireScope(root); if (cur[0] === "optimize" || (cur[0] === "improve" && (id === "audiences" || id === "aeo"))) wireCards(root); wireAccounts(root); wireNativeTabs(root, q);
+      root.innerHTML = (adN || cpN || audN ? '' : wsScope(id, fromI)) + subNav + (!cur[0] ? opsChecks(id) : '') + nativeTab(id, adN ? 'ad' : cpN ? 'c' : cur[0], q); if (adN) { crumb3(adN[1], '#w/media/list', 'Ad campaigns', adN[0]); wireAds(root); } if (cpN) crumb3(cpN.i.id, '#w/campaigns', 'Campaigns', cpN.p.name); if (id === 'media' && !adN) wireAds(root); if (audN && cur[0] !== 'list') $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences">Audiences</a><span class="v-crumb-sep">/</span><a class="v-crumb" href="' + HOME + '#w/audiences/list?n=' + q.n + '">' + esc(audN[1][0]) + '</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(cur[1]) + '</span>'; wireScope(root); if (cur[0] === "optimize" || (cur[0] === "improve" && (id === "audiences" || id === "aeo"))) wireCards(root); wireAccounts(root); wireNativeTabs(root, q);
       if (id === 'content') { wireContent(); if (q.go && /^a-/.test(q.go)) { try { history.replaceState(null, '', location.href.replace(/([?&])go=[^&]*&?/, '$1').replace(/[?&]$/, '')); } catch (e) {} } if (q.go && /^a-/.test(q.go)) setTimeout(function () { openAsset(q.go); var r0 = $('.vcp-tr[data-asset="' + q.go + '"]'); if (r0) r0.scrollIntoView({ block: 'center' }); }, 40); }
       wireLift(root);
       $$('[data-v-dec]', root).forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
@@ -938,6 +939,7 @@
     if (id === 'content' && key === 'build') return q.f ? formEditor() : contentBuild();
     if (id === 'content') return key ? nativeContent(q, key) : contentOverview();
     if (id === 'audiences' && key === 'accounts') return accountsList(q);
+    if (id === 'campaigns' && key === 'c') return campPage(q);
     if (id === 'campaigns' && key === 'channels') return channelsView();
     if (id === 'pipeline' && key === 'handoffs') return handoffList(q);
     if (id === 'pipeline') return nativePipeline(key || 'overview');
@@ -997,15 +999,92 @@
     ['AI answers: comparison', 'answers', 'linkedin', 6400, 12000, 41200, 520, 9, 14, 1, 60, 'Swap in the new comparison page', 'Clicks land on an old page']
   ];
   var ADCH = { google: ['Google Ads', 'google-ads.svg'], linkedin: ['LinkedIn Ads', 'linkedin.png'], demandbase: ['Demandbase Ads', 'demandbase.png'] };
+  /* ---------- Detail pages share one frame: where you are, what it means, what to do next, what sales did ---------- */
+  function crumb3(iid, wsHref, wsLabel, name) {
+    var i = initiative(iid), t = $('.wtitle'); if (!t) return;
+    t.innerHTML = (i ? '<a class="v-crumb" href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a><span class="v-crumb-sep">/</span>' : '') + '<a class="v-crumb" href="' + HOME + wsHref + '">' + esc(wsLabel) + '</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(name) + '</span>';
+  }
+  function acctsFor(iid, seed) {
+    var s = hsh(seed || ''), all = acctAll().filter(function (a) { return a.inis.indexOf(iid) > -1; });
+    var pick = all.filter(function (a) { return (hsh(a.slug) + s) % 4 !== 0; });
+    return pick.length >= 4 ? pick : all;
+  }
+  function handState(a) { var st = (S.hand || {})[a.slug]; return st || (a.stage === 'Opportunity' ? 'accepted' : a.stage === 'Sales-ready' ? 'waiting' : ''); }
+  function salesPath(accts, o) {
+    o = o || {};
+    var hq = '#w/pipeline/handoffs' + (o.iid ? '?from=' + o.iid : '');
+    var eng = accts.filter(function (a) { return a.stage !== 'Aware'; }), sent = accts.filter(function (a) { return a.stage === 'Sales-ready' || a.stage === 'Opportunity'; });
+    var acc = sent.filter(function (a) { return handState(a) === 'accepted'; }), opp = accts.filter(function (a) { return a.stage === 'Opportunity'; });
+    var wait = sent.filter(function (a) { return handState(a) === 'waiting'; }), late = wait.filter(function (a) { return a.waitH > 4; });
+    var c = o.counts || [accts.length, eng.length, sent.length, acc.length, opp.length];
+    var steps = [[c[0], 'target accounts'], [c[1], 'engaged'], [c[2], 'sent to sales'], [c[3], 'accepted by an AE'], [c[4], 'opportunities']];
+    var say = late.length ? '<b class="warn">' + late.length + (late.length === 1 ? ' account has' : ' accounts have') + ' waited over 4 hours for an AE.</b> Nudge the AE before the interest cools. <a href="' + HOME + hq + '">See who’s waiting →</a>'
+      : wait.length ? wait.length + ' waiting for an AE, all inside the 4-hour goal.'
+      : (o.counts ? c[2] : sent.length) ? 'Sales picked up every account sent to them.'
+      : 'Nothing has gone to sales yet. An account goes once it fits, shows intent and has 2 people engaged.';
+    var h = '<section class="vsp"><div class="vsp-h"><h3 class="v-sub-h">Path to sales <small>From first touch to an opportunity in Salesforce</small></h3><a href="' + HOME + hq + '">Every handoff →</a></div>';
+    h += '<ol class="vsp-steps">' + steps.map(function (s, k) { return '<li' + (k === 2 ? ' class="key"' : '') + '><b>' + Number(s[0]).toLocaleString() + '</b><span>' + s[1] + '</span></li>'; }).join('') + '</ol><p class="vsp-say">' + say + '</p>';
+    if (o.rows && sent.length) {
+      h += '<div class="vsp-t"><div class="vsp-r vsp-hd"><span>Account sales got</span><span class="vsp-why">Why it went to sales</span><span class="vsp-ae">AE</span><span>Status</span></div>' + sent.slice(0, o.rows).map(function (a) {
+        var st = handState(a), lbl = st === 'accepted' ? (a.stage === 'Opportunity' ? 'Opportunity' : 'Accepted') : st === 'waiting' ? 'Waiting ' + a.waitH + 'h' : st === 'sent' ? 'Sent' : st === 'nurture' ? 'Back to nurture' : '—';
+        return '<a class="vsp-r" href="' + HOME + '#acct/' + a.slug + '"><span class="vsp-a">' + acctLogo(a) + '<b>' + esc(a.name) + '</b></span><span class="vsp-why">' + esc(a.why) + '</span><span class="vsp-ae">' + esc(a.ae) + '</span><span class="vsp-st s-' + st + (st === 'waiting' && a.waitH > 4 ? ' late' : '') + '">' + lbl + '</span></a>';
+      }).join('') + '</div>' + (o.counts && c[2] > Math.min(sent.length, o.rows) ? '<p class="vsp-more">Showing the ' + Math.min(sent.length, o.rows) + ' most recent of ' + c[2] + '. <a href="' + HOME + hq + '">See all of them →</a></p>' : sent.length > o.rows ? '<p class="vsp-more"><a href="' + HOME + hq + '">All ' + sent.length + ' accounts sales got →</a></p>' : '');
+    }
+    return h + '</section>';
+  }
+  function pathCounts(R, O, E) {
+    R = Math.max(R || 0, O || 0); O = O || 0;
+    var sent = Math.max(Math.round(O * 1.3), Math.round(R * .22)), eng = Math.max(E || Math.round(R * .6), sent + 2);
+    if (eng > R) R = eng; var acc = Math.min(sent, Math.max(O, Math.round(sent * .88)));
+    return [R, eng, sent, acc, O];
+  }
+  function iniCounts(iid) { var st = ((assetsFor(iid).journey || {}).stages) || []; var g = function (re) { var x = st.filter(function (s) { return re.test(s[0]); })[0]; return x ? +x[1] : null; }; return st.length >= 4 ? [st[0][1], g(/engaged|re-engaged/i) || st[1][1], g(/sales-ready/i) || st[2][1], g(/accepted/i) || st[3][1], g(/opportunit/i) || st[st.length - 1][1]] : null; }
+  function campCounts(iid, p, f) {
+    var num = function (t) { var m = String(t || '').replace(/,/g, '').match(/\d+/); return m ? +m[0] : 0; }, ic = iniCounts(iid) || [];
+    var R = /account|tier/i.test(p.size) ? num(p.size) : /regist/i.test(p.metric) ? num(p.metric) : /opps/i.test(p.size) ? num(p.size) : ic[0] || 40;
+    return pathCounts(R, f[0] || 0);
+  }
+  function nextBox(text, href, label) { return '<div class="vnx1"><span class="vnx1-k">What to do next</span><p>' + text + (href ? ' <a href="' + HOME + href + '">' + esc(label) + ' →</a>' : '') + '</p></div>'; }
+
+  /* ---------- One campaign: what it is, how it's doing, its steps, and what sales did with it ---------- */
+  function campBy(c) { var k = String(c || '').split('~'), i = initiative(k[0]); if (!i) return null; var p = ((assetsFor(i.id).journey || {}).programs || []).filter(function (x) { return slugify(x.name) === k[1]; })[0]; return p ? { i: i, p: p } : null; }
+  function campHref(iid, name) { return HOME + '#w/campaigns/c?c=' + iid + '~' + slugify(name); }
+  var CP_KINDS = { 'Sales play': ['doc', 'email'], 'Email nurture': ['email'], 'Event': ['event'], 'Website': ['page'], 'Paid': ['ad'], 'Direct mail': ['doc'] };
+  function campPage(q) {
+    var cp = campBy(q.c); if (!cp) return '<div class="v-ns"><p class="v-none">That campaign isn’t on the plan anymore. <a href="' + HOME + '#w/campaigns">See every campaign →</a></p></div>';
+    var i = cp.i, p = cp.p, s = q.s || '', f = (D.programPerf || {})[p.name] || [0, 0, '—', 'new', ''], t = PT[p.type] || ['play', '#6147ad', ''];
+    var lane = ((D.touches || {})[i.id] || []).filter(function (l) { return l.program === p.name; })[0], steps = lane ? lane.items.slice().sort(function (a, b) { return day(a[0]) - day(b[0]); }) : [];
+    var upcoming = steps.filter(function (it) { return day(it[0]) >= TODAY; }), done = steps.length - upcoming.length, accts = acctsFor(i.id, p.name), href = campHref(i.id, p.name);
+    var h = '<div class="v-ns vcp1"><header class="vcp1-h"><span class="vcp1-ic" style="color:' + t[1] + '">' + t[2] + '</span><div><span class="vcp1-k">' + esc(p.type) + statusChip(p.status) + '</span><h2>' + esc(p.name) + '</h2></div></header>';
+    if (!s) {
+      h += '<div class="vcp1-story">' + progStory(i.id, p) + '</div>';
+      h += '<section class="vcp1-how"><h3 class="v-sub-h">How it’s doing ' + verdChip(f[3]) + '</h3><p>' + esc(f[4]) + '</p><div class="vna-kpis">' + [[p.size, 'reach'], [p.metric, 'so far'], [f[0] || '—', 'opportunities'], [f[1] ? rfmt(f[1], '$k') : '—', 'pipeline'], [f[2], 'cost per opportunity']].map(function (x) { return '<div><b>' + esc(String(x[0])) + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div></section>';
+      var nx = upcoming[0] ? ' Next up: ' + esc(upcoming[0][1]) + ' on ' + esc(fmtDate(upcoming[0][0])) + '.' : '';
+      h += f[3] === 'working' ? nextBox('It’s working, so keep it running.' + nx, '#w/campaigns/c?c=' + i.id + '~' + slugify(p.name) + '&s=steps', 'See the steps')
+        : f[3] === 'watch' || f[3] === 'not' ? nextBox(esc(f[4]) + ' Look at what Mojo would change before it costs more.', '#w/campaigns/optimize?from=' + i.id, 'Review changes')
+        : nextBox('It hasn’t started.' + nx + ' Check the steps before it goes out.', '#w/campaigns/c?c=' + i.id + '~' + slugify(p.name) + '&s=steps', 'Check the steps');
+      h += salesPath(accts, { iid: i.id, counts: campCounts(i.id, p, f) }) + '<p class="vsp-link"><a href="' + href + '&s=sales">See each account sales got from this campaign →</a></p>';
+    } else if (s === 'steps') {
+      h += '<p class="vcp1-lead">' + (steps.length ? done + ' of ' + steps.length + ' steps done. Each step goes out on its date unless you pause it.' : 'No steps yet.') + ' <a href="' + HOME + '#i/' + i.id + '/journey">Change the steps in the journey →</a></p>';
+      if (steps.length) h += '<ol class="vpd-steps vcp1-steps">' + steps.map(function (it, k) { var past = day(it[0]) < TODAY; return '<li class="' + (past ? 'done' : it === upcoming[0] ? 'next' : '') + '"><span class="vpd-dot"></span><span class="vpd-d">' + esc(fmtDate(it[0])) + '</span><span class="vpd-t">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '') + esc(it[1]) + '</span></li>'; }).join('') + '</ol>';
+      var kinds = CP_KINDS[p.type] || [], items = (((assetsFor(i.id).content || {}).items) || []).filter(function (it) { return kinds.indexOf(it.kind) > -1; });
+      var ads = ADS.filter(function (a) { return a[1] === i.id && (p.ch || []).some(function (c) { return c.indexOf(a[2]) === 0; }); });
+      if (items.length) h += '<section class="vcp1-uses"><h3 class="v-sub-h">Content it sends</h3>' + items.map(function (it) { return '<a href="' + HOME + '#w/content?go=a-' + slugify(it.name) + '&from=' + i.id + '"><b>' + esc(it.name) + '</b><span>' + statusChip(it.status) + esc(it.stat) + '</span></a>'; }).join('') + '</section>';
+      if (ads.length) h += '<section class="vcp1-uses"><h3 class="v-sub-h">Ad campaigns behind it</h3>' + ads.map(function (a) { return '<a href="' + adHref(a) + '"><b><img src="assets/' + ADCH[a[2]][1] + '" alt="">' + esc(a[0]) + '</b><span>$' + a[3].toLocaleString() + ' spent · ' + esc(a[11]) + '</span></a>'; }).join('') + '</section>';
+    } else {
+      h += '<p class="vcp1-lead">Accounts this campaign warmed up enough to hand to sales. Each one goes to the AE in Slack and Salesforce with the buying group and talking points. The goal is an answer within 4 hours.</p>' + salesPath(accts, { iid: i.id, rows: 12, counts: campCounts(i.id, p, f) });
+    }
+    return h + pointer([['The initiative this belongs to:', '#i/' + i.id, i.name], ['Every campaign side by side:', '#w/campaigns', 'Campaigns']]) + '</div>';
+  }
   function adBy(sl) { return ADS.filter(function (a) { return slugify(a[0]) === sl; })[0] || null; }
   function adHref(a) { return HOME + '#w/media/ad?c=' + slugify(a[0]); }
   function adList(q) {
-    var f = (q && q.ch) || '', list = ADS.filter(function (a) { return !f || a[2] === f; }), tot = { s: 0, i: 0, c: 0 };
+    var f = (q && q.ch) || '', fi = (q && q.from) || '', inI = function (a) { return fi ? a[1] === fi : inScope(a[1]); }, list = ADS.filter(function (a) { return (!f || a[2] === f) && inI(a); }), tot = { s: 0, i: 0, c: 0 };
     list.forEach(function (a) { tot.s += a[3]; tot.i += a[5]; tot.c += a[6]; });
     var k = function (n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n); };
-    var h = '<div class="v-ns vad2">' + wsHead('All ad campaigns', 'All ' + ADS.length + ' ad campaigns across LinkedIn, Google and Demandbase, with the one thing to do next on each. Click one for its page.');
+    var h = '<div class="v-ns vad2">' + wsHead('All ad campaigns', (function () { var n2 = ADS.filter(inI).length; return (n2 === ADS.length ? 'All ' + n2 : n2 + ' of ' + ADS.length) + ' ad campaigns across LinkedIn, Google and Demandbase, with the one thing to do next on each. Click one for its page and what sales did with it.'; })());
     h += '<div class="vna-kpis">' + [['$' + k(tot.s), 'spent'], [k(tot.i), 'impressions'], [tot.c.toLocaleString(), 'clicks'], [(tot.c / tot.i * 100).toFixed(2) + '%', 'click-through rate']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>';
-    h += '<nav class="vac-f">' + [['', 'All'], ['linkedin', 'LinkedIn'], ['google', 'Google Ads'], ['demandbase', 'Demandbase']].map(function (x) { var n = ADS.filter(function (a) { return !x[0] || a[2] === x[0]; }).length; return '<a href="' + HOME + '#w/media/list' + (x[0] ? '?ch=' + x[0] : '') + '"' + (f === x[0] ? ' class="on"' : '') + '>' + x[1] + ' <span>' + n + '</span></a>'; }).join('') + '</nav>';
+    h += '<nav class="vac-f">' + [['', 'All'], ['linkedin', 'LinkedIn'], ['google', 'Google Ads'], ['demandbase', 'Demandbase']].map(function (x) { var n = ADS.filter(function (a) { return (!x[0] || a[2] === x[0]) && inI(a); }).length; return '<a href="' + HOME + '#w/media/list' + (x[0] ? '?ch=' + x[0] + (fi ? '&from=' + fi : '') : fi ? '?from=' + fi : '') + '"' + (f === x[0] ? ' class="on"' : '') + '>' + x[1] + ' <span>' + n + '</span></a>'; }).join('') + '</nav>';
     h += '<div class="vadt"><div class="vadt-r vna-h"><span>Campaign</span><span>Spend</span><span>Impressions</span><span>Clicks</span><span>CTR</span><span>Next step</span></div>' + list.map(function (a) { var i = initiative(a[1]), pc = Math.round(a[3] / a[4] * 100); return '<a class="vadt-r" href="' + adHref(a) + '"><span class="vadt-n"><img src="assets/' + ADCH[a[2]][1] + '" alt="' + ADCH[a[2]][0] + '"><span><b>' + esc(a[0]) + '</b><small><span class="v-nav-dot" style="background:' + hue(a[1]) + '"></span>' + esc(i ? i.name : '') + '</small></span></span><span class="vadt-sp"><b>$' + a[3].toLocaleString() + '</b><i><s style="width:' + pc + '%"></s></i><small>' + pc + '% of $' + k(a[4]) + '</small></span><span>' + a[5].toLocaleString() + '</span><span>' + a[6].toLocaleString() + '</span><span>' + (a[6] / a[5] * 100).toFixed(2) + '%</span><span class="vadt-nx"><b>' + esc(a[11]) + ' →</b><small>' + esc(a[12]) + '</small></span></a>'; }).join('') + '</div><p class="vcr-note">Each platform’s numbers use its own reporting, over the same complete days. Demandbase counts accounts reached, so its click-through rate isn’t comparable to LinkedIn’s or Google’s.</p>';
     return h + pointer([['Spend and pacing across all of them:', '#w/media', 'Overview'], ['Checks that run on every ad campaign:', '#w/media/routines', 'Routines and rules']]) + '</div>';
   }
@@ -1026,6 +1105,7 @@
     }
     h += '<p class="vadp-lead">' + (a[2] === 'google' ? 'Search ads on Google' : a[2] === 'linkedin' ? 'Sponsored content on LinkedIn' : 'Account-based display on Demandbase') + ' for ' + esc(i ? i.name : '') + '. It spent <b>$' + a[3].toLocaleString() + '</b> of <b>$' + a[4].toLocaleString() + '</b>. ' + esc(a[12]) + '.</p>';
     h += '<div class="vadp-k"><div class="vadp-sp"><span class="vadp-l">Spent <small>' + ch[0] + '</small></span><b>$' + a[3].toLocaleString() + '</b><small>' + pc + '% of $' + a[4].toLocaleString() + ' · $' + (a[4] - a[3]).toLocaleString() + ' left</small><i class="vadp-bar"><s style="width:' + pc + '%"></s></i><div class="vadp-m">' + [['Impressions', a[5] >= 1e6 ? (a[5] / 1e6).toFixed(1) + 'M' : (a[5] / 1e3).toFixed(1) + 'K'], ['Clicks', a[6].toLocaleString()], ['CTR', (a[6] / a[5] * 100).toFixed(2) + '%'], ['Conversions', a[7]]].map(function (m) { return '<span><small>' + m[0] + '</small><b>' + m[1] + '</b></span>'; }).join('') + '</div></div>' + [['Engaged accounts', a[8], 'Visited your site after a click', 'Demandbase site visits'], ['Opportunities', a[9], 'Opened after engagement', 'Salesforce'], ['Pipeline', a[10] ? '$' + a[10] + 'K' : '—', cpo ? '$' + cpo.toLocaleString() + ' per opportunity' : 'None yet', 'Salesforce']].map(function (m) { return '<div><span class="vadp-l">' + m[0] + '</span><b>' + m[1] + '</b><small>' + m[2] + '</small><em>via ' + m[3] + '</em></div>'; }).join('') + '</div>';
+    h += salesPath(acctsFor(a[1], a[0]), { iid: a[1], counts: pathCounts(Math.max(a[8] * 3, 12), a[9], a[8]) });
     h += '<div class="vadp-two"><div>';
     h += '<section class="vpp-card"><h3 class="v-sub-h">Accounts that visited after a click <small>Shows timing, not cause</small><a href="' + HOME + '#w/audiences/accounts?from=' + a[1] + '">See the audience →</a></h3>' + (accs.length ? '<div class="vadt vadt-a"><div class="vadt-r vna-h"><span>Account</span><span>Last visit</span><span>Stage</span><span>Opportunity</span></div>' + accs.map(function (x, n) { return '<a class="vadt-r" href="' + acctHref(x.name) + '"><span class="vadt-n">' + acctLogo(x) + '<b>' + esc(x.name) + '</b></span><span>' + ['Today', 'Yesterday', '3 days ago', '4 days ago', '1 week ago', '2 weeks ago'][n] + '</span><span>' + esc(x.stage) + '</span><span>' + (/Opportunity/.test(x.stage) ? '$25K' : '—') + '</span></a>'; }).join('') + '</div>' : '<p class="vcr-note">No target accounts have visited after a click yet.</p>') + '<p class="vcr-note">From Demandbase and Salesforce.</p></section>';
     var days = [3600, 3750, 3890, 3800, 3970, 4080, 4200].map(function (v) { return Math.round(v * a[3] / 27290); }), mx = Math.max.apply(null, days);
@@ -3436,7 +3516,7 @@
     document.addEventListener('click', function (e) { var el = e.target.closest('[data-go-href]'); if (!el || e.target.closest('button,a,input,select,textarea,[data-v-pin]')) return; go(el); });
     document.addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; var el = e.target.closest && e.target.closest('[data-go-href]'); if (el && el === e.target) go(el); });
     document.addEventListener('click', function (e) { var b = e.target.closest('[data-v-idel]'); if (!b) return; var id = b.getAttribute('data-v-idel'), it = initiative(id); if (!it || !confirmDel(b, it)) return; });
-    var progOpen = function (el) { var k = el.getAttribute('data-v-prog').split('::'), fromDrawer = !!el.closest('.v-drawer'); programDrawer(k[0], k[1], fromDrawer); };
+    var progOpen = function (el) { var k = el.getAttribute('data-v-prog').split('::'); closeDrawer(); location.href = campHref(k[0], k[1]); };
     document.addEventListener('click', function (e) { var el = e.target.closest('[data-v-prog]'); if (!el || e.target.closest('button,a,input,select,textarea')) return; progOpen(el); });
     document.addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; var el = e.target.closest && e.target.closest('[data-v-prog]'); if (el && el === e.target) progOpen(el); });
   }
@@ -3444,7 +3524,7 @@
     var h = stats(d.stats);
     if (d.lists && d.lists.length) {
       h += '<h4 class="v-sub-h">Audiences in this initiative <em class="v-sub-n">' + d.lists.length + '</em></h4><div class="v-alist"><div class="v-alist-h"><span>Audience</span><span>Size</span><span>Used by</span><span>Freshness</span></div>' + d.lists.map(function (l) {
-        return '<div class="v-alist-r v-go"' + goAt('audiences', audGo(l[0]), 'Open ' + l[0] + ' in Audiences') + '><span class="v-alist-n"><b>' + esc(l[0]) + '</b><small><em class="v-akind">' + esc(l[1]) + '</em>' + esc(l[6]) + '</small></span><span class="v-alist-s"><b>' + Number(l[2]).toLocaleString() + '</b><small>' + (l[1] === 'Roles' && l[0] === 'Customer admins' ? 'accounts' : 'accounts') + ' · ' + esc(l[3]) + '</small></span><span class="v-alist-u">' + esc(l[4]) + '</span><span class="v-alist-f' + (/live|hourly|daily/i.test(l[5]) ? ' live' : '') + '"><i></i>' + esc(l[5]) + '</span></div>';
+        return '<div class="v-alist-r v-go" data-go-href="' + HOME + '#w/audiences/list?n=' + slugify(l[0]) + '" tabindex="0" role="link" title="Open ' + esc(l[0]) + '"><span class="v-alist-n"><b>' + esc(l[0]) + '</b><small><em class="v-akind">' + esc(l[1]) + '</em>' + esc(l[6]) + '</small></span><span class="v-alist-s"><b>' + Number(l[2]).toLocaleString() + '</b><small>' + (l[1] === 'Roles' && l[0] === 'Customer admins' ? 'accounts' : 'accounts') + ' · ' + esc(l[3]) + '</small></span><span class="v-alist-u">' + esc(l[4]) + '</span><span class="v-alist-f' + (/live|hourly|daily/i.test(l[5]) ? ' live' : '') + '"><i></i>' + esc(l[5]) + '</span></div>';
       }).join('') + '</div>' + (d.exclude && d.exclude.length ? '<p class="v-aexcl"><b>Always left out</b>' + d.exclude.map(function (x) { return '<span>' + esc(x[0]) + ' <em>' + Number(x[1]).toLocaleString() + '</em></span>'; }).join('') + '</p>' : '');
     }
     if (d.accounts.length) h += '<h4 class="v-sub-h">Target accounts</h4><div class="v-accts">' + d.accounts.map(function (a) { return '<a class="v-acct" href="' + acctHref(a[0]) + '">' + (window.MojoAcctLogo ? window.MojoAcctLogo(a[0]) : '') + '<span>' + esc(a[0]) + '</span>' + (a[1] ? '<i class="surge" title="Surging">●</i>' : '') + '</a>'; }).join('') + '</div>';
@@ -3562,7 +3642,7 @@
     var who = o.who || (l ? l[2] + ' ' + lowerFirst(l[0].replace(/\s*ICP$/, '')) + ' accounts' : '');
     var ws_ = progs.map(progWhere).join(', ').split(/, | and /).filter(Boolean); ws_.sort(function (a, b) { return (a === 'their AE') - (b === 'their AE'); }); var where = o.where || listWords(ws_);
     var mt = i.metric, how = o.how || (mt ? metricText(mt) + (mt.unit === '$M' ? ' pipeline' : '') + ', ' + (mt.pace >= 100 ? 'ahead of pace' : mt.pace >= 90 ? 'on pace' : 'behind pace') : '');
-    return storyLine({ who: { t: who, href: '#w/audiences?from=' + i.id }, what: { t: m.angle ? '“' + m.angle + '”' : '', href: '#w/content?from=' + i.id }, where: { t: where, href: '#w/campaigns/channels' }, why: { t: o.why || '', href: '#w/audiences/accounts' }, how: { t: how, href: '#i/' + i.id + '/flow' } }, { cls: 'vst-ini' });
+    return storyLine({ who: { t: who, href: '#w/audiences?from=' + i.id }, what: { t: m.angle ? '“' + m.angle + '”' : '', href: '#w/content?from=' + i.id }, where: { t: where, href: '#w/campaigns/channels?from=' + i.id }, why: { t: o.why || '', href: '#w/audiences/accounts?from=' + i.id + '&af=surging' }, how: { t: how, href: '#i/' + i.id + '/flow' } }, { cls: 'vst-ini' });
   }
   function progStory(iid, p, edit) {
     var i = initiative(iid) || {}, m = ((rawAssetsFor(iid).content || {}).message || {});
@@ -3785,7 +3865,7 @@
   function audienceDetail(slug) {
     var all = audRows(), row = all.filter(function (r) { return slugify(r[1][0]) === slug; })[0] || all[0];
     var i = row[0], l = row[1], cv = AUD_COV[l[0]] || [3, 4, 'Procurement'], r = AUD_RES[l[0]], kind = (l[1] || '').split(' · ')[0];
-    $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences">Audiences</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(l[0]) + '</span>';
+    crumb3(i.id, '#w/audiences', 'Audiences', l[0]);
     var roles = ['CFO', 'VP Revenue Cycle', 'Director of Patient Access', cv[2]].slice(0, cv[1] - 1).concat([cv[2]]).filter(function (x, k, a) { return a.indexOf(x) === k; });
     while (roles.length < cv[1]) roles.splice(roles.length - 1, 0, ['CIO', 'Controller', 'VP Finance'][roles.length % 3]);
     var accs = acctAll().filter(function (a) { return a.inis.indexOf(i.id) > -1; }); if (accs.length < 8) accs = accs.concat(acctAll().filter(function (a) { return accs.indexOf(a) < 0; })).slice(0, 8);
@@ -3797,7 +3877,8 @@
     h += '<section class="vpp-card"><h3 class="v-sub-h">Who’s in it <small>' + esc(l[5] || '') + '</small></h3><p class="vad-rule">' + esc(l[6] || AUD_RULE[kind] || 'Accounts that match the rules you set') + '.</p>' + srcLine(['demandbase', 'salesforce']) + '</section>';
     h += '<section class="vpp-card"><h3 class="v-sub-h">Buying group <small>Who Mojo can reach at these accounts</small></h3><div class="vad-roles">' + roles.map(function (ro, k) { var on = ro !== cv[2] || cv[0] >= cv[1]; return '<div class="vad-role' + (on ? '' : ' miss') + '"><i></i><b>' + esc(ro) + '</b><span>' + (on ? (40 + (hsh(ro) % 160)) + ' contacts, ' + (20 + hsh(ro) % 50) + '% engaged' : 'No one engaged yet') + '</span>' + (on ? '' : '<button type="button" class="vie-lnk" data-ad-find="' + esc(ro) + '">Find ' + esc(ro) + ' contacts →</button>') + '</div>'; }).join('') + '</div></section>';
     h += '<section class="vpp-card"><h3 class="v-sub-h">Accounts <small>' + (accs.length >= n ? 'All ' + n + ', by Mojo score' : 'Top ' + accs.length + ' of ' + n.toLocaleString() + ' by Mojo score') + '</small><a href="' + HOME + '#w/audiences/accounts?from=' + i.id + '">Segment this list →</a></h3><div class="vad-acc">' + accs.map(function (a) { return '<a class="vad-ar" href="' + acctHref(a.name) + '"><span class="vad-an">' + acctLogo(a) + '<b>' + esc(a.name) + '</b></span><span class="vad-st">' + esc(a.stage) + '</span><span class="vad-tr ' + a.trend + '">' + (a.trend === 'up' ? 'Heating up' : a.trend === 'cooling' ? 'Going cold' : 'Steady') + '</span><span class="vad-ae">' + esc(a.ae.name || a.ae) + '</span><em>' + a.score + '</em></a>'; }).join('') + '</div></section>';
-    h += '<section class="vpp-card"><h3 class="v-sub-h">Used by <small>Campaigns reaching this list</small></h3><div class="vad-use">' + String(l[4] || 'Every campaign').split(/ · | \+ /).map(function (c) { return '<a href="' + HOME + '#w/campaigns?from=' + i.id + '">' + esc(c) + ' →</a>'; }).join('') + '</div>' + (r ? '<div class="vad-fun">' + [['Reached', 100], ['Engaged', r[0]], ['Booked a meeting', r[1]]].map(function (f) { return '<div><span>' + f[0] + '</span><span class="var2-m"><i style="width:' + f[1] + '%"></i></span><em>' + f[1] + '%</em></div>'; }).join('') + '<p>' + r[2] + ' opportunities at $' + r[4].toLocaleString() + ' each. <a href="' + HOME + '#w/audiences/results">Compare with your other audiences →</a></p></div>' : '') + '</section>';
+    h += '<section class="vpp-card"><h3 class="v-sub-h">Used by <small>Campaigns reaching this list</small></h3><div class="vad-use">' + String(l[4] || 'Every campaign').split(/ · | \+ /).map(function (c) { var pg = ((assetsFor(i.id).journey || {}).programs || []).filter(function (x) { return x.name.toLowerCase().indexOf(c.toLowerCase()) > -1 || c.toLowerCase().indexOf(x.name.toLowerCase()) > -1; })[0]; return '<a href="' + (pg ? campHref(i.id, pg.name) : HOME + '#w/campaigns?from=' + i.id) + '">' + esc(c) + ' →</a>'; }).join('') + '</div>' + (r ? '<div class="vad-fun">' + [['Reached', 100], ['Engaged', r[0]], ['Booked a meeting', r[1]]].map(function (f) { return '<div><span>' + f[0] + '</span><span class="var2-m"><i style="width:' + f[1] + '%"></i></span><em>' + f[1] + '%</em></div>'; }).join('') + '<p>' + r[2] + ' opportunities at $' + r[4].toLocaleString() + ' each. <a href="' + HOME + '#w/audiences/results">Compare with your other audiences →</a></p></div>' : '') + '</section>';
+    h += salesPath(l[8] ? l[8].map(acctBy).filter(Boolean) : acctsFor(i.id, l[0]), { iid: i.id, rows: 5, counts: (function () { var om = String(l[7] || '').match(/(\d+)\s*opps?/), O = om ? +om[1] : r ? Math.round(n * r[1] / 100 * .8) : Math.round(n * .04); return pathCounts(n, O, r ? Math.round(n * r[0] / 100) : 0); })() });
     return h + '</div>';
   }
   I.pencil2 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
@@ -4305,18 +4386,18 @@
       var t = PT[p.type] || ['play', '#6147ad', SV('<circle cx="12" cy="12" r="7"/>')], isDate = /^[A-Z][a-z]{2} \d/.test(p.size), resDate = /^(Ships|Email \d|Dec|Jan|Feb|Mar)/.test(p.metric);
       return '<div class="v-prog2 v-go' + (p.isNew ? ' v-new' : '') + '" style="--pc:' + t[1] + '"' + progAt(p.name) + '><div class="v-prog2-top"><span class="v-prog2-ic">' + t[2] + '</span><span class="v-prog2-type">' + esc(p.type) + '</span>' + statusChip(p.status) + '</div><b class="v-prog2-name">' + esc(p.name) + '</b><dl class="v-prog2-facts"><div><dt title="' + (isDate ? 'When' : 'Who it reaches') + '">' + (isDate ? RI.when : RI.who) + '</dt><dd>' + esc(p.size) + '</dd></div><div><dt title="' + (resDate ? 'Next' : 'Result so far') + '">' + (resDate ? RI.when : RI.res) + '</dt><dd>' + esc(p.metric) + '</dd></div></dl>' + (p.ch && p.ch.length ? '<div class="v-prog2-via"><span>Runs on</span>' + logos(p.ch) + '</div>' : '<div class="v-prog2-via"><span>Runs on</span><em>Mojo</em></div>') + '</div>';
     }).join('') + '</div>';
-    if (j.stages && j.stages.length) h += '<h4 class="v-sub-h">Lifecycle</h4>' + hbars(j.stages, j.stages[0][1], /sales-ready|re-engaged|using/i);
+    if (j.stages && j.stages.length) h += '<h4 class="v-sub-h">Lifecycle</h4>' + hbars(j.stages, j.stages[0][1], /sales-ready|re-engaged|using/i) + '<p class="vini-lk"><a href="' + HOME + '#w/audiences/accounts?from=' + GO.from + '&af=ready">See the accounts that are sales-ready →</a></p>';
     if (!j.handoffs || !j.handoffs.length) return h;
     h += '<h4 class="v-sub-h">Handoffs</h4><div class="v-handoffs">' + j.handoffs.map(function (x) {
-      return '<div class="v-hand' + (x.warn ? ' warn' : '') + '"><div class="v-hand-path"><span>' + esc(x.from) + '</span><i aria-hidden="true">→</i><span>' + esc(x.to) + '</span><em>SLA ' + esc(x.sla) + '</em></div><b>' + esc(x.what) + '</b><div class="v-hand-met"><div class="v-sbar"><i style="width:' + x.met + '%"></i></div><span>' + x.met + '% on time · ' + esc(x.note) + '</span></div></div>';
+      return '<div class="v-hand v-go' + (x.warn ? ' warn' : '') + '" data-go-href="' + HOME + '#w/pipeline/handoffs?from=' + GO.from + '" tabindex="0" role="link" title="See each account in this handoff"><div class="v-hand-path"><span>' + esc(x.from) + '</span><i aria-hidden="true">→</i><span>' + esc(x.to) + '</span><em>SLA ' + esc(x.sla) + '</em></div><b>' + esc(x.what) + '</b><div class="v-hand-met"><div class="v-sbar"><i style="width:' + x.met + '%"></i></div><span>' + x.met + '% on time · ' + esc(x.note) + '</span></div></div>';
     }).join('') + '</div><h4 class="v-sub-h">Rules Mojo follows</h4><div class="v-tags">' + j.rules.map(function (r) { return '<a href="' + HOME + '#w/rules">' + esc(r) + '</a>'; }).join('') + '</div>';
     return h;
   }
   function mediaArea(m) {
     var max = Math.max.apply(null, m.channels.map(function (c) { return c.spend; })) || 1;
     return '<div class="v-budget"><span>Budget spent</span><div class="v-goalbar"><i style="width:' + (m.budget.spent / m.budget.total * 100) + '%"></i></div><b>$' + m.budget.spent + 'k of $' + m.budget.total + 'k</b></div><div class="v-channels"><div class="v-ch v-ch-head"><span></span><span>Channel</span><span>Spend</span><span></span><span>Cost per opp</span></div>' + m.channels.map(function (c) {
-      return '<div class="v-ch v-go"' + goAt('media', 'ch-' + slugify(c.name), 'Open ' + c.name + ' in Media') + '>' + (c.logo ? '<img src="assets/' + c.logo + '" alt="">' : '<span class="v-logo-blank"></span>') + '<b>' + esc(c.name) + '</b><div class="v-sbar"><i style="width:' + (c.spend / max * 100) + '%"></i></div><span class="spend">' + (c.spend ? '$' + c.spend + 'k' : '—') + '</span><span class="cpo t-' + c.trend + '">' + esc(c.cpo) + '</span></div>';
-    }).join('') + '</div>';
+      return '<div class="v-ch v-go"' + (/linkedin|google|demandbase/i.test(c.name) ? ' data-go-href="' + HOME + '#w/media/list?ch=' + (/linkedin/i.test(c.name) ? 'linkedin' : /google/i.test(c.name) ? 'google' : 'demandbase') + (GO.from ? '&from=' + GO.from : '') + '" tabindex="0" role="link" title="See the ' + esc(c.name) + ' ad campaigns"' : '') + '>' + (c.logo ? '<img src="assets/' + c.logo + '" alt="">' : '<span class="v-logo-blank"></span>') + '<b>' + esc(c.name) + '</b><div class="v-sbar"><i style="width:' + (c.spend / max * 100) + '%"></i></div><span class="spend">' + (c.spend ? '$' + c.spend + 'k' : '—') + '</span><span class="cpo t-' + c.trend + '">' + esc(c.cpo) + '</span></div>';
+    }).join('') + '</div>' + (function () { var ads = ADS.filter(function (a) { return a[1] === GO.from; }); return ads.length ? '<h4 class="v-sub-h">Ad campaigns in this initiative <em class="v-sub-n">' + ads.length + '</em></h4><div class="vini-ads">' + ads.map(function (a) { var pc = Math.round(a[3] / a[4] * 100); return '<a href="' + adHref(a) + '"><img src="assets/' + ADCH[a[2]][1] + '" alt="' + ADCH[a[2]][0] + '"><b>' + esc(a[0]) + '</b><span class="vini-sp"><i><s style="width:' + pc + '%"></s></i>$' + Math.round(a[3] / 1000) + 'k of $' + Math.round(a[4] / 1000) + 'k</span><span class="vini-nx">' + esc(a[11]) + ' →</span></a>'; }).join('') + '</div>' : ''; })();
   }
   var ENG = { chatgpt: ['aeo-chatgpt.svg', 'ChatGPT'], perplexity: ['aeo-perplexity.ico', 'Perplexity'], gemini: ['aeo-gemini.png', 'Gemini'] };
   var AEO_L = { cited: 'Cited', mentioned: 'Mentioned', competitor: 'Competitor first', missing: 'Missing' };
@@ -4325,7 +4406,8 @@
       d.questions.map(function (q) { return '<tr class="v-go"' + goAt('aeo', aeoGo(q[0]), 'Open “' + q[0] + '” in AEO') + '><td>' + esc(q[0]) + '</td>' + Object.keys(ENG).map(function (k) { var s = q[1][k]; return '<td><span class="v-ans a-' + s + '">' + AEO_L[s] + '</span></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
   }
   function resultsArea(r, i) {
-    var h = '<div class="v-kpis v-go"' + goAt('pipeline', 'kpis', 'Open Pipeline') + '><div><b>' + esc(r.pipeline) + '</b><span>Pipeline</span></div><div><b>' + esc(r.roi) + '</b><span>' + esc(r.roiNote) + '</span></div><div><b>' + esc(r.lift) + '</b><span>' + esc(r.liftNote) + '</span></div></div><h4 class="v-sub-h">Funnel</h4>' + hbars(r.funnel, r.funnel[0][1]);
+    var h = '<div class="v-kpis v-go"' + goAt('pipeline', 'kpis', 'Open Pipeline') + '><div><b>' + esc(r.pipeline) + '</b><span>Pipeline</span></div><div><b>' + esc(r.roi) + '</b><span>' + esc(r.roiNote) + '</span></div><div><b>' + esc(r.lift) + '</b><span>' + esc(r.liftNote) + '</span></div></div>';
+    h += salesPath(acctsFor(i.id, ''), { iid: i.id, rows: 5, counts: iniCounts(i.id) });
     if (i.learned && i.learned.length) h += '<h4 class="v-sub-h">Fed back into the next campaign</h4>' + i.learned.map(function (l) { return '<div class="v-learn"><span class="v-loop-ic" aria-hidden="true">↺</span>' + esc(l) + '</div>'; }).join('');
     return h;
   }

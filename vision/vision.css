@@ -5071,3 +5071,80 @@ a.vch-r.vch-a:hover b{color:var(--primary,#5b3fd6)}
 .vch-r{grid-template-columns:minmax(0,1.4fr) minmax(36px,.9fr) auto auto;gap:12px}
 .vch-v,.vch-c{text-align:right;white-space:nowrap}
 @container (max-width:380px){.vch-r{grid-template-columns:minmax(0,1fr) auto auto}.vch-bar{display:none}.vch-n em{display:none}}
+/* ===== Detail frame: path to sales, what to do next, single campaign page ===== */
+.vsp{margin:28px 0 8px;padding:20px 22px 18px;border:1px solid #ebe5ee;border-radius:14px;background:#fff}
+.vsp-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.vsp-h .v-sub-h{margin:0}
+.vsp-h a,.vsp-say a,.vsp-more a,.vsp-link a,.vini-lk a{font:500 13px Inter,sans-serif;color:var(--v-accent);text-decoration:none;white-space:nowrap}
+.vsp-h a:hover,.vsp-say a:hover,.vsp-more a:hover,.vsp-link a:hover,.vini-lk a:hover{text-decoration:underline}
+.vsp-steps{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.vsp-steps li{position:relative;padding:2px 14px 2px 0}
+.vsp-steps li+li{padding-left:18px}
+.vsp-steps li+li:before{content:"";position:absolute;left:0;top:9px;width:8px;height:8px;border-top:1.5px solid #cfc6db;border-right:1.5px solid #cfc6db;transform:rotate(45deg)}
+.vsp-steps b{display:block;font:400 24px Lora,Georgia,serif;color:var(--v-ink);line-height:1.15}
+.vsp-steps span{font:400 12.5px Inter,sans-serif;color:var(--v-muted)}
+.vsp-steps li.key b{color:var(--v-accent)}
+.vsp-say{margin:14px 0 0;font:400 13.5px/1.55 Inter,sans-serif;color:#4c4656}
+.vsp-say .warn{color:#b4581a;font-weight:600}
+.vsp-t{margin-top:16px;border-top:1px solid #f1edf4}
+.vsp-r{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 110px 120px;gap:14px;align-items:center;padding:11px 8px;margin:0 -8px;border-bottom:1px solid #f4f1f6;color:inherit;text-decoration:none;border-radius:8px;font:400 13px Inter,sans-serif}
+a.vsp-r:hover{background:#f8f6fb}
+a.vsp-r:hover b{color:var(--v-accent)}
+.vsp-hd{font:600 11px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#8a8494;border-bottom:1px solid #f1edf4}
+.vsp-a{display:flex;align-items:center;gap:10px;min-width:0}
+.vsp-a img,.vsp-a svg{width:20px;height:20px;flex:none;border-radius:4px}
+.vsp-a b{font-weight:500;color:var(--v-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsp-why{color:#6b6574;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsp-ae{color:#4c4656}
+.vsp-st{font-weight:500;color:#4c4656}
+.vsp-st.s-accepted{color:#1d7a4c}
+.vsp-st.s-waiting{color:#6b6574}
+.vsp-st.late{color:#b4581a}
+.vsp-more{margin:12px 0 0}
+.vsp-link{margin:10px 0 0}
+.vnx1{margin:22px 0 4px;padding:16px 20px;border-radius:12px;background:#f7f5fb;border:1px solid #ece7f4}
+.vnx1-k{display:block;font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--v-accent);margin-bottom:6px}
+.vnx1 p{margin:0;font:400 14px/1.55 Inter,sans-serif;color:var(--v-ink)}
+.vnx1 a{color:var(--v-accent);font-weight:500;text-decoration:none;white-space:nowrap}
+.vnx1 a:hover{text-decoration:underline}
+.vcp1-h{display:flex;align-items:center;gap:14px;margin:8px 0 18px}
+.vcp1-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#f5f2fa;flex:none}
+.vcp1-ic svg{width:20px;height:20px}
+.vcp1-k{display:flex;align-items:center;gap:8px;font:500 12.5px Inter,sans-serif;color:var(--v-muted)}
+.vcp1-h h2{margin:2px 0 0;font:400 28px Lora,Georgia,serif;color:var(--v-ink)}
+.vcp1-story{margin:0 0 24px}
+.vcp1-how{margin:0}
+.vcp1-how>p{margin:6px 0 16px;font:400 14px/1.55 Inter,sans-serif;color:#4c4656}
+.vcp1-how .vna-kpis{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:0}
+.vcp1-how .vna-kpis b{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcp1-lead{margin:0 0 18px;font:400 14px/1.6 Inter,sans-serif;color:#4c4656}
+.vcp1-lead a{color:var(--v-accent);font-weight:500;text-decoration:none}
+.vcp1-steps{margin:0 0 28px}
+.vcp1-uses{margin:0 0 24px}
+.vcp1-uses a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 8px;margin:0 -8px;border-bottom:1px solid #f4f1f6;color:inherit;text-decoration:none;border-radius:8px;font:400 13.5px Inter,sans-serif}
+.vcp1-uses a:hover{background:#f8f6fb}
+.vcp1-uses a b{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--v-ink)}
+.vcp1-uses a b img{width:16px;height:16px;object-fit:contain}
+.vcp1-uses a span{display:flex;align-items:center;gap:8px;color:#6b6574}
+/* initiative panel: ad campaigns in this initiative */
+.vini-ads{display:flex;flex-direction:column;margin-bottom:8px}
+.vini-ads a{display:grid;grid-template-columns:18px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:center;padding:10px 8px;margin:0 -8px;border-bottom:1px solid #f4f1f6;color:inherit;text-decoration:none;border-radius:8px;font:400 13px Inter,sans-serif}
+.vini-ads a:hover{background:#f8f6fb}
+.vini-ads img{width:16px;height:16px;object-fit:contain}
+.vini-ads b{font-weight:500;color:var(--v-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vini-sp{display:flex;align-items:center;gap:8px;color:#6b6574;white-space:nowrap}
+.vini-sp i{display:block;width:48px;height:4px;border-radius:2px;background:#eee9f3;flex:none}
+.vini-sp s{display:block;height:100%;border-radius:2px;background:var(--v-accent)}
+.vini-nx{color:var(--v-accent);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.vini-lk{margin:10px 0 4px}
+.v-hand.v-go{cursor:pointer}
+.v-hand.v-go:hover{border-color:#d9cfe8}
+@container (max-width:640px){.vsp-steps li+li{padding-left:14px}.vsp-steps b{font-size:20px}.vsp-steps span{font-size:12px}.vsp-r{grid-template-columns:minmax(0,1fr) 110px}.vsp-why,.vsp-ae{display:none}.vsp-h small{display:none}}
+@container (max-width:460px){.vsp-steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}}
+.vsp{container-type:inline-size}
+.vcp1-how .vna-kpis b{white-space:normal;font-size:20px;line-height:1.25}
+.vsp-more{font:400 13px Inter,sans-serif;color:var(--v-muted)}
+.vcp1-steps li{display:grid;grid-template-columns:14px 64px minmax(0,1fr);align-items:center;gap:12px}
+.vcp1-steps .vpd-t{display:flex;align-items:center;gap:10px}
+.vcp1-steps .vpd-t img{width:16px;height:16px;object-fit:contain;flex:none;margin:0}
+.vadp-k+.vsp{margin-top:20px;margin-bottom:24px}
