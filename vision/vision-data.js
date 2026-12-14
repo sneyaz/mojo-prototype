@@ -33,6 +33,9 @@
     ops:       { label: 'Data & sync', sub: 'Sync, lifecycle stages, scoring, duplicates, email health and consent', url: null },
     audit:     { label: 'Audit log', sub: 'Every change Mojo or your team made', url: null },
     canvases:  { label: 'Canvases', sub: 'Everything you and Mojo made', url: null },
+    team:      { label: 'Mojo team', sub: 'The agents that do the work, and their limits', url: null },
+    competitors: { label: 'Competitors', sub: 'What rivals changed and how to respond', url: null },
+    inbound:   { label: 'Inbound', sub: 'Replies, chats and forms answered, meetings booked', url: null },
     import:    { label: 'Bring campaigns in', sub: 'Move campaigns, lists, forms and scoring into Mojo', url: null },
     connections: { label: 'Connections', sub: 'Data sources and channels', url: 'Connections.html', parent: 'company' },
     settings:  { label: 'Action permissions', sub: 'What Mojo may do', url: 'Settings.html', parent: 'rules' }
