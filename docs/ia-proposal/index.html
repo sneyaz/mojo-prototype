@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mojo IA proposal</title>
+<meta name="claude:search" content="An information architecture review of the Mojo B2B marketing prototype, with a proposed navigation. It compares today's sidebar with a simpler one built around an Ask bar and five places, maps every current screen to its new home, and shows how the product adapts to each marketing persona. Reads like a product design proposal or IA audit.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141219);--ink:light-dark(#1d1a24,#ece9f2);--mute:light-dark(#5f596b,#a9a2b6);
+--line:light-dark(#e6e2ee,#2e2a38);--soft:light-dark(#f5f2fb,#1d1a26);--rail:light-dark(#e9ecf8,#1b1a27);
+--p:light-dark(#5a3ea6,#b59cf5);--pf:light-dark(#efe9fb,#2a2240);--o:light-dark(#c2610f,#f0a060);--of:light-dark(#fff1e6,#33231a);
+--g:light-dark(#1f7a4d,#6fd3a0);--band:light-dark(#2a2140,#211b31);--bandink:#f3effb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:20px}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--p)}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lede{font-size:19px;color:var(--mute);max-width:62ch}
+.toc{display:flex;gap:6px 18px;flex-wrap:wrap;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14px;background:var(--bg)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:5}}
+.toc a{flex:none;text-decoration:none;color:var(--mute);padding:6px 0}
+.toc a:hover{color:var(--p)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.ask{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--pf);color:var(--p);font-size:14px;font-weight:500}
+.chip.o{background:var(--of);color:var(--o)}
+/* rails */
+.rails{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.railbox{background:var(--rail);border-radius:18px;padding:18px 14px}
+.railbox h4{margin:0 0 4px;font:600 15px Inter,sans-serif}
+.railbox small{display:block;color:var(--mute);font-size:13px;margin-bottom:12px}
+.ri{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;font-size:14px;line-height:1.3}
+.ri i{width:9px;height:9px;border-radius:3px;flex:none}
+.ri em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute)}
+.rh{font-size:12px;color:var(--mute);padding:10px 8px 2px}
+.ri.on{background:var(--bg);font-weight:600}
+.askbar{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--p);border-radius:12px;padding:9px 12px;font-size:14px;color:var(--mute);margin-bottom:10px}
+.askbar b{color:var(--p);font-weight:600}
+.big{font:600 15px Inter,sans-serif;padding:9px 8px}
+.big span{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:3px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat b{display:block;font:600 clamp(30px,4vw,44px)/1 Lora,serif;color:var(--p)}
+.stat span{font-size:14px;color:var(--mute)}
+/* problems */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:800px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px}
+.card p{font-size:15px}
+.ev{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.ev b{color:var(--ink);font-weight:600}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.dots span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--of);color:var(--o)}
+/* places */
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:980px){.places{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.places{grid-template-columns:minmax(0,1fr)}}
+.place{background:var(--soft);border-radius:16px;padding:22px}
+.place h3{color:var(--p);margin-bottom:2px}
+.place .q{font-size:15px;font-style:italic;color:var(--mute);margin-bottom:12px}
+.place ul{margin:0;padding-left:18px;font-size:15px}
+.place li{margin-bottom:4px}
+.place.ask{background:var(--band);color:var(--bandink)}
+.place.ask h3{color:#cdb9ff}.place.ask .q{color:#c9c0da}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td b{font-weight:600}
+.tabs td span{display:inline-block;margin:2px 4px 2px 0;padding:2px 9px;border-radius:6px;background:var(--soft);font-size:13px}
+.tabs td span.x{background:var(--of);color:var(--o)}
+/* band dark */
+.dark{background:var(--band);color:var(--bandink)}
+.dark p,.dark li{color:#d9d2e6}
+.dark h2{color:#fff}
+.prin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:20px}
+@media(max-width:900px){.prin{grid-template-columns:minmax(0,1fr)}}
+.prin div{border-top:2px solid #8f73e0;padding-top:14px}
+.prin h3{color:#fff;font-size:19px}
+.prin p{font-size:15px}
+/* steps */
+.steps{display:grid;gap:10px;counter-reset:s}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.step::before{counter-increment:s;content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--pf);color:var(--p);display:grid;place-items:center;font-weight:600}
+.step p{margin:0;font-size:15px;color:var(--mute)}
+.step b{display:block}
+.eff{font-size:13px;white-space:nowrap;color:var(--mute)}
+@media(max-width:600px){.step{grid-template-columns:auto minmax(0,1fr)}.eff{grid-column:2}}
+.note{font-size:13px;color:var(--mute)}
+.delight{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}
+@media(max-width:800px){.delight{grid-template-columns:minmax(0,1fr)}}
+.delight div{padding:4px 0}
+.delight b{display:block;margin-bottom:2px}
+.delight p{font-size:15px;color:var(--mute);margin:0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#summary">Summary</a><a href="#keep">What works</a><a href="#problems">What's in the way</a><a href="#proposal">Proposed IA</a><a href="#personas">Personas</a><a href="#agentic">Agentic rules</a><a href="#delight">Delight</a><a href="#map">Screen map</a><a href="#next">Next steps</a>
+</nav>
+
+<section class="band" id="summary">
+  <div class="in hero">
+    <div>
+      <h1>Mojo needs one Ask bar and five places, not twenty.</h1>
+      <p class="lede">Today a marketer has to learn five ways the product is sorted before they can find anything. Reorganize it around the five questions every B2B marketer asks, and let Mojo answer the rest from one box that's always there.</p>
+      <div class="ask">
+        <span class="chip">What needs me? → Today</span>
+        <span class="chip">What are we trying to win? → Goals</span>
+        <span class="chip">Where's the work? → Work</span>
+        <span class="chip">Did it work? → Results</span>
+        <span class="chip">How does Mojo behave? → Mojo</span>
+      </div>
+    </div>
+    <div class="rails" id="rails"></div>
+  </div>
+  <div class="in">
+    <div class="stats">
+      <div class="stat"><b>24</b><span>screens walked, as Jordan (Demand gen) and Maya (CMO)</span></div>
+      <div class="stat"><b>7</b><span>places that each say what needs you</span></div>
+      <div class="stat"><b>8</b><span>different tab sets across pages</span></div>
+      <div class="stat"><b>5</b><span>places that tell Mojo how to behave</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="keep" style="background:var(--soft)">
+  <div class="in">
+    <h2>Keep these. They're already agentic and they work.</h2>
+    <p>The patterns inside the screens are strong. The proposal moves them into a clearer structure and doesn't redesign them.</p>
+    <div class="grid2">
+      <div class="card"><h3>The decision card</h3><p>Who, what, where, why and how it pays off, with Mojo's recommended option already picked. It's the best agentic pattern in the prototype. Make it the only way a decision is shown.</p><div class="ev">Feed · "11 accounts started surging overnight" · CMO "Put $60k more into healthcare"</div></div>
+      <div class="card"><h3>Mojo's read + Do this next</h3><p>Every workspace opens with a one-line diagnosis and the next move. That's intent before navigation. Make it the top of every page, initiative pages included.</p><div class="ev">Campaigns Live · Audiences Overview</div></div>
+      <div class="card"><h3>"What do you want to achieve?"</h3><p>One sentence in, a staffed plan out, with "Worth starting" ideas pulled from intent, Salesforce and AI answers. This should power the global Ask bar, not just New initiative.</p><div class="ev">#new</div></div>
+      <div class="card"><h3>Seats, not job titles</h3><p>The data model already maps people to seats, so a 2-person team and a 30-person team run the same product. That's the right foundation for personas. The navigation just doesn't use it yet.</p><div class="ev">vision-data.js · orgs small / team / large</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="problems">
+  <div class="in">
+    <h2>Six things make it harder to find your way than it should be</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>1. The sidebar sorts by five different ideas</h3>
+        <p>Home and Feed sort by attention, Initiatives by goal, Campaigns and AEO by function ("Workspaces"), Audiences and Content by object ("Library"), plus Results, Ops and Settings. To find something, you have to know which way it was filed.</p>
+        <div class="ev"><b>Example:</b> Ad campaigns are a function but live two levels under Campaigns. Pipeline is a workspace whose breadcrumb says Results › Pipeline.</div>
+      </div>
+      <div class="card">
+        <h3>2. "What needs me" shows up in seven places</h3>
+        <div class="dots"><span>Home · Now</span><span>Feed · 4</span><span>Initiative · 7 decisions</span><span>Campaigns · 3 need you</span><span>Ads · 1 with your team</span><span>Re-planned · 1 needs you</span><span>Wrap card</span></div>
+        <p>Each one counts a slightly different set of things, so a marketer can't tell when they're actually done.</p>
+      </div>
+      <div class="card">
+        <h3>3. Results is split three ways and nests itself</h3>
+        <p>There's a Results section and a Results tab in every workspace and initiative, Pipeline has its own Results tab inside Results, and "Reports" sits beside "Results". There's no single place to answer "did it work?"</p>
+        <div class="ev"><b>Breadcrumb today:</b> Q1 2027 › Results › Pipeline → tabs: Path to sales · Inbound · Optimize · <b>Results</b></div>
+      </div>
+      <div class="card">
+        <h3>4. Every workspace has its own tab set</h3>
+        <p>Plan/Build/Live in one place, Overview/Accounts/Build/Optimize in another, Buyer questions/Build/Optimize/Competitors in a third. A lifecycle is half there, but it isn't the same anywhere twice. See the table below.</p>
+      </div>
+      <div class="card">
+        <h3>5. How Mojo behaves is buried and scattered</h3>
+        <p>Company context and Rules are under Settings, Playbook is under Results, Best practices is a Campaigns tab, and the agents themselves ("Apps") are hidden in More. That's the trust layer of an agentic product, and it's the hardest thing to find.</p>
+        <div class="ev"><b>Also in More:</b> "Competitors · Now a tab in AEO", "Inbound · Now a tab in Pipeline", "Routines · Now in Ops". Signposts left over from the last reshuffle.</div>
+      </div>
+      <div class="card">
+        <h3>6. Personas change Home, not the product</h3>
+        <p>Maya (CMO) and Omar (Ops) get the same 15-item sidebar. Pam runs paid media and has no Ad campaigns link. Dana, on a 2-person team, holds four seats but picks one "view". Switching persona is a demo control hidden in the profile chip.</p>
+        <div class="ev"><b>Also:</b> Search and Chat are separate entries, and chat is a side pane rather than the way in.</div>
+      </div>
+    </div>
+    <h3 style="margin-top:36px">The tabs today</h3>
+    <div class="scroll"><table class="tabs stack">
+      <thead><tr><th>Page</th><th>Tabs</th></tr></thead>
+      <tbody id="tabrows"></tbody>
+    </table></div>
+    <p class="note" style="margin-top:8px">Highlighted tabs break the Plan · Build · Live · Results pattern the rest are reaching for.</p>
+  </div>
+</section>
+
+<section class="band" id="proposal" style="background:var(--soft)">
+  <div class="in">
+    <h2>The proposal: Ask, plus five places that each answer one question</h2>
+    <p>Each place has one job. Anything that shows up in more than one place is the same component with a filter applied, never a second copy.</p>
+    <div class="places" id="places"></div>
+    <h3 style="margin-top:36px">One lifecycle for every piece of work</h3>
+    <p>Every workspace and every goal uses the same four tabs. "Optimize" stops being a tab: Mojo's suggestions show up inline on Live, where you'd act on them.</p>
+    <div class="scroll"><table class="tabs stack">
+      <thead><tr><th>Tab</th><th>What it holds</th><th>Replaces</th></tr></thead>
+      <tbody>
+        <tr><td><b>Plan</b></td><td>What Mojo proposes, on a timeline, before anything ships</td><td><span>Plan</span><span>Buyer questions</span><span>Path to sales</span></td></tr>
+        <tr><td><b>Build</b></td><td>Drafts in progress, with who's reviewing</td><td><span>Build</span><span>Add content</span></td></tr>
+        <tr><td><b>Live</b></td><td>Running now, with Mojo's read, inline fixes and the full list (filter to Past)</td><td><span>Live</span><span>Overview</span><span>All content</span><span>Accounts</span><span>Optimize</span><span>Past</span></td></tr>
+        <tr><td><b>Results</b></td><td>The Results page, pre-filtered to this workspace or goal</td><td><span>Results</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="personas">
+  <div class="in">
+    <h2>Same five places, a different front door for each seat</h2>
+    <p>Personas come from seats, not a view switch. Your seats decide what Today leads with, which Work you have pinned and what Results opens on. Someone with several seats, like Dana, gets them all merged into one queue.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Seat</th><th>Today leads with</th><th>Pinned work</th><th>Results opens on</th><th>Mojo does on its own</th></tr></thead>
+      <tbody id="personarows"></tbody>
+    </table></div>
+    <p class="note" style="margin-top:8px">Names and examples are from the prototype's sample data.</p>
+  </div>
+</section>
+
+<section class="band dark" id="agentic">
+  <div class="in">
+    <h2>Six rules that make it agentic, not just AI-assisted</h2>
+    <div class="prin">
+      <div><h3>Intent comes before navigation</h3><p>Ask is always one keystroke away (⌘K) and takes a goal, a question or a command. "Fill 300 seats for CFO roundtables" becomes a plan, "Why did win-back slip?" an answer with evidence, and "Pause Google on Tier 1" a drafted action within the rules.</p></div>
+      <div><h3>One decision, one place</h3><p>A decision only ever lives in Today. Everywhere else shows a count that links there. Clearing your queue has to feel finished.</p></div>
+      <div><h3>Mojo shows its work</h3><p>Every page has a "Mojo did 212 things" receipt line that opens into a ledger. Each receipt has Undo and "Ask me first next time".</p></div>
+      <div><h3>Autonomy is a dial, set per agent</h3><p>Ask first → Act and tell me → Act quietly, set per agent and per action type in Mojo › Agents. It's visible on every receipt, so trust can be raised one notch at a time.</p></div>
+      <div><h3>Every answer can become something</h3><p>Any answer in Ask can be saved as a report, a canvas, a goal or a routine. Chat is how work gets made, not a dead end.</p></div>
+      <div><h3>Mojo goes where people already are</h3><p>Today's brief goes to Slack or email, decisions can be approved from there, and sales leaders get a shared view without a seat. The product is where you go when you want depth, not the only way to work.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="delight">
+  <div class="in">
+    <h2>Make it delightful with rituals and a clear queue, not confetti everywhere</h2>
+    <div class="delight">
+      <div><b>The koi as Mojo's presence</b><p>The fish already lives in the corner. Let it swim to whatever needs you, rest when the queue is clear, and appear in receipts. One character, used sparingly.</p></div>
+      <div><b>"The pond is clear"</b><p>A clear Today should feel like inbox zero: what got done this week, what Mojo handled, and the one thing worth looking at next.</p></div>
+      <div><b>Monday brief, Friday wrap</b><p>The weekly rhythm already exists. Make it the spine: Monday sets the week's big thing, Friday leads with your win and is drafted for you to send up.</p></div>
+      <div><b>Time, not counts</b><p>"4 to do · about 56 min" is better than a red badge. Show it going down as you clear the queue.</p></div>
+      <div><b>Celebrate real milestones</b><p>A launch, a goal hit or a pipeline record gets a moment, and it credits the people and agents who did it.</p></div>
+      <div><b>Undo everywhere</b><p>Nothing makes an agent feel safer than a visible, one-click undo for anything it did.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="map" style="background:var(--soft)">
+  <div class="in">
+    <h2>Where every screen goes</h2>
+    <p>All 24 routes in the vision prototype, and where each one lands. Nothing is cut; most things just move one level.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Today</th><th>Route</th><th>Goes to</th></tr></thead>
+      <tbody id="maprows"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="next">
+  <div class="in">
+    <h2>Ship it in this order: biggest clarity win first</h2>
+    <div class="steps" id="steps"></div>
+    <p class="note" style="margin-top:14px">Based on the vision prototype as of Dec 15, 2026 (sneyaz/mojo-prototype, /vision). The effort estimates are rough.</p>
+  </div>
+</section>
+
+<script>
+{
+const C={att:'#c2610f',goal:'#5a3ea6',fn:'#2f7fc1',obj:'#1f9a77',out:'#b8418a',adm:'#7c7686'};
+const before=[['h','Search','adm'],['h','Chat','adm'],['h','Home','att'],['h','Feed','att','4'],['s','Initiatives'],['h','Healthcare pipeline','goal'],['h','Tier 1 win-back','goal'],['h','Win AI answers','goal'],['s','Workspaces'],['h','Campaigns','fn'],['h','AEO','fn'],['s','Library'],['h','Audiences','obj'],['h','Content','obj'],['h','Results','out'],['h','Ops','fn'],['h','More','adm','5 inside'],['h','Settings','adm','5 tabs']];
+const bHtml=before.map(r=>r[0]==='s'?`<div class="rh">${r[1]}</div>`:`<div class="ri"><i style="background:${C[r[2]]}"></i>${r[1]}${r[3]?`<em>${r[3]}</em>`:''}</div>`).join('');
+const after=[['Today','Brief + one queue'],['Goals','Your 3 initiatives'],['Work','Campaigns · Audiences · Content'],['Results','Pipeline, reports, learnings'],['Mojo','Agents, rules, activity']];
+const aHtml=`<div class="askbar"><b>⌘K</b> Ask, find or tell Mojo…</div>`+after.map((a,i)=>`<div class="ri big${i===0?' on':''}">${a[0]}<span>${a[1]}</span></div>`).join('')+`<div class="rh">Settings · Jordan (Demand gen)</div>`;
+document.getElementById('rails').innerHTML=`<div class="railbox"><h4>Now</h4><small>15 links, 5 more in More, 5 setting tabs</small>${bHtml}<div class="legend">${[['att','Attention'],['goal','Goal'],['fn','Function'],['obj','Object'],['out','Outcome'],['adm','Tools']].map(l=>`<span><i style="background:${C[l[0]]}"></i>${l[1]}</span>`).join('')}</div></div><div class="railbox"><h4>Proposed</h4><small>1 Ask bar, 5 places, sorted by question</small>${aHtml}</div>`;
+
+const tabs=[['Campaigns',['Plan','Build','Live','Results','Past*','Best practices*']],['Ad campaigns',['Plan','Build','Live','Results']],['Audiences',['Overview*','Accounts*','Build','Optimize*','Results']],['Content',['All content*','Build','Optimize*','Results']],['AEO',['Buyer questions*','Build','Optimize*','Results','Competitors*']],['Pipeline',['Path to sales*','Inbound*','Optimize*','Results']],['Ops',['Data health*','Lead routing*','Who does what*','Activity*','Routines and rules*']],['Initiative',['Overview*','Campaigns*','Timeline*','Results']],['Results',['Pipeline','Reports','What’s driving pipeline','Tests','Playbook*','Weekly wraps']]];
+document.getElementById('tabrows').innerHTML=tabs.map(t=>`<tr><td><b>${t[0]}</b></td><td>${t[1].map(x=>x.endsWith('*')?`<span class="x">${x.slice(0,-1)}</span>`:`<span>${x}</span>`).join('')}</td></tr>`).join('');
+
+const places=[
+ ['ask','Ask','“Help me with…”',['Merges Search, Chat, New initiative and every “Create new …” button','Takes a goal, a question or a command','Knows which page you’re on; the answer opens beside it','Answers can be saved as a report, canvas, goal or routine']],
+ ['','Today','“What needs me?”',['Home and Feed merged: the week’s big thing on top, then one queue','Decide · Review · Waiting on others · Mojo did','Shaped by your seats; Monday brief and Friday wrap live here','The only place a decision is shown']],
+ ['','Goals','“What are we trying to win?”',['Initiatives with the story sentence, pace and owner','Plan · Build · Live · Results, across every workstream','Seat cards show who holds each part (Audiences → Jordan…)','Pods group goals for 30-person teams']],
+ ['','Work','“Where’s the work?”',['Campaigns (ads become a channel filter, not a child page)','Audiences · Content · AEO (with Competitors)','Pipeline & handoffs (Inbound, routing) · Data health','Your seats pin 2–3 of these; the rest sit under All work']],
+ ['','Results','“Did it work?”',['Pipeline, Reports, Weekly wraps','Learnings: what’s driving pipeline + tests','One place; workspace and goal Results tabs are this page with a filter','Scheduled reports and who gets them']],
+ ['','Mojo','“How does Mojo work for us?”',['Agents (today’s Apps), each with an autonomy dial','Rules & approvals: what Mojo may do, who signs off','Playbook & best practices: what Mojo has learned','Company context (ICP, brand) · Activity & audit log · Routines']]];
+document.getElementById('places').innerHTML=places.map(p=>`<div class="place ${p[0]}"><h3>${p[1]}</h3><div class="q">${p[2]}</div><ul>${p[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')+`<div class="place" style="grid-column:1/-1;background:transparent;border:1px dashed var(--line)"><h3 style="color:var(--ink)">Settings, in the footer</h3><div class="q" style="margin:0">Connected tools · Bring campaigns in · Team & seats · Appearance. Things you set once and leave alone.</div></div>`;
+
+const ps=[
+ ['CMO','Maya','The one call only you can make, e.g. “Put $60k more into healthcare”','Goals only (no Work pinned)','Pipeline vs goal, board update','Drafts the board update, preps the pipeline review with sales'],
+ ['Demand gen','Jordan','Surging accounts, slipped handoffs, broken tracking','Campaigns · Audiences','Campaign performance','Adds surging accounts to plays, routes handoffs'],
+ ['Paid & digital','Pam','Budget moves and tired creative','Campaigns, filtered to ads · Audiences','Spend and cost per opportunity by channel','Rebalances bids within caps, rotates creative'],
+ ['Content','Sam','Messages to pick, requests from teammates','Content · AEO','Content that moved pipeline','Drafts variants from won-deal calls'],
+ ['Web & AEO','Ava','Questions where a competitor is named first','AEO · Content','Share of AI answers','Checks answers daily, drafts the fixes'],
+ ['Marketing ops','Omar','Sync failures, duplicates, routing gaps','Data health · Pipeline & handoffs','Lead routing and lifecycle','Merges sure duplicates, fills missing fields'],
+ ['Team of one or two','Dana (4 seats)','All four seats merged into one queue, ranked by impact','Campaigns · Audiences · Data health','Pipeline vs goal','More on autopilot by default; fewer decisions'],
+ ['Pod lead at 30 people','Marcus','Their pod’s goals first, then cross-pod asks','Their pod’s goals and work','Pod pipeline vs other pods','Routes decisions to the right pod member']];
+document.getElementById('personarows').innerHTML=ps.map(p=>`<tr><td><b>${p[0]}</b><br><span class="note">${p[1]}</span></td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td><td>${p[5]}</td></tr>`).join('');
+
+const map=[
+ ['Home','#plan','Today'],['Feed','#feed','Today (the queue)'],['Initiatives list','#inits','Goals'],['Healthcare pipeline, Tier 1 win-back, Win AI answers','#i/…','Goals › each goal'],['New initiative','#new','Ask (and the empty state of Goals)'],
+ ['Campaigns','#w/campaigns','Work › Campaigns'],['Ad campaigns','#w/media','Work › Campaigns, filtered to ads'],['Best practices','Campaigns tab','Mojo › Playbook & best practices'],['AEO','#w/aeo','Work › AEO'],['Competitors','#w/competitors','Work › AEO › Live'],
+ ['Audiences','#w/audiences','Work › Audiences'],['Content','#w/content','Work › Content'],['Pipeline','#w/pipeline','Work › Pipeline & handoffs (its Results go to Results)'],['Inbound','#w/inbound','Work › Pipeline & handoffs › Live'],['Ops','#w/ops','Work › Data health; Routines and Activity go to Mojo'],
+ ['Results','#reports','Results'],['What’s driving pipeline, Tests','#learn','Results › Learnings'],['Playbook','Results tab','Mojo › Playbook & best practices'],['Weekly wraps','Results tab','Results › Wraps (sent from Today on Friday)'],
+ ['Apps','#w/team (More)','Mojo › Agents'],['Canvases','#w/canvases (More)','Ask › saved work, and in Results'],['Rules','#w/rules (Settings)','Mojo › Rules & approvals'],['Audit log','#w/audit (Settings)','Mojo › Activity'],['Company','#w/company (Settings)','Mojo › Company context'],['Connected tools, Bring campaigns in','Settings tabs','Settings'],['Search, Chat','rail','Ask']];
+document.getElementById('maprows').innerHTML=map.map(m=>`<tr><td><b>${m[0]}</b></td><td><span class="note">${m[1]}</span></td><td>${m[2]}</td></tr>`).join('');
+
+const steps=[
+ ['Merge Home and Feed into Today','One queue, one count. Every other “needs you” becomes a link with a number.','Small'],
+ ['Use one set of tabs everywhere','Plan · Build · Live · Results in every workspace and goal. Optimize moves inline.','Medium'],
+ ['Make Results one place','Workspace and goal Results tabs become filtered views of it. Retire the Pipeline › Results nesting.','Medium'],
+ ['Add the Mojo section','Move Apps, Rules, Playbook, Best practices, Company and the audit log out of Settings and More. Add the autonomy dial.','Medium'],
+ ['Add the Ask bar','Merge Search, Chat and New initiative behind ⌘K, aware of the current page.','Larger'],
+ ['Pin Work by seat','Drive the sidebar, Today and Results defaults from seats. Retire the demo view switch, keep a “see as” for leads.','Medium']];
+document.getElementById('steps').innerHTML=steps.map(s=>`<div class="step"><div><b>${s[0]}</b><p>${s[1]}</p></div><span class="eff">${s[2]}</span></div>`).join('');
+}
+</script>
+</body>
+</html>
