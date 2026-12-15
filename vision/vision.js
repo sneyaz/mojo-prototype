@@ -843,6 +843,53 @@
   function assetBy(key) { return allAssets().filter(function (x) { return x.key === key; })[0] || null; }
   function assetHref(key) { return HOME + '#w/content/item?a=' + key; }
   var KIND_PROG = { ad: ['Paid', 'Sales play'], email: ['Email nurture', 'Sales play'], page: ['Website'], event: ['Event'], doc: ['Sales play', 'Direct mail'], video: ['Paid'] };
+  /* ---------- Drill-down frame: Mojo's read, one chart that tells the story, the next move already drafted, where accounts drop, what Mojo does on its own ---------- */
+  var DD_COL = { ok: '#1f8a5b', warn: '#b8730d', bad: '#c2413b', idle: '#8a8494' };
+  var DD_IC = {
+    stage: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', who: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', camp: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 9a4 4 0 0 1 0 6"/>',
+    acct: '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/>', money: '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', when: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', ch: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', hold: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>', sf: '<path d="M4 7h16M4 12h16M4 17h10"/>', spark: '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8z"/>', rot: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>', bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>'
+  };
+  document.addEventListener('click', function (e) {
+    var st = e.target.closest && e.target.closest('[data-dd-stop]');
+    if (st) { var li = st.closest('li'), off = li.classList.toggle('off'); st.textContent = off ? 'Turn back on' : 'Stop'; vToast(off ? 'Mojo won’t do that here anymore.' : 'Back on.'); return; }
+    var lt = e.target.closest && e.target.closest('[data-dd-later]');
+    if (lt) { var mv = lt.closest('.vdd-move'); mv.classList.add('calm'); lt.remove(); vToast('Snoozed for a week. It’s still in the Feed.'); }
+  });
+  function ddIc(k) { return SV(DD_IC[k] || DD_IC.spark); }
+  function ddFacts(f) { return '<ul class="vdd-facts">' + f.filter(function (x) { return x && x[1]; }).map(function (x) { return '<li>' + ddIc(x[0]) + '<span>' + x[1] + '</span></li>'; }).join('') + '</ul>'; }
+  function ddRead(tone, line, sub) { return '<section class="vdd-read vdd-' + tone + '"><span class="vdd-k">Mojo’s read</span><p class="vdd-line">' + line + '</p>' + (sub ? '<p class="vdd-sub">' + sub + '</p>' : '') + '</section>'; }
+  function ddChart(c) {
+    var arr = c.series || []; if (arr.length < 2) return '';
+    var W = 620, H = 120, pl = 8, pr = 8, pt = 22, pb = 26, bench = c.usual, all = arr.concat(bench != null ? [bench] : []);
+    var mx = Math.max.apply(null, all), mn = Math.min(0, Math.min.apply(null, all)), rg = (mx - mn) || 1;
+    var X = function (k) { return pl + k / (arr.length - 1) * (W - pl - pr); }, Y = function (v) { return pt + (1 - (v - mn) / rg) * (H - pt - pb); };
+    var col = DD_COL[c.tone] || DD_COL.idle, line = arr.map(function (v, k) { return (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(' ');
+    var area = line + ' L' + X(arr.length - 1).toFixed(1) + ' ' + (H - pb) + ' L' + X(0).toFixed(1) + ' ' + (H - pb) + ' Z';
+    var ai = -1, big = 0; if (bench != null) for (var k = 1; k < arr.length; k++) { if ((arr[k - 1] >= bench) !== (arr[k] >= bench)) { ai = k; } } if (ai < 0) for (var k2 = 1; k2 < arr.length; k2++) { var dv = Math.abs(arr[k2] - arr[k2 - 1]); if (dv > big) { big = dv; ai = k2; } }
+    var g = '<svg class="vdd-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + area + '" fill="' + col + '" opacity=".07"/>';
+    if (bench != null) g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(bench).toFixed(1) + '" y2="' + Y(bench).toFixed(1) + '" stroke="#b3acbb" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>';
+    g += '<path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+    var dots = '<i class="vdd-dot" style="left:' + (X(arr.length - 1) / W * 100).toFixed(2) + '%;top:' + (Y(arr[arr.length - 1]) / H * 100).toFixed(2) + '%;background:' + col + '"></i>';
+    if (ai > -1 && c.annot) dots += '<i class="vdd-dot hollow" style="left:' + (X(ai) / W * 100).toFixed(2) + '%;top:' + (Y(arr[ai]) / H * 100).toFixed(2) + '%;border-color:' + col + '"></i><span class="vdd-ann" style="left:' + (X(ai) / W * 100).toFixed(2) + '%;top:' + (Y(arr[ai]) / H * 100).toFixed(2) + '%">' + c.annot + '</span>';
+    if (bench != null) dots += '<span class="vdd-usual" style="top:' + (Y(bench) / H * 100).toFixed(2) + '%">' + (c.benchL || 'Your usual') + ' ' + c.fmt(bench) + '</span>';
+    return '<section class="vdd-chart"><div class="vdd-ch-h"><div><span class="vdd-k">' + esc(c.label) + '</span><b class="vdd-now" style="color:' + col + '">' + c.fmt(arr[arr.length - 1]) + '</b><small>' + (c.note || 'this week') + '</small></div>' + (c.stats ? '<dl class="vdd-stats">' + c.stats.filter(function (x) { return x[0] && x[0] !== '—'; }).map(function (x) { return '<div><dt>' + x[1] + '</dt><dd>' + x[0] + '</dd></div>'; }).join('') + '</dl>' : '') + '</div><div class="vdd-plot">' + g + dots + '</div><div class="vdd-x"><span>' + (c.from || '8 weeks ago') + '</span><span>This week</span></div></section>';
+  }
+  function ddMove(m) {
+    var steps = m.steps || [];
+    return '<section class="vdd-move' + (m.calm ? ' calm' : '') + '"><div class="vdd-mv-h"><span class="vdd-k">' + (m.calm ? 'Next' : 'Next move') + '</span>' + (m.drafted ? '<span class="vdd-drafted">' + ddIc('spark') + 'Mojo drafted it</span>' : '') + '</div><h3>' + m.title + '</h3>' +
+      (steps.length ? '<ol class="vdd-steps">' + steps.map(function (st, k) { return '<li class="' + (k === 0 ? 'now' : '') + '"><span class="vdd-sn">' + (typeof st[0] === 'string' ? st[0] : st[0] ? av(st[0], 'xs') : '<img src="assets/moj-mdot.svg" alt="">') + '</span><span><b>' + esc(st[1]) + '</b><small>' + esc(st[2] || '') + '</small></span></li>'; }).join('') + '</ol>' : '') +
+      '<div class="vdd-mv-f">' + (m.impact ? '<span class="vdd-imp">' + SV('<path d="M7 17 17 7M9 7h8v8"/>') + m.impact + '</span>' : '<span></span>') + '<span class="vdd-acts">' + (m.rev ? '<a href="#" data-ad-rev="' + m.rev + '">' + esc(m.label || 'Review it') + ' →</a>' : m.href ? '<a href="' + HOME + m.href + '">' + esc(m.label || 'Review it') + ' →</a>' : '') + (m.calm ? '' : '<button type="button" class="vdd-later" data-dd-later>Not now</button>') + '</span></div></section>';
+  }
+  function ddPath(c, iid, extra) {
+    var lc = function (t) { return t.charAt(0).toLowerCase() + t.slice(1); }, L = ['Target accounts', 'Engaged', 'Sent to sales', 'Accepted by an AE', 'Opportunities'], mx = Math.max(c[0], 1), worst = 1, wr = 2;
+    for (var k = 1; k < 5; k++) { var r = c[k - 1] ? c[k] / c[k - 1] : 1; if (c[k - 1] && r < wr) { wr = r; worst = k; } }
+    var hq = '#w/pipeline/handoffs' + (iid ? '?from=' + iid : '');
+    var say = c[0] ? 'Most accounts drop between <b>' + lc(L[worst - 1]) + '</b> and <b>' + lc(L[worst]) + '</b>: ' + c[worst] + ' of ' + c[worst - 1] + ' made it.' : 'No accounts yet.';
+    return '<section class="vdd-path"><div class="vdd-pt-h"><span class="vdd-k">Path to sales</span><a href="' + HOME + hq + '">Every handoff →</a></div><div class="vdd-bars">' + c.map(function (n, k) { return '<div class="vdd-bar' + (k === worst ? ' leak' : '') + '"><span class="vdd-bl">' + L[k] + '</span><span class="vdd-bt"><i style="width:' + Math.max(2, n / mx * 100).toFixed(1) + '%"></i></span><b>' + Number(n).toLocaleString() + '</b></div>'; }).join('') + '</div><p class="vdd-say">' + say + (extra ? ' ' + extra : '') + '</p></section>';
+  }
+  function ddAuto(rows) { return '<section class="vdd-auto"><span class="vdd-k">Mojo does this on its own</span><ul>' + rows.map(function (r) { return '<li>' + ddIc(r[0]) + '<span>' + r[1] + '</span><button type="button" class="vdd-stop" data-dd-stop>Stop</button></li>'; }).join('') + '</ul></section>'; }
+  function ddUsed(list) { return list.length ? '<section class="vdd-used"><span class="vdd-k">Used in</span><div>' + list.map(function (x) { return '<a href="' + x[1] + '">' + (x[2] || '') + esc(x[0]) + '</a>'; }).join('') + '</div></section>' : ''; }
   function contentItemPage(q) {
     var a = assetBy(q.a); if (!a) return '<div class="v-ns"><p class="v-none">That piece isn’t in the library anymore. <a href="' + HOME + '#w/content">See all content →</a></p></div>';
     var p = a.p || ['Result', null, null, 'n', [], 0, 0, '—', [], 'notlive', 'No results yet.', ''], i = a.i, it = a.it, s = q.s || '';
@@ -850,15 +897,23 @@
     var accts = acctsFor(i.id, it.name), eng = +p[5] || 0, counts = pathCounts(Math.max(Math.round(eng * 2.4), 12), Math.round(eng * .08), eng);
     var h = '<div class="v-ns vci"><header class="vcp1-h"><span class="vcp1-ic vci-ic">' + ((typeof KIND_CI !== 'undefined' && CI[KIND_CI[it.kind]]) || I.content) + '</span><div><span class="vcp1-k">' + esc(KIND_LABEL[it.kind] + (it.channel ? ' · ' + it.channel : '')) + statusChip(it.status) + '</span><h2>' + esc(it.name) + '</h2></div></header>';
     if (!s) {
-      h += '<div class="vci-top"><div class="vci-thumb">' + (it.kind === 'ad' && it.img ? '<img src="' + it.img + '" alt="">' : (KIND[it.kind] || KIND.doc)) + '</div><div class="vci-res"><span class="vci-k">' + esc(p[0] || 'Result') + '</span><b>' + pfmt(p[1], p[3]) + '</b>' + (p[2] != null && p[1] != null ? '<small>Your usual: ' + pfmt(p[2], p[3]) + ' ' + pdiff(p) + '</small>' : '<small>' + esc(it.stat || '') + '</small>') + (p[4] && p[4].length > 1 ? '<div class="vci-spark">' + cspark(p[4], 360, 70, p[2]) + '<div class="vcp-bigspark-l"><span>8 weeks ago</span><span>This week</span></div></div>' : '') + '</div></div>';
-      h += '<section class="vcp1-how"><h3 class="v-sub-h">How it’s doing ' + verdChip(p[9]) + '</h3><p>' + esc(p[10]) + '</p><div class="vna-kpis">' + [[esc(p[7] || '—'), 'buying stage'], [esc((p[8] || []).join(', ') || '—'), 'speaks to'], [eng ? eng.toLocaleString() : '—', 'accounts engaged'], [used.length || '—', used.length === 1 ? 'campaign uses it' : 'campaigns use it']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div></section>';
-      h += p[11] ? nextBox(esc(p[11]), '#w/content/improve?from=' + i.id, p[9] === 'notlive' ? 'Get it ready' : 'Review the change') : nextBox(p[9] === 'working' ? 'It’s working. Leave it running and reuse it in the next campaign.' : 'Nothing to do yet. Results show up once it goes out.', '#w/campaigns/plan', 'Plan the next campaign');
-      if (used.length) h += '<section class="vcp1-uses"><h3 class="v-sub-h">Campaigns that use it</h3>' + used.map(function (x) { var f = (D.programPerf || {})[x.name] || []; return '<a href="' + campHref(i.id, x.name) + '"><b>' + esc(x.name) + '</b><span>' + esc(x.type) + (f[4] ? ' · ' + esc(f[4]) : '') + '</span></a>'; }).join('') + '</section>';
-      h += salesPath(accts, { iid: i.id, counts: counts }) + '<p class="vsp-link"><a href="' + assetHref(a.key) + '&s=sales">See each account sales got after seeing it →</a></p>';
+      var tone = (VERD[p[9]] || VERD.notlive)[1], cw = holderFor('content', i.id), fmt = function (v) { return pfmt(v, p[3]); };
+      var sug = p[11] || '', who = (sug.match(/^Have (\w+)/) || [])[1], whoP = who ? people().filter(function (x) { return first(x.name) === who; })[0] : null;
+      h += ddFacts([['stage', p[7] && p[7] !== '—' ? esc(p[7]) + ' stage' : ''], ['who', (p[8] || []).length ? 'Speaks to ' + esc(p[8].join(', ')) : ''], ['acct', eng ? eng.toLocaleString() + ' accounts engaged' : ''], ['camp', used.length ? 'In ' + used.length + (used.length === 1 ? ' campaign' : ' campaigns') : '']]);
+      var lines = String(p[10] || '').split(/(?<=\.)\s+/);
+      h += '<div class="vdd-top">' + ddRead(tone, esc(lines[0] || ''), esc(lines.slice(1).join(' '))) + (it.kind === 'ad' && it.img ? '<img class="vdd-thumb" src="' + it.img + '" alt="">' : '') + '</div>';
+      h += sug ? ddMove({ drafted: true, title: esc(sug), steps: [[whoP || cw || null, whoP ? first(whoP.name) + ' confirms it' : cw && cw.id !== me().id ? first(cw.name) + ' reviews Mojo’s draft' : 'You review Mojo’s draft', 'About 20 minutes'], [null, 'Mojo updates and republishes', 'Same day, logged in Salesforce'], [null, 'Mojo checks the result', 'In 2 weeks, against your usual']], impact: tone === 'ok' ? 'Same lift on the pieces it touches' : p[2] != null ? 'Back toward your usual of ' + fmt(p[2]) : '', href: '#w/content/improve?from=' + i.id, label: p[9] === 'notlive' ? 'Get it ready' : 'Review the change' })
+        : ddMove({ calm: true, title: p[9] === 'working' ? 'It’s working. Reuse it in the next campaign that speaks to ' + esc((p[8] || ['this buyer'])[0]) + '.' : 'Nothing to do yet. Results show up once it goes out.', href: '#w/campaigns/plan', label: 'Plan the next campaign' });
+      h += ddChart({ label: p[0] || 'Result', series: p[4], usual: p[2], tone: tone, fmt: fmt, annot: tone === 'bad' || tone === 'warn' ? (p[4] && p[4][p[4].length - 1] === 0 ? 'Stopped here' : 'Dropped here') : tone === 'ok' ? 'Took off here' : '' });
+      h += ddPath(counts, i.id);
+      h += ddAuto(tone === 'ok' ? [['rot', 'Keeps it in rotation for accounts at the ' + esc(p[7] || 'same') + ' stage'], ['spark', 'Suggests it for new campaigns that speak to ' + esc((p[8] || ['this buyer']).join(', '))], ['bell', 'Tells you if it drops below your usual']]
+        : tone === 'idle' ? [['bell', 'Reminds the owner two days before it goes out'], ['eye', 'Fills in results once it’s live']]
+        : [['eye', it.kind === 'page' ? 'Checks what ChatGPT, Perplexity and Google say about it every day' : 'Watches results daily and tells you if it slips further'], ['hold', 'Keeps it out of new campaigns until it’s fixed'], ['sf', 'Logs every change in Salesforce']]);
+      h += ddUsed(used.map(function (x) { return [x.name, campHref(i.id, x.name), '<span class="vsp-ic" style="color:' + tzCol(x.type) + '">' + tzIc(x.type) + '</span>']; }));
     } else {
       h += '<p class="vcp1-lead">Accounts that engaged with this piece and then went to sales. It shows timing, not cause: most accounts saw several pieces first.</p>' + salesPath(accts, { iid: i.id, rows: 12, counts: counts });
     }
-    return h + pointer([['The initiative this belongs to:', '#i/' + i.id, i.name], ['Everything in the library:', '#w/content', 'Content']]) + '</div>';
+    return h + '</div>';
   }
   function openAsset(key) {
     if (assetBy(key)) { closeDrawer(); location.href = assetHref(key); return; }
@@ -1610,22 +1665,36 @@
     location.hash = r.d === 'a' ? campPath(r.a, (campBy(r.a + '~' + r.c) || { p: { name: r.c } }).p.name) + '?s=assets' : '#i/' + r.a + '/campaigns';
   });
   document.addEventListener('click', function (e) { if (e.target.closest('[data-ap-ok]')) { e.preventDefault(); vToast('<b>Approved.</b> It goes out on its date. You can still pause it from the campaign.'); } });
+  var CAMP_FIX = {
+    'Webinar: Denials in 2027': ['Add a personal invite from each AE to their surging accounts, plus a LinkedIn push to CFOs.', 'About 150 registered by Jan 14', [[null, 'Mojo drafts the AE invites', 'Ready today'], ['<img class="vdd-logo" src="assets/salesforce.png" alt="">', 'AEs send from their inbox', 'Dec 17'], ['<img class="vdd-logo" src="assets/linkedin.png" alt="">', 'CFO ad goes live', 'Dec 18, $2k from retargeting']]],
+    'Buying-group retargeting': ['Drop the two roles that never convert and move $2k to the CFO ad.', 'Cost per opportunity under your $3,000 limit', [[null, 'Mojo narrows the audience', 'Today'], ['<img class="vdd-logo" src="assets/linkedin.png" alt="">', '$2k moves to the CFO ad', 'Tomorrow'], [null, 'Mojo checks cost per opportunity', 'In 2 weeks']]],
+    'CSM nudge': ['Have Mojo draft the follow-up the moment the 48 hours start, so the CSM only approves it.', 'Follow-ups land on time', [[null, 'Mojo drafts the follow-up', 'When an account goes quiet'], [null, 'CSM approves in Slack', 'One click'], [null, 'Mojo logs it in Salesforce', 'Automatically']]]
+  };
   function campPage(q) {
     var cp = campBy(q.c); if (!cp) return '<div class="v-ns"><p class="v-none">That campaign isn’t on the plan anymore. <a href="' + HOME + '#w/campaigns">See every campaign →</a></p></div>';
     var i = cp.i, p = cp.p, s = q.s || '', f = (D.programPerf || {})[p.name] || [0, 0, '—', 'new', ''], t = PT[p.type] || ['play', '#6147ad', ''];
     var lane = ((D.touches || {})[i.id] || []).filter(function (l) { return l.program === p.name; })[0], steps = lane ? lane.items.slice().sort(function (a, b) { return day(a[0]) - day(b[0]); }) : [];
     var upcoming = steps.filter(function (it) { return day(it[0]) >= TODAY; }), done = steps.length - upcoming.length, accts = acctsFor(i.id, p.name), href = campHref(i.id, p.name);
+    var ca2 = campPath(i.id, p.name);
     var h = '<div class="v-ns vcp1"><header class="vcp1-h"><span class="vcp1-ic" style="color:' + t[1] + '">' + t[2] + '</span><div><span class="vcp1-k">' + esc(p.type) + statusChip(p.status) + '</span><h2>' + esc(p.name) + '</h2></div></header>';
     if (!s) {
-      h += '<div class="vcp1-story">' + progStory(i.id, p) + '</div>';
+      var tone = (VERD[f[3]] || VERD['new'])[1], own = holderFor(/Paid/.test(p.type) ? 'paid' : /Email|Website/.test(p.type) ? 'content' : 'demand', i.id), cc = campCounts(i.id, p, f);
+      var num = function (t) { var m = String(t || '').replace(/,/g, '').match(/\d+(\.\d+)?/); return m ? +m[0] : 0; };
+      h += ddFacts([['acct', /account|contact|exec|people|deal|user|customer/i.test(p.size || '') ? esc(p.size) : ''], ['when', steps.length ? esc(fmtDate(steps[0][0])) + ' – ' + esc(fmtDate(steps[steps.length - 1][0])) : ''], ['who', own ? esc(own.name) : 'Mojo runs it'], ['ch', (p.ch || []).length ? '<span class="vdd-chs">' + (p.ch || []).map(function (c) { return /\.(png|svg)$/.test(c) ? '<img src="assets/' + c + '" alt="">' : esc(CH_WORD[c] || c); }).join('') + '</span>' : '']]);
+      var parts = String(f[4] || '').split(/(?<=\.)\s+/);
+      h += ddRead(tone, esc(parts[0] || 'Too early to tell.'), esc(parts.slice(1).join(' ')));
+      var nxt = upcoming.slice(0, 3).map(function (it) { return [it[2] ? '<img class="vdd-logo" src="assets/' + it[2] + '" alt="">' : null, it[1], fmtDate(it[0]) + (it[5] === 'handoff' ? ' · goes to the AE' : '')]; });
+      var fix = CAMP_FIX[p.name];
+      h += f[3] === 'watch' || f[3] === 'not' ? ddMove({ drafted: true, title: esc(fix ? fix[0] : 'Mojo drafted changes to the weakest step.'), steps: fix ? fix[2] : nxt, impact: fix ? esc(fix[1]) : '', href: '#w/campaigns/optimize?from=' + i.id, label: 'Review the changes' })
+        : ddMove({ calm: true, title: f[3] === 'working' ? 'It’s working. Keep it running.' + (upcoming[0] ? ' Here’s what goes out next.' : '') : 'It hasn’t started. Check the steps before it goes out.', steps: nxt, href: ca2 + '?s=steps', label: 'See every step' });
       if (p.status !== 'live') h += buildChecklist(i, p);
-      h += '<section class="vcp1-how"><h3 class="v-sub-h">How it’s doing ' + verdChip(f[3]) + '</h3><p>' + esc(f[4]) + '</p><div class="vna-kpis">' + [[p.size, 'reach'], [p.metric, 'so far'], [f[0] || '—', 'opportunities'], [f[1] ? rfmt(f[1], '$k') : '—', 'pipeline'], [f[2], 'cost per opportunity']].map(function (x) { return '<div><b>' + esc(String(x[0])) + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div></section>';
+      var goal = num((String(f[4]).match(/(\d[\d,]*) by/) || [])[1]), hh = hsh(p.name), curve = function (end, n) { var out = []; for (var k = 0; k < n; k++) { var x = (k + 1) / n; out.push(Math.round(end * Math.pow(x, 1.4 + (hh % 5) / 10))); } return out; };
+      if (f[0]) h += ddChart({ label: 'Opportunities so far', series: [0].concat(curve(f[0], 7)), tone: tone, fmt: function (v) { return String(v); }, note: 'opportunities', from: 'Launch', annot: '', stats: [[f[1] ? rfmt(f[1], '$k') : '', 'Pipeline'], [f[2], 'Cost per opportunity'], [esc(p.metric || ''), 'So far']] });
+      else if (num(p.metric) && goal) h += ddChart({ label: (p.metric.replace(/[\d,.]+%?\s*/, '') + ' so far').replace(/^./, function (c) { return c.toUpperCase(); }), series: [0].concat(curve(num(p.metric), 5)), usual: goal, benchL: 'Goal', tone: tone, fmt: function (v) { return String(v); }, note: 'of ' + goal + ' needed', from: 'Invites went out', annot: '' });
       h += campStages(p);
-      var nx = upcoming[0] ? ' Next up: ' + esc(upcoming[0][1]) + ' on ' + esc(fmtDate(upcoming[0][0])) + '.' : '';
-      h += f[3] === 'working' ? nextBox('It’s working, so keep it running.' + nx, '#w/campaigns/c?c=' + i.id + '~' + slugify(p.name) + '&s=steps', 'See the steps')
-        : f[3] === 'watch' || f[3] === 'not' ? nextBox(esc(f[4]) + ' Look at what Mojo would change before it costs more.', '#w/campaigns/optimize?from=' + i.id, 'Review changes')
-        : nextBox('It hasn’t started.' + nx + ' Check the steps before it goes out.', '#w/campaigns/c?c=' + i.id + '~' + slugify(p.name) + '&s=steps', 'Check the steps');
-      h += salesPath(accts, { iid: i.id, counts: campCounts(i.id, p, f) }) + '<p class="vsp-link"><a href="' + href + '&s=sales">See each account sales got from this campaign →</a></p>';
+      h += '<p class="vdd-sales">' + ddIc('acct') + '<span><b>' + cc[2] + '</b> accounts sent to sales, <b>' + cc[4] + '</b> ' + (cc[4] === 1 ? 'opportunity' : 'opportunities') + ' so far.</span><a href="' + HOME + ca2 + '?s=sales">See the handoffs →</a></p>';
+      h += ddAuto(tone === 'idle' ? [['bell', 'Reminds ' + (own ? esc(first(own.name)) : 'the owner') + ' two days before the first step'], ['sf', 'Creates the Salesforce campaign and syncs member status'], ['eye', 'Fills in results once it starts']]
+        : [['rot', 'Sends each step on its date to accounts that qualify'], ['acct', 'Adds accounts that start surging, drops ones that go cold'], ['bell', 'Alerts the AE in Slack when an account is ready for sales'], ['sf', 'Syncs member status to the Salesforce campaign']].concat(tone === 'ok' ? [] : [['hold', 'Holds extra spend until you approve the fix']]));
     } else if (s === 'assets') {
       h += campAssetsView(i, p);
     } else if (s === 'steps') {
@@ -1638,7 +1707,7 @@
     } else {
       h += '<p class="vcp1-lead">Accounts this campaign warmed up enough to hand to sales. Each one goes to the AE in Slack and Salesforce with the buying group and talking points. The goal is an answer within 4 hours.</p>' + salesPath(accts, { iid: i.id, rows: 12, counts: campCounts(i.id, p, f) });
     }
-    return h + pointer([['The initiative this belongs to:', '#i/' + i.id, i.name], ['Every campaign side by side:', '#w/campaigns', 'Campaigns']]) + '</div>';
+    return h + '</div>';
   }
   function adBy(sl) { return ADS.filter(function (a) { return slugify(a[0]) === sl; })[0] || null; }
   function adHref(a) { return HOME + adPath(a); }
@@ -1656,7 +1725,7 @@
   function adPage(q) {
     var a = adBy(q.c) || ADS[0], s = q.s || '', i = initiative(a[1]), ch = ADCH[a[2]], pc = Math.round(a[3] / a[4] * 100), cpo = a[9] ? Math.round(a[3] / a[9]) : 0;
     var accs = acctAll().filter(function (x) { return x.inis.indexOf(a[1]) > -1; }).slice(0, Math.min(6, a[8]));
-    var h = '<div class="v-ns vad2">';
+    var h = '<div class="v-ns vad2 vcp1"><header class="vcp1-h"><span class="vcp1-ic"><img class="vdd-hlogo" src="assets/' + ch[1] + '" alt=""></span><div><span class="vcp1-k">Ad campaign · ' + esc(ch[0]) + statusChip(a[3] >= a[4] * .98 || /ended/i.test(a[12]) ? 'done' : 'live') + '</span><h2>' + esc(a[0]) + '</h2></div></header>';
     if (s === 'creatives') {
       var ads0 = allAssets().filter(function (x) { return x.it.kind === 'ad' && x.it.img; }), mineA = ads0.filter(function (x) { return x.i.id === a[1]; }), ads = (mineA.length ? mineA : ads0).slice(0, 4), cw = holderFor('content', a[1]);
       h += '<p class="vadc-lead">These creatives live in Content, so there’s one copy of each. Open one to see how it does everywhere it runs.' + (cw ? ' ' + esc(first(cw.name)) + ' owns them.' : '') + ' <a href="' + HOME + '#w/content?from=' + a[1] + '">All creatives in Content →</a></p>';
@@ -1669,14 +1738,17 @@
       h += '<section class="vpp-card"><h3 class="v-sub-h">What Mojo would change <small>Each one opens a review first. Nothing changes until you confirm.</small></h3>' + ops.map(function (o) { return '<div class="vadx"><span>' + o[0] + '</span><div><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></div><a href="#" data-ad-rev="' + esc(o[0] + '|' + o[1] + '|' + o[2]) + '">Review →</a></div>'; }).join('') + '</section>';
       return h + '</div>';
     }
-    h += '<p class="vadp-lead">' + (a[2] === 'google' ? 'Search ads on Google' : a[2] === 'linkedin' ? 'Sponsored content on LinkedIn' : 'Account-based display on Demandbase') + ' for ' + esc(i ? i.name : '') + '. It spent <b>$' + a[3].toLocaleString() + '</b> of <b>$' + a[4].toLocaleString() + '</b>. ' + esc(a[12]) + '.</p>';
-    h += '<div class="vadp-k"><div class="vadp-sp"><span class="vadp-l">Spent <small>' + ch[0] + '</small></span><b>$' + a[3].toLocaleString() + '</b><small>' + pc + '% of $' + a[4].toLocaleString() + ' · $' + (a[4] - a[3]).toLocaleString() + ' left</small><i class="vadp-bar"><s style="width:' + pc + '%"></s></i><div class="vadp-m">' + [['Impressions', a[5] >= 1e6 ? (a[5] / 1e6).toFixed(1) + 'M' : (a[5] / 1e3).toFixed(1) + 'K'], ['Clicks', a[6].toLocaleString()], ['CTR', (a[6] / a[5] * 100).toFixed(2) + '%'], ['Conversions', a[7]]].map(function (m) { return '<span><small>' + m[0] + '</small><b>' + m[1] + '</b></span>'; }).join('') + '</div></div>' + [['Engaged accounts', a[8], 'Visited your site after a click', 'Demandbase site visits'], ['Opportunities', a[9], 'Opened after engagement', 'Salesforce'], ['Pipeline', a[10] ? '$' + a[10] + 'K' : '—', cpo ? '$' + cpo.toLocaleString() + ' per opportunity' : 'None yet', 'Salesforce']].map(function (m) { return '<div><span class="vadp-l">' + m[0] + '</span><b>' + m[1] + '</b><small>' + m[2] + '</small><em>via ' + m[3] + '</em></div>'; }).join('') + '</div>';
-    h += salesPath(acctsFor(a[1], a[0]), { iid: a[1], counts: pathCounts(Math.max(a[8] * 3, 12), a[9], a[8]) });
-    h += '<div class="vadp-two"><div>';
-    h += '<section class="vpp-card"><h3 class="v-sub-h">Accounts that visited after a click <small>Shows timing, not cause</small><a href="' + HOME + '#w/audiences/accounts?from=' + a[1] + '">See the audience →</a></h3>' + (accs.length ? '<div class="vadt vadt-a"><div class="vadt-r vna-h"><span>Account</span><span>Last visit</span><span>Stage</span><span>Opportunity</span></div>' + accs.map(function (x, n) { return '<a class="vadt-r" href="' + acctHref(x.name) + '"><span class="vadt-n">' + acctLogo(x) + '<b>' + esc(x.name) + '</b></span><span>' + ['Today', 'Yesterday', '3 days ago', '4 days ago', '1 week ago', '2 weeks ago'][n] + '</span><span>' + esc(x.stage) + '</span><span>' + (/Opportunity/.test(x.stage) ? '$25K' : '—') + '</span></a>'; }).join('') + '</div>' : '<p class="vcr-note">No target accounts have visited after a click yet.</p>') + '<p class="vcr-note">From Demandbase and Salesforce.</p></section>';
-    var days = [3600, 3750, 3890, 3800, 3970, 4080, 4200].map(function (v) { return Math.round(v * a[3] / 27290); }), mx = Math.max.apply(null, days);
-    h += '<section class="vpp-card"><h3 class="v-sub-h">Spend by day <small>Last 7 days · ' + ch[0] + '</small></h3><div class="vadd">' + days.map(function (v, n) { return '<div><small>$' + v.toLocaleString() + '</small><i style="height:' + Math.round(v / mx * 100) + '%" class="' + (n === 6 ? 'now' : '') + '"></i><span>' + ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon'][n] + '</span></div>'; }).join('') + '</div></section></div>';
-    h += '<aside class="vpp-card vadp-read"><h3 class="v-sub-h">Mojo’s read</h3><p>' + esc(a[12]) + '. ' + (pc < 60 ? 'Check results before moving the rest.' : 'Delivery is on plan.') + '</p><div class="vadp-dec"><small>Next step</small><b>' + esc(a[11]) + '</b><a href="#" data-ad-rev="Budget|' + esc(a[11]) + '|' + esc(a[12]) + '">Review →</a></div><a class="vie-lnk" href="#" data-ad-ask>Ask Mojo about this campaign →</a></aside></div>';
+    var tone = adNeeds(a) ? 'warn' : 'ok', pw = holderFor('paid', a[1]), left = a[4] - a[3], rev = function (t, w) { return esc(t + '|' + w); };
+    h += ddFacts([['money', '$' + a[3].toLocaleString() + ' of $' + a[4].toLocaleString() + ' spent'], ['who', pw ? esc(pw.name) : 'Mojo runs it'], ['acct', a[8] + ' accounts engaged']]);
+    h += ddRead(tone, esc(a[12]) + '.', pc < 60 ? '$' + left.toLocaleString() + ' is still unspent. Before it moves anywhere, Mojo checks whether these clicks turned into meetings.' : a[9] ? a[9] + ' opportunities so far, at $' + cpo.toLocaleString() + ' each.' : 'No opportunities yet.');
+    var chk = (a[11].match(/\$[\d,]+/) || [])[0];
+    h += tone === 'warn' ? ddMove({ drafted: true, title: esc(a[11]) + '.', steps: [[null, 'Mojo checks which clicks became meetings', 'Today, from Salesforce'], [pw || null, (pw ? first(pw.name) : 'You') + ' approves where it goes', 'One click'], [null, 'Mojo moves it and watches', 'Checks again in 2 weeks']], impact: chk ? chk + ' goes to what’s working' : 'Spend goes to what’s working', rev: rev('Budget', a[11]) + '|' + esc(a[12]), label: 'Review the change' })
+      : ddMove({ calm: true, title: esc(a[11].replace(/^Keep: /, 'Keep it running: ')) + '.', steps: [[null, 'Mojo paces the rest of the budget', '$' + left.toLocaleString() + ' left'], [null, 'Mojo swaps tired ads', 'When clicks drop 30%'], [pw || null, (pw ? first(pw.name) : 'You') + ' gets the weekly readout', 'Mondays']], rev: rev('Budget', 'Keep this campaign running') + '|' + esc(a[12]), label: 'See what Mojo would change' });
+    var wk = [0, .1, .22, .35, .5, .62, .78, 1].map(function (x) { return Math.round(a[3] * x); });
+    h += ddChart({ label: 'Spent so far', series: wk, usual: a[4], benchL: 'Budget', tone: tone, fmt: function (v) { return kUsd(v); }, note: pc + '% of budget', from: 'Flight start', annot: '', stats: [[String(a[9]), 'Opportunities'], [a[10] ? '$' + a[10] + 'K' : '—', 'Pipeline'], [cpo ? '$' + cpo.toLocaleString() : '—', 'Per opportunity'], [(a[6] / a[5] * 100).toFixed(2) + '%', 'Click-through']] });
+    h += ddPath(pathCounts(Math.max(a[8] * 3, 12), a[9], a[8]), a[1]);
+    if (accs.length) h += '<section class="vdd-used"><span class="vdd-k">Came to your site after a click</span><div>' + accs.map(function (x) { return '<a href="' + acctHref(x.name) + '">' + acctLogo(x) + esc(x.name) + '</a>'; }).join('') + '</div></section>';
+    h += ddAuto([['eye', 'Checks pacing daily and flags spend that runs ahead or behind'], ['rot', 'Drafts a swap when an ad’s clicks drop'], ['hold', 'Pauses an ad when someone sees it more than 5 times a week'], ['sf', 'Tags every link and matches the campaign in Salesforce']]);
     return h + '</div>';
   }
   var AD_ROUT = [['UTM checker', 'Every link in every ad, daily', 'All 214 links tagged; fixed 6 on its own this week', 'ok'], ['Pacing watch', 'Every flight, daily', '3 flights ended under half spent: $90k unused', 'warn'], ['Creative fatigue', 'Every ad, nightly', '2 ads tired; swaps drafted for you', 'warn'], ['Conversion tracking', 'Every campaign, hourly', 'Broke on 6 campaigns Nov 3; Mojo found the tag', 'warn'], ['Audience overlap', 'Weekly', '31% overlap between two LinkedIn audiences; merge drafted', 'ok'], ['Naming convention', 'When a campaign is created', '31 of 33 follow it', 'ok']];
@@ -6180,17 +6252,23 @@
     var accts = acctsFor(i.id, x[0]), seed = hsh(x[0]), R = 18 + seed % 30, counts = pathCounts(R, worst === 'cited' ? 3 + seed % 3 : 1 + seed % 2, Math.round(R * .5));
     var h = '<div class="v-ns vaq"><header class="vcp1-h"><span class="vcp1-ic vci-ic">' + I.aeo + '</span><div><span class="vcp1-k">Buyer question · ' + esc(i.name) + '</span><h2>“' + esc(x[0]) + '”</h2></div></header>';
     if (!s) {
-      h += '<p class="vcp1-lead">When a buyer asks an AI tool this, here’s what it says about you today. Checked every morning.</p><div class="vaq-eng">' + ks.map(function (k) { return '<div class="vaq-e a-' + st[k] + '"><img src="assets/' + ENG[k][0] + '" alt=""><b>' + ENG[k][1] + '</b><span class="v-ans a-' + st[k] + '">' + AEO_L[st[k]] + '</span><small>' + AEO_SAY[st[k]] + '</small></div>'; }).join('') + '</div>';
-      var nx = worst === 'missing' ? ['None of the AI tools mention you here. Publish a page that answers it directly so they have something to cite.', '#w/content/build', 'Draft the page']
-        : worst === 'competitor' ? ['Veritas Health is recommended first on ' + n('competitor') + ' of 3. A side-by-side comparison page is what AI tools cite for questions like this.', '#w/campaigns/plan', 'See the comparison idea']
-        : worst === 'mentioned' ? ['You’re named but not cited. Add a short, quotable answer and a source link to your existing page.', '#w/aeo/improve?from=' + i.id, 'Review the change']
-        : ['You’re cited on all three. Keep the page fresh: Mojo re-checks it monthly.', '#w/aeo/results', 'See what it brings in'];
-      h += nextBox(esc(nx[0]), nx[1], nx[2]);
-      h += salesPath(accts, { iid: i.id, counts: counts }) + '<p class="vsp-link"><a href="' + aeoQHref(i.id, x[0]) + '&s=sales">See the accounts that came from AI answers →</a></p>';
+      var tone = worst === 'cited' ? 'ok' : worst === 'mentioned' ? 'warn' : 'bad', aw = holderFor('aeo', i.id) || holderFor('content', i.id);
+      var line = worst === 'missing' ? 'None of the AI tools mention you when buyers ask this.' : worst === 'competitor' ? 'Veritas Health gets recommended first on ' + n('competitor') + ' of 3 AI tools.' : worst === 'mentioned' ? 'AI tools name you here, but cite someone else.' : 'You’re cited on all three AI tools.';
+      h += ddFacts([['eye', 'Checked every morning'], ['acct', counts[1] + ' accounts came from these answers'], ['who', aw ? esc(aw.name) : 'Mojo runs it']]);
+      h += ddRead(tone, esc(line), worst === 'cited' ? 'Keep the page fresh and it stays that way.' : 'Buyers ask this before they shortlist. Whoever gets cited gets the first call.');
+      var nx = worst === 'missing' ? ['Publish a page that answers it directly, so AI tools have something to cite.', '#w/content/build', 'Review the draft page', 'Cited within about 3 weeks']
+        : worst === 'competitor' ? ['Publish a side-by-side comparison page. That’s what AI tools cite for questions like this.', '#w/campaigns/plan', 'Review the comparison draft', 'Recommended alongside Veritas Health']
+        : worst === 'mentioned' ? ['Add a short, quotable answer and a source link to your existing page.', '#w/aeo/improve?from=' + i.id, 'Review the change', 'Cited, not just named']
+        : ['Keep it fresh. Mojo re-checks the facts monthly.', '#w/aeo/results', 'See what it brings in', ''];
+      h += worst === 'cited' ? ddMove({ calm: true, title: esc(nx[0]), href: nx[1], label: nx[2] })
+        : ddMove({ drafted: true, title: esc(nx[0]), steps: [[null, 'Mojo drafts it from your sources', 'Ready today'], [aw || null, (aw ? first(aw.name) : 'You') + ' checks the facts', 'About 20 minutes'], [null, 'Mojo publishes and re-checks', 'Every morning until it’s cited']], impact: esc(nx[3]), href: nx[1], label: nx[2] });
+      h += '<section class="vdd-eng"><span class="vdd-k">What each AI tool says today</span><div class="vaq-eng">' + ks.map(function (k) { return '<div class="vaq-e a-' + st[k] + '"><img src="assets/' + ENG[k][0] + '" alt=""><b>' + ENG[k][1] + '</b><span class="v-ans a-' + st[k] + '">' + AEO_L[st[k]] + '</span><small>' + AEO_SAY[st[k]] + '</small></div>'; }).join('') + '</div></section>';
+      h += ddPath(counts, i.id);
+      h += ddAuto([['eye', 'Asks ChatGPT, Perplexity and Gemini this question every morning'], ['bell', 'Tells you the day a competitor overtakes you'], ['sf', 'Matches visits from AI answers to accounts in Salesforce']]);
     } else {
       h += '<p class="vcp1-lead">Accounts whose first visit came from an AI answer to this question, then went to sales. AI tools rarely pass a click ID, so Mojo matches on the visit’s timing and the account.</p>' + salesPath(accts, { iid: i.id, rows: 12, counts: counts });
     }
-    return h + pointer([['The initiative this belongs to:', '#i/' + i.id, i.name], ['Every question you track:', '#w/aeo', 'AEO']]) + '</div>';
+    return h + '</div>';
   }
   function aeoArea(d) {
     return '<div class="v-budget"><span>Share of AI answers</span><div class="v-goalbar"><i style="width:' + (d.share / d.target * 100) + '%"></i></div><b>' + d.share + '% · target ' + d.target + '%</b></div><table class="v-aeo"><thead><tr><th>Buyer question</th>' + Object.keys(ENG).map(function (k) { return '<th><img src="assets/' + ENG[k][0] + '" alt=""> ' + ENG[k][1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
