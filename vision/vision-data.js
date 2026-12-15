@@ -61,7 +61,7 @@
       people: [
         { id: 'maya',   name: 'Maya Chen',     title: 'CMO',             seats: ['cmo'] },
         { id: 'jordan', name: 'Jordan Reyes',  title: 'Demand Gen',      seats: ['demand'] },
-        { id: 'priya',  name: 'Priya Nair',    title: 'Paid Media',      seats: ['paid'] },
+        { id: 'priya',  name: 'Pam Nair',    title: 'Paid Media',      seats: ['paid'] },
         { id: 'sam',    name: 'Sam Okafor',    title: 'Content',         seats: ['content'] },
         { id: 'ava',    name: 'Ava Lindqvist', title: 'Web & AEO',       seats: ['web'] },
         { id: 'omar',   name: 'Omar Haddad',   title: 'Marketing Ops',   seats: ['ops'] }
@@ -70,7 +70,7 @@
       people: [
         { id: 'maya',   name: 'Maya Chen',     title: 'CMO',                          seats: ['cmo'] },
         { id: 'jordan', name: 'Jordan Reyes',  title: 'Demand Gen · Healthcare',      seats: ['demand'], pod: 'Healthcare' },
-        { id: 'priya',  name: 'Priya Nair',    title: 'Paid Media · Healthcare',      seats: ['paid'], pod: 'Healthcare' },
+        { id: 'priya',  name: 'Pam Nair',    title: 'Paid Media · Healthcare',      seats: ['paid'], pod: 'Healthcare' },
         { id: 'sam',    name: 'Sam Okafor',    title: 'Content · Healthcare',         seats: ['content'], pod: 'Healthcare' },
         { id: 'marcus', name: 'Marcus Bell',   title: 'Demand Gen · Enterprise',      seats: ['demand', 'paid'], pod: 'Enterprise' },
         { id: 'nina',   name: 'Nina Patel',    title: 'Customer Marketing',           seats: ['content', 'demand'], pod: 'Customers' },
@@ -161,7 +161,7 @@
       options: ['Move $18k', 'Move $9k and test', 'Keep the split'],
       cta: 'Approve shift', link: 'Open Media',
       viz: { type: 'versus', title: 'Cost per opportunity', max: 7100, rows: [['LinkedIn', 2950, '$2,950', 'base'], ['Google', 7100, '$7,100', 'warn']] },
-      why: 'Four weeks of data, not a spike. Over Mojo’s $5k limit, so it’s Priya’s call; under $25k, so no CMO sign-off needed.', source: 'LinkedIn Ads · Google Ads · Salesforce',
+      why: 'Four weeks of data, not a spike. Over Mojo’s $5k limit, so it’s Pam’s call; under $25k, so no CMO sign-off needed.', source: 'LinkedIn Ads · Google Ads · Salesforce',
       handoff: { seat: 'cmo', text: 'FYI: $18k moved to LinkedIn' }, bar: 'active' },
     { id: 'd_journey', kind: 'do', mins: 5, seat: 'demand', initiative: 'healthcare', ws: 'campaigns', type: 'Journey',
       title: '11 accounts started surging overnight.',
@@ -450,7 +450,7 @@
     cmo: { head: 'Healthcare is pulling ahead. Give it $60k more.', tags: ['Pipeline', 'Win-back', 'Media'], last: ['Q1 pipeline rose $0.5M to $7.4M; healthcare drove $0.4M of it.', 'Win-back slipped to 82% of pace: 17 of 40 accounts re-engaged.', '60% of the media budget is spent with only 25% of the quarter gone, mostly on LinkedIn.'], rec: ['Approve $60k more for healthcare', 'It returns 30× per media dollar and is ahead of pace. Win-back gets its recovery plan Tuesday.', 'd_budget'] },
     demand: { head: 'Six campaigns stopped counting conversions. Fix that first.', tags: ['Surging accounts', 'Tracking', 'Handoffs'], last: ['The surging account play booked 14 meetings from 38 accounts.', '6 healthcare campaigns stopped recording conversions on Nov 3.', 'Handoffs to SDRs ran 92% on time; 3 accounts waited over 6 hours.'], rec: ['Fix conversion tracking on the 6 campaigns first', 'Until it’s fixed, healthcare results are undercounted by about 30 conversions a week.', 'd_track'] },
     paid: { head: 'LinkedIn is doing the work. Move $18k off Google.', tags: ['Spend', 'Creative', 'Pacing'], last: ['Spent $11.2k. LinkedIn brought opportunities at $2,950 each, Google at $7,100.', 'The “Every buyer” ad reached frequency 7.2 and its clicks fell 60%.', '60% of the budget is spent with only 25% of the quarter gone.'], rec: ['Move $18k from Google to LinkedIn', 'Same accounts at a third of the cost per opportunity, and it slows the overspend.', 'd_shift'] },
-    content: { head: 'Three campaigns are waiting on one call: the healthcare message.', tags: ['Case study', 'Creative', 'Requests'], last: ['The Lakeshore case study reached 3 more accounts; 9 readers now have opportunities.', 'The “Every buyer” ad is tired: clicks down 60% in four weeks.', 'Two requests came in: Email 5 from Jordan and new creative from Priya.'], rec: ['Pick the healthcare lead message today', 'Three campaigns and the new ads are waiting on it.', 'd_angle'] },
+    content: { head: 'Three campaigns are waiting on one call: the healthcare message.', tags: ['Case study', 'Creative', 'Requests'], last: ['The Lakeshore case study reached 3 more accounts; 9 readers now have opportunities.', 'The “Every buyer” ad is tired: clicks down 60% in four weeks.', 'Two requests came in: Email 5 from Jordan and new creative from Pam.'], rec: ['Pick the healthcare lead message today', 'Three campaigns and the new ads are waiting on it.', 'd_angle'] },
     web: { head: 'Veritas Health is named first for denial management software. Publish the fixes.', tags: ['AI answers', 'Competitors', 'Website'], last: ['Share of AI answers held at 22%. Perplexity now cites the healthcare FAQ.', 'ChatGPT and Gemini still name a competitor first for “best denial management software”.', 'The healthcare page converts at 4.1%, up from 3.6%.'], rec: ['Publish the answer fixes for denial management software', 'It’s the most-asked buyer question, and a competitor is named first in 2 of 3 engines.', 'd_answers'] },
     ops: { head: '12 leads aren’t reaching Salesforce. Fix them before Monday’s routing.', tags: ['Sync', 'Email health', 'Duplicates'], last: ['Salesforce synced 41,208 records; 12 leads failed because Company was empty.', 'Mojo merged 180 duplicates it was sure about. 34 need a look.', 'Bounce rate held at 0.8%. DMARC still isn’t enforced.'], rec: ['Fill Company for the 12 leads from their email domains', 'Until they sync, routing can’t send them to an SDR.', 'd_none', '#w/ops'] }
   };

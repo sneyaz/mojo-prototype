@@ -7430,3 +7430,9 @@ a.vas-r:hover b{color:#4b2f9e}
 .vdd-hlogo{width:22px;height:22px;object-fit:contain}
 .vdd-eng{margin:0 0 28px}.vdd-eng .vaq-eng{margin-top:10px}
 .vdd-read{margin:0 0 28px}.vdd-top .vdd-read{margin:0}
+/* Plan details read as a document column, not a full-width form */
+.vision-body #v-root .vpd{max-width:880px!important;margin-left:auto!important;margin-right:auto!important}
+.vpd .vpd-h p{max-width:620px}
+.v-node-ads{margin-top:12px;padding-top:10px;border-top:1px dashed #ece8f0}
+.v-node-adk{display:block;margin-bottom:6px;font:500 12px Inter,sans-serif;color:#6f6878}
+.v-node-ads .v-node-logos{margin-top:8px}

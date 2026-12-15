@@ -101,7 +101,7 @@
     collapse: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>'
   };
   var AV_COL = ['#7c5cc4', '#2f7d6d', '#c2610f', '#3d6fb4', '#a23b6b', '#5d7a2f', '#8a4fb8', '#b2453a'];
-  var AV_FIX = { 'Maya Chen': '#c2610f', 'Jordan Reyes': '#7c5cc4', 'Priya Nair': '#2f7d6d', 'Sam Okafor': '#3d6fb4', 'Ava Lindqvist': '#a23b6b', 'Marcus Bell': '#5d7a2f', 'Dana Kim': '#8a4fb8', 'Leo Park': '#0e7490', 'Nina Patel': '#b2453a' };
+  var AV_FIX = { 'Maya Chen': '#c2610f', 'Jordan Reyes': '#7c5cc4', 'Pam Nair': '#2f7d6d', 'Sam Okafor': '#3d6fb4', 'Ava Lindqvist': '#a23b6b', 'Marcus Bell': '#5d7a2f', 'Dana Kim': '#8a4fb8', 'Leo Park': '#0e7490', 'Nina Patel': '#b2453a' };
   function avColor(n) { if (AV_FIX[n]) return AV_FIX[n]; var h = 0; for (var k = 0; k < n.length; k++) h = (h * 31 + n.charCodeAt(k)) >>> 0; return AV_COL[h % AV_COL.length]; }
   function av(p, cls) {
     if (!p) return '<span class="vg-av mojo ' + (cls || '') + '" title="Mojo">M</span>';
@@ -1030,6 +1030,8 @@
       { k: 'aeo', ws: 'aeo', label: 'AEO', ic: I.aeo, big: '22%', unit: 'of AI answers', sub: 'Goal 40% by end of Q1', d: dec('aeo'), r: reqTo('web'), x: [] },
       { k: 'pipeline', ws: 'pipeline', label: 'Pipeline', ic: I.pipeline, big: pipeNow, unit: pipeOf, sub: one ? paceText(one.metric.pace) : sc.r === 'q' ? g.pace + '% of pace' : 'Sourced in ' + RANGES[sc.r][0].toLowerCase(), d: dec('pipeline'), r: [], x: [] }
     ];
+    /* Ad campaigns are campaigns: fold the ad budget and its decisions into one Campaigns area */
+    var cA = A[2], mA = A[3]; cA.sub = live + ' running · ' + mA.big + ' ' + mA.unit + ' on ads'; cA.d = cA.d.concat(mA.d); cA.r = cA.r.concat(mA.r); cA.x = cA.x.concat(mA.x); A.splice(3, 1);
     A.forEach(function (a) { a.load = a.d.length * 2 + a.r.length + a.x.length; });
     return A;
   }
@@ -1045,7 +1047,7 @@
       return '<a class="vsys-n' + (isB ? ' is-b' : '') + '" href="' + HOME + '#w/' + a.k + '"><span class="vsys-h">' + a.ic + '<span>' + a.label + '</span>' + (isB ? '<em>Bottleneck</em>' : '') + '</span><b>' + esc(a.big) + ' <small>' + esc(a.unit) + '</small></b><span class="vsys-sub">' + esc(a.sub) + '</span><span class="vsys-st ' + (issues ? 'warn' : 'ok') + '">' + (issues ? issues + ' need' + (issues === 1 ? 's' : '') + ' attention' : 'Running smoothly') + '</span></a>';
     };
     var by = {}; A.forEach(function (a) { by[a.k] = a; });
-    var h = (bn ? '<p class="vsys-b">' + bn.text + ' <a href="' + HOME + '#w/' + bn.a.k + '">Open ' + esc(bn.a.label) + ' →</a></p>' : '') + '<div class="vsys' + (compact ? ' compact' : '') + '"><div class="vsys-col">' + card(by.audiences) + '</div><span class="vsys-arrow" aria-hidden="true"></span><div class="vsys-col">' + card(by.content) + '</div><span class="vsys-arrow" aria-hidden="true"></span><div class="vsys-col vsys-stack">' + card(by.campaigns) + card(by.media) + card(by.aeo) + '</div><span class="vsys-arrow" aria-hidden="true"></span><div class="vsys-col">' + card(by.pipeline) + '</div></div>';
+    var h = (bn ? '<p class="vsys-b">' + bn.text + ' <a href="' + HOME + '#w/' + bn.a.k + '">Open ' + esc(bn.a.label) + ' →</a></p>' : '') + '<div class="vsys' + (compact ? ' compact' : '') + '"><div class="vsys-col">' + card(by.audiences) + '</div><span class="vsys-arrow" aria-hidden="true"></span><div class="vsys-col">' + card(by.content) + '</div><span class="vsys-arrow" aria-hidden="true"></span><div class="vsys-col vsys-stack">' + card(by.campaigns) + card(by.aeo) + '</div><span class="vsys-arrow" aria-hidden="true"></span><div class="vsys-col">' + card(by.pipeline) + '</div></div>';
     return h;
   }
   /* ---------- What works: what drives pipeline, what Mojo is testing, and the playbook it builds ---------- */
@@ -1887,7 +1889,7 @@
 
   /* ---------- Reports: one library; each role sees its own first ---------- */
   var CAD = { weekly: ['Every Friday', 'Fri Dec 11'], monthly: ['First of the month', 'Fri Jan 1'], quarterly: ['After each quarter', 'Mon Jan 4'], none: ['Not scheduled', ''] };
-  var RAREA = [['pipeline', 'Pipeline'], ['campaigns', 'Campaigns'], ['media', 'Ad campaigns'], ['content', 'Content'], ['aeo', 'AEO'], ['custom', 'Made by your team']];
+  var RAREA = [['pipeline', 'Pipeline'], ['campaigns', 'Campaigns'], ['content', 'Content'], ['aeo', 'AEO'], ['custom', 'Made by your team']];
   var RIC = { pipeline: 'pipeline', media: 'paid', campaigns: 'campaigns', content: 'content', aeo: 'aeo', audiences: 'audiences', custom: 'brief' };
   var PAST_WRAPS = [
     ['Week of Nov 30', 'Fri Dec 4', 'Marketing update, week of Nov 30\n\nPipeline: $6.9M of the $12M Q1 goal, 97% of pace. On track to finish near $11.2M.\n\nWhat moved\n• Healthcare added $0.6M; the surging account play booked 9 meetings.\n• The personal-recap play went out to 40 closed-lost accounts.\n• Perplexity started citing the healthcare FAQ.\n\nDecided this week\n• Launch the denials nurture to 212 accounts\n• Cap the “Every buyer” ad at 5 views per person\n\nWatching\n• Tier 1 win-back is at 84% of pace\n\nComing up\n• Dec 7: Healthcare retargeting (Healthcare pipeline)\n• Dec 9: Email 2 (Tier 1 win-back)'],
@@ -2077,7 +2079,7 @@
       h += '<div class="vr-list">' + mine.map(rRow).join('') + '</div>';
       h += '<div class="vr-wrapcta"><span><b>This week’s wrap is ready.</b> Mojo drafted it from your week.</span><button type="button" class="vr-link" data-v-wrap>Review and post →</button></div>';
     } else if (tab === 'all') {
-      RAREA.forEach(function (ar) { var list = all.filter(function (x) { return x.area === ar[0]; }); if (!list.length) return; h += '<section class="vr-group"><h3>' + esc(ar[1]) + '</h3><div class="vr-list">' + list.map(rRow).join('') + '</div></section>'; });
+      RAREA.forEach(function (ar) { var list = all.filter(function (x) { return x.area === ar[0] || (ar[0] === 'campaigns' && x.area === 'media'); }); if (!list.length) return; h += '<section class="vr-group"><h3>' + esc(ar[1]) + '</h3><div class="vr-list">' + list.map(rRow).join('') + '</div></section>'; });
     } else if (tab === 'scheduled') { location.replace(HOME + '#signals/checks'); return;
     } else if (tab === '__sched_unused') {
       var sch = all.filter(function (x) { return rSched(x).cad !== 'none'; }), un = all.filter(function (x) { return rSched(x).cad === 'none'; });
@@ -2298,20 +2300,20 @@
   I.team = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01M2 14h2M20 14h2"/></svg>';
   var COMP = [
     { name: 'ClaimPath', change: 'Cut list price 10% on their mid-market plan', when: 'Tuesday', src: 'their pricing page', kind: 'Pricing', means: '3 of your open opportunities listed ClaimPath as the alternative. Expect “can you match?” in the next calls.', next: [['Talking points for the 3 AEs', 'Sent to their Slack once you approve'], ['A value ad for accounts comparing you', 'Total cost over 3 years, not list price']], who: 'Jordan' },
-    { name: 'Veritas Health', change: 'Started LinkedIn ads to 41 of your target accounts', when: 'Since Dec 9', src: 'LinkedIn ad library and Demandbase', kind: 'Ads', means: 'They’re running a “denials in 30 days” claim to the same CFOs you’re reaching. Your proof is stronger: 31% fewer denials at Lakeshore.', next: [['Lead with the Lakeshore result in those 41 accounts', 'Swap the first ad they see'], ['Add a comparison page', 'So AI answers have something to cite']], who: 'Priya' },
+    { name: 'Veritas Health', change: 'Started LinkedIn ads to 41 of your target accounts', when: 'Since Dec 9', src: 'LinkedIn ad library and Demandbase', kind: 'Ads', means: 'They’re running a “denials in 30 days” claim to the same CFOs you’re reaching. Your proof is stronger: 31% fewer denials at Lakeshore.', next: [['Lead with the Lakeshore result in those 41 accounts', 'Swap the first ad they see'], ['Add a comparison page', 'So AI answers have something to cite']], who: 'Pam' },
     { name: 'ClaimPath', change: '6 new G2 reviews, average 3.4 stars', when: 'This week', src: 'G2', kind: 'Reviews', means: 'Four mention slow onboarding. That’s your strength: median go-live is 21 days.', next: [['Add “live in 21 days” to the comparison page', 'Content draft ready'], ['Ask 2 happy customers for G2 reviews', 'Mojo picked who and drafted the ask']], who: 'Sam' },
     { name: 'Veritas Health', change: 'Now named first by ChatGPT for “denial management software”', when: 'Yesterday', src: 'AI answer checks', kind: 'AI answers', means: 'ChatGPT cites their 2024 analyst report. Your newer FAQ isn’t being picked up yet.', next: [['Update your FAQ with the 2026 benchmark', 'AEO fix drafted'], ['See every answer that changed', 'In AEO']], who: 'Ava' }
   ];
   var INB = [
     ['Marcus Shah', 'CFO · Calder Health System', 'Email reply', 'Can we see pricing for 3 hospitals?', 'held', 'Pricing for more than 2 sites needs an AE. Mojo drafted a reply that offers a call with Hannah tomorrow at 10 or 2.', '2 min ago'],
-    ['Priya Nguyen', 'CIO · Calder Health System', 'Website chat', 'Does it integrate with Epic?', 'auto', 'Answered from your approved integration FAQ and shared the Epic guide. She asked for a technical call; booked with the solutions engineer for Thursday.', '14 min ago'],
+    ['Pam Nguyen', 'CIO · Calder Health System', 'Website chat', 'Does it integrate with Epic?', 'auto', 'Answered from your approved integration FAQ and shared the Epic guide. She asked for a technical call; booked with the solutions engineer for Thursday.', '14 min ago'],
     ['Dana Ortiz', 'Director of Patient Access · Lakeshore', 'Demo form', 'Demo request', 'auto', 'Booked with Lee (Lakeshore’s AE) for Wednesday 11:00. Logged in Salesforce with the pages she read.', '38 min ago'],
     ['Sam Whitfield', 'VP Finance · Northbeam', 'LinkedIn lead form', 'Downloaded the denials guide', 'auto', 'Sent the guide and the Northbeam-sized case study. Added to the nurture; no meeting asked for yet.', '1 hour ago'],
     ['Unknown visitor', 'Someone at Harbor Point', 'Website chat', 'Are you HIPAA compliant?', 'auto', 'Answered with your security page and BAA summary. Visitor left; Harbor Point marked as researching.', '2 hours ago'],
     ['Kim Alvarez', 'Controller · Ridgeway', 'Email reply', 'Not a fit right now, maybe Q3', 'auto', 'Thanked them, paused all ads and emails to Kim until July, and set a reminder for Lee.', '3 hours ago']
   ];
   var AGENTS = [
-    ['plan', 'Budget planner', 'Turns each initiative’s goal into a plan by channel, and re-plans every Monday on what turned into pipeline.', 'Moves up to $5k a week between channels on its own; bigger moves go to Priya, over $25k to Maya', ['Moved $2k from display to LinkedIn', 'Re-planned Tier 1 win-back after 3 deals closed'], '$18k moved to better channels this month', '#w/media'],
+    ['plan', 'Budget planner', 'Turns each initiative’s goal into a plan by channel, and re-plans every Monday on what turned into pipeline.', 'Moves up to $5k a week between channels on its own; bigger moves go to Pam, over $25k to Maya', ['Moved $2k from display to LinkedIn', 'Re-planned Tier 1 win-back after 3 deals closed'], '$18k moved to better channels this month', '#w/media'],
     ['compet', 'Competitor watch', 'Watches rivals’ pricing pages, ads, G2 reviews, job posts and AI answers, and drafts your response the same day.', 'Drafts only; you approve anything that goes out', ['Spotted ClaimPath’s price cut Tuesday', 'Found Veritas ads in 41 of your accounts'], '4 changes caught this week', '#w/competitors'],
     ['ads', 'Ad writer', 'Writes ads in your buyers’ words, one version per buying-group role, in your brand voice.', 'Drafts only; brand and legal review new claims', ['3 new denials ads, one per role', 'Retired 2 tired headlines'], '14 ads drafted this month', '#w/content'],
     ['launch', 'Launcher', 'Takes one approved plan live everywhere: LinkedIn, Demandbase, Google, email and your website.', 'Launches only what you approved; shows every change before it happens', ['“New denials ads” scheduled for Dec 15'], '6 launches, 0 rollbacks', '#w/campaigns'],
@@ -3137,7 +3139,7 @@
     due: { label: 'Due from you', note: 'Requests from teammates, by date', html: function () { return dueTile(); } },
     fund: { label: 'What to fund next', note: 'Mojo’s funding calls', lens: 'cmo', html: function () { return fundTile(); } },
     cwork: { label: 'What’s working', note: 'Content verdicts and what to fix', lens: 'content', html: function () { return cworkTile(); } },
-    system: { label: 'How it all fits together', note: 'The six areas as one flow, and the bottleneck', size: 'full', html: function () { return '<section class="v-tile vsys-tile"><span class="v-tile-k">How it all fits together</span>' + systemFlow(true) + '</section>'; } }
+    system: { label: 'How it all fits together', note: 'The five areas as one flow, and the bottleneck', size: 'full', html: function () { return '<section class="v-tile vsys-tile"><span class="v-tile-k">How it all fits together</span>' + systemFlow(true) + '</section>'; } }
   };
   var HOME_DEFAULT = { ops: ['queue', 'datahealth', 'handoffs', 'system', 'plan'], cmo: ['queue', 'blockers', 'risks', 'spend', 'system', 'goal', 'fund', 'plan'], demand: ['queue', 'accounts', 'handoffs', 'goingout', 'system', 'myinits', 'plan'], paid: ['queue', 'spend', 'due', 'channels', 'system', 'plan'], content: ['queue', 'due', 'assetboard', 'cwork', 'messages', 'system'], web: ['queue', 'due', 'questions', 'aishare', 'engines', 'system'] };
   function homeList() { var L = lens(); S.home = S.home || {}; return (S.home[L] || HOME_DEFAULT[L]).filter(function (k, n, arr) { return MODS[k] && arr.indexOf(k) === n; }); }
@@ -3452,7 +3454,7 @@
 
   /* ---------- Accounts: ranked list, account pages, sales handoffs ---------- */
   function hsh(s) { var h = 2166136261; for (var k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return h >>> 0; }
-  var ACCT_FIRST = ['Elena', 'Marcus', 'Priya', 'David', 'Sarah', 'Tom', 'Aisha', 'Kevin', 'Laura', 'Raj', 'Monica', 'Greg', 'Nadia', 'Owen', 'Julia', 'Hector'];
+  var ACCT_FIRST = ['Elena', 'Marcus', 'Pam', 'David', 'Sarah', 'Tom', 'Aisha', 'Kevin', 'Laura', 'Raj', 'Monica', 'Greg', 'Nadia', 'Owen', 'Julia', 'Hector'];
   var ACCT_LAST = ['Okafor', 'Brennan', 'Shah', 'Lindgren', 'Morales', 'Whitaker', 'Cho', 'Patel', 'Dubois', 'Reyes', 'Hartley', 'Nguyen', 'Castillo', 'Weber', 'Adeyemi', 'Foster'];
   var AES = ['Chris Alvarez', 'Hannah Lee', 'Ben Torres', 'Grace Kim'];
   var STAGES = ['Aware', 'Engaged', 'Considering', 'Sales-ready', 'Opportunity'];
@@ -3812,7 +3814,7 @@
     S.planOk = S.planOk || {}; S.coSign = S.coSign || {};
     var src = flowSrc(i), bud = i.id === 'healthcare' ? 140 : i.id === 'winback' ? 45 : 30, ok = S.planOk[i.id];
     var sig = COOWN.map(function (c, k) { return !!(c[3] || (S.coSign[i.id] || {})[k]); }), waiting = COOWN.filter(function (c, k) { return !sig[k]; });
-    var OWN = ['Add surging accounts to running plays', 'Move up to $5k a week between channels', 'Pause ads and emails that stop working', 'Make variations of approved creative', 'Route ready buying groups to their AE'], ASK = ['New audiences or segments', 'Budget moves over $5k (Priya), over $25k (Maya); new budget over $50k needs Finance too', 'New messages or claims', 'Anything touching a customer in an open deal'];
+    var OWN = ['Add surging accounts to running plays', 'Move up to $5k a week between channels', 'Pause ads and emails that stop working', 'Make variations of approved creative', 'Route ready buying groups to their AE'], ASK = ['New audiences or segments', 'Budget moves over $5k (Pam), over $25k (Maya); new budget over $50k needs Finance too', 'New messages or claims', 'Anything touching a customer in an open deal'];
     var h = '<div class="vpa vpa2">' + mojoBrief(ok ? 'You approved this plan on ' + esc(ok) + '. Mojo runs it inside these limits and only comes back to you for the things that need a yes.' : 'Mojo drafted this plan from your goal and what worked before. <b>Approve it once</b> and Mojo runs it inside these limits.', '');
     var row = function (key, label, gist, viz, body) { return '<details class="vpa-row"' + (S.paOpen === key + i.id ? ' open' : '') + ' data-pa-row="' + key + '"><summary><span class="vpa-rl">' + label + '</span><span class="vpa-rg">' + gist + '</span><span class="vpa-rv">' + viz + '</span>' + I.chev + '</summary><div class="vpa-rb">' + body + '</div></details>'; };
     h += '<div class="vpa-sheet">';
@@ -4097,12 +4099,13 @@
   var NODES_ALL = [
     { id: 'audiences', key: 'audiences', label: 'Audiences', sub: 'Target accounts, buying groups and intent', icon: 'audiences' },
     { id: 'content', key: 'content', label: 'Content', sub: 'Messaging, creative and assets', icon: 'content' },
-    { id: 'campaigns', key: 'journey', label: 'Campaigns', sub: 'Campaigns and journeys across channels', icon: 'campaigns' },
+    { id: 'campaigns', key: 'journey', label: 'Campaigns', sub: 'Campaigns, journeys and ads across channels', icon: 'campaigns' },
     { id: 'paid', key: 'media', label: 'Ad campaigns', sub: 'Every ad campaign, its spend and what it buys', icon: 'paid' },
     { id: 'aeo', key: 'aeo', label: 'AEO', sub: 'Visibility in search and AI answers', icon: 'aeo' },
     { id: 'pipeline', key: 'results', label: 'Pipeline', sub: 'Engagement to revenue', icon: 'pipeline' }
   ];
-  var NODES = NODES_ALL;
+  /* Ad campaigns are campaigns: the plan has five areas, and the Campaigns area carries the ad budget */
+  var NODES = NODES_ALL.filter(function (n) { return n.id !== 'paid'; });
   function nodeStatus(i, id) {
     var bars = i.bars.filter(function (b) { return b[0] === id; });
     if (!bars.length) return 'idle';
@@ -4118,7 +4121,7 @@
     var data = A[n.key], status = building || nodeStatus(i, n.id);
     var bars = i.bars.filter(function (b) { return b[0] === n.id; });
     var who = bars.length ? holderFor(bars[0][5], i.id) : null;
-    var ds = building ? [] : openDecisions(function (d) { return d.initiative === i.id && d.ws === n.id; });
+    var ds = building ? [] : openDecisions(function (d) { return d.initiative === i.id && (d.ws === n.id || (n.id === 'campaigns' && d.ws === 'paid')); });
     var empty = !data || (data.programs && !data.programs.length) || (Array.isArray(data) && !data.length);
     var h = '<article class="v-node s-' + (status === 'building' || status === 'waiting' ? status : empty ? 'idle' : status) + (n.compact ? ' compact' : '') + '" data-v-node="' + n.id + '" tabindex="0" aria-label="' + esc(n.label) + '">';
     if (ds.length) { var dp = routeTo(ds[0].seat, i.id); h += '<button type="button" class="v-pin" data-v-pin="' + ds[0].id + '">' + av(dp, 'xs') + esc(dp.id === me().id ? 'You decide' : first(dp.name) + ' to decide') + '</button>'; }
@@ -4126,7 +4129,7 @@
     if (status === 'waiting') return h + '<p class="v-node-sub">' + esc(n.sub) + '</p></article>';
     if (status === 'building') return h + '<div class="v-node-skel"><i></i><i></i><i></i></div><div class="v-node-foot"><span class="v-st s-building">Building…</span></div></article>';
     if (empty) return h + '<p class="v-node-sub">Not part of this initiative.</p><button type="button" class="v-node-ask" data-v-askchat="Should ' + esc(i.name) + ' use ' + esc(n.label.toLowerCase()) + '?">Ask Mojo if it should be →</button></article>';
-    var p = nodeParts(n.id, data, i);
+    var p = nodeParts(n.id, data, i, A);
     h += '<div class="v-node-hero' + (p.quote ? ' quote' : '') + '"><b>' + p.hero + '</b>' + (p.unit ? '<span>' + esc(p.unit) + '</span>' : '') + '</div>' + (p.sub ? '<p class="v-node-sub">' + p.sub + '</p>' : '') + '<div class="v-node-vis">' + p.vis + '</div>';
     h += '<div class="v-node-foot">' + (bars.length ? av(who, 'xs') + '<span class="v-who">' + esc(who ? first(who.name) : 'Mojo') + '</span>' : '') + '<span class="v-st s-' + status + '">' + STATUS_L[status] + '</span></div></article>';
     return h;
@@ -4135,7 +4138,7 @@
     return '<div class="v-mini">' + rows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + Number(r[1]).toLocaleString() + '</b><i><em style="width:' + Math.max(4, r[1] / max * 100) + '%' + (color ? ';background:' + color : '') + '"></em></i></div>'; }).join('') + '</div>';
   }
   var KIND_IC = { email: '✉', page: '▭', event: '◷', doc: '▤', video: '▶', ad: '◆' };
-  function nodeParts(id, d, i) {
+  function nodeParts(id, d, i, A) {
     if (id === 'audiences') {
       var acc = (d.accounts || []).slice(0, 5), total = parseInt(String(d.stats[0][0]).replace(/,/g, ''), 10);
       var vis = acc.length ? '<div class="v-node-logos">' + acc.map(function (a) { return '<a href="' + acctHref(a[0]) + '" title="' + esc(a[0]) + '">' + (window.MojoAcctLogo ? window.MojoAcctLogo(a[0]) : '') + '</a>'; }).join('') + (total > acc.length ? '<span>+' + (total - acc.length).toLocaleString() + '</span>' : '') + '</div>' : '';
@@ -4154,7 +4157,9 @@
       var progs = d.programs.slice().sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0); });
       var vis3 = '<ul class="v-node-list">' + progs.slice(0, 4).map(function (p) { return '<li class="' + (p.isNew ? 'v-new' : '') + '" title="' + esc(p.type) + '"><i class="d-' + p.status + '"></i><span>' + esc(p.name) + '</span></li>'; }).join('') + (progs.length > 4 ? '<li class="more">+' + (progs.length - 4) + ' more</li>' : '') + '</ul>';
       var sla = d.handoffs.filter(function (x) { return x.warn; })[0];
-      return { hero: String(d.programs.length), unit: 'campaigns', sub: esc(hot[1].toLocaleString() + ' ' + hot[0].toLowerCase()) + (sla ? ' · <span class="down">SLA missed</span>' : ''), vis: vis3 };
+      var md = A && A.media, nAds = ADS.filter(function (a) { return a[1] === i.id; }).length;
+      if (md && md.budget && md.budget.total) vis3 += '<div class="v-node-ads"><span class="v-node-adk">Ads · $' + md.budget.spent + 'k of $' + md.budget.total + 'k' + (nAds ? ' · ' + nAds + ' ad campaigns' : '') + '</span><div class="v-goalbar sm"><i style="width:' + (md.budget.spent / md.budget.total * 100) + '%"></i></div><div class="v-node-logos ch">' + logos(md.channels.map(function (c) { return c.logo; })) + '</div></div>';
+      return { hero: String(d.programs.length + nAds), unit: 'campaigns', sub: esc(hot[1].toLocaleString() + ' ' + hot[0].toLowerCase()) + (sla ? ' · <span class="down">SLA missed</span>' : ''), vis: vis3 };
     }
     if (id === 'paid') {
       var best = d.channels.filter(function (c) { return c.trend === 'best'; })[0];
@@ -4166,7 +4171,7 @@
   }
   /* ---------- Initiative: where it stands this week, and the loop Mojo runs for it ---------- */
   var LOOP = {
-    healthcare: { changed: ['+$0.3M pipeline since last Monday', '11 accounts started surging', 'Tracking broke on 6 campaigns Nov 3'], guard: ['$140k media budget', 'Over $5k: Priya decides; over $25k: Maya', 'Brand and legal review on new ads'],
+    healthcare: { changed: ['+$0.3M pipeline since last Monday', '11 accounts started surging', 'Tracking broke on 6 campaigns Nov 3'], guard: ['$140k media budget', 'Over $5k: Pam decides; over $25k: Maya', 'Brand and legal review on new ads'],
       plan: ['Split $140k across LinkedIn, Demandbase and Google', 'Re-planned last night: +$2k to LinkedIn'],
       act: [['Watch competitors', 'A rival cut prices 10% Tuesday; Mojo drafted a response ad', 'review'], ['Write ads', '3 new ads in buyers’ words, one per role', 'review'], ['Launch', '“New denials ads” go live Dec 15 on LinkedIn', 'ok'], ['Respond', '186 replies today; 3 meetings booked into Salesforce', 'ok']],
       adjust: ['Paused 2 tired ads', 'Moved $2k from display to LinkedIn', 'Flagged SDR delay to Jordan'],
@@ -4243,7 +4248,7 @@
     h += '<div class="v-row">' + node(0) + arrow + node(1) + arrow + node(2) + '</div><span class="v-link v-bridge" aria-hidden="true"></span>';
     h += '<div class="v-turn" aria-hidden="true"><svg viewBox="0 0 100 24" preserveAspectRatio="none"><path d="M83.3 0 V8 Q83.3 12 79.3 12 H20.7 Q16.7 12 16.7 16 V24" fill="none" stroke="#d4c8ea" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span>reaches buyers through</span></div>';
     h += '<span class="v-row-k">Where it reaches them, and what it produces</span>';
-    h += '<div class="v-row">' + node(3) + plus + node(4) + arrow + node(5) + '</div></div>';
+    h += '<div class="v-row">' + node(3) + arrow + node(4) + '</div></div>';
     h += learnFor(i);
     return h;
   }
@@ -4269,7 +4274,6 @@
   function focusCanvas(i, A) {
     S.seg = S.seg || {};
     /* Ad campaigns are a kind of campaign: one Campaigns area holds programs and ads together */
-    var NODES = NODES_ALL.filter(function (n) { return n.id !== 'paid'; });
     var wsOf = function (id) { return id === 'campaigns' ? ['campaigns', 'paid', 'media'] : [id]; };
     var open = function (id) { return openDecisions(function (d) { return d.initiative === i.id && wsOf(id).indexOf(d.ws) > -1; }); };
     var adsI = ADS.filter(function (a) { return a[1] === i.id; }), progsI = ((A.journey || {}).programs || []), adSp = adsI.reduce(function (t, a) { return t + a[3]; }, 0), adBu = adsI.reduce(function (t, a) { return t + a[4]; }, 0);
@@ -4329,7 +4333,7 @@
       changes: [['content', '3 single-image ads paused, document versions live'], ['paid', 'New denials ads go out as documents']],
       worth: 'About 15% lower cost per opportunity on LinkedIn' }
   ];
-  var LN_AREA = { audiences: 'Audiences', content: 'Content', campaigns: 'Campaigns', paid: 'Ad campaigns', aeo: 'AEO', pipeline: 'Pipeline' };
+  var LN_AREA = { audiences: 'Audiences', content: 'Content', campaigns: 'Campaigns', paid: 'Campaigns', aeo: 'AEO', pipeline: 'Pipeline' };
   function lnState(L) { var v = (S.learn || {})[L.id]; return v === 'ok' ? 'live' : v === 'off' ? 'off' : L.auto ? 'live' : 'ask'; }
   function lnWho(L) { return L.seat ? holderFor(L.seat, L.ini) : null; }
   function learnCard(L) {
@@ -5056,15 +5060,16 @@
   function closeDrawer() { var d = $('.v-drawer'); if (d) d.remove(); $$('.v-node.is-open').forEach(function (n) { n.classList.remove('is-open'); }); }
   function openDrawer(i, nodeId) {
     closeDrawer();
+    if (nodeId === 'paid') nodeId = 'campaigns';
     var n = NODES.filter(function (x) { return x.id === nodeId; })[0], A = assetsFor(i.id), data = A[n.key], w = ws(n.id);
-    var ds = openDecisions(function (d) { return d.initiative === i.id && d.ws === n.id; });
+    var ds = openDecisions(function (d) { return d.initiative === i.id && (d.ws === n.id || (n.id === 'campaigns' && d.ws === 'paid')); });
     var body = '';
     if (data) {
       GO.from = i.id; GO.native = false;
       if (n.id === 'audiences') body = audienceArea(data);
       if (n.id === 'content') body = contentArea(data);
       if (n.id === 'campaigns' && data.programs && data.programs.length) body = journeyArea(data);
-      if (n.id === 'paid') body = mediaArea(data);
+      if (n.id === 'campaigns' && A.media && A.media.budget && A.media.budget.total) body += '<h4 class="v-sub-h">Ad campaigns and budget</h4>' + mediaArea(A.media);
       if (n.id === 'aeo') body = aeoArea(data);
       if (n.id === 'pipeline') body = resultsArea(data, i);
     }
@@ -6533,9 +6538,9 @@
       var n = NODES[k++];
       setTimeout(function () {
         if (!building) return;
-        building.A[n.key] = A[n.key]; delete building.state[n.id]; building.step = k; renderNew();
+        building.A[n.key] = A[n.key]; if (n.id === 'campaigns') building.A.media = A.media; delete building.state[n.id]; building.step = k; renderNew();
         var el = $('[data-v-node="' + n.id + '"]'); if (el) el.classList.add('v-pop-in');
-        chatSay(BUILD_MSG[n.id](A)); next();
+        chatSay(BUILD_MSG[n.id](A) + (n.id === 'campaigns' && BUILD_MSG.paid ? ' ' + BUILD_MSG.paid(A) : '')); next();
       }, 750);
     })();
   }
@@ -6556,7 +6561,7 @@
       bud: { ch: [['LinkedIn', 45], ['Demandbase display', 25], ['Google search', 20], ['Events', 10]], reg: emea ? [['EMEA', 80], ['North America', 20]] : [['North America', 70], ['EMEA', 30]], tot: tot },
       sales: { aes: AES.slice(0, emea ? 2 : 3).map(function (n, k) { return [n, emea ? ['UK and Ireland', 'DACH'][k] : ['West', 'Central', 'East'][k]]; }), sdr: 2, sla: '4 hours', route: 'Surging accounts with 2+ roles engaged go to the account’s AE; everyone else goes to the SDR queue' },
       meas: { base: emea ? '$0.3M' : '$0.6M', hold: 10, credit: 'Every touch gets a share', goal: (i.metric && i.metric.target ? (i.metric.unit === '$M' ? '$' + i.metric.target + 'M' : i.metric.target + ' ' + i.metric.unit) : 'the target') },
-      appr: [['Brand review', 'Maya Chen', 'All ads and the landing page', 1], ['Legal', 'Legal team', 'Claims and numbers in ads and on the landing page', 1], ['GDPR and consent', 'Priya Nair', emea ? 'Needed: EU accounts are in the list' : 'Not needed: no EU accounts in the list', emea ? 1 : 0], ['Translation', 'Agency', emea ? 'German and French versions of 3 ads' : 'Not needed: English only', emea ? 1 : 0]],
+      appr: [['Brand review', 'Maya Chen', 'All ads and the landing page', 1], ['Legal', 'Legal team', 'Claims and numbers in ads and on the landing page', 1], ['GDPR and consent', 'Pam Nair', emea ? 'Needed: EU accounts are in the list' : 'Not needed: no EU accounts in the list', emea ? 1 : 0], ['Translation', 'Agency', emea ? 'German and French versions of 3 ads' : 'Not needed: English only', emea ? 1 : 0]],
       ms: [['Kickoff', dd(0), ''], ['Content ready', dd(0.12), 'Lead guide and 3 ad angles'], ['Ads and emails live', dd(0.18), ''], ['Halfway check', dd(0.5), 'If under 40% of pace, Mojo proposes what to cut or move'], ['Final readout', dd(1), 'Compared with the holdout group']],
       deps: ['Salesforce campaign set up before ads go live', 'Content team delivers the guide by ' + fmtDate(dd(0.12))],
       risks: [['Too few CFOs reachable on LinkedIn', 'Medium', 'Mojo adds email and AE intros for accounts under 2 contacts'], ['Sales follow-up slips past the deadline', 'Medium', 'Mojo nudges the AE in Slack after 3 hours, then the SDR'], [emea ? 'Consent rates in Germany are low' : 'Holiday slowdown in late December', emea ? 'High' : 'Low', emea ? 'Lead with content that doesn’t need an email address' : 'Hold half the budget until January']] };
@@ -6604,7 +6609,7 @@
     h += '<div class="vn-presence">' + av(me(), 'xs') + b.with.map(function (id) { return av(person(id), 'xs'); }).join('') + av(null, 'xs') + '<span>' + (b.with.length ? 'You, ' + b.with.map(function (id) { return first(person(id).name); }).join(', ') + ' and Mojo are drafting' : 'You and Mojo are drafting') + '</span>';
     if (revs.length) h += '<span class="v-dotsep">·</span>' + revs.map(function (id) { var r = b.reviewers[id]; return '<span class="vn-rev ' + r + '">' + av(person(id), 'xs') + esc(first(person(id).name)) + ' ' + (r === 'ok' ? 'approved ✓' : r === 'note' ? 'left a note' : 'reviewing…') + '</span>'; }).join('');
     h += '</div></div>';
-    if (!b.done) h += '<div class="vn-prog"><span>Planning ' + esc(NODES[Math.min(b.step, 5)].label) + '… ' + b.step + ' of 6</span><div class="v-goalbar"><i style="width:' + (b.step / 6 * 100) + '%"></i></div></div>';
+    if (!b.done) h += '<div class="vn-prog"><span>Planning ' + esc(NODES[Math.min(b.step, NODES.length - 1)].label) + '… ' + b.step + ' of ' + NODES.length + '</span><div class="v-goalbar"><i style="width:' + (b.step / NODES.length * 100) + '%"></i></div></div>';
     h += '</div>';
     h += canvas(i, A, b.state);
     if (b.done) h += planDetails(i, A) + dockHtml();
@@ -6635,7 +6640,7 @@
     if (r) r.addEventListener('input', function () {
       var v = +r.value; building.A.media.budget.total = v; $('[data-vn-budv]').textContent = '$' + v + 'k';
       $('[data-vn-est]').textContent = v ? '≈ ' + budgetEst(v) + ' opportunities' : 'No paid media';
-      var node = $('[data-v-node="paid"]'); if (node) { var tmp = document.createElement('div'); tmp.innerHTML = nodeHtml(i, NODES[3], building.A); node.replaceWith(tmp.firstChild); var nn = $('[data-v-node="paid"]'); nn.addEventListener('click', function () { openDrawer(i, 'paid'); }); }
+      var node = $('[data-v-node="campaigns"]'); if (node) { var tmp = document.createElement('div'); tmp.innerHTML = nodeHtml(i, NODES[2], building.A); node.replaceWith(tmp.firstChild); var nn = $('[data-v-node="campaigns"]'); nn.addEventListener('click', function () { openDrawer(i, 'campaigns'); }); }
     });
     if (r) r.addEventListener('change', function () { chatSay('Media budget set to <b>$' + r.value + 'k</b>. ' + (+r.value ? 'That buys about ' + budgetEst(+r.value) + ' opportunities at today’s LinkedIn cost.' : 'I’ll lean on campaigns and AI answers instead.')); });
     var t = $('[data-vn-team]'); if (t) t.addEventListener('click', function () { teamPop(t); });
