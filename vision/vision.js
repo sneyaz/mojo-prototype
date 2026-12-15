@@ -1129,14 +1129,15 @@
   }
   /* ---------- Ad campaigns: every ad campaign, one page per campaign, routines and rules ---------- */
   var ADS = [
-    ['GO Prep', 'healthcare', 'google', 27290, 60000, 148400, 1187, 34, 10, 2, 50, 'Check $32,710 before moving budget', 'Flight ended Dec 4 at 45% spent'],
-    ['Q4 Pipeline Search', 'healthcare', 'google', 25589, 60000, 312000, 4212, 61, 14, 3, 120, 'Check $34,411 before moving budget', 'Flight ended Dec 4 at 43% spent'],
-    ['Q4 Enterprise Pipeline', 'healthcare', 'linkedin', 28013, 31000, 179960, 1718, 22, 38, 6, 410, 'Review delivery', '91% spent; frequency is 7.2'],
-    ['Healthcare CFO: get paid', 'healthcare', 'linkedin', 18200, 30000, 96400, 1310, 19, 31, 5, 380, 'Keep: best cost per opportunity', 'Best performer this quarter'],
-    ['2026-Q4-Customer-TryIt-NA', 'winback', 'demandbase', 32000, 40000, 2921818, 3214, 8, 44, 4, 260, 'Test a wider audience', 'Reaching the same 120 accounts every week'],
-    ['2026-Q4-EMEA-TAL-ABX', 'winback', 'demandbase', 8454, 20000, 834850, 777, 2, 12, 1, 40, 'Test a wider audience', 'Low reach outside the UK'],
-    ['2026-Q4-ENT-TAL-NA-ABX', 'winback', 'demandbase', 11935, 25000, 1062856, 725, 1, 9, 0, 0, 'Check audience and ads', '42% of impressions went outside your lists'],
-    ['Enterprise Retargeting', 'winback', 'google', 21354, 45000, 242000, 1945, 12, 6, 1, 25, 'Check $23,646 before moving budget', 'Adds little once intent is accounted for'],
+    ['GO Prep', 'healthcare', 'google', 4800, 15000, 31200, 260, 7, 3, 1, 20, 'Check $10,200 before moving budget', 'Flight ended Dec 4 at 32% spent'],
+    ['Q4 Pipeline Search', 'healthcare', 'google', 5200, 15000, 64800, 870, 12, 4, 0, 0, 'Check $9,800 before moving budget', 'Flight ended Dec 4 at 35% spent'],
+    ['Q4 Enterprise Pipeline', 'healthcare', 'linkedin', 28000, 31000, 179960, 1718, 22, 38, 9, 560, 'Review delivery', '90% spent; frequency is 7.2'],
+    ['Healthcare CFO: get paid', 'healthcare', 'linkedin', 24000, 36000, 126400, 1710, 27, 41, 9, 620, 'Keep: best cost per opportunity', 'Best performer this quarter'],
+    ['Healthcare surging accounts', 'healthcare', 'demandbase', 24000, 40000, 1320000, 980, 11, 38, 7, 520, 'Keep: reaches the 38 surging accounts', 'Steady on the surging accounts'],
+    ['2026-Q4-Customer-TryIt-NA', 'winback', 'demandbase', 2700, 4000, 292100, 321, 3, 14, 1, 60, 'Test a wider audience', 'Reaching the same 120 accounts every week'],
+    ['2026-Q4-EMEA-TAL-ABX', 'winback', 'demandbase', 800, 2000, 83500, 78, 1, 4, 0, 0, 'Test a wider audience', 'Low reach outside the UK'],
+    ['2026-Q4-ENT-TAL-NA-ABX', 'winback', 'demandbase', 1000, 2500, 106300, 73, 0, 3, 0, 0, 'Check audience and ads', '42% of impressions went outside your lists'],
+    ['Enterprise Retargeting', 'winback', 'linkedin', 6000, 13500, 42000, 390, 6, 6, 2, 90, 'Check $7,500 before moving budget', 'Adds little once intent is accounted for'],
     ['AI answers: comparison', 'answers', 'linkedin', 6400, 12000, 41200, 520, 9, 14, 1, 60, 'Swap in the new comparison page', 'Clicks land on an old page']
   ];
   var ADCH = { google: ['Google Ads', 'google-ads.svg'], linkedin: ['LinkedIn Ads', 'linkedin.png'], demandbase: ['Demandbase Ads', 'demandbase.png'] };
@@ -1496,9 +1497,9 @@
         chart: { type: 'bars', title: 'On time, by handoff', note: 'Share handed off inside the window your rules set', unit: '%', nowL: 'Last 30 days', prevL: 'The 30 before', rows: [['Mojo → SDR', 92, 88], ['SDR → AE', 100, 96], ['AE → Mojo', 100, 100], ['Mojo → AE', 100, 94]] },
         src: [['Handoff rules', '#w/rules'], ['Your feed', '#feed']] },
       { id: 'channels', name: 'Channel spend and pacing', area: 'media', roles: ['paid', 'cmo'], owner: 'paid', q: 'Which channels are worth the money this month?', period: 'Dec 1–10 vs Nov 1–10', sched: { cad: 'weekly', to: '#paid-media' }, sent: ['Dec 4', 'Nov 27', 'Nov 20'], act: 'd_shift',
-        read: 'LinkedIn got cheaper: <b>$1,900</b> per opportunity, down from $2,950. Google got more expensive at $7,100 for the same accounts. Moving $18k from Google to LinkedIn is waiting on a call.',
+        read: 'LinkedIn holds at <b>$2,950</b> per opportunity. Google got more expensive at $7,100 for the same accounts. Moving $18k from Google to LinkedIn is waiting on a call.',
         kpis: [['Spent this month', 16.1, 14.2, '$k', 0], ['LinkedIn cost per opp', 1900, 2950, '$', -1], ['Google cost per opp', 7100, 6400, '$', -1]],
-        table: { title: 'By channel', cols: ['Channel', 'Spent', 'Opps', 'Cost per opp', 'Frequency', 'Verdict'], num: [1, 2, 3, 4], rows: [['<img class="vr-logo" src="assets/linkedin.png" alt="">LinkedIn', '$7.6k', 4, '$1,900', '3.1', verdChip('working')], ['<img class="vr-logo" src="assets/google-ads.svg" alt="">Google Ads', '$7.1k', 1, '$7,100', '—', verdChip('not')], ['<img class="vr-logo" src="assets/demandbase.png" alt="">Demandbase', '$1.4k', 0, '—', '4.8', verdChip('watch')]] },
+        table: { title: 'By channel', cols: ['Channel', 'Spent', 'Opps', 'Cost per opp', 'Frequency', 'Verdict'], num: [1, 2, 3, 4], rows: [['<img class="vr-logo" src="assets/linkedin.png" alt="">LinkedIn', '$11.8k', 4, '$2,950', '3.1', verdChip('working')], ['<img class="vr-logo" src="assets/google-ads.svg" alt="">Google Ads', '$7.1k', 1, '$7,100', '—', verdChip('not')], ['<img class="vr-logo" src="assets/demandbase.png" alt="">Demandbase', '$1.4k', 0, '—', '4.8', verdChip('watch')]] },
         src: [['Media overview', '#w/media'], ['Rebalance spend', '#w/media/improve']] },
       { id: 'creative', name: 'Creative health', area: 'media', roles: ['paid', 'content'], owner: 'paid', q: 'Which ads are wearing out?', period: 'Last 8 weeks', sched: { cad: 'weekly', to: '#paid-media' }, sent: ['Dec 4', 'Nov 27'],
         read: '“Every buyer. One flow.” is worn out: shown 7.2 times per person, with clicks down 60% since October. “Clean handoffs” is holding above benchmark. “Keep momentum” is starting to slip.',
@@ -1511,7 +1512,7 @@
         table: { title: 'Ranked by pipeline touched', note: 'A deal can count for several pieces', cols: ['Content', 'Initiative', 'Accounts reached', 'Pipeline touched', 'Verdict'], num: [2, 3], rows: assets.slice(0, 8).map(function (a) { return [esc(a.it.name), '<span class="v-nav-dot" style="background:' + hue(a.i.id) + '"></span>' + esc(a.i.name), a.p[5] || '—', rfmt(a.p[6], '$k'), verdChip(a.p[9])]; }), links: assets.slice(0, 8).map(function (a) { return '#w/content?go=' + a.key; }) },
         src: [['Content results', '#w/content/results']] },
       { id: 'aeo', name: 'Share of AI answers', area: 'aeo', roles: ['web', 'cmo', 'content'], owner: 'web', q: 'Are we showing up when buyers ask AI?', period: 'Last 8 weeks', sched: { cad: 'weekly', to: '#web-aeo' }, sent: ['Dec 4', 'Nov 27'], act: 'd_answers',
-        read: 'You’re named in <b>22%</b> of AI answers, up from 14% eight weeks ago. The goal is 40% by the end of Q1. Perplexity now cites the healthcare FAQ. ChatGPT and Gemini still name a competitor first for “best ABM for healthcare”.',
+        read: 'You’re named in <b>22%</b> of AI answers, up from 14% eight weeks ago. The goal is 40% by the end of Q1. Perplexity now cites the healthcare FAQ. ChatGPT and Gemini still name a competitor first for “best denial management software”.',
         kpis: [['Share of AI answers', 22, 14, '%', 1], ['Competitor named first', 58, 64, '%', -1], ['Visits from AI answers', 1840, 1310, 'n', 1]],
         chart: { type: 'lines', title: 'Share of AI answers', note: 'Weekly, across ChatGPT, Perplexity, Gemini and Copilot', unit: '%', goal: 40, goalL: 'Q1 goal', labels: ['Oct 19', '', '', '', '', '', '', 'Dec 7'], series: [{ name: 'You', data: [14, 15, 16, 18, 19, 20, 22, 22], color: '#5b3fa0' }, { name: 'Top competitor', data: [31, 31, 30, 30, 29, 29, 28, 28], color: '#a39cad' }] },
         table: { title: 'By engine', cols: ['Engine', 'Your share', 'Change', 'Names you first'], num: [1, 2], rows: [['ChatGPT', '18%', '+4 pts', 'No'], ['Perplexity', '31%', '+9 pts', 'Yes'], ['Gemini', '17%', '+5 pts', 'No'], ['Copilot', '22%', '+6 pts', 'Sometimes']] },
@@ -1717,15 +1718,15 @@
     hubspot: ['6 active workflows', 'kv', [['Contacts', '4,200'], ['Forms on your site', '11']], 'Form fills become signals, and Mojo can enroll people in your workflows.'],
     zoom: ['3 webinars this quarter', 'kv', [['Registered for Jan 14', '41'], ['Showed up last time', '58%']], 'Who registered and who showed up goes straight into the journey.'],
     asana: ['38 open marketing tasks', 'kv', [['Due this week', '9'], ['Overdue', '4'], ['Tied to an initiative', '31 of 38']], 'Tasks show up on your timeline, and anything Mojo asks of a person becomes an Asana task.'],
-    demandbase: ['1,146 target accounts', 'bars', [['Lakeshore Health', 92], ['Brightline Medical', 88], ['Northwell Partners', 81]], '212 of them are showing healthcare intent this week.'],
+    demandbase: ['2,560 target accounts', 'bars', [['Lakeshore Health', 92], ['Brightline Medical', 88], ['Northwell Partners', 81]], '212 of them are showing healthcare intent this week.'],
     salesforce: ['$7.4M in Q1 pipeline', 'money', [['Healthcare', 2.6], ['Everything else', 3.1], ['Tier 1 win-back', 1.1], ['AI answers', 0.6]], '41 open opportunities. You’re at 98% of pace.'],
-    linkedin: ['6 campaigns running', 'tags', [['Healthcare denials · video', 'working'], ['Every buyer. One flow.', 'not'], ['Win-back recap', 'watch']], '$62k spent this quarter, at $1,900 per opportunity.'],
-    google: ['3 search campaigns', 'tags', [['GO Prep', 'not'], ['Q4 Pipeline Search', 'watch']], '$24k spent, at $7,100 per opportunity.'],
+    linkedin: ['6 campaigns running', 'tags', [['Healthcare denials · video', 'working'], ['Every buyer. One flow.', 'not'], ['Win-back recap', 'watch']], '$64k spent this quarter, at $2,950 per opportunity.'],
+    google: ['3 search campaigns', 'tags', [['GO Prep', 'not'], ['Q4 Pipeline Search', 'watch']], '$10k spent, at $7,100 per opportunity.'],
     ga4: ['18,400 site visits this month', 'kv', [['Came from AI answers', '1,840'], ['Healthcare page converts at', '4.1%']], ''],
     slack: ['Your team is here', 'people', [], 'Mojo will check in with each of you, and post the Friday wrap in #marketing.'],
     gong: ['“Denials” came up on 212 calls', 'quote', [['“Our biggest headache is denials, not lead volume.”', 'VP Revenue Cycle, Lakeshore Health']], '']
   };
-  function fxTotals(done) { var ids = done.map(function (c) { return c[0]; }), t = []; if (ids.indexOf('demandbase') > -1) t.push('1,146 accounts'); if (ids.indexOf('salesforce') > -1) t.push('$7.4M pipeline'); var cps = (ids.indexOf('linkedin') > -1 ? 6 : 0) + (ids.indexOf('google') > -1 ? 3 : 0); if (cps) t.push(cps + ' campaigns'); return t.join(' · '); }
+  function fxTotals(done) { var ids = done.map(function (c) { return c[0]; }), t = []; if (ids.indexOf('demandbase') > -1) t.push('2,560 accounts'); if (ids.indexOf('salesforce') > -1) t.push('$7.4M pipeline'); var cps = (ids.indexOf('linkedin') > -1 ? 6 : 0) + (ids.indexOf('google') > -1 ? 3 : 0); if (cps) t.push(cps + ' campaigns'); return t.join(' · '); }
   function fxFind(c) {
     var f = FX_FIND[c[0]], h = '<div class="fx-find" data-fx-find="' + c[0] + '"><div class="fx-find-h"><img src="assets/' + c[2] + '" alt=""><span>Read ' + esc(c[1]) + '</span><em>' + I.check + '</em></div><b class="fx-find-t">' + esc(f[0]) + '</b>';
     if (f[1] === 'bars') h += '<div class="fx-art">' + f[2].map(function (r) { return '<div class="fx-bar"><span class="fx-acc">' + (window.MojoAcctLogo ? window.MojoAcctLogo(r[0]) : '') + esc(r[0]) + '</span><i><s style="width:' + r[1] + '%"></s></i><b>' + r[1] + '</b></div>'; }).join('') + '<small class="fx-art-h">Intent score</small></div>';
@@ -1739,10 +1740,10 @@
   function setupS() { S.setup = S.setup || { step: 0, conn: {}, place: {}, rules: { pause: true, move: true, launch: false } }; return S.setup; }
   /* ---------- First run inside the product: two moments, then everything else waits in the product ---------- */
   var FR_TOOLS = ['demandbase', 'salesforce', 'linkedin', 'google', 'slack', 'marketo'];
-  var FR_FOUND = { demandbase: [['2,560', 'target accounts'], ['38', 'surging this week']], salesforce: [['$7.4M', 'in pipeline'], ['41', 'open opportunities']], linkedin: [['6', 'LinkedIn campaigns'], ['$62k', 'spent this quarter']], google: [['3', 'search campaigns']], slack: [['5', 'teammates found']], marketo: [['14', 'nurture campaigns'], ['9,800', 'people in nurture']] };
+  var FR_FOUND = { demandbase: [['2,560', 'target accounts'], ['38', 'surging this week']], salesforce: [['$7.4M', 'in pipeline'], ['41', 'open opportunities']], linkedin: [['4', 'LinkedIn campaigns'], ['$64k', 'spent this quarter']], google: [['3', 'search campaigns']], slack: [['5', 'teammates found']], marketo: [['14', 'nurture campaigns'], ['9,800', 'people in nurture']] };
   var FR_BUSY = { demandbase: 'Reading accounts and intent', salesforce: 'Reading pipeline and opportunities', linkedin: 'Reading campaigns and spend', google: 'Reading campaigns and spend', slack: 'Finding your team', marketo: 'Reading campaigns and lists' };
   function frCount(root) { $$('.vfr-st.new b[data-n]', root).forEach(function (b) { var raw = b.getAttribute('data-n'), m = raw.match(/^([^0-9]*)([0-9,.]+)(.*)$/); if (!m) return; var to = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, t0 = performance.now(); var tick = function (t) { var k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3), v = to * e; b.textContent = m[1] + (dec ? v.toFixed(dec) : Math.round(v).toLocaleString()) + m[3]; if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }); }
-  var FR_READ = { demandbase: 'Demandbase: 2,560 target accounts, 38 surging this week', salesforce: 'Salesforce: $7.4M in pipeline, 41 open opportunities', linkedin: 'LinkedIn: 6 campaigns, $62k spent this quarter', google: 'Google Ads: 3 search campaigns', slack: 'Slack: found 5 teammates and #marketing', marketo: 'Marketo: 14 campaigns, 9,800 people in nurture' };
+  var FR_READ = { demandbase: 'Demandbase: 2,560 target accounts, 38 surging this week', salesforce: 'Salesforce: $7.4M in pipeline, 41 open opportunities', linkedin: 'LinkedIn: 4 campaigns, $64k spent this quarter', google: 'Google Ads: 3 search campaigns', slack: 'Slack: found 5 teammates and #marketing', marketo: 'Marketo: 14 campaigns, 9,800 people in nurture' };
   function frStrip() {
     var f = S.fr, nm = first(me().name), c = CONNECT.filter(function (x) { return FR_TOOLS.indexOf(x[0]) > -1; });
     if (f.stage === 0) {
@@ -1829,7 +1830,7 @@
     ['Kim Alvarez', 'Controller · Ridgeway', 'Email reply', 'Not a fit right now, maybe Q3', 'auto', 'Thanked them, paused all ads and emails to Kim until July, and set a reminder for Lee.', '3 hours ago']
   ];
   var AGENTS = [
-    ['plan', 'Budget planner', 'Turns each initiative’s goal into a plan by channel, and re-plans every night on what turned into pipeline.', 'Moves up to $5k between channels on its own; more needs Maya', ['Moved $2k from display to LinkedIn', 'Re-planned Tier 1 win-back after 3 deals closed'], '$18k moved to better channels this month', '#w/media'],
+    ['plan', 'Budget planner', 'Turns each initiative’s goal into a plan by channel, and re-plans every night on what turned into pipeline.', 'Moves up to $5k a week between channels on its own; bigger moves go to Priya, over $25k to Maya', ['Moved $2k from display to LinkedIn', 'Re-planned Tier 1 win-back after 3 deals closed'], '$18k moved to better channels this month', '#w/media'],
     ['compet', 'Competitor watch', 'Watches rivals’ pricing pages, ads, G2 reviews, job posts and AI answers, and drafts your response the same day.', 'Drafts only; you approve anything that goes out', ['Spotted ClaimPath’s price cut Tuesday', 'Found Veritas ads in 41 of your accounts'], '4 changes caught this week', '#w/competitors'],
     ['ads', 'Ad writer', 'Writes ads in your buyers’ words, one version per buying-group role, in your brand voice.', 'Drafts only; brand and legal review new claims', ['3 new denials ads, one per role', 'Retired 2 tired headlines'], '14 ads drafted this month', '#w/content'],
     ['launch', 'Launcher', 'Takes one approved plan live everywhere: LinkedIn, Demandbase, Google, email and your website.', 'Launches only what you approved; shows every change before it happens', ['“New denials ads” scheduled for Dec 15'], '6 launches, 0 rollbacks', '#w/campaigns'],
@@ -2277,7 +2278,7 @@
   var Q0 = day('2026-11-01'), Q1 = day('2027-03-31');
   function goalModel() {
     var g = D.goal, f = (TODAY - Q0) / (Q1 - Q0), exp = g.now / (g.pace / 100), s0 = (exp - g.target * f) / (1 - f);
-    var rate = (g.now - s0) / (TODAY - Q0), proj = g.now + rate * (Q1 - TODAY);
+    var rate = (g.now - s0) / (TODAY - Q0), proj = g.target * g.pace / 100; /* "98% of pace" means finishing near 98% of the goal */
     return { s0: s0, proj: proj, f: f };
   }
   function trendSvg(o) {
@@ -2410,16 +2411,16 @@
     ops: ['Your dedupe rule cleaned 180 records', 'Mojo merged them on its own using your rule, and routing errors fell to 12 this week.'],
     cmo: ['Healthcare is at 106% of pace', '$2.6M of its $4.2M goal, at 30× pipeline per media dollar. It’s the strongest initiative this quarter.'],
     demand: ['Your surging account play is the best campaign this quarter', '22 opportunities and $1.3M in three weeks, from 38 accounts.'],
-    paid: ['You cut LinkedIn cost per opportunity by 36%', 'It’s down to $1,900 from $2,950 since budget moved toward LinkedIn.'],
+    paid: ['Mojo stopped $9k of wasted spend this month', 'It paused 4 losing ads and 2 Google ad groups. LinkedIn holds at $2,950 per opportunity; Google is $7,100.'],
     content: ['Your Lakeshore case study touched $1.1M in pipeline', 'More than any other piece this quarter. Sales used it in 9 deals.'],
     web: ['Your FAQ fix tripled AI citations', 'The healthcare FAQ went from 4 to 12 citations, and share of AI answers is up to 22%.']
   };
   function myNumber() {
     var L = lens(), g = D.goal;
-    if (L === 'ops') return { label: 'Records syncing cleanly', val: '99.97%', of: 'of 41,208 this week', pct: 0.9997, pace: 100, spark: [99.2, 99.5, 99.6, 99.8, 99.9, 99.9, 99.97, 99.97], note: '12 leads failed on an empty Company field.', href: '#w/ops' };
+    if (L === 'ops') return { label: 'Records syncing cleanly', val: '99.97%', of: 'of 41,208 this week', pct: 0.9997, delta: 'up from 99.81% last week', spark: [99.2, 99.5, 99.6, 99.8, 99.9, 99.9, 99.97, 99.97], note: '12 leads failed on an empty Company field.', href: '#w/ops' };
     if (L === 'cmo') return { label: 'Q1 pipeline', val: '$' + g.now + 'M', of: 'of $' + g.target + 'M goal', pct: g.now / g.target, pace: g.pace, spark: [4.1, 4.6, 5.0, 5.4, 6.2, 6.9, 7.2, 7.4], note: 'On track to finish near ' + rfmt(goalModel().proj, '$M') + '.', href: '#reports/board' };
     if (L === 'demand') return { label: 'Pipeline sourced by marketing', val: '$3.1M', of: 'of $5M Q1 goal', pct: 0.62, pace: 96, spark: [1.6, 1.8, 2.0, 2.2, 2.5, 2.7, 2.9, 3.1], note: 'Campaigns added $0.4M this week, mostly from surging accounts.', href: '#reports/attribution' };
-    if (L === 'paid') return { label: 'Cost per opportunity', val: '$1,900', of: 'target: under $2,500', delta: '36% lower than last month', spark: [3.4, 3.2, 3.1, 2.95, 2.7, 2.4, 2.1, 1.9], down: true, note: '60% of the budget is spent with 26% of the quarter gone, so watch pacing.', href: '#reports/channels' };
+    if (L === 'paid') return { label: 'LinkedIn cost per opportunity', val: '$2,950', of: 'limit: under $3,000', delta: 'flat for 4 weeks; Google is $7,100', spark: [3.4, 3.3, 3.2, 3.1, 3.0, 2.95, 2.95, 2.95], down: true, note: '60% of the budget is spent with 25% of the quarter gone, so watch pacing.', href: '#reports/channels' };
     if (L === 'content') return { label: 'Pipeline touched by content', val: '$2.4M', of: 'this quarter', delta: '$0.5M more this week', spark: [0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2.1, 2.4], note: 'Case studies and recaps are doing most of the work.', href: '#reports/content' };
     return { label: 'Share of AI answers', val: '22%', of: 'of 40% Q1 goal', pct: 0.55, pace: 92, spark: [14, 15, 16, 18, 19, 20, 22, 22], note: 'Perplexity now cites the healthcare FAQ.', href: '#reports/aeo' };
   }
@@ -2458,12 +2459,25 @@
     if (!t[2]) return ''; var back = t[2] - t[3], rej = back > 0 ? Math.max(1, Math.round(back * .6)) : 0, rec = Math.max(0, back - rej), pct = Math.round(t[3] / t[2] * 100);
     return '<a class="vp-loop" href="' + HOME + '#w/pipeline/path?top=1"><span class="vp-l">Handoffs to sales this quarter</span><span class="vp-loop-n"><b>' + pct + '%</b> accepted</span><span class="vp-loop-s">' + t[2] + ' sent · ' + t[3] + ' accepted · ' + rej + ' rejected · ' + rec + ' recycled to nurture · ' + t[4] + ' became opportunities</span><em>See why →</em></a>';
   }
+
+  /* ---------- CMO home: Maya's day. The one call only she can make on top, then what her day holds. ---------- */
+  function cmoDay(b, d, n) {
+    var open = d && isOpen(d), h = '';
+    h += '<section class="vmd-call' + (open ? '' : ' done') + '">' + (open ? '<span class="vp-l">The one call only you can make</span><h2 class="vb-h">' + esc(d.title) + '</h2><p class="vb-why">' + esc(b.rec[1]) + ' ' + esc((DQ[d.id] || [])[4] ? 'Expected: ' + DQ[d.id][4].charAt(0).toLowerCase() + DQ[d.id][4].slice(1) + '.' : '') + '</p>' + dqHtml(d) + '<div class="vmd-acts">' + (d.options || []).map(function (o, k) { return '<button type="button" class="' + (k ? 'vmd-alt' : 'vt-btn primary') + '" data-md-pick="' + k + '">' + esc(o) + '</button>'; }).join('') + '<button type="button" class="vmd-alt" data-v-dec="' + d.id + '">See the evidence →</button></div><p class="vmd-who">Finance (Rob) co-signs anything over $50k. Mojo asks him in Slack the moment you approve.</p>' : '<span class="vp-l">The one call only you can make</span><h2 class="vb-h">' + I.check + 'You decided: ' + esc(d ? d.options[(S.picks || {})[d.id] || 0].replace(/^Approve /, '') : '') + ' more for healthcare</h2><p class="vb-why">Mojo asked Rob in Finance to co-sign and will split the money across LinkedIn, Demandbase and a CTV test inside your limits.</p>') + '</section>';
+    var day = [['10:00', 'Pipeline review with Dana Whitfield, VP Sales', 'Mojo prepared one shared revenue view for both of you: pipeline, handoffs accepted, and what sales sent back.', '#reports/attribution', 'Open the shared view'],
+      ['Thu', 'Board update', 'The headline, chart and three bullets are drafted, with every number linked to its source.', '#reports/board', 'Review the draft'],
+      ['Fri', S.wrapPosted ? 'Revenue update sent' : 'Revenue update to sales leadership', S.wrapPosted ? 'Dana and the sales leaders have it. Their replies come back to Mojo.' : 'Drafted from the week, with what sales told us and what changes next.', '', S.wrapPosted ? 'View it' : 'Review and send']];
+    h += '<section class="vmd-day"><span class="vp-l">Your day</span>' + day.map(function (x) { return '<div class="vmd-r"><span class="vmd-t">' + x[0] + '</span><div><b>' + esc(x[1]) + '</b><p>' + esc(x[2]) + '</p></div>' + (x[3] ? '<a href="' + HOME + x[3] + '">' + x[4] + ' →</a>' : '<button type="button" class="vmd-link" data-v-wrap>' + x[4] + ' →</button>') + '</div>'; }).join('') + '</section>';
+    h += '<a class="vp-card vp-num vmd-num" href="' + HOME + n.href + '"><span class="vp-l">' + esc(n.label) + '</span><span class="vp-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + '<span class="vmd-note">' + esc(n.note || '') + '</span></a>';
+    return '<div class="vmd">' + h + '</div>' + salesLoopStrip();
+  }
   function briefBlock() {
     var L = lens(), b = (D.brief || {})[L]; if (!b) return '';
     var d = decision(b.rec[2]), done = d && !isOpen(d), mineDec = d && mine(d), n = myNumber();
     var h = '<div class="vp-top"><header class="vp-kick"><h1>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</h1><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + ' · <button type="button" class="v-briefsend" data-v-briefsend>' + (S.briefCh === 'email' ? 'Emailed to you Mondays' : S.briefCh === 'off' ? 'Get it on Mondays' : 'Sent to you in Slack Mondays') + '</button></span>' + periodBtn() + '</header>' + periodNote();
     var team = people().filter(function (p) { return p.id !== me().id; });
-    h += S.wrapPosted ? joinCard(team, 'Friday wrap sent to the CMO and sales leadership', whoLine(team, team.length === 1 ? 'has seen it' : 'have seen it') + ' Replies show up here.', '<button type="button" class="vjc-btn ghost" data-v-wrap>View it</button>', 'done') : joinCard(team, 'Post your Friday wrap to #marketing', whoLine(team, team.length === 1 ? 'will see it' : 'will see it') + ' Mojo drafted it, leading with your win: ' + esc(WINS[L][0].replace(/^Your /, 'your ').replace(/^You /, 'you ')) + '.', '<span class="vjc-split"><button type="button" class="vjc-btn" data-v-wrap>Review and post</button><button type="button" class="vjc-btn vjc-caret" data-wrap-more aria-label="More ways to share"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button></span>');
+    if (L === 'cmo') return h + cmoDay(b, d, n) + '</div>';
+    h += S.wrapPosted ? joinCard(team, 'Friday wrap sent to the CMO and sales leadership', whoLine(team, team.length === 1 ? 'has seen it' : 'have seen it') + ' Replies show up here.', '<button type="button" class="vjc-btn ghost" data-v-wrap>View it</button>', 'done') : joinCard(team, 'Send your Friday wrap to the CMO and sales leadership', whoLine(team, team.length === 1 ? 'will see it' : 'will see it') + ' Mojo drafted it, leading with your win: ' + esc(WINS[L][0].replace(/^Your /, 'your ').replace(/^You /, 'you ')) + '.', '<span class="vjc-split"><button type="button" class="vjc-btn" data-v-wrap>Review and post</button><button type="button" class="vjc-btn vjc-caret" data-wrap-more aria-label="More ways to share"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button></span>');
     h += '<div class="vp-grid">';
     h += '<section class="vp-card vp-big"><span class="vp-l">The big thing this week</span>';
     if (done) { h += '<h2 class="vb-h">' + I.check + 'You’ve handled the big one this week.</h2><p class="vb-why"><b>Done:</b> ' + esc(b.rec[0]) + '.</p>'; h += handLine(d); }
@@ -2587,8 +2601,9 @@
     if (S.fr) h = frStrip() + (S.fr.stage < 2 ? frPreview() : '<div class="v-fr-body s' + S.fr.stage + ' n' + ((S.fr.done || []).length) + '">' + h + '</div>');
     $('#v-root').innerHTML = h; wirePeriod($('#v-root')); wireFr($('#v-root')); frLight(); frCount($('#v-root'));
     $$('[data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
+    $$('[data-md-pick]').forEach(function (b) { b.addEventListener('click', function () { var d = decision((D.brief.cmo || {}).rec[2]); if (!d) return; S.picks[d.id] = +b.getAttribute('data-md-pick'); S.resolved[d.id] = Date.now(); save(); vToast('<b>' + esc(d.options[S.picks[d.id]]) + '.</b> Mojo asked Rob in Finance to co-sign, then splits it inside your limits. <a href="' + HOME + '#w/ops/activity">See it in Activity →</a>'); renderPlan(); renderNav(); }); });
     var cb = $('[data-v-custom]'); if (cb) cb.addEventListener('click', function (e) { customizePop(e.currentTarget); });
-    var wb = $('[data-v-wrap]'); if (wb) wb.addEventListener('click', function (e) { wrapPop(e.currentTarget); });
+    $$('[data-v-wrap]').forEach(function (wb) { wb.addEventListener('click', function (e) { wrapPop(e.currentTarget); }); });
     var wm = $('[data-wrap-more]'); if (wm) wm.addEventListener('click', function () { openPop(wm, '<div class="vn-popl vr-pop"><button type="button" class="vr-menu" data-wm="copy">Copy the text</button><button type="button" class="vr-menu" data-wm="dg">Post to #demand-gen instead</button><button type="button" class="vr-menu" data-wm="dm">Send to ' + esc(lens() === 'cmo' ? 'the exec team' : first(routeTo('cmo').name)) + ' only</button></div>', 260); $$('.vg-pop [data-wm]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-wm'); if (k === 'copy') { try { navigator.clipboard.writeText(wrapText()); } catch (x) {} b.textContent = 'Copied'; return; } closePop(true); S.wrapPosted = 1; save(); renderPlan(); chatSay(k === 'dg' ? 'Posted your Friday wrap to <b>#demand-gen</b>.' : 'Sent your Friday wrap as a direct message.'); }); }); });
     var wsd = $('[data-w-send]'); if (wsd) wsd.addEventListener('click', function () { S.winSent = S.winSent || {}; S.winSent[lens()] = 1; save(); renderPlan(); var bo = routeTo('cmo'); chatSay('Shared your win with ' + esc(lens() === 'cmo' ? 'the exec team' : bo.id === me().id ? '#marketing' : first(bo.name)) + ' in Slack, with the numbers and a link.'); });
     var wwp = $('[data-w-wrap]'); if (wwp) wwp.addEventListener('click', function () { S.winWrap = S.winWrap || {}; S.winWrap[lens()] = 1; save(); renderPlan(); });
@@ -2611,7 +2626,7 @@
     if (k === 'week') {
       var t = weekTouches(TODAY, TODAY + 6 * 864e5), sp = 0, tot = 0; inits.forEach(function (i) { var m = assetsFor(i.id).media; if (m) { sp += m.budget.spent; tot += m.budget.total; } });
       var ahead = Math.round((sp / tot - gm.f) * 100);
-      return [t + ' touches go out', behind.length ? '<em class="warn">' + behind.length + ' behind pace</em>' : 'nothing behind pace', ahead > 10 ? '<em class="warn">spend ' + ahead + ' pts ahead</em>' : 'spend on pace'].join('<i>·</i>');
+      return [t + ' touches go out', behind.length ? '<em class="warn">' + behind.length + ' behind pace</em>' : 'nothing behind pace', ahead > 10 ? '<em class="warn">spending ' + ahead + ' points faster than the quarter</em>' : 'spend on pace'].join('<i>·</i>');
     }
     return ['$' + g.now + 'M of $' + g.target + 'M', '<em class="' + (g.pace >= 95 ? 'ok' : 'warn') + '">' + g.pace + '% of pace</em>', inits.length + ' initiatives'].join('<i>·</i>');
   }
@@ -3145,7 +3160,7 @@
     d_shift: ['Healthcare buying groups', 'The same ads, more reach', 'Moves from Google to LinkedIn', 'LinkedIn costs $2,950 per opportunity; Google $7,100', 'About 4 more opportunities a month for the same spend'],
     d_journey: ['11 accounts that started surging overnight', 'The 4-touch healthcare journey', 'Email, ads and SDR outreach', 'Surging accounts convert 3× more in their first two weeks', 'Mojo reports which reach sales-ready'],
     d_sla: ['3 sales-ready accounts', 'A first call with talking points', 'The backup SDR, in Slack and Salesforce', 'After 4 hours, meeting rates drop by half', 'Meetings booked this week'],
-    d_answers: ['Buyers asking AI about healthcare ABM', '3 page fixes with plain answers', 'FAQ, pricing and comparison pages', 'A competitor is named first on 2 of 3 engines', 'Share of answers, checked every morning'],
+    d_answers: ['Buyers asking AI about denial management software', '3 page fixes with plain answers', 'FAQ, pricing and comparison pages', 'Veritas Health is named first on 2 of 3 engines', 'Share of answers, checked every morning'],
     d_claims: ['Anyone reading the comparison page', 'Sourced versions of 3 claims', 'The comparison page', 'Unsourced claims fail legal review, and AI engines skip them', 'The page clears review and can publish'],
     d_budget: ['The healthcare initiative', '$60k more media', 'Split across LinkedIn, Demandbase and CTV', 'It’s at 106% of pace at $2,950 per opportunity', 'About 20 more opportunities by Mar 31'],
     d_split: ['Healthcare buying groups', 'The new $60k', 'LinkedIn, Demandbase, and a CTV test', 'LinkedIn and Demandbase return the most per dollar; CTV is untested', 'Mojo moves money weekly to whatever returns most'],
@@ -3186,7 +3201,7 @@
     h += mojoBrief('Mojo runs <b>' + n + ' of 6 jobs</b> for your team. ' + (n < 6 ? 'For the other ' + (6 - n) + ', it sends its decisions to your own tools (Salesforce, Slack, Marketo) and reads the results back.' : 'Every job runs on Mojo agents, inside your rules.'), cn < CTX.length ? '<a href="#vjb-ctx" data-jump-ctx>Connect ' + (CTX.length - cn) + ' more sources →</a>' : '');
     h += '<div class="vjb-pre" role="group" aria-label="Presets">' + JOB_PRE.map(function (p) { return '<button type="button" data-job-pre="' + p[0] + '" aria-pressed="' + (p[2].join() === S.jobs.join()) + '">' + p[1] + '</button>'; }).join('') + '</div>';
     h += '<div class="vjb-list">' + JOBS.map(function (j, k) { var on = S.jobs[k]; return '<div class="vjb-r' + (on ? ' on' : '') + '"><span class="vjb-n">' + String(k + 1).padStart(2, '0') + '</span><div class="vjb-t"><b>' + j[1] + '</b><small>' + j[2] + '</small></div><div class="vjb-sw" role="radiogroup" aria-label="' + j[1] + ' runs on"><button type="button" data-job="' + k + '" data-v="1" aria-pressed="' + !!on + '">Mojo<small>' + j[3] + '</small></button><button type="button" data-job="' + k + '" data-v="0" aria-pressed="' + !on + '">Your tool<small>' + j[4] + '</small></button></div></div>'; }).join('') + '</div>';
-    var LV = [['A little context', 'Broad audiences and budget set by rules of thumb, so Mojo asks you about almost everything.', ['Fix tracking and broken links'], ['New audiences', 'Any budget move', 'New creative']], ['Connected context', 'Right accounts and right message; spend follows real engagement. Mojo asks about the big calls.', ['Fix tracking', 'Add surging accounts to running plays', 'Move up to $5k a week between channels', 'Pause what stops working'], ['New audiences', 'Budget moves over $5k', 'New messages']], ['Full context', 'Mojo knows what actually creates pipeline and rebalances on it. Fewer, better interruptions.', ['Everything in Connected', 'Move up to $15k a week', 'Launch variations of approved creative'], ['New messages and claims', 'Budget over your limit']]][lvl];
+    var LV = [['A little context', 'Broad audiences and budget set by rules of thumb, so Mojo asks you about almost everything.', ['Fix tracking and broken links'], ['New audiences', 'Any budget move', 'New creative']], ['Connected context', 'Right accounts and right message; spend follows real engagement. Mojo asks about the big calls.', ['Fix tracking', 'Add surging accounts to running plays', 'Move up to $5k a week between channels', 'Pause what stops working'], ['New audiences', 'Budget moves over $5k', 'New messages']], ['Full context', 'Mojo knows what actually creates pipeline and rebalances on it. Fewer, better interruptions.', ['Everything in Connected', 'Launch variations of approved creative', 'Draft bigger budget moves with the evidence attached'], ['New messages and claims', 'Budget over your limit']]][lvl];
     h += '<section class="vjb-ctx" id="vjb-ctx"><h3 class="v-sub-h">How much Mojo does on its own <small>The more it can see, the fewer things it needs to ask you</small></h3><div class="vjb-cg"><div class="vjb-src">' + CTX.map(function (c) { return '<button type="button" data-ctx="' + c[0] + '" aria-pressed="' + !!S.ctx[c[0]] + '">' + (S.ctx[c[0]] ? I.check : '<span class="vjb-plus">+</span>') + esc(c[1]) + '</button>'; }).join('') + '</div><div class="vjb-lv"><span class="vjb-meter"><i style="width:' + Math.round(cn / CTX.length * 100) + '%"></i></span><b>' + LV[0] + ' · ' + cn + ' of ' + CTX.length + ' connected</b><p>' + LV[1] + '</p><div class="vjb-two"><div><small>Mojo does on its own</small>' + LV[2].map(function (x) { return '<span>' + I.check + esc(x) + '</span>'; }).join('') + '</div><div><small>Asks you first</small>' + LV[3].map(function (x) { return '<span class="ask">' + esc(x) + '</span>'; }).join('') + '</div></div></div></div></section>';
     return h + pointer([['Everything Mojo did, and why:', '#w/ops/activity', 'Activity'], ['The limits Mojo works inside:', '#w/ops/rules', 'Routines and rules']]) + '</div>';
   }
@@ -3228,7 +3243,7 @@
     S.planOk = S.planOk || {}; S.coSign = S.coSign || {};
     var src = flowSrc(i), bud = i.id === 'healthcare' ? 140 : i.id === 'winback' ? 45 : 30, ok = S.planOk[i.id];
     var sig = COOWN.map(function (c, k) { return !!(c[3] || (S.coSign[i.id] || {})[k]); }), waiting = COOWN.filter(function (c, k) { return !sig[k]; });
-    var OWN = ['Add surging accounts to running plays', 'Move up to $5k a week between channels', 'Pause ads and emails that stop working', 'Make variations of approved creative', 'Route ready buying groups to their AE'], ASK = ['New audiences or segments', 'Budget moves over $5k, or more total budget', 'New messages or claims', 'Anything touching a customer in an open deal'];
+    var OWN = ['Add surging accounts to running plays', 'Move up to $5k a week between channels', 'Pause ads and emails that stop working', 'Make variations of approved creative', 'Route ready buying groups to their AE'], ASK = ['New audiences or segments', 'Budget moves over $5k (Priya), over $25k (Maya); new budget over $50k needs Finance too', 'New messages or claims', 'Anything touching a customer in an open deal'];
     var h = '<div class="vpa vpa2">' + mojoBrief(ok ? 'You approved this plan on ' + esc(ok) + '. Mojo runs it inside these limits and only comes back to you for the things that need a yes.' : 'Mojo drafted this plan from your goal and what worked before. <b>Approve it once</b> and Mojo runs it inside these limits.', '');
     var row = function (key, label, gist, viz, body) { return '<details class="vpa-row"' + (S.paOpen === key + i.id ? ' open' : '') + ' data-pa-row="' + key + '"><summary><span class="vpa-rl">' + label + '</span><span class="vpa-rg">' + gist + '</span><span class="vpa-rv">' + viz + '</span>' + I.chev + '</summary><div class="vpa-rb">' + body + '</div></details>'; };
     h += '<div class="vpa-sheet">';
@@ -3582,12 +3597,12 @@
   }
   /* ---------- Initiative: where it stands this week, and the loop Mojo runs for it ---------- */
   var LOOP = {
-    healthcare: { changed: ['+$0.3M pipeline since last Monday', '11 accounts started surging', 'Tracking broke on 6 campaigns Nov 3'], guard: ['$140k media budget', 'Changes over $5k need Maya', 'Brand and legal review on new ads'],
+    healthcare: { changed: ['+$0.3M pipeline since last Monday', '11 accounts started surging', 'Tracking broke on 6 campaigns Nov 3'], guard: ['$140k media budget', 'Over $5k: Priya decides; over $25k: Maya', 'Brand and legal review on new ads'],
       plan: ['Split $140k across LinkedIn, Demandbase and Google', 'Re-planned last night: +$2k to LinkedIn'],
       act: [['Watch competitors', 'A rival cut prices 10% Tuesday; Mojo drafted a response ad', 'review'], ['Write ads', '3 new ads in buyers’ words, one per role', 'review'], ['Launch', '“New denials ads” go live Dec 15 on LinkedIn', 'ok'], ['Respond', '186 replies today; 3 meetings booked into Salesforce', 'ok']],
       adjust: ['Paused 2 tired ads', 'Moved $2k from display to LinkedIn', 'Flagged SDR delay to Jordan'],
-      score: [['Pipeline vs goal', '$2.6M / $4.2M'], ['Cost per opportunity', '$1,900'], ['Spend vs budget', '$86k / $140k'], ['Ads paused for losing', '4'], ['Replies sent today', '186'], ['Waiting on you', '2']] },
-    _: { changed: ['Pace steady since last Monday', '4 accounts woke up', 'One campaign behind schedule'], guard: ['Budget set in the plan', 'Changes over $5k need approval', 'Brand review on new work'],
+      score: [['Pipeline vs goal', '$2.6M / $4.2M'], ['LinkedIn cost per opportunity', '$2,950'], ['Spend vs budget', '$86k / $140k'], ['Ads paused for losing', '4'], ['Replies sent today', '186'], ['Waiting on you', '2']] },
+    _: { changed: ['Pace steady since last Monday', '4 accounts woke up', 'One campaign behind schedule'], guard: ['Budget set in the plan', 'Over $5k: the channel owner decides', 'Brand review on new work'],
       plan: ['Turned the goal into a plan by channel', 'Re-planned last night on what sold'],
       act: [['Watch competitors', 'Nothing new this week', 'ok'], ['Write ads', 'Drafted 2 versions for the next touch', 'review'], ['Launch', 'Next touch goes out this week', 'ok'], ['Respond', 'Replies answered within minutes', 'ok']],
       adjust: ['Paused 1 tired ad', 'Shifted budget to the best channel'],
@@ -3786,8 +3801,8 @@
   }
   /* ---------- Flow: where accounts come from, where they drop, what they produce ---------- */
   var FLOW_SRC = {
-    healthcare: [['LinkedIn', 'linkedin.png', .43, 1.10, 58], ['Demandbase', 'demandbase.png', .22, .92, 28.5], ['Email nurture', null, .18, 1.0, 0], ['AI answers & search', 'aeo-chatgpt.svg', .10, 1.18, 0], ['Webinar', null, .07, 1.25, 0]],
-    winback: [['AE recap', 'salesforce.png', .5, 1.15, 0], ['Retargeting', 'linkedin.png', .3, .9, 10.5], ['Exec dinners', null, .2, 1.3, 0]],
+    healthcare: [['LinkedIn', 'linkedin.png', .43, 1.10, 52], ['Demandbase', 'demandbase.png', .22, .92, 24], ['Email nurture', null, .18, 1.0, 0], ['AI answers & search', 'aeo-chatgpt.svg', .10, 1.18, 0], ['Webinar', null, .07, 1.25, 0]],
+    winback: [['AE recap', 'salesforce.png', .5, 1.15, 0], ['Retargeting', 'linkedin.png', .3, .9, 6], ['Exec dinners', null, .2, 1.3, 0]],
     answers: [['ChatGPT', 'aeo-chatgpt.svg', .45, 1.0, 0], ['Perplexity', 'aeo-perplexity.ico', .35, 1.1, 0], ['Gemini', 'aeo-gemini.png', .2, .9, 0]],
     launch: [['In-app tour', null, .55, 1.1, 0], ['Launch emails', null, .3, .9, 0], ['CSM nudge', 'slack.svg', .15, 1.3, 0]]
   };
@@ -4241,7 +4256,7 @@
   var IST = {
     healthcare: { why: '38 of them are researching claim denials this week' },
     winback: { why: '9 have a new executive and 3 woke up this week' },
-    answers: { who: 'buyers asking AI about healthcare ABM', where: 'ChatGPT, Perplexity and Gemini answers', why: 'a competitor is cited first in 6 of 10 answers', how: '22% of answers name you, the goal is 40%' }
+    answers: { who: 'buyers asking AI about denial management software', where: 'ChatGPT, Perplexity and Gemini answers', why: 'a competitor is cited first in 6 of 10 answers', how: '22% of answers name you, the goal is 40%' }
   };
   var PWHY = { 'Surging account play': 'they’re researching denials this week', 'Denials nurture': 'they read but aren’t ready to talk yet', 'Webinar: Denials in 2027': 'CFOs want peer proof before a demo', 'Healthcare web experience': 'every visit should feel built for them', 'Executive kit': 'Tier 1 executives ignore cold email', 'Personal recap': 'their AE already has the relationship', 'Executive dinners': 'their new executives haven’t met you', 'Buying-group retargeting': 'the rest of the buying group went quiet' };
   var TWHY = { 'Sales play': 'they’re showing intent right now', 'Email nurture': 'they’re interested but not ready to talk', 'Email': 'they’re interested but not ready to talk', 'Event': 'buyers trust peers more than vendors', 'Website': 'visits should turn into conversations', 'Direct mail': 'senior buyers ignore email', 'Paid': 'the buying group needs to see you first' };
@@ -4306,11 +4321,11 @@
       ['Message', 'Lead the nurture with “Get paid for the care you give”', 'It gets twice the replies of the other two angles', 'do']] },
     answers: { read: 'Perplexity cites you. ChatGPT and Gemini mostly cite a competitor, because 4 product pages have no plain answers to quote.', acts: [
       ['Message', 'Add FAQs to the 4 product pages AI answers skip', 'Mojo drafted them from your sales calls', 'do'],
-      ['Channels', 'Get listed on the 2 review sites ChatGPT cites most', 'They show up in 7 of 10 answers about healthcare ABM', 'do'],
+      ['Channels', 'Get listed on the 2 review sites ChatGPT cites most', 'They show up in 7 of 10 answers about denial management software', 'do'],
       ['Audience', 'Retarget the 1,840 visitors who came from AI answers', 'They convert at twice your site average', 'do']] },
     pipeline: { read: 'LinkedIn and sales plays source half the pipeline. The biggest drop is from engaged to meeting: only 1 in 5 engaged accounts books one.', acts: [
       ['Audience', 'Put the 760 engaged accounts that never met into the surging play', 'That’s the step where most accounts stall', 'do'],
-      ['Budget', 'Move $10k from Google Ads to LinkedIn', 'Google costs $7,100 per opportunity, LinkedIn $1,900', 'do'],
+      ['Budget', 'Move $18k from Google Ads to LinkedIn', 'Google costs $7,100 per opportunity, LinkedIn $2,950', 'do'],
       ['Channels', 'Have SDRs call within 4 hours of a pricing-page visit', 'Accounts called that fast book twice as often', '#signals']] },
     campaigns: { read: 'Two campaigns produce most of the pipeline: the surging account play and the AE recap. Retargeting and the Q4 display campaign cost the most per opportunity.', acts: [
       ['Budget', 'Shift $8k from display into the two campaigns that work', 'Projected 3 more opportunities this quarter', 'do'],
@@ -4419,7 +4434,7 @@
     ['Audience', 'Drop 22 accounts that haven’t engaged in 90 days', 'They cost $1,400 a month in ads', 'do'],
     ['Channels', 'Sync “Surging this week” to Google Customer Match', 'Today it only runs on LinkedIn and Demandbase', 'do']] };
   NX.aeo = { read: 'You’re named in 22% of AI answers, up from 14% eight weeks ago. Perplexity cites your FAQ. ChatGPT and Gemini still name a competitor first for the question buyers ask most.', acts: [
-    ['Message', 'Publish the FAQ fixes for “Best ABM platform for healthcare”', 'Drafted from 9 sales calls. Sam needs to approve.', '#w/aeo/build'],
+    ['Message', 'Publish the FAQ fixes for “Best denial management software”', 'Drafted from 9 sales calls. Sam needs to approve.', '#w/aeo/build'],
     ['Channels', 'Get listed on the 2 review sites ChatGPT cites most', 'They show up in 7 of 10 answers', 'do'],
     ['Audience', 'Retarget the 1,840 visitors who came from AI answers', 'They convert at twice your site average', 'do']] };
   function wsHead(t, p, btn) { return '<header class="vnh"><div><h2>' + t + '</h2><p>' + p + '</p></div>' + (btn || '') + '</header>'; }
@@ -4456,7 +4471,7 @@
     ['healthcare', 'Buying-group follow-up', 'Sales play', 'the 31 accounts where only one person is engaged', '“Finance and security proof”', 'Demandbase and their AE', 'deals stall when the CFO and IT haven’t seen anything', 'about 6 opportunities at roughly $2,100 each', ['demandbase.png', 'salesforce.png']],
     ['healthcare', 'Pricing-page retargeting', 'Paid', '188 accounts that visited pricing twice in 14 days', '“See your denials number”', 'LinkedIn', 'two pricing visits in a week means 3× the opportunity rate', 'about 4 opportunities at roughly $2,600 each', ['linkedin.png']],
     ['winback', 'Closed-lost recap, round two', 'Sales play', 'the next 40 closed-lost accounts', 'a personal recap from their AE', 'email', 'round one got 17 of 40 replies at $420 per opportunity', 'about 9 opportunities at roughly $450 each', ['salesforce.png']],
-    ['answers', 'Comparison page for AI answers', 'Website', 'buyers asking AI tools to compare vendors', '“Acme vs Waverly for health systems”', 'your site, so AI answers can cite it', 'competitors are cited first on 3 of 4 comparison questions', 'a 6-point lift in share of AI answers', []]
+    ['answers', 'Comparison page for AI answers', 'Website', 'buyers asking AI tools to compare vendors', '“Acme vs Veritas Health for health systems”', 'your site, so AI answers can cite it', 'competitors are cited first on 3 of 4 comparison questions', 'a 6-point lift in share of AI answers', []]
   ];
   var UNASSIGNED = [['2026-Q4-CTV-ICP-Roku', 'demandbase', 6400], ['2026-Q4-Ebook-ConnectedGTM', 'demandbase', 3900], ['2026-Q4-EMEA-Benelux', 'demandbase', 2700], ['2026-Q4-MM-All-NA', 'google', 5100]];
   function ideaProg(name) { var x = IDEAS.filter(function (d) { return d[1] === name; })[0]; return x ? { name: x[1], type: x[2], ch: x[8], status: 'draft', isNew: true, size: x[3], metric: 'Not started', says: x[4], because: x[6], aud: x[3] } : null; }
@@ -4558,7 +4573,7 @@
     ['healthcare', 'CFO proof: denials cost model', '1,146 engaged contacts at 212 accounts', '“What denials cost you this year”', 'Demandbase', 'acme.com/denials-cost', 15000, 'Dec 16 – Jan 23', ['demandbase'], ''],
     ['healthcare', 'Evaluation proof search', 'up to 412 accounts researching denials', '“See how health systems cut denials”', 'Google Ads', 'acme.com/evaluation', 9000, 'Dec 16 – Jan 13', ['google'], ''],
     ['winback', 'What changed since you left', '31 closed-lost Tier 1 accounts', '“Three things that changed”', 'LinkedIn', 'acme.com/whats-new', 4500, 'Dec 18 – Jan 8', ['linkedin'], ''],
-    ['answers', 'Comparison proof with paid capture', 'about 180 accounts comparing vendors', '“Acme vs Waverly, side by side”', 'Google Ads and Demandbase', 'acme.com/compare', 3000, 'Dec 16 – Jan 6', ['google', 'demandbase'], 'Pick which landing page it sends people to']
+    ['answers', 'Comparison proof with paid capture', 'about 180 accounts comparing vendors', '“Acme vs Veritas Health, side by side”', 'Google Ads and Demandbase', 'acme.com/compare', 3000, 'Dec 16 – Jan 6', ['google', 'demandbase'], 'Pick which landing page it sends people to']
   ];
   function readyRows() { S.launched = S.launched || {}; return READY.filter(function (r) { return initiative(r[0]) && !S.launched[r[1]]; }); }
   function readyCard(r) {
@@ -4790,7 +4805,7 @@
     }).join('') + '<p class="vie-empty" data-fx-empty hidden>No questions match.</p></div></section>';
     return h + pointer([['Fixes ready to publish:', '#w/aeo/build', 'Build'], ['Share over time:', '#w/aeo/results', 'Results']]) + '</div>';
   }
-  var AEO_FIX = [['faq', 'Healthcare ABM FAQ', '/healthcare', 'Adds 6 plain answers, drafted from 9 sales calls', 'Best ABM platform for healthcare'], ['price', 'Pricing page', '/pricing', 'Adds a “How pricing works” section in plain numbers', 'ABM platform pricing'], ['cmp', 'Comparison page', '/compare', 'A fair side-by-side, which AI answers quote often', 'Best ABM platform for healthcare'], ['intent', 'Intent data guide', '/guides/intent-data', 'Updates 2023 stats and adds a summary up top', 'What is intent data']];
+  var AEO_FIX = [['faq', 'Healthcare ABM FAQ', '/healthcare', 'Adds 6 plain answers, drafted from 9 sales calls', 'Best denial management software'], ['price', 'Pricing page', '/pricing', 'Adds a “How pricing works” section in plain numbers', 'Denial management software pricing'], ['cmp', 'Comparison page', '/compare', 'A fair side-by-side, which AI answers quote often', 'Best denial management software'], ['intent', 'Denials guide', '/guides/reduce-denials', 'Updates 2023 denial-rate stats and adds a summary up top', 'How to reduce claim denials']];
   function aeoBuild() {
     var pub = S.aeoPub || {};
     var h = '<div class="v-ns vnae">' + wsHead('Build', 'Page changes that get you into AI answers. Mojo drafts each one; your content owner approves before it goes live.');
@@ -5084,7 +5099,7 @@
   }
   var RULES = [
     ['pause', 'Pause ads that have worn out', 'auto', 'Asked you 11 times this month. You said yes every time.'],
-    ['budget', 'Move budget between channels', 'ask', 'Up to 10% of a campaign’s budget a week'],
+    ['budget', 'Move budget between channels', 'auto', 'Up to $5k a week on its own. Bigger moves follow the approval limits below.'],
     ['signal', 'Send signals to sales', 'auto', 'Only through routines you turned on'],
     ['aud', 'Refresh audiences', 'auto', 'Adds and drops accounts that match or stop matching'],
     ['dupe', 'Merge duplicates it’s sure about', 'auto', 'Same email, or same name and company'],
@@ -5097,7 +5112,7 @@
     var r = S.rules = S.rules || {}, lim = S.ruleLim = S.ruleLim || { touches: '2', quiet: 'on', spend: '$5k' };
     var h = '<div class="v-ns vset">' + wsHead('Rules', 'What Mojo may do on its own, and what needs a person. Everything it does is in the audit log and can be undone.');
     h += '<section class="vpp-card"><h3 class="v-sub-h">What Mojo may do</h3><div class="vru-l">' + RULES.map(function (x) { var v = r[x[0]] || x[2]; return '<div class="vru-r"><span class="vops-st"><b>' + esc(x[1]) + '</b><small>' + esc(x[3]) + '</small></span><div class="vie-seg">' + RULE_L.map(function (o) { return '<button type="button" data-ru="' + x[0] + ':' + o[0] + '"' + (v === o[0] ? ' aria-pressed="true"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div></div>'; }).join('') + '</div></section>';
-    h += '<section class="vpp-card"><h3 class="v-sub-h">Limits for everyone <small>Mojo and people both follow these</small></h3><div class="vst vru-lim"><p>No one gets more than <select class="vab-s" data-ru-lim="touches"><option' + (lim.touches === '1' ? ' selected' : '') + '>1</option><option' + (lim.touches === '2' ? ' selected' : '') + '>2</option><option' + (lim.touches === '3' ? ' selected' : '') + '>3</option></select> emails a week. Nothing sends outside business hours in their time zone. Spending changes over <select class="vab-s" data-ru-lim="spend"><option' + (lim.spend === '$1k' ? ' selected' : '') + '>$1k</option><option' + (lim.spend === '$5k' ? ' selected' : '') + '>$5k</option><option' + (lim.spend === '$10k' ? ' selected' : '') + '>$10k</option></select> need the CMO.</p></div></section>';
+    h += '<section class="vpp-card"><h3 class="v-sub-h">Limits for everyone <small>Mojo and people both follow these</small></h3><div class="vst vru-lim"><p>No one gets more than <select class="vab-s" data-ru-lim="touches"><option' + (lim.touches === '1' ? ' selected' : '') + '>1</option><option' + (lim.touches === '2' ? ' selected' : '') + '>2</option><option' + (lim.touches === '3' ? ' selected' : '') + '>3</option></select> emails a week. Nothing sends outside business hours in their time zone. Mojo moves up to <select class="vab-s" data-ru-lim="spend"><option' + (lim.spend === '$1k' ? ' selected' : '') + '>$1k</option><option' + (lim.spend === '$5k' ? ' selected' : '') + '>$5k</option><option' + (lim.spend === '$10k' ? ' selected' : '') + '>$10k</option></select> a week between channels on its own. Over that, the channel owner decides; over $25k, the CMO; new budget over $50k also needs Finance.</p></div></section>';
     h += '<section class="vpp-card"><h3 class="v-sub-h">Who approves what</h3><div class="vco-team">' + [['Messages, emails and pages', 'content'], ['Budget changes', 'cmo'], ['Ads and channels', 'paid'], ['Audiences and routines', 'demand']].map(function (x) { var p = people().filter(function (y) { return (y.seats || []).indexOf(x[1]) > -1; })[0]; return '<div class="vco-tr"><b>' + x[0] + '</b>' + (p ? '<span class="vco-p">' + av(p, 'xs') + esc(p.name) + '</span>' : '<span class="vco-p">The CMO</span>') + '<small></small></div>'; }).join('') + '</div></section>';
     return h + pointer([['Everything Mojo did:', '#w/audit', 'Audit log']]) + '</div>';
   }
@@ -5246,7 +5261,7 @@
   /* ---------- One buyer question in AI answers: who gets cited, what to do, what it led to ---------- */
   function aeoQBy(c) { var k = String(c || '').split('~'), i = initiative(k[0]); if (!i) return null; var d = assetsFor(i.id).aeo; var x = d && (d.questions || []).filter(function (q) { return slugify(q[0]) === k[1]; })[0]; return x ? { i: i, q: x, d: d } : null; }
   function aeoQHref(iid, text) { return HOME + '#w/aeo/q?q=' + iid + '~' + slugify(text); }
-  var AEO_SAY = { cited: 'Cites your page as a source', mentioned: 'Names you, but cites someone else', competitor: 'Recommends Waverly first', missing: 'Doesn’t mention you' };
+  var AEO_SAY = { cited: 'Cites your page as a source', mentioned: 'Names you, but cites someone else', competitor: 'Recommends Veritas Health first', missing: 'Doesn’t mention you' };
   function aeoQPage(q) {
     var r = aeoQBy(q.q); if (!r) return '<div class="v-ns"><p class="v-none">That question isn’t tracked anymore. <a href="' + HOME + '#w/aeo">See every question →</a></p></div>';
     var i = r.i, x = r.q, st = x[1], s = q.s || '', ks = Object.keys(ENG), n = function (v) { return ks.filter(function (k) { return st[k] === v; }).length; };
@@ -5256,7 +5271,7 @@
     if (!s) {
       h += '<p class="vcp1-lead">When a buyer asks an AI tool this, here’s what it says about you today. Checked every morning.</p><div class="vaq-eng">' + ks.map(function (k) { return '<div class="vaq-e a-' + st[k] + '"><img src="assets/' + ENG[k][0] + '" alt=""><b>' + ENG[k][1] + '</b><span class="v-ans a-' + st[k] + '">' + AEO_L[st[k]] + '</span><small>' + AEO_SAY[st[k]] + '</small></div>'; }).join('') + '</div>';
       var nx = worst === 'missing' ? ['None of the AI tools mention you here. Publish a page that answers it directly so they have something to cite.', '#w/content/build', 'Draft the page']
-        : worst === 'competitor' ? ['Waverly is recommended first on ' + n('competitor') + ' of 3. A side-by-side comparison page is what AI tools cite for questions like this.', '#w/campaigns/plan', 'See the comparison idea']
+        : worst === 'competitor' ? ['Veritas Health is recommended first on ' + n('competitor') + ' of 3. A side-by-side comparison page is what AI tools cite for questions like this.', '#w/campaigns/plan', 'See the comparison idea']
         : worst === 'mentioned' ? ['You’re named but not cited. Add a short, quotable answer and a source link to your existing page.', '#w/aeo/improve?from=' + i.id, 'Review the change']
         : ['You’re cited on all three. Keep the page fresh: Mojo re-checks it monthly.', '#w/aeo/results', 'See what it brings in'];
       h += nextBox(esc(nx[0]), nx[1], nx[2]);
@@ -5815,11 +5830,11 @@
     if (/ready for tomorrow/.test(t)) { var nx = []; Object.keys(D.touches || {}).forEach(function (iid) { (D.touches[iid] || []).forEach(function (l) { l.items.forEach(function (it) { if (day(it[0]) === TODAY + 864e5) nx.push(it[1] + ' (' + initiative(iid).name + ')'); }); }); }); return (nx.length ? '<b>' + nx.length + ' go out tomorrow</b>, all approved:<br>' + nx.map(function (x) { return '· ' + esc(x); }).join('<br>') : 'Nothing goes out tomorrow.') + see('What goes out', '#w/campaigns'); }
     if (/wrap|weekly update/.test(t)) { setTimeout(function () { var b = $('[data-v-wrap]'); if (b) wrapPop(b); else location.hash = '#reports/wraps'; }, 200); return 'Here’s this week’s wrap. Edit it, then post it to #marketing.' + see('Past wraps', '#reports/wraps'); }
     if (/report|board|qbr/.test(t)) return 'Your reports are in Reports, with what changed since last time. For a new one, pick the sections and Mojo keeps it up to date.' + see('Reports', '#reports');
-    if (/at risk/.test(t)) return 'Two things: <b>win-back</b> is at 82% of pace, and 60% of the media budget is spent with only 26% of the quarter gone.' + see('Risks on your plan', '#plan');
+    if (/at risk/.test(t)) return 'Two things: <b>win-back</b> is at 82% of pace, and 60% of the media budget is spent with only 25% of the quarter gone.' + see('Risks on your plan', '#plan');
     if (/overloaded/.test(t)) return '<b>Sam</b> has about 3 hours of requests and decisions, the most on the team. Jordan has 5 things to do. Everyone else is light.' + see('Team feeds', '#feed/team');
     if (/goes out this week/.test(t)) return '<b>' + weekTouches(TODAY, TODAY + 4 * 864e5) + ' touches</b> reach buyers through Saturday, across healthcare, win-back and the launch.' + see('Campaigns overview', '#w/campaigns');
     if (/handoffs? slipped/.test(t)) return '3 sales-ready healthcare accounts waited over 6 hours for an SDR. Everything else was on time.' + see('Your feed', '#feed');
-    if (/next dollar/.test(t)) return 'LinkedIn: <b>$1,900</b> per opportunity for healthcare, against $7,100 on Google. I’d move $18k.' + see('What to fund next', '#w/pipeline/improve');
+    if (/next dollar/.test(t)) return 'LinkedIn: <b>$2,950</b> per opportunity for healthcare, against $7,100 on Google. I’d move $18k.' + see('What to fund next', '#w/pipeline/improve');
     if (/ads? (are )?tired|tired ads/.test(t)) return '<b>“Every buyer. One flow.”</b> is shown 7.2 times per person and clicks fell 60%. “Keep momentum” is slipping too.' + see('Media, Improve', '#w/media/improve');
     if (/due from me/.test(t)) { var mine2 = requests(function (r2) { return rqTo(r2).id === me().id; }); return (mine2.length ? mine2.map(function (r2) { return '· ' + esc(r2.title) + ', ' + esc(dueText(rqDue(r2))); }).join('<br>') : 'Nothing is due from you.') + see('Your feed', '#feed'); }
     if (/can.t buyers find|gaps?/.test(t)) return 'The <b>CIO</b> has nothing live at the decide stage, and <b>Procurement</b> has nothing before it. Both show up late in deals.' + see('Content, Improve', '#w/content/improve');

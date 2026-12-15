@@ -114,7 +114,7 @@
       ],
       milestones: [['2026-12-16', 'Exec dinners'], ['2027-01-20', 'Renewals']],
       learned: ['Stalled deals with a new exec restart 2× more often.'] },
-    { id: 'answers', name: 'Win AI answers', goal: 'Be the brand AI answers recommend for healthcare ABM',
+    { id: 'answers', name: 'Win AI answers', goal: 'Be the brand AI answers recommend for denial management software',
       owner: 'web', from: '2026-11-01', to: '2027-03-31',
       metric: { now: 22, target: 40, unit: '%', pace: 97 }, share: 0.6,
       bars: [
@@ -161,7 +161,7 @@
       options: ['Move $18k', 'Move $9k and test', 'Keep the split'],
       cta: 'Approve shift', link: 'Open Media',
       viz: { type: 'versus', title: 'Cost per opportunity', max: 7100, rows: [['LinkedIn', 2950, '$2,950', 'base'], ['Google', 7100, '$7,100', 'warn']] },
-      why: 'Four weeks of data, not a spike. Under your $25k limit, so no CMO sign-off needed.', source: 'LinkedIn Ads · Google Ads · Salesforce',
+      why: 'Four weeks of data, not a spike. Over Mojo’s $5k limit, so it’s Priya’s call; under $25k, so no CMO sign-off needed.', source: 'LinkedIn Ads · Google Ads · Salesforce',
       handoff: { seat: 'cmo', text: 'FYI: $18k moved to LinkedIn' }, bar: 'active' },
     { id: 'd_journey', kind: 'do', mins: 5, seat: 'demand', initiative: 'healthcare', ws: 'campaigns', type: 'Journey',
       title: '11 accounts started surging overnight.',
@@ -180,7 +180,7 @@
       why: 'Accounts contacted within 4 hours of sales-ready book meetings 2.3× more often.', source: 'Salesforce routing · Mojo scoring',
       handoff: { seat: 'cmo', text: 'FYI: 3 accounts rerouted to the backup SDR' } },
     { id: 'd_answers', kind: 'review', mins: 10, seat: 'web', initiative: 'healthcare', ws: 'aeo', type: 'AI answers',
-      title: 'ChatGPT names a competitor first for healthcare ABM.',
+      title: 'ChatGPT names Veritas Health first for denial management software.',
       body: 'It cites your old pricing page. Mojo drafted fixes to 2 pages and a comparison page.',
       options: ['Publish all 3 fixes', 'Publish the 2 page fixes only', 'Review drafts first'],
       cta: 'Publish fixes', link: 'See the answers', linkHref: '#w/aeo?go=best-chatgpt',
@@ -200,7 +200,7 @@
       options: ['Approve $60k', 'Approve $30k', 'Not now'],
       cta: 'Approve', link: 'See it in Pipeline', linkHref: '#w/pipeline',
       viz: { type: 'pace', title: 'Pace by initiative', max: 110, rows: [['Healthcare', 106, '106%', 'base'], ['Win-back', 82, '82%', 'warn']] },
-      why: 'At today\'s cost per opportunity, $60k adds about $0.9M in pipeline. Over $25k, so it needs the CMO.', source: 'Salesforce · ad platforms',
+      why: 'At today\'s cost per opportunity, $60k adds about $0.9M in pipeline. Over $25k, so it needs the CMO; new budget over $50k, so Finance signs too.', source: 'Salesforce · ad platforms',
       handoff: { seat: 'paid', text: 'Split the new $60k across channels' }, unlocks: 'd_split', bar: 'done' },
     { id: 'd_split', kind: 'decide', mins: 3, seat: 'paid', initiative: 'healthcare', ws: 'paid', type: 'Budget', hidden: true,
       title: 'Split the new $60k.',
@@ -257,7 +257,7 @@
         exclude: [['Open opportunities', 31], ['Current customers', 1204], ['Competitors', 12]],
         accounts: [['Northbeam Health', 1], ['Calder Health System', 1], ['Ridgeway Medical', 1], ['Summit Valley Care', 1], ['Bayside Physicians', 0], ['Clearwater Health', 1], ['Pinecrest Medical', 0], ['Harbor Point Health', 1], ['Meridian Care', 0], ['Oakline Health', 1], ['Westfield Clinics', 0], ['Lakeshore Health', 1]],
         roles: [['CFO', 212, 'Economic buyer'], ['VP Revenue Cycle', 188, 'Champion'], ['CIO', 161, 'Technical'], ['Dir. Patient Access', 140, 'User'], ['Procurement', 96, 'Blocker']],
-        topics: ['Denials management', 'Revenue cycle automation', 'Patient engagement', 'Prior authorization', 'Competitor: Waverly', 'Competitor: Clinix']
+        topics: ['Denials management', 'Revenue cycle automation', 'Patient engagement', 'Prior authorization', 'Competitor: Veritas Health', 'Competitor: ClaimPath']
       },
       content: {
         message: { angle: 'Get paid for the care you give', line: 'Most denied claims can be recovered. See how much your team is leaving unpaid.', decision: 'd_angle' },
@@ -300,10 +300,10 @@
       aeo: {
         share: 22, target: 40,
         questions: [
-          ['Best ABM platform for healthcare', { chatgpt: 'competitor', perplexity: 'mentioned', gemini: 'competitor' }],
+          ['Best denial management software', { chatgpt: 'competitor', perplexity: 'mentioned', gemini: 'competitor' }],
           ['How to reduce claim denials with marketing data', { chatgpt: 'mentioned', perplexity: 'cited', gemini: 'mentioned' }],
-          ['Acme vs Waverly for health systems', { chatgpt: 'competitor', perplexity: 'competitor', gemini: 'missing' }],
-          ['Revenue cycle intent data providers', { chatgpt: 'missing', perplexity: 'mentioned', gemini: 'missing' }]
+          ['Acme vs Veritas Health for health systems', { chatgpt: 'competitor', perplexity: 'competitor', gemini: 'missing' }],
+          ['Revenue cycle software for mid-size hospitals', { chatgpt: 'missing', perplexity: 'mentioned', gemini: 'missing' }]
         ],
         decision: 'd_answers'
       },
@@ -323,7 +323,7 @@
         stages: [['Stalled', 40], ['Engaged', 26], ['Re-engaged', 17], ['Meeting', 12], ['Back in pipeline', 9]],
         handoffs: [{ from: 'Mojo', to: 'AE', what: 'Wake-up alert in Slack', sla: '1h', met: 100, note: '17 sent' }, { from: 'AE', to: 'Mojo', what: 'No reply after 2 weeks', sla: '14d', met: 100, note: '5 back to nurture' }],
         rules: ['Only the account\'s own AE reaches out', 'No touches during active negotiations'] },
-      media: { budget: { spent: 10.5, total: 22 }, channels: [{ logo: 'linkedin.png', name: 'LinkedIn', spend: 6, cpo: '$1,900', trend: 'best' }, { logo: 'demandbase.png', name: 'Demandbase', spend: 4.5, cpo: '$2,300', trend: 'good' }] },
+      media: { budget: { spent: 10.5, total: 22 }, channels: [{ logo: 'linkedin.png', name: 'LinkedIn', spend: 6, cpo: '$2,950', trend: 'best' }, { logo: 'demandbase.png', name: 'Demandbase', spend: 4.5, cpo: '$2,300', trend: 'good' }] },
       results: { funnel: [['Stalled', 40], ['Engaged', 26], ['Re-engaged', 17], ['Back in pipeline', 9]], pipeline: '$1.1M', roi: '105×', roiNote: 'pipeline per $1 spent', lift: '82%', liftNote: 'of pace' }
     },
     answers: {
@@ -331,8 +331,8 @@
       content: { message: { angle: 'Plain answers, with sources', line: 'Every product page gets an FAQ that answer engines can quote.' },
         items: [{ kind: 'page', name: 'Pricing page', status: 'decision', stat: 'Cited with old prices' }, { kind: 'page', name: 'HIPAA scope', status: 'decision', stat: 'Facts out of date' }, { kind: 'page', name: 'Healthcare FAQ', status: 'live', stat: 'Cited 3× more' }, { kind: 'page', name: 'Comparison page', status: 'planned', stat: 'Feb 1' }] },
       journey: [],
-      media: { budget: { spent: 3.2, total: 5 }, channels: [{ logo: null, name: 'Perplexity sponsored', spend: 3.2, cpo: '1.9% CTR', trend: 'good' }] },
-      aeo: { share: 22, target: 40, questions: [['Best ABM platform for healthcare', { chatgpt: 'competitor', perplexity: 'mentioned', gemini: 'competitor' }], ['What is intent data', { chatgpt: 'cited', perplexity: 'cited', gemini: 'mentioned' }], ['ABM platform pricing', { chatgpt: 'mentioned', perplexity: 'mentioned', gemini: 'missing' }]] },
+      media: { budget: { spent: 9.6, total: 17 }, channels: [{ logo: 'linkedin.png', name: 'LinkedIn', spend: 6.4, cpo: '$6,400', trend: 'watch' }, { logo: null, name: 'Perplexity sponsored', spend: 3.2, cpo: '1.9% CTR', trend: 'good' }] },
+      aeo: { share: 22, target: 40, questions: [['Best denial management software', { chatgpt: 'competitor', perplexity: 'mentioned', gemini: 'competitor' }], ['How to reduce claim denials', { chatgpt: 'cited', perplexity: 'cited', gemini: 'mentioned' }], ['Denial management software pricing', { chatgpt: 'mentioned', perplexity: 'mentioned', gemini: 'missing' }]] },
       results: { funnel: [['AI-referred visits', 1840], ['Demo requests', 31], ['Opportunities', 4]], pipeline: '$0.6M', roi: '3.1×', roiNote: 'AI-referred visits', lift: '2×', liftNote: 'demo rate vs site' }
     }
   };
@@ -370,7 +370,7 @@
       ['mojo', 'Win-back is 18% behind pace. Suggest executive dinners for the 10 largest.', 'Mon']
     ],
     answers: [
-      ['cmo', 'Set the goal: be the brand AI answers recommend for healthcare ABM.', 'Oct 28'],
+      ['cmo', 'Set the goal: be the brand AI answers recommend for denial management software.', 'Oct 28'],
       ['web', 'Healthcare FAQ is live. Watch Perplexity.', 'Nov 20'],
       ['mojo', 'Share of answers is up to 22%. Perplexity moved most.', '6:02']
     ]
@@ -438,7 +438,7 @@
   var fyis = [
     { seats: ['demand', 'content'], initiative: 'healthcare', text: 'Email 2 went to 1,102 contacts: 41% opened, 6% replied.' },
     { seats: ['demand', 'content', 'cmo'], initiative: 'healthcare', text: 'Webinar registrations reached 41 of 150.' },
-    { seats: ['paid', 'cmo'], initiative: 'healthcare', text: 'LinkedIn cost per opportunity fell to $1,900.' },
+    { seats: ['paid', 'cmo'], initiative: 'healthcare', text: 'LinkedIn holds at $2,950 per opportunity; Google is $7,100.' },
     { seats: ['cmo', 'demand'], initiative: 'healthcare', text: 'Healthcare passed $2.6M, ahead of pace.' },
     { seats: ['web', 'content'], initiative: 'answers', text: 'Perplexity now cites the healthcare FAQ.' },
     { seats: ['content', 'demand'], initiative: 'healthcare', text: 'The Lakeshore case study was read by 3 more accounts.' },
@@ -447,11 +447,11 @@
   /* The week's brief, one per role, written by Mojo from last week's results */
   var brief = {
     week: 'Week of Dec 7',
-    cmo: { head: 'Healthcare is pulling ahead. Give it $60k more.', tags: ['Pipeline', 'Win-back', 'Media'], last: ['Q1 pipeline rose $0.5M to $7.4M; healthcare drove $0.4M of it.', 'Win-back slipped to 82% of pace: 17 of 40 accounts re-engaged.', '60% of the media budget is spent with only 26% of the quarter gone, mostly on LinkedIn.'], rec: ['Approve $60k more for healthcare', 'It returns 30× per media dollar and is ahead of pace. Win-back gets its recovery plan Tuesday.', 'd_budget'] },
+    cmo: { head: 'Healthcare is pulling ahead. Give it $60k more.', tags: ['Pipeline', 'Win-back', 'Media'], last: ['Q1 pipeline rose $0.5M to $7.4M; healthcare drove $0.4M of it.', 'Win-back slipped to 82% of pace: 17 of 40 accounts re-engaged.', '60% of the media budget is spent with only 25% of the quarter gone, mostly on LinkedIn.'], rec: ['Approve $60k more for healthcare', 'It returns 30× per media dollar and is ahead of pace. Win-back gets its recovery plan Tuesday.', 'd_budget'] },
     demand: { head: 'Six campaigns stopped counting conversions. Fix that first.', tags: ['Surging accounts', 'Tracking', 'Handoffs'], last: ['The surging account play booked 14 meetings from 38 accounts.', '6 healthcare campaigns stopped recording conversions on Nov 3.', 'Handoffs to SDRs ran 92% on time; 3 accounts waited over 6 hours.'], rec: ['Fix conversion tracking on the 6 campaigns first', 'Until it’s fixed, healthcare results are undercounted by about 30 conversions a week.', 'd_track'] },
-    paid: { head: 'LinkedIn is doing the work. Move $18k off Google.', tags: ['Spend', 'Creative', 'Pacing'], last: ['Spent $11.2k. LinkedIn brought opportunities at $1,900 each, Google at $7,100.', 'The “Every buyer” ad reached frequency 7.2 and its clicks fell 60%.', '60% of the budget is spent with only 26% of the quarter gone.'], rec: ['Move $18k from Google to LinkedIn', 'Same accounts at a third of the cost per opportunity, and it slows the overspend.', 'd_shift'] },
+    paid: { head: 'LinkedIn is doing the work. Move $18k off Google.', tags: ['Spend', 'Creative', 'Pacing'], last: ['Spent $11.2k. LinkedIn brought opportunities at $2,950 each, Google at $7,100.', 'The “Every buyer” ad reached frequency 7.2 and its clicks fell 60%.', '60% of the budget is spent with only 25% of the quarter gone.'], rec: ['Move $18k from Google to LinkedIn', 'Same accounts at a third of the cost per opportunity, and it slows the overspend.', 'd_shift'] },
     content: { head: 'Three campaigns are waiting on one call: the healthcare message.', tags: ['Case study', 'Creative', 'Requests'], last: ['The Lakeshore case study reached 3 more accounts; 9 readers now have opportunities.', 'The “Every buyer” ad is tired: clicks down 60% in four weeks.', 'Two requests came in: Email 5 from Jordan and new creative from Priya.'], rec: ['Pick the healthcare lead message today', 'Three campaigns and the new ads are waiting on it.', 'd_angle'] },
-    web: { head: 'A competitor is named first for healthcare ABM. Publish the fixes.', tags: ['AI answers', 'Competitors', 'Website'], last: ['Share of AI answers held at 22%. Perplexity now cites the healthcare FAQ.', 'ChatGPT and Gemini still name a competitor first for “best ABM for healthcare”.', 'The healthcare page converts at 4.1%, up from 3.6%.'], rec: ['Publish the answer fixes for healthcare ABM', 'It’s the most-asked buyer question, and a competitor is named first in 2 of 3 engines.', 'd_answers'] },
+    web: { head: 'Veritas Health is named first for denial management software. Publish the fixes.', tags: ['AI answers', 'Competitors', 'Website'], last: ['Share of AI answers held at 22%. Perplexity now cites the healthcare FAQ.', 'ChatGPT and Gemini still name a competitor first for “best denial management software”.', 'The healthcare page converts at 4.1%, up from 3.6%.'], rec: ['Publish the answer fixes for denial management software', 'It’s the most-asked buyer question, and a competitor is named first in 2 of 3 engines.', 'd_answers'] },
     ops: { head: '12 leads aren’t reaching Salesforce. Fix them before Monday’s routing.', tags: ['Sync', 'Email health', 'Duplicates'], last: ['Salesforce synced 41,208 records; 12 leads failed because Company was empty.', 'Mojo merged 180 duplicates it was sure about. 34 need a look.', 'Bounce rate held at 0.8%. DMARC still isn’t enforced.'], rec: ['Fill Company for the 12 leads from their email domains', 'Until they sync, routing can’t send them to an SDR.', 'd_none', '#w/ops'] }
   };
   root.MojoVisionData = { workstreams: workstreams, seats: seats, seatOrder: seatOrder, orgs: orgs,
