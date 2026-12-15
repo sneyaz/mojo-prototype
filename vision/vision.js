@@ -660,6 +660,8 @@
     if (id === 'import') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = importPage(); wireImport(root); return; }
     /* Every workspace: Overview (this week) · Build (make and launch) · Improve (fix) · Results (what's working). Old tab names still resolve. */
     if ((id === 'campaigns' && sub === 'ads') || (id === 'media' && sub === 'list')) { location.replace(HOME + '#w/campaigns?type=ad' + (q.ch ? '&ch=' + q.ch : '') + (q.from ? '&from=' + q.from : '')); return; }
+    if (id === 'pipeline' && !sub) { location.replace(HOME + '#w/pipeline/path' + (q.from ? '?from=' + q.from : '')); return; }
+    if (id === 'content' && !sub && !q.go) { location.replace(HOME + '#w/content/library' + (q.from ? '?from=' + q.from : '')); return; }
     if (id === 'pipeline' && sub === 'handoffs') { location.replace(HOME + '#w/ops/routing'); return; }
     if ((id === 'media' && sub === 'routines') || id === 'routines-rules') { location.replace(HOME + '#w/ops/rules'); return; }
     if (id === 'media' && sub === 'build') { location.replace(HOME + '#w/campaigns/build'); return; }
@@ -685,11 +687,11 @@
     var AUD = 'AppWorkspace.html?app=audience-builder', AEO = 'AppWorkspace.html?app=aeo';
     var TABS = {
       audiences: [['', 'Overview', null], ['accounts', 'Accounts', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
-      content: [['', 'Overview', null], ['library', 'All content', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
+      content: [['library', 'All content', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
       campaigns: [['', 'Overview', null], ['plan', 'Plan', null], ['build', 'Build', null], ['ads', 'Ad campaigns', null], ['optimize', 'Optimize', null], ['report', 'Results', null, [['', 'Summary', null], ['lift', 'What really works', null], ['impact', 'Impact', null], ['delivery', 'Delivery', null], ['quarter', 'Quarterly review', null]]]],
       media: [['', 'Overview', null], ['list', 'Ad campaigns', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null], ['routines', 'Routines and rules', null]],
-      aeo: [['', 'Overview', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
-      pipeline: [['', 'Overview', null], ['path', 'Path to sales', null], ['improve', 'Optimize', null], ['results', 'Results', null]]
+      aeo: [['', 'Buyer questions', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
+      pipeline: [['path', 'Path to sales', null], ['improve', 'Optimize', null], ['results', 'Results', null]]
     }, tabs = TABS[id], cur = null, tabSrc = null, subNav = '', curSub = null;
     var audN = id === 'audiences' && q.n ? audByslug(q.n) : null;
     var adN = id === 'media' && (sub === 'ad') && q.c ? adBy(q.c) : null, cpN = id === 'campaigns' && sub === 'c' && q.c ? campBy(q.c) : null, ciN = id === 'content' && sub === 'item' && q.a ? assetBy(q.a) : null, aqN = id === 'aeo' && sub === 'q' && q.q ? aeoQBy(q.q) : null;
@@ -1065,6 +1067,8 @@
     all.forEach(function (a) { K[a.it.kind] = 1; IN[a.i.id] = 1; var o = holderFor('content', a.i.id); if (o) O[o.id] = o; });
     var perf = function (a) { var p = a.p; return !p || a.it.status !== 'live' ? 'new' : p[9] === 'not' ? 'tired' : p[9] === 'working' ? 'working' : 'watch'; };
     var h = '<div class="v-ns vcl">' + wsHead('All content', 'Every email, ad, page, event and sales asset across your initiatives. Combine filters to find what needs work; each count shows what a filter would leave.');
+    var cDraft = all.filter(function (a) { return a.it.status === 'draft' || a.it.status === 'building' || a.it.status === 'decision'; }).length, cTired = all.filter(function (a) { return perf(a) === 'tired'; }).length, cReq = requests(function (r) { return r.to === 'content'; });
+    h += mojoBrief('This week Mojo drafted <b>' + cDraft + ' pieces</b> for review and flagged <b>' + cTired + ' that stopped working</b>, with replacements written from what’s winning.' + (cReq.length ? ' <b>' + cReq.length + (cReq.length === 1 ? ' request' : ' requests') + '</b> from teammates ' + (cReq.length === 1 ? 'is' : 'are') + ' waiting on content.' : ''), cDraft ? '<a href="' + HOME + '#w/content/build">Review ' + cDraft + ' drafts →</a>' : cTired ? '<a href="' + HOME + '#w/content/improve">Replace what’s tired →</a>' : '');
     h += facetBar([{ k: 'kind', label: 'Type', opts: Object.keys(K).map(function (k) { return [k, KIND_LABEL[k] || k]; }) }, { k: 'ini', label: 'Initiative', opts: Object.keys(IN).map(function (id) { return [id, initiative(id).name]; }) }, { k: 'owner', label: 'Owner', opts: Object.keys(O).map(function (id) { return [id, first(O[id].name)]; }) }, { k: 'st', label: 'Status', opts: [['live', 'Live'], ['decision', 'Waiting on a decision'], ['draft', 'In draft'], ['planned', 'Planned']] }, { k: 'perf', label: 'How it’s doing', opts: [['working', 'Working'], ['tired', 'Tired'], ['watch', 'Watch'], ['new', 'Not live yet']] }]);
     h += '<div class="vcl-list">' + all.map(function (a) { var o = holderFor('content', a.i.id), st = a.it.status === 'building' ? 'draft' : a.it.status, pf = perf(a); return '<a class="vcl-r" data-fx-row data-f-kind="' + a.it.kind + '" data-f-ini="' + a.i.id + '" data-f-owner="' + (o ? o.id : '') + '" data-f-st="' + st + '" data-f-perf="' + pf + '" href="' + assetHref(a.key) + '">' + kindIc(a.it) + '<span class="vcl-n"><b>' + esc(a.it.name) + '</b><small><span class="v-nav-dot" style="background:' + hue(a.i.id) + '"></span>' + esc(a.i.name) + ' · ' + esc(KIND_LABEL[a.it.kind] || a.it.kind) + '</small></span><span class="vcl-s">' + esc(a.it.stat || '') + '</span><span class="vcl-p p-' + pf + '">' + ({ working: 'Working', tired: 'Tired', watch: 'Watch', 'new': 'Not live yet' })[pf] + '</span><span class="vcl-o">' + (o ? av(o, 'xs') + esc(first(o.name)) : '') + '</span></a>'; }).join('') + '<p class="vie-empty" data-fx-empty hidden>Nothing matches these filters. <button type="button" class="vfx-clear" onclick="this.closest(\'.vcl\').querySelector(\'[data-fx-clear]\').click()">Clear filters</button></p></div>';
     return h + pointer([['What’s working and what isn’t:', '#w/content/results', 'Results'], ['What to fix:', '#w/content/improve', 'Optimize']]) + '</div>';
@@ -4610,12 +4614,15 @@
   var AEO_ST = { cited: ['Cites you', 'ok'], mentioned: ['Mentions you', 'mid'], competitor: ['Competitor first', 'bad'], missing: ['Not there', 'bad'] };
   function aeoOverview() {
     var a = (assetsFor('answers').aeo || {}), qs = a.questions || [];
-    var h = '<div class="v-ns vnae">' + wsHead('AI answers', 'What ChatGPT, Perplexity and Gemini say when buyers ask about your category.');
+    var h = '<div class="v-ns vnae">' + wsHead('Buyer questions', 'What ChatGPT, Perplexity and Gemini say when buyers ask about your category. Open a question to see the answers and Mojo’s fix.');
     h += '<div class="vna-kpis">' + [[(a.share || 22) + '%', 'of answers name you'], [(a.target || 40) + '%', 'goal by Mar 31'], ['1,840', 'visits from AI answers'], ['4.1%', 'of those convert']].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
-    h += nextUp('aeo');
-    h += '<section class="vpp-card"><h3 class="v-sub-h">Questions buyers ask <small>Checked every morning</small></h3><div class="vnae-t"><div class="vnae-r vna-h"><span>Question</span><span>ChatGPT</span><span>Perplexity</span><span>Gemini</span></div>' + qs.map(function (x) {
-      return '<div class="vnae-r"><b>' + esc(x[0]) + '</b>' + ['chatgpt', 'perplexity', 'gemini'].map(function (e) { var s = AEO_ST[x[1][e]] || ['—', '']; return '<span class="vnae-s ' + s[1] + '">' + s[0] + '</span>'; }).join('') + '</div>';
-    }).join('') + '</div></section>';
+    var EN = ['chatgpt', 'perplexity', 'gemini'], cit = qs.filter(function (x) { return EN.every(function (e) { return x[1][e] === 'cited' || x[1][e] === 'mentioned'; }); }).length, gap = qs.length - cit, fixN = AEO_FIX.filter(function (f) { return !(S.aeoPub || {})[f[0]]; }).length;
+    h += mojoBrief('This morning Mojo asked ChatGPT, Perplexity and Gemini <b>' + qs.length + ' questions</b> your buyers ask. You show up on all three for <b>' + cit + '</b>; on <b>' + gap + '</b> a competitor comes first or you’re missing. Mojo drafted <b>' + fixN + ' page fixes</b> to close those gaps.', fixN ? '<a href="' + HOME + '#w/aeo/build">Review ' + fixN + ' fixes →</a>' : '');
+    if (qs.length > 6) h += facetBar([{ k: 'gap', label: 'Where', opts: [['chatgpt', 'Missing on ChatGPT'], ['perplexity', 'Missing on Perplexity'], ['gemini', 'Missing on Gemini']] }, { k: 'st', label: 'Status', opts: [['gap', 'Needs work'], ['ok', 'Showing up']] }]);
+    h += '<section class="vpp-card"><h3 class="v-sub-h">Questions buyers ask <small>Checked every morning. Open one to see the answers and the fix.</small></h3><div class="vnae-t"><div class="vnae-r vna-h"><span>Question</span><span>ChatGPT</span><span>Perplexity</span><span>Gemini</span></div>' + qs.map(function (x) {
+      var miss = EN.filter(function (e) { return x[1][e] === 'competitor' || x[1][e] === 'missing'; });
+      return '<a class="vnae-r vnae-go" href="' + aeoQHref('answers', x[0]) + '" data-fx-row data-f-gap="' + miss.join(' ') + '" data-f-st="' + (miss.length ? 'gap' : 'ok') + '"><b>' + esc(x[0]) + '</b>' + EN.map(function (e) { var s = AEO_ST[x[1][e]] || ['—', '']; return '<span class="vnae-s ' + s[1] + '">' + s[0] + '</span>'; }).join('') + '</a>';
+    }).join('') + '<p class="vie-empty" data-fx-empty hidden>No questions match.</p></div></section>';
     return h + pointer([['Fixes ready to publish:', '#w/aeo/build', 'Build'], ['Share over time:', '#w/aeo/results', 'Results']]) + '</div>';
   }
   var AEO_FIX = [['faq', 'Healthcare ABM FAQ', '/healthcare', 'Adds 6 plain answers, drafted from 9 sales calls', 'Best ABM platform for healthcare'], ['price', 'Pricing page', '/pricing', 'Adds a “How pricing works” section in plain numbers', 'ABM platform pricing'], ['cmp', 'Comparison page', '/compare', 'A fair side-by-side, which AI answers quote often', 'Best ABM platform for healthcare'], ['intent', 'Intent data guide', '/guides/intent-data', 'Updates 2023 stats and adds a summary up top', 'What is intent data']];

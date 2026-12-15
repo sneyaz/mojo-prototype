@@ -5818,3 +5818,7 @@ button.vcs-bp{border:0;background:none;cursor:pointer;padding:0 6px;height:32px}
 .vaz-2 .vbrief{margin:0}
 .vaz-all{margin-top:18px}
 .vaz-all>summary{cursor:pointer;font:500 13px Inter,sans-serif;color:#6b6574;margin-bottom:10px}
+a.vnae-r.vnae-go{color:inherit;text-decoration:none;cursor:pointer}
+a.vnae-r.vnae-go:hover{background:#faf8fd}
+a.vnae-r.vnae-go:hover b{color:var(--v-accent)}
+.vnae-r[hidden]{display:none}
