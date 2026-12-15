@@ -1055,7 +1055,7 @@
     return h + '<p class="vrk-l">' + (d.pb ? '<a href="' + HOME + '#learn/playbook?p=' + d.pb + '">In the playbook →</a>' : '') + (d.test ? '<a href="' + HOME + '#learn/tests">See the test →</a>' : '') + '</p></div>';
   }
   function drvMap(sel) {
-    var g = D.goal || { now: 7.4, target: 12, pace: 98 }, d0 = DRV.filter(function (d) { return d.id === sel; })[0] || DRV[0];
+    var g = D.goal || { now: 7.4, target: 12, pace: 98 }, d0 = DRV.filter(function (d) { return d.id === sel; })[0] || (sel === 'none' ? { id: 'none' } : DRV[0]);
     var traced = DRV.reduce(function (t, d) { return t + d.eff; }, 0), base = Math.max(0, g.now - traced), togo = Math.max(0, g.target - g.now), mx = Math.max.apply(null, DRV.map(function (d) { return d.eff; }));
     var w = function (v) { return (v / g.target * 100) + '%'; };
     var h = '<div class="vrk" data-drvmap><div class="vrk-top"><div class="vrk-tt"><small>Q1 pipeline</small><b>$' + g.now + 'M <span>of $' + g.target + 'M</span></b></div><div class="vrk-bar">' + DRV.filter(function (d) { return d.eff; }).map(function (d) { return '<i class="' + (d.id === d0.id ? 'on' : '') + '" data-seg="' + d.id + '" style="width:' + w(d.eff) + ';background:' + DRV_COL[d.id] + '" title="' + esc(DRV_SHORT[d.id]) + '"></i>'; }).join('') + '<i class="base" style="width:' + w(base) + '"></i><i class="togo" style="width:' + w(togo) + '"></i></div>';
@@ -1068,7 +1068,7 @@
   }
   function drvDraw() {}
   function drvPick(id) {
-    var m = $('[data-drvmap]'); S.drv = id; save(); if (!m) return renderLearn('drivers', {});
+    var m = $('[data-drvmap]'); if (m && $('.vrk-r.on [data-drv="' + id + '"]', m)) id = 'none'; S.drv = id; save(); if (!m) return renderLearn('drivers', {});
     var tmp = document.createElement('div'); tmp.innerHTML = drvMap(id); m.parentNode.replaceChild(tmp.firstChild, m); drvDraw();
   }
   function drvPanel(d) {
@@ -1106,7 +1106,7 @@
     setTabs([[HOME + '#learn', 'drivers', 'What’s driving pipeline'], [HOME + '#learn/tests', 'tests', 'Tests'], [HOME + '#learn/playbook', 'playbook', 'Playbook']], sub);
     var h = '<div class="v-ns vwk">';
     if (sub === 'drivers') {
-      var sel = DRV.filter(function (d) { return d.id === (q.d || S.drv); })[0] || DRV[0];
+      var sel = { id: q.d || S.drv || DRV[0].id };
       h += wsHead('What’s driving pipeline', 'What actually adds pipeline, measured against accounts Mojo held back. Open a row to see the proof and what Mojo changed.');
       h += mojoBrief('<b>Fast follow-up on pricing-page visits</b> adds the most. Broad search adds little, so Mojo moved money away from it. Mojo re-checks every night.', '<a href="' + HOME + '#learn/tests">See the tests →</a>');
       h += drvMap(sel.id);
