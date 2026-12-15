@@ -3465,7 +3465,7 @@
     var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '<button type="button" class="v-iedit" data-v-iedit>' + SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>') + 'Edit</button></span><h2>' + esc(i.goal) + '</h2><p>' + ownBtn(id, i.owner, 'this initiative', av(owner, 'xs') + '<span>' + esc(first(owner.name)) + ' owns it</span>') + '<span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span>' + (dn ? '<span class="v-dotsep">·</span><a class="v-idec" href="' + HOME + '#feed/' + (openDecisions(function (d) { return d.initiative === id && mine(d); }).length ? 'you' : 'team') + '?i=' + id + '"><i></i>' + dn + (dn === 1 ? ' decision' : ' decisions') + ' in the feed →</a>' : '') + ((S.custom || []).some(function (c) { return c.id === id; }) ? '<span class="v-dotsep">·</span><button type="button" class="v-idel" data-v-idel="' + id + '">Delete</button>' : '') + '</p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
     h += iniViews(id, tab);
     if (!tab || tab === 'canvas') h += iniPulse(i) + iniStory(i) + iniLoop(i);
-    if (tab === 'plan') h += gantt(id);
+    if (tab === 'plan') h += '<div class="vtz-wrap" data-tz-root>' + timeZoom(i) + '</div>';
     else if (tab === 'journey') h += journey(i);
     else if (tab === 'flow') h += nextUp(i.id) + flow(i) + flowLinked(i);
     else if (tab === 'decisions') { location.replace(HOME + '#feed/' + (sub || 'you') + '?i=' + id); return; }
@@ -3477,6 +3477,7 @@
     $$('[data-v-addprog]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); IE = null; iniEditor(id, 'add'); }); });
     wireGantt($('#v-root'));
     if (tab === 'flow') wireFlow();
+    if (tab === 'plan') wireTimeZoom(i);
     if (tab === 'journey') wireJourney(id);
     if (!tab || tab === 'canvas') wireFocus(i);
   }
@@ -3553,6 +3554,67 @@
     $$('.vc-decs2 [data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
   }
 
+
+  /* ---------- Timeline: semantic zoom. Quarter = what each campaign does when; Week = every touch by day; Day = exactly what goes out and who it reaches. ---------- */
+  var TZ_DAY = 864e5;
+  function tzMon(t) { var d = new Date(t), g = (d.getUTCDay() + 6) % 7; return t - g * TZ_DAY; }
+  function tzIso(t) { return new Date(t).toISOString().slice(0, 10); }
+  function tzLong(t, o) { return new Date(t + 12 * 36e5).toLocaleDateString('en-US', o || { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function tzTouches(i) {
+    var out = []; lanesFor(i).forEach(function (l, li) { l.items.forEach(function (it) { out.push({ t: day(it[0]), d: it[0], title: it[1], n: it[3], lab: it[4], flag: it[5], prog: l.program, type: l.type, li: li, paused: it.paused, isNew: it.isNew }); }); });
+    return out.sort(function (a, b) { return a.t - b.t; });
+  }
+  function tzIc(tp) { return ((PT[tp] || PT['Sales play'])[2]); }
+  function tzCol(tp) { return ((PT[tp] || PT['Sales play'])[1]); }
+  function tzState(i) { S.tz = S.tz || {}; return S.tz[i.id] = S.tz[i.id] || { z: 0, wk: tzMon(TODAY), d: TODAY }; }
+  function timeZoom(i) {
+    var st = tzState(i), all = tzTouches(i), lanes = lanesFor(i);
+    if (!all.length) return '<p class="vie-empty">Nothing is scheduled yet. Touches show up here as campaigns are planned.</p>';
+    var LV = [['Quarter', 0], ['Week of ' + tzLong(st.wk, { month: 'short', day: 'numeric' }), 1], [tzLong(st.d), 2]];
+    var h = '<div class="vtz-zoom"><span>Zoom</span>' + LV.map(function (l, k) { return (k ? '<i>›</i>' : '') + '<button type="button" data-tz-z="' + l[1] + '" class="' + (st.z === l[1] ? 'on' : '') + (l[1] > st.z ? ' ahead' : '') + '"' + (l[1] > st.z ? ' disabled' : '') + '>' + esc(l[0]) + '</button>'; }).join('') + '<small>' + ['Click a week to see every touch in it.', 'Click a day to see exactly what goes out.', 'Everything that goes out this day, and who it reaches.'][st.z] + '</small></div>';
+    var next2 = all.filter(function (x) { return x.t >= TODAY && x.t < TODAY + 14 * TZ_DAY; }), hand = next2.filter(function (x) { return x.flag === 'handoff'; });
+    if (st.z === 0) {
+      var w0 = tzMon(Math.min(all[0].t, TODAY)), w1 = tzMon(Math.max(all[all.length - 1].t, TODAY + 21 * TZ_DAY)), weeks = []; for (var t = w0; t <= w1; t += 7 * TZ_DAY) weeks.push(t);
+      h = mojoBrief('Mojo has <b>' + next2.length + ' touches</b> going out in the next two weeks across ' + lanes.length + ' campaigns' + (hand.length ? ', including <b>' + hand.length + ' handoff' + (hand.length === 1 ? '' : 's') + ' to sales</b>' : '') + '. It drafts each one for review a week before it goes out.', next2.length ? '<a href="#" data-tz-wk="' + tzMon(next2[0].t) + '">See the week of ' + tzLong(tzMon(next2[0].t), { month: 'short', day: 'numeric' }) + ' →</a>' : '') + h;
+      var tx = (TODAY - w0) / ((w1 + 7 * TZ_DAY) - w0) * 100;
+      h += '<div class="vtz vtz-q" style="--n:' + weeks.length + '"><div class="vtz-qh"><span></span>' + weeks.map(function (w) { var c = all.filter(function (x) { return tzMon(x.t) === w; }).length, mo = tzLong(w, { month: 'short' }), first = new Date(w).getUTCDate() <= 7; return '<button type="button" class="vtz-wkh' + (w === tzMon(TODAY) ? ' now' : '') + '" data-tz-wk="' + w + '"><small>' + (first ? mo : '&nbsp;') + '</small><b>' + new Date(w + 12 * 36e5).getUTCDate() + '</b><i style="height:' + Math.min(18, c * 4) + 'px"></i></button>'; }).join('') + '</div>';
+      h += '<div class="vtz-body"><span class="vtz-now" style="left:calc(var(--lw) + (100% - var(--lw)) * ' + (tx / 100) + ')"><em>Today</em></span>' + lanes.map(function (l, li) {
+        var its = all.filter(function (x) { return x.li === li; }); if (!its.length) return '';
+        var a = (its[0].t - w0) / ((w1 + 7 * TZ_DAY) - w0), b = (its[its.length - 1].t + TZ_DAY - w0) / ((w1 + 7 * TZ_DAY) - w0), done = its.filter(function (x) { return x.t < TODAY; }).length;
+        return '<div class="vtz-ln"><span class="vtz-lbl"><span class="vtz-ic" style="color:' + tzCol(l.type) + '">' + tzIc(l.type) + '</span><span><b>' + esc(l.program) + '</b><small>' + its.length + ' touches · ' + done + ' sent</small></span></span><span class="vtz-tr"><span class="vtz-span" style="left:' + a * 100 + '%;width:' + (b - a) * 100 + '%;--c:' + tzCol(l.type) + '"></span>' + its.map(function (x) { var p = (x.t - w0 + TZ_DAY / 2) / ((w1 + 7 * TZ_DAY) - w0) * 100; return '<button type="button" class="vtz-dot' + (x.t < TODAY ? ' done' : '') + (x.flag === 'handoff' ? ' hand' : '') + '" style="left:' + p + '%;--c:' + tzCol(l.type) + '" data-tz-wk="' + tzMon(x.t) + '" title="' + esc(tzLong(x.t, { month: 'short', day: 'numeric' }) + ' · ' + x.title) + '"></button>'; }).join('') + '</span></div>';
+      }).join('') + '</div><p class="vtz-key"><span><i class="vtz-dot done"></i>Sent</span><span><i class="vtz-dot"></i>Planned</span><span><i class="vtz-dot hand"></i>Handoff to sales</span></p></div>';
+      return h;
+    }
+    if (st.z === 1) {
+      var days = []; for (var k = 0; k < 7; k++) days.push(st.wk + k * TZ_DAY);
+      var inWk = all.filter(function (x) { return x.t >= st.wk && x.t < st.wk + 7 * TZ_DAY; });
+      h += '<div class="vtz vtz-w"><div class="vtz-nav"><button type="button" data-tz-step="-7" aria-label="Previous week">‹</button><b>' + tzLong(st.wk, { month: 'long', day: 'numeric' }) + ' – ' + tzLong(st.wk + 6 * TZ_DAY, { month: 'short', day: 'numeric' }) + '</b><span>' + inWk.length + ' touches</span><button type="button" data-tz-step="7" aria-label="Next week">›</button></div>';
+      h += '<div class="vtz-days">' + days.map(function (d) { var its = inWk.filter(function (x) { return x.t >= d && x.t < d + TZ_DAY; }), we = new Date(d).getUTCDay() % 6 === 0; return '<div class="vtz-day' + (d === TODAY ? ' now' : '') + (we ? ' we' : '') + '"><button type="button" class="vtz-dh" data-tz-d="' + d + '"' + (its.length ? '' : ' disabled') + '><small>' + tzLong(d, { weekday: 'short' }) + '</small><b>' + new Date(d + 12 * 36e5).getUTCDate() + '</b></button>' + its.map(function (x) { return '<button type="button" class="vtz-chip' + (x.t < TODAY ? ' done' : '') + (x.flag === 'handoff' ? ' hand' : '') + '" data-tz-d="' + d + '" style="--c:' + tzCol(x.type) + '"><span class="vtz-ic">' + tzIc(x.type) + '</span><b>' + esc(x.title) + '</b><small>' + esc(x.prog) + '</small><em>' + (x.n != null ? Number(x.n).toLocaleString() + ' ' + esc(x.lab) : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned') + '</em></button>'; }).join('') + '</div>'; }).join('') + '</div>';
+      if (!inWk.length) h += '<p class="vie-empty">Nothing goes out this week. Use the arrows to move a week, or zoom out.</p>';
+      return h + '</div>';
+    }
+    var its = all.filter(function (x) { return x.t >= st.d && x.t < st.d + TZ_DAY; });
+    h += '<div class="vtz vtz-d"><div class="vtz-nav"><button type="button" data-tz-dstep="-1" aria-label="Previous day with something going out">‹</button><b>' + tzLong(st.d, { weekday: 'long', month: 'long', day: 'numeric' }) + '</b><span>' + (st.d < TODAY ? 'Already went out' : st.d === TODAY ? 'Today' : 'Coming up') + '</span><button type="button" data-tz-dstep="1" aria-label="Next day with something going out">›</button></div>';
+    h += its.map(function (x) {
+      var past = x.t < TODAY, seat = x.type === 'Paid' ? 'paid' : /Email|Website/.test(x.type) ? 'content' : 'demand', who = holderFor(seat, i.id), when = x.t - 7 * TZ_DAY;
+      var rec = past ? (x.n != null ? 'Result so far: <b>' + Number(x.n).toLocaleString() + ' ' + esc(x.lab) + '</b>.' : 'Went out as planned.') + (x.flag === 'handoff' ? ' Sent to their AEs in Slack and Salesforce.' : '') : x.flag === 'handoff' ? 'Mojo sends the engaged accounts to their AE in Slack and Salesforce, with the buying group and talking points.' : 'Mojo drafts it ' + (when > TODAY ? 'on ' + tzLong(when, { month: 'short', day: 'numeric' }) : 'now') + ' and holds it for ' + (who ? esc(first(who.name)) + '’s' : 'your') + ' review before it goes out.';
+      return '<article class="vtz-item' + (past ? ' done' : '') + '" style="--c:' + tzCol(x.type) + '"><span class="vtz-ic">' + tzIc(x.type) + '</span><div><small>' + esc(x.prog) + ' · ' + esc(x.type) + '</small><h4>' + esc(x.title) + '</h4><p>' + rec + '</p></div><div class="vtz-go">' + (who ? av(who, 'xs') + '<span>' + esc(first(who.name)) + '</span>' : '') + '<a href="' + campHref(i.id, x.prog) + '&s=steps">Open in the campaign →</a></div></article>';
+    }).join('') + (its.length ? '' : '<p class="vie-empty">Nothing goes out this day.</p>');
+    return h + '</div>';
+  }
+  function wireTimeZoom(i) {
+    var root = $('[data-tz-root]'); if (!root || root._tz) return; root._tz = 1;
+    var all = tzTouches(i);
+    var go = function (dir) { save(); root.innerHTML = timeZoom(i); var v = $('.vtz', root); if (v) { v.classList.add(dir > 0 ? 'vtz-in' : 'vtz-out'); } };
+    root.addEventListener('click', function (e) {
+      var st = tzState(i), b;
+      if ((b = e.target.closest('[data-tz-wk]'))) { e.preventDefault(); st.wk = +b.getAttribute('data-tz-wk'); st.z = 1; return go(1); }
+      if ((b = e.target.closest('[data-tz-d]'))) { st.d = +b.getAttribute('data-tz-d'); st.wk = tzMon(st.d); st.z = 2; return go(1); }
+      if ((b = e.target.closest('[data-tz-z]'))) { var z = +b.getAttribute('data-tz-z'); if (z < st.z) { st.z = z; go(-1); } return; }
+      if ((b = e.target.closest('[data-tz-step]'))) { st.wk += +b.getAttribute('data-tz-step') * TZ_DAY; return go(0); }
+      if ((b = e.target.closest('[data-tz-dstep]'))) { var dir = +b.getAttribute('data-tz-dstep'), ds = all.map(function (x) { return x.t - x.t % TZ_DAY; }).filter(function (t, k, a) { return a.indexOf(t) === k; }), nx = dir > 0 ? ds.filter(function (t) { return t > st.d; })[0] : ds.filter(function (t) { return t < st.d; }).pop(); if (nx != null) { st.d = nx; st.wk = tzMon(nx); go(0); } return; }
+    });
+  }
   /* ---------- Flow: where accounts come from, where they drop, what they produce ---------- */
   var FLOW_SRC = {
     healthcare: [['LinkedIn', 'linkedin.png', .43, 1.10, 58], ['Demandbase', 'demandbase.png', .22, .92, 28.5], ['Email nurture', null, .18, 1.0, 0], ['AI answers & search', 'aeo-chatgpt.svg', .10, 1.18, 0], ['Webinar', null, .07, 1.25, 0]],

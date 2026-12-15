@@ -5691,3 +5691,80 @@ button.vcs-bp{border:0;background:none;cursor:pointer;padding:0 6px;height:32px}
 .vfl2-nm b{display:block;font:500 13.5px Inter,sans-serif;color:var(--v-ink)}
 .vfl2-nm small{display:flex;align-items:center;gap:6px;font:400 12px Inter,sans-serif;color:#9a93a6}
 .vfl2-nm small i{width:7px;height:7px;border-radius:2px}
+/* ===== Timeline: semantic zoom ===== */
+.vtz-zoom{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 16px;font:400 13px Inter,sans-serif;color:#9a93a6}
+.vtz-zoom>span{margin-right:2px}
+.vtz-zoom i{font-style:normal;color:#cfc6db}
+.vtz-zoom button{height:30px;padding:0 12px;border:1px solid #e6e0ec;border-radius:999px;background:#fff;font:500 13px Inter,sans-serif;color:#4c4656;cursor:pointer}
+.vtz-zoom button.on{border-color:var(--v-accent);background:#f3effb;color:var(--v-accent)}
+.vtz-zoom button.ahead{border-style:dashed;color:#b8b1c2;cursor:default;background:none}
+.vtz-zoom small{margin-left:auto;font-size:12.5px}
+.vtz{--lw:230px;padding:18px 20px 16px;border:1px solid #ebe5ee;border-radius:16px;background:#fff}
+.vtz-in{animation:vtzIn .32s cubic-bezier(.2,.7,.2,1)}
+.vtz-out{animation:vtzOut .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes vtzIn{from{opacity:0;transform:scale(.965)}to{opacity:1;transform:none}}
+@keyframes vtzOut{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+.vtz-ic{display:inline-grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;background:#f6f3f9}
+.vtz-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* quarter */
+.vtz-qh{display:grid;grid-template-columns:var(--lw) repeat(var(--n),1fr);align-items:end;border-bottom:1px solid #f1edf4;padding-bottom:6px}
+.vtz-wkh{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;border:0;border-radius:8px;background:none;cursor:pointer}
+.vtz-wkh small{font:500 10.5px Inter,sans-serif;color:#9a93a6;text-transform:uppercase;letter-spacing:.04em}
+.vtz-wkh b{font:500 12.5px Inter,sans-serif;color:#4c4656}
+.vtz-wkh i{display:block;width:16px;min-height:2px;margin-top:4px;border-radius:3px;background:#ddd2f0}
+.vtz-wkh:hover{background:#f6f3fb}
+.vtz-wkh:hover b{color:var(--v-accent)}
+.vtz-wkh.now b{color:var(--v-accent)}
+.vtz-body{position:relative}
+.vtz-now{position:absolute;top:0;bottom:0;border-left:1.5px solid #6147ad;opacity:.5;pointer-events:none}
+.vtz-now em{position:absolute;top:-2px;left:5px;font:500 10.5px Inter,sans-serif;font-style:normal;color:#6147ad}
+.vtz-ln{display:grid;grid-template-columns:var(--lw) 1fr;align-items:center;min-height:58px;border-bottom:1px solid #f6f3f8}
+.vtz-lbl{display:flex;align-items:center;gap:10px;min-width:0;padding-right:12px}
+.vtz-lbl b{display:block;font:500 13.5px Inter,sans-serif;color:var(--v-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vtz-lbl small{font:400 12px Inter,sans-serif;color:#9a93a6}
+.vtz-tr{position:relative;height:30px}
+.vtz-span{position:absolute;top:13px;height:4px;border-radius:2px;background:var(--c);opacity:.18}
+.vtz-dot{position:absolute;top:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid var(--c,#6147ad);background:#fff;cursor:pointer;padding:0;transition:transform .12s}
+.vtz-dot.done{background:var(--c,#6147ad)}
+.vtz-dot.hand{border-radius:3px;transform:rotate(45deg)}
+.vtz-dot:hover{transform:scale(1.3)}
+.vtz-dot.hand:hover{transform:rotate(45deg) scale(1.3)}
+.vtz-key{display:flex;gap:18px;margin:12px 0 0;font:400 12px Inter,sans-serif;color:#9a93a6}
+.vtz-key span{display:inline-flex;align-items:center;gap:7px}
+.vtz-key .vtz-dot{position:static;margin:0;width:10px;height:10px;cursor:default;--c:#8a7bb8}
+/* week */
+.vtz-nav{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.vtz-nav b{font:600 15px Inter,sans-serif;color:var(--v-ink)}
+.vtz-nav span{font:400 13px Inter,sans-serif;color:#9a93a6;margin-right:auto}
+.vtz-nav button{width:30px;height:30px;border:1px solid #e6e0ec;border-radius:8px;background:#fff;font:400 18px/1 Inter,sans-serif;color:#4c4656;cursor:pointer}
+.vtz-nav button:hover{border-color:#cfc3e6;color:var(--v-accent)}
+.vtz-nav button:last-child{order:5}
+.vtz-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.vtz-day{display:flex;flex-direction:column;gap:6px;min-height:200px;padding:6px;border-radius:12px;background:#fbfafd}
+.vtz-day.we{background:#f8f7f9}
+.vtz-day.now{background:#f6f2fd;box-shadow:inset 0 0 0 1px #e3d8f6}
+.vtz-dh{display:flex;align-items:baseline;gap:6px;padding:4px 6px;border:0;background:none;cursor:pointer;border-radius:8px}
+.vtz-dh small{font:500 11px Inter,sans-serif;color:#9a93a6;text-transform:uppercase;letter-spacing:.04em}
+.vtz-dh b{font:500 14px Inter,sans-serif;color:#4c4656}
+.vtz-dh:not([disabled]):hover b{color:var(--v-accent)}
+.vtz-dh[disabled]{cursor:default}
+.vtz-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;border:1px solid #ebe5ee;border-left:3px solid var(--c);border-radius:9px;background:#fff;text-align:left;cursor:pointer}
+.vtz-chip:hover{border-color:#d9cfe9;border-left-color:var(--c);box-shadow:0 2px 8px rgba(41,31,53,.06)}
+.vtz-chip .vtz-ic{display:none}
+.vtz-chip b{font:500 12.5px/1.3 Inter,sans-serif;color:var(--v-ink)}
+.vtz-chip small{font:400 11px Inter,sans-serif;color:#9a93a6}
+.vtz-chip em{font:500 11px Inter,sans-serif;font-style:normal;color:#6b6574}
+.vtz-chip.done{background:#fcfbfd}
+.vtz-chip.done b{color:#6b6574}
+.vtz-chip.hand em{color:#b4532a}
+/* day */
+.vtz-item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 4px;border-top:1px solid #f1edf4}
+.vtz-item:first-of-type{border-top:0}
+.vtz-item .vtz-ic{color:var(--c)}
+.vtz-item small{font:400 12px Inter,sans-serif;color:#9a93a6}
+.vtz-item h4{margin:2px 0 4px;font:500 15px Inter,sans-serif;color:var(--v-ink)}
+.vtz-item p{margin:0;font:400 13.5px/1.5 Inter,sans-serif;color:#6b6574}
+.vtz-item.done h4{color:#6b6574}
+.vtz-go{display:flex;align-items:center;gap:8px;font:400 12.5px Inter,sans-serif;color:#6b6574;white-space:nowrap}
+.vtz-go a{margin-left:10px;font:500 13px Inter,sans-serif;color:var(--v-accent);text-decoration:none}
+@media (max-width:1300px){.vtz-chip small{display:none}.vtz-day{padding:4px}.vtz-chip{padding:8px}}
