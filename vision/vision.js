@@ -1181,7 +1181,7 @@
     if (o.rows && sent.length) {
       h += '<div class="vsp-t"><div class="vsp-r vsp-hd"><span>Account sales got</span><span class="vsp-why">Why it went to sales</span><span class="vsp-ae">AE</span><span>Status</span></div>' + sent.slice(0, o.rows).map(function (a) {
         var st = handState(a), lbl = st === 'accepted' ? (a.stage === 'Opportunity' ? 'Opportunity' : 'Accepted') : st === 'waiting' ? 'Waiting ' + a.waitH + 'h' : st === 'sent' ? 'Sent' : st === 'nurture' ? 'Recycled to nurture' : st === 'rejected' ? 'Rejected: ' + rejWhy(a).split(':')[0].toLowerCase() : '—';
-        return '<a class="vsp-r" href="' + HOME + '#acct/' + a.slug + '"><span class="vsp-a">' + acctLogo(a) + '<b>' + esc(a.name) + '</b></span><span class="vsp-why">' + esc(a.why) + '</span><span class="vsp-ae">' + esc(a.ae) + '</span><span class="vsp-st s-' + st + (st === 'waiting' && a.waitH > 4 ? ' late' : '') + '" title="' + (st === 'rejected' ? esc(rejWhy(a)) : '') + '">' + lbl + '</span></a>';
+        return '<a class="vsp-r" href="' + HOME + '#acct/' + a.slug + '"><span class="vsp-a">' + acctLogo(a) + '<b>' + esc(a.name) + '</b></span><span class="vsp-why">' + (st === 'rejected' ? '<span class="vsp-fb"><q>' + esc(rejWhy(a)) + '</q> said ' + esc(first(a.ae)) + '. <b>Mojo changed:</b> ' + esc(REJ_FIX[rejWhy(a)] || 'its readiness scoring') + '</span>' : esc(a.why)) + '</span><span class="vsp-ae">' + esc(a.ae) + '</span><span class="vsp-st s-' + st + (st === 'waiting' && a.waitH > 4 ? ' late' : '') + '" title="' + (st === 'rejected' ? esc(rejWhy(a)) : '') + '">' + lbl + '</span></a>';
       }).join('') + '</div>' + (o.counts && c[2] > Math.min(sent.length, o.rows) ? '<p class="vsp-more">Showing the ' + Math.min(sent.length, o.rows) + ' most recent of ' + c[2] + '. <a href="' + HOME + hq + '">See all of them →</a></p>' : sent.length > o.rows ? '<p class="vsp-more"><a href="' + HOME + hq + '">All ' + sent.length + ' accounts sales got →</a></p>' : '');
     }
     return h + '</section>';
@@ -3311,7 +3311,7 @@
     h += '<div class="vho-sum"><div><b>' + waiting.length + '</b><span>waiting for an AE</span></div><div class="' + (late.length ? 'warn' : '') + '"><b>' + late.length + '</b><span>over 4 hours</span></div><div><b>92%</b><span>on time this quarter</span></div><div><b>52</b><span>meetings accepted</span></div></div>';
     h += '<div class="vac-t vho"><div class="vac-r vac-h"><span></span><span>Account</span><span>Why it’s ready</span><span>AE</span><span>Waiting</span><span></span></div>' + list.map(function (a) {
       var st = handState(a); if (st === 'waiting') st = '';
-      return '<div class="vac-r" data-ho-ae="' + esc(a.ae) + '" data-ho-slug="' + a.slug + '"><span></span><a class="vac-a" href="' + HOME + '#acct/' + a.slug + '">' + acctLogo(a) + '<span><b>' + esc(a.name) + '</b><small>' + stagePill(a.stage) + ' ' + a.engaged + ' active</small></span></a><span class="vac-why">' + esc(a.why) + '</span><span class="vho-ae">' + esc(a.ae) + '</span><span class="vho-w' + (!st && a.waitH > 4 ? ' late' : '') + '">' + (st ? '—' : a.waitH + 'h') + '</span><span class="vho-a">' + (st === 'accepted' ? '<em class="ok">' + I.check + 'Accepted</em>' : st === 'sent' ? '<em>' + I.check + 'Sent</em>' : st === 'nurture' ? '<em>Recycled to nurture</em>' : st === 'rejected' ? '<em class="rej" title="' + esc(rejWhy(a)) + '">Rejected: ' + esc(rejWhy(a)) + '</em>' : '<button type="button" class="vt-btn primary" data-ho-send="' + a.slug + '">Send to ' + esc(a.ae.split(' ')[0]) + '</button><button type="button" class="vr-link" data-ho-back="' + a.slug + '">Not yet</button>') + '</span></div>';
+      return '<div class="vac-r" data-ho-ae="' + esc(a.ae) + '" data-ho-slug="' + a.slug + '"><span></span><a class="vac-a" href="' + HOME + '#acct/' + a.slug + '">' + acctLogo(a) + '<span><b>' + esc(a.name) + '</b><small>' + stagePill(a.stage) + ' ' + a.engaged + ' active</small></span></a><span class="vac-why">' + esc(a.why) + '</span><span class="vho-ae">' + esc(a.ae) + '</span><span class="vho-w' + (!st && a.waitH > 4 ? ' late' : '') + '">' + (st ? '—' : a.waitH + 'h') + '</span><span class="vho-a">' + (st === 'accepted' ? '<em class="ok">' + I.check + 'Accepted</em>' : st === 'sent' ? '<em>' + I.check + 'Sent</em>' : st === 'nurture' ? '<em>Recycled to nurture</em>' : st === 'rejected' ? '<span class="vho-rej"><em class="rej">Rejected: ' + esc(rejWhy(a)) + '</em><small>Mojo changed: ' + esc(REJ_FIX[rejWhy(a)] || 'its readiness scoring') + '</small></span>' : '<button type="button" class="vt-btn primary" data-ho-send="' + a.slug + '">Send to ' + esc(a.ae.split(' ')[0]) + '</button><button type="button" class="vr-link" data-ho-back="' + a.slug + '">Not yet</button>') + '</span></div>';
     }).join('') + '</div>' + sentLog() + '<p class="v-ns-pointer">Closed-lost deals come back to Mojo after 7 days and go into nurture. <a href="' + HOME + '#w/rules">See the rules →</a></p></div>';
     return h;
   }
@@ -5304,11 +5304,12 @@
     var m = t.match(/\$\s?\d+(?:\.\d+)?\s?[mk]?\b/i) || t.match(/\b\d+(?:\.\d+)?\s?%/) || t.match(/\b\d[\d,]*\s+(?:seats|accounts|meetings|customers|registrations|opportunities)\b/i);
     if (m) g.target = m[0].trim();
     m = t.match(/\b(?:from|for|among|with|about|across)\s+(?:our\s+|the\s+)?([A-Za-z0-9&'’\-]+(?:\s+[A-Za-z0-9&'’\-]+){0,4}?)(?=\s+(?:by|in|this|next|before|within|during)\b|[.,;]|$)/i);
+    if (!m) { var sg = SEGS.filter(function (x) { return t.toLowerCase().indexOf(x.toLowerCase()) > -1; })[0]; if (sg) m = [sg, sg]; else if ((m = t.match(/\bin\s+([A-Z][A-Za-z&]+(?:\s+[a-z][A-Za-z&]+){0,3}?)(?=\s+(?:by|this|next|before|within|during)\b|[.,;]|$)/))) m = [m[0], m[1]]; }
     if (m && !/^(q[1-4]|january|february|march|april|may|june|july|august|september|october|november|december)$/i.test(m[1].trim())) g.segment = m[1].trim();
     m = t.match(/\b(?:by|before|in)\s+((?:the\s+)?(?:end\s+of\s+)?q([1-4]))\b/i);
     if (m) { g.byText = m[1]; g.by = ['2027-03-31', '2027-06-30', '2027-09-30', '2027-12-31'][+m[2] - 1]; }
     else if ((m = t.match(/\b(?:by|before|in)\s+((?:end\s+of\s+)?(january|february|march|april|may|june|july|august|september|october|november|december))\b/i))) { var mi = MONTHS.indexOf(m[2].toLowerCase()); g.byText = m[1]; g.by = endOfMonth(mi === 11 ? 2026 : 2027, mi); }
-    else if ((m = t.match(/\b(this|next) quarter\b/i))) { g.byText = m[0]; g.by = /next/i.test(m[1]) ? '2027-03-31' : '2026-12-31'; }
+    else if ((m = t.match(/\b(this|next) quarter\b/i))) { g.byText = m[0]; g.by = /next/i.test(m[1]) ? '2027-06-30' : '2027-03-31'; } /* Q1 2027 runs Nov 1 – Mar 31 */
     return g;
   }
   function metricFrom(g) {
@@ -5409,6 +5410,8 @@
     if (!g.segment) q.push({ k: 'segment', q: 'Who is this for?', why: 'These are your closest Demandbase segments.', opts: SEGS.map(function (s2) { var n = 90 + hnum(s2) % 520; return [s2, n + ' accounts · ' + Math.round(n * 0.14) + ' surging']; }) });
     if (!g.target) q.push({ k: 'target', q: 'What does success look like?', why: 'Pipeline targets your team hit last quarter ranged $1–4M.', opts: [['$2M pipeline', 'About $66k media'], ['$3M pipeline', 'About $100k media'], ['$4M pipeline', 'Stretch']] });
     if (!g.by) q.push({ k: 'by', q: 'By when?', why: 'Sales cycles here run about 70 days.', opts: [['end of Q1', 'Mar 31'], ['end of Q2', 'Jun 30'], ['end of Q3', 'Sep 30']] });
+    q.push({ k: 'qualified', q: 'What counts as qualified?', why: 'Luis in RevOps set this last quarter. Mojo asks him to confirm, so sales and marketing count the same way.', opts: [['A buying group of 3+ and a booked meeting', 'Your current RevOps definition'], ['An opportunity in Salesforce', 'Stricter: only what sales opens'], ['Ask Luis in RevOps', 'Mojo asks and fills it in']] });
+    q.push({ k: 'signoff', q: 'What needs your sign-off?', why: 'Everything else runs inside your company limits: Mojo moves up to $5k a week on its own.', opts: [['New messages and bigger budget moves', 'Your usual limits'], ['Everything before it goes out', 'Slower, but you see it all'], ['Only new budget', 'Mojo runs the rest']] });
     q.push({ k: 'budget', q: 'Is there media budget for this?', why: 'Healthcare is getting 30× pipeline per $1 on LinkedIn.', opts: [['$50k', '≈ ' + budgetEst(50) + ' opportunities'], ['$100k', '≈ ' + budgetEst(100) + ' opportunities'], ['No paid media', 'Campaigns and AI answers only'], ['Suggest one', 'Mojo sizes it from the target']] });
     q.push({ k: 'reuse', q: 'Start from something that worked?', why: 'Your two best results in the last two quarters.', opts: [['Healthcare playbook', '30× pipeline per $1'], ['Win-back dinners', '9 accounts back in pipeline'], ['Start fresh', '']] });
     q.push({ k: 'team', q: 'Who should be on it?', why: 'Based on who ran similar work.', opts: [['The usual team', staffNames()], ['Just me and Mojo', 'Mojo covers the other parts'], ['I’ll choose', 'Pick people after the draft']] });
@@ -5826,6 +5829,21 @@
       }
     }
     var see = function (label, hash) { return ' <a class="v-chat-link" href="' + HOME + hash + '">' + esc(label) + ' →</a>'; };
+    /* Scripted answers for the key moments of a quarter: hand buying groups to sales, hear what sales said, swap a tool */
+    if (/^(create|generate|grow|fill|drive|open|build|win|get)\b.*(pipeline|accounts|meetings|revenue|\$\d)/.test(t)) { building = null; location.hash = '#new'; setTimeout(function () { startAsk(q, []); }, 250); return null; }
+    if (/(send|hand|route).*(buying groups?|ready accounts?|accounts?).*(sales|aes?|reps?)|buying groups? to (the )?(aes?|sales)/.test(t)) {
+      S.hand = S.hand || {}; var rdy = acctAll().filter(function (a) { return a.stage === 'Sales-ready' && handState(a) === 'waiting' && !S.hand[a.slug]; }); rdy.forEach(function (a) { S.hand[a.slug] = 1; }); save();
+      return rdy.length ? 'Sent <b>' + rdy.length + ' ready buying group' + (rdy.length === 1 ? '' : 's') + '</b>: ' + rdy.map(function (a) { return esc(a.name) + ' to ' + esc(first(a.ae)); }).join(', ') + '. Each went to Slack and Salesforce with who’s engaged, what they read, and three talking points. I’ll tell you when they accept or send one back.' + see('Lead routing', '#w/ops/routing') : 'Every ready buying group is already with its AE. I’ll tell you the moment a new one is ready.' + see('Lead routing', '#w/ops/routing');
+    }
+    if (/what did (sales|the aes?|reps?) (say|think)|sales (feedback|said)|what.*(aes?|sales) (said|told)/.test(t)) {
+      var fb = fbRows(), all2 = acctAll(), ac2 = all2.filter(function (a) { return handState(a) === 'accepted'; }).length, rj2 = all2.filter(function (a) { return handState(a) === 'rejected'; }).length;
+      return 'Sales accepted <b>' + ac2 + ' of ' + (ac2 + rj2) + '</b> handoffs this month. What they told me, and what I changed:<br>' + fb.map(function (f) { return '· ' + esc(first(f.who)) + ': “' + esc(f.said) + '” → ' + esc(f.change); }).join('<br>') + see('What sales told Mojo', '#w/ops/routing');
+    }
+    var swap = t.match(/(?:use|switch to|swap (?:in|to)|move to)\s+(hubspot|marketo|canva|figma|outreach|salesloft|our own [a-z ]+|our [a-z]+)(?:\s+(?:instead of|for|rather than)\s+([a-z ]+))?/);
+    if (swap) {
+      var tool = swap[1].replace(/\b\w/g, function (c) { return c.toUpperCase(); }).replace('Hubspot', 'HubSpot'), job = /hubspot|marketo|outreach|salesloft/.test(swap[1]) ? 3 : /canva|figma/.test(swap[1]) ? 2 : 4; S.jobs = S.jobs || [1, 1, 0, 1, 0, 1]; S.jobs[job] = 0; save();
+      return 'Done. <b>' + esc(JOBS[job][1]) + '</b> now runs in <b>' + esc(tool) + '</b>' + (swap[2] ? ' instead of ' + esc(swap[2].trim().replace(/\b\w/g, function (c) { return c.toUpperCase(); })) : '') + '. I’ll send my decisions on who, what and where to ' + esc(tool) + ' and read the results back, so your plan and reports don’t change.' + see('Who does what', '#w/ops/jobs');
+    }
     if (/changed last week/.test(t)) { var bb = D.brief[lens()]; return bb.last.map(function (x) { return '· ' + esc(x); }).join('<br>') + see('Your brief', '#plan'); }
     if (/ready for tomorrow/.test(t)) { var nx = []; Object.keys(D.touches || {}).forEach(function (iid) { (D.touches[iid] || []).forEach(function (l) { l.items.forEach(function (it) { if (day(it[0]) === TODAY + 864e5) nx.push(it[1] + ' (' + initiative(iid).name + ')'); }); }); }); return (nx.length ? '<b>' + nx.length + ' go out tomorrow</b>, all approved:<br>' + nx.map(function (x) { return '· ' + esc(x); }).join('<br>') : 'Nothing goes out tomorrow.') + see('What goes out', '#w/campaigns'); }
     if (/wrap|weekly update/.test(t)) { setTimeout(function () { var b = $('[data-v-wrap]'); if (b) wrapPop(b); else location.hash = '#reports/wraps'; }, 200); return 'Here’s this week’s wrap. Edit it, then post it to #marketing.' + see('Past wraps', '#reports/wraps'); }
@@ -5849,7 +5867,7 @@
     if (/behind|win-?back/.test(t)) return 'Win-back is at <b>82% of pace</b>: 17 of 40 re-engaged, 21 needed by now. The executive dinners on Dec 16 cover the 10 largest, which should close most of the gap.';
     if (/track|quarter|pace|pipeline|goal|q1/.test(t)) return '<b>$' + D.goal.now + 'M of $' + D.goal.target + 'M</b>, ' + D.goal.pace + '% of pace. Healthcare is ahead; win-back is behind.' + see('Pipeline', '#w/pipeline');
     if (/budget|spend|linkedin|google/.test(t)) return 'For surging healthcare accounts LinkedIn costs <b>$2,950</b> per opportunity and Google <b>$7,100</b>. I’d move $18k.';
-    if (/^(fill|add|grow|get|launch|cut|win|drive|plan)\b/.test(t)) { building = null; location.hash = '#new'; setTimeout(function () { startAsk(q, []); }, 250); return null; }
+    if (/^(fill|add|grow|get|launch|cut|win|drive|plan|create|generate|build|open|set)\b/.test(t)) { building = null; location.hash = '#new'; setTimeout(function () { startAsk(q, []); }, 250); return null; }
     if (i) return '<b>' + esc(i.name) + ':</b> ' + esc(metricText(i.metric)) + ', ' + paceText(i.metric.pace) + '. ' + openDecisions(function (d) { return d.initiative === i.id; }).length + ' decisions open.';
     return 'Try “who is waiting on whom?” or tell me something new you want to achieve.';
   }
