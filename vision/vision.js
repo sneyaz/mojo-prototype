@@ -723,7 +723,7 @@
     if (ciN) { tabs = [['item', 'Overview', null], ['item?s=sales', 'Sales handoff', null]]; }
     if (cpN) { tabs = [['c', 'Overview', null], ['c?s=assets', 'Assets ' + campAssets(cpN.i, cpN.p).length, null], ['c?s=steps', 'Steps', null], ['c?s=sales', 'Sales handoff', null]]; }
     if (adN) { tabs = [['ad', 'Overview', null], ['ad?s=creatives', 'Creatives', null], ['ad?s=results', 'Results', null], ['ad?s=optimize', 'Optimize', null]]; }
-    if (audN) { tabs = [['list', 'Overview', null], ['accounts', 'Accounts', null], ['build', 'Build', null], ['results', 'Results', null]]; if (!sub) sub = 'list'; }
+    if (audN) { tabs = [['list', 'Overview', null], ['accounts', 'Accounts', null], ['segments', 'Segments', null], ['results', 'Results', null]]; if (!sub) sub = 'list'; }
     if (tabs) {
       cur = tabs.filter(function (t) { return t[0] === (adN || cpN || ciN || aqN ? (adN ? 'ad' : cpN ? 'c' : ciN ? 'item' : 'q') + (q.s ? '?s=' + q.s : '') : (sub || '')); })[0] || tabs[0];
       var CTA = { audiences: ['Create new audience', '#w/audiences/build'], content: ['Add content', '#w/content/build'], campaigns: ['Create new campaign', '#w/campaigns/build?create=1'] }[id];
@@ -1257,6 +1257,7 @@
     if (id === 'content' && key === 'build' && q.f) return formEditor();
     if (id === 'campaigns' && key === 'build') return campaignBuild(q);
     if (id === 'audiences' && key === 'list') return audienceDetail(q.n);
+    if (id === 'audiences' && key === 'segments') return audSegments(q.n);
     if (id === 'audiences' && !key) return audienceOverview();
     if (id === 'audiences' && key === 'build') return audScope(q, 'build') + audienceBuild();
     if ((id === 'audiences' || id === 'aeo') && key === 'improve') return areaQueue(id, q);
@@ -5717,6 +5718,33 @@
   function audByslug(sl) { return audRows().filter(function (r) { return slugify(r[1][0]) === sl; })[0] || null; }
   function audHref(name) { return HOME + '#w/audiences/list?n=' + slugify(name); }
   var AUD_RULE = { 'Base list': 'Companies that match your ICP: healthcare providers, 200 to 2,000 employees, in the US', 'Intent': 'ICP accounts researching your topics more than usual in the last 7 days', 'Roles': 'People in finance and revenue-cycle roles at your ICP accounts', 'Website': 'Accounts that visited your pricing page in the last 30 days', 'Event': 'Everyone who registered for the January webinar', 'Named': 'A list your AEs picked by hand' };
+  /* Inside an audience, the useful move is splitting it, not rebuilding it: each segment gets its own message, channel or budget */
+  var SEG_BY = {
+    stage: ['By buying stage', [['Surging now', .24, '#6147ad', 'Researching your topics this week', 'The sales play: AE email and SDR call within 4 hours'], ['Engaged', .38, '#9b86e0', 'Opened, clicked or visited in 30 days', 'Nurture with the peer benchmark and the denials guide'], ['Not engaged yet', .38, '#d6cdee', 'No opens or visits yet', 'Ads only. Cheaper reach until they show interest']]],
+    group: ['By buying group', [['Full buying group', .31, '#1f8a5b', '3 or more roles active', 'Ready for sales: hand to the AE with talking points'], ['Missing finance', .44, '#d69a2e', 'No CFO or VP Finance engaged', 'CFO ad and the “get paid” email to finance roles only'], ['Single-threaded', .25, '#c2413b', 'Only one person engaged', 'Find two more contacts before spending on ads']]],
+    tier: ['By account tier', [['Tier 1', .18, '#6147ad', 'Your largest named accounts', 'Executive dinner and direct mail'], ['Tier 2', .37, '#9b86e0', 'Strong fit, mid-size', 'Sales play plus LinkedIn'], ['Tier 3', .45, '#d6cdee', 'Fit, smaller deals', 'Programmatic ads and nurture only']]]
+  };
+  function audSegments(slug) {
+    var row = audRows().filter(function (r) { return slugify(r[1][0]) === slug; })[0] || audRows()[0], i = row[0], l = row[1], n = +l[2] || 38;
+    crumb3(i.id, '#w/audiences', 'Audiences', l[0]);
+    var by = SEG_BY[S.segBy] ? S.segBy : 'stage', G = SEG_BY[by], left = n;
+    var segs = G[1].map(function (g, k) { var c = k === G[1].length - 1 ? left : Math.max(1, Math.round(n * g[1])); left -= c; return { name: g[0], c: c, col: g[2], who: g[3], send: g[4] }; });
+    S.segSaved = S.segSaved || {};
+    var h = '<div class="v-ns vsg">' + wsHead('Segments of ' + esc(l[0]), 'Split this audience so each part gets the message, channel and budget that fits it. The audience itself doesn’t change.');
+    h += mojoBrief('<b>' + segs[0].c + ' of ' + n + ' accounts</b> are ' + segs[0].name.toLowerCase() + ' and ' + segs[2].c + ' are ' + segs[2].name.toLowerCase() + ': they shouldn’t get the same touch.', '<button type="button" class="vbr2-btn" data-seg-all>Save all ' + segs.length + ' segments →</button>');
+    h += '<div class="vsg-by" role="tablist">' + Object.keys(SEG_BY).map(function (k) { return '<button type="button" role="tab" aria-selected="' + (k === by) + '" data-seg-by="' + k + '">' + SEG_BY[k][0] + '</button>'; }).join('') + '</div>';
+    h += '<div class="vsg-bar">' + segs.map(function (s) { return '<i style="flex:' + s.c + ';background:' + s.col + '" title="' + esc(s.name + ': ' + s.c) + '"></i>'; }).join('') + '</div>';
+    h += '<div class="vsg-list">' + segs.map(function (s) {
+      var key = slug + '|' + by + '|' + s.name, saved = S.segSaved[key];
+      return '<section class="vsg-r"><span class="vsg-dot" style="background:' + s.col + '"></span><div class="vsg-n"><b>' + esc(s.name) + ' <em>' + s.c + ' accounts</em></b><small>' + esc(s.who) + '</small><p><span>Best touch</span>' + esc(s.send) + '</p></div><div class="vsg-a">' + (saved ? '<span class="vsg-ok">' + I.check + 'Saved</span>' : '<button type="button" class="vbr2-btn" data-seg-save="' + esc(key) + '">Save as audience</button>') + '<a href="' + HOME + '#w/campaigns/build?create=1&from=' + i.id + '">Use in a campaign →</a></div></section>';
+    }).join('') + '</div>';
+    return h + '<p class="vsg-note">Want to change who’s in ' + esc(l[0]) + ' instead? <a href="' + HOME + '#w/audiences/build?n=' + slug + '">Edit its rules →</a></p></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-seg-by]'); if (b) { S.segBy = b.getAttribute('data-seg-by'); save(); render(); return; }
+    var sv = e.target.closest && e.target.closest('[data-seg-save]'); if (sv) { S.segSaved = S.segSaved || {}; S.segSaved[sv.getAttribute('data-seg-save')] = 1; save(); render(); vToast('Saved as an audience. It stays in sync with the parent list.'); return; }
+    var al = e.target.closest && e.target.closest('[data-seg-all]'); if (al) { S.segSaved = S.segSaved || {}; $$('[data-seg-save]').forEach(function (x) { S.segSaved[x.getAttribute('data-seg-save')] = 1; }); save(); render(); vToast('Saved the segments as audiences. Each stays in sync with the parent list.'); }
+  });
   function audienceDetail(slug) {
     var all = audRows(), row = all.filter(function (r) { return slugify(r[1][0]) === slug; })[0] || all[0];
     var i = row[0], l = row[1], cv = AUD_COV[l[0]] || [3, 4, 'Procurement'], r = AUD_RES[l[0]], kind = (l[1] || '').split(' · ')[0];

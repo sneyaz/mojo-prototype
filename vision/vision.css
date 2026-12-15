@@ -7535,3 +7535,32 @@ a.v-iedit.v-ilimits{text-decoration:none;margin-left:6px}a.v-iedit.v-ilimits.on{
 .vacp-kpi{display:flex!important;gap:0!important;margin:0 0 28px!important;border:0!important;background:none!important}
 .vacp-kpi>div{flex:1;padding:2px 20px!important;border:0!important;border-left:1px solid #ece8f0!important;border-radius:0!important;background:none!important}
 .vacp-kpi>div:first-child{padding-left:0!important;border-left:0!important}
+/* Mojo's read: back on the khaki panel, no side rule */
+.vnx{border:1px solid #e9e3ef!important;border-radius:16px!important}
+.vnx-read{background:#faf8f3!important;border-right:1px solid #efe7da!important}
+.vbr2{gap:0;padding:0!important;border:1px solid #e9e3ef;border-radius:16px;overflow:hidden}
+.vbr2-read{padding:20px 24px;background:#faf8f3;border-right:1px solid #efe7da}
+.vbr2-next{padding:20px 24px;border-left:0}
+.vbr2:not(:has(.vbr2-next)) .vbr2-read{border-right:0}
+.vbr2:not(:has(.vbr2-next)){grid-template-columns:1fr}
+a.vna-go.hl{box-shadow:none!important}
+/* audience segments */
+.vsg-by{display:inline-flex;gap:2px;margin:0 0 16px;padding:3px;border:1px solid #ece8f0;border-radius:10px}
+.vsg-by button{border:0;background:none;padding:6px 14px;border-radius:7px;font:500 13px Inter,sans-serif;color:#6f6878;cursor:pointer}.vsg-by button[aria-selected="true"]{background:#f3f0f8;color:var(--v-ink)}
+.vsg-bar{display:flex;gap:2px;height:12px;margin:0 0 20px;border-radius:6px;overflow:hidden}.vsg-bar i{display:block}
+.vsg-list{border-top:1px solid #f1eef4}
+.vsg-r{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:16px;align-items:start;padding:18px 0;border-bottom:1px solid #f1eef4}
+.vsg-dot{width:10px;height:10px;margin-top:6px;border-radius:50%}
+.vsg-n b{font:500 15px Inter,sans-serif;color:var(--v-ink)}.vsg-n b em{margin-left:8px;font:400 13px Inter,sans-serif;font-style:normal;color:#8a8494}
+.vsg-n small{display:block;margin-top:2px;font:400 13px Inter,sans-serif;color:#6f6878}
+.vsg-n p{margin:8px 0 0;font:400 13.5px Inter,sans-serif;color:#4a4453}.vsg-n p span{margin-right:8px;font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a8494}
+.vsg-a{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.vsg-a a{font:500 13.5px Inter,sans-serif;color:#6147ad;text-decoration:none}.vsg-a .vbr2-btn{font-size:13.5px}
+.vsg-ok{display:inline-flex;align-items:center;gap:5px;font:500 13px Inter,sans-serif;color:#1f8a5b}.vsg-ok svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.vsg-note{margin:20px 0 0;font:400 13.5px Inter,sans-serif;color:#6f6878}.vsg-note a{color:#6147ad;text-decoration:none;font-weight:500}
+/* no curved accent rules on selected rows; the soft fill is enough */
+.vj4-step.is-sel,.vcp-tr.is-sel,.vwk-pr.hl,a.vna-go.hl{box-shadow:none!important}
+.vg-row:hover>.vg-label{box-shadow:none!important}
+/* drill-down read: same khaki panel, tone shown as a dot by the label */
+.vdd-read{padding:18px 22px!important;border:1px solid #efe7da!important;border-radius:16px;background:#faf8f3}
+.vdd-read .vdd-k::before{content:'';display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#a29bab;vertical-align:1px}
+.vdd-read.vdd-ok .vdd-k::before{background:#1f8a5b}.vdd-read.vdd-warn .vdd-k::before{background:#d69a2e}.vdd-read.vdd-bad .vdd-k::before{background:#c2413b}
