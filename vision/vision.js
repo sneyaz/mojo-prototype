@@ -220,8 +220,8 @@
     if (iniRest.length) h += '<button type="button" class="mojo-pinned-app v-nav-more v-nav-inimore" data-v-inimore data-tip="' + (iniOpen ? 'Show fewer' : iniRest.length + ' more initiatives') + '" aria-expanded="' + iniOpen + '">' + I.chev + '<span class="v-more-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mojo-nav-label">' + (iniOpen ? 'Show fewer' : iniRest.length + ' more') + '</span></button>';
     /* New initiative lives on the section header and on Plan */
     var WSL = { audiences: ['Audiences', I.audiences], content: ['Content', I.content], campaigns: ['Campaigns', I.campaigns], media: ['Ad campaigns', I.paid], aeo: ['AEO', I.aeo], pipeline: ['Pipeline', I.pipeline] };
-    WSL.canvases = ['Canvases', I.canvases]; WSL.team = ['Apps', I.team]; WSL.competitors = ['Competitors', I.compet]; WSL.inbound = ['Inbound', I.inbound]; /* Same order for every role, so the nav never reshuffles. Roles change what a page opens on, not the nav. */ var pins = ['canvases', 'team', 'campaigns', 'media', 'audiences', 'content', 'aeo', 'pipeline', 'competitors', 'inbound'].filter(function (k) { return WSL[k]; }); pins = pins.concat(Object.keys(WSL).filter(function (k) { return pins.indexOf(k) < 0; })); var rest = [];
-    var wsA = function (k) { return '<a class="mojo-pinned-app' + ((r.page === 'w' && r.a === k) || (k === 'signals' && r.page === 'signals') ? ' mojo-nav-active' : '') + '" href="' + HOME + (k === 'signals' ? '#signals' : '#w/' + k) + '" data-tip="' + WSL[k][0] + '" title="' + esc(((D.spaces || {})[k] || {}).sub || '') + '">' + WSL[k][1] + '<span class="mojo-nav-label">' + WSL[k][0] + '</span></a>'; };
+    WSL.canvases = ['Canvases', I.canvases]; WSL.team = ['Apps', I.team]; WSL.competitors = ['Competitors', I.compet]; WSL.inbound = ['Inbound', I.inbound]; /* Same order for every role, so the nav never reshuffles. Roles change what a page opens on, not the nav. */ var pins = ['canvases', 'team', 'campaigns', 'audiences', 'content', 'aeo', 'pipeline', 'competitors', 'inbound'].filter(function (k) { return WSL[k]; }); pins = pins.concat(Object.keys(WSL).filter(function (k) { return pins.indexOf(k) < 0 && k !== 'media'; })); var rest = [];
+    var wsA = function (k) { return '<a class="mojo-pinned-app' + ((r.page === 'w' && (r.a === k || (k === 'campaigns' && r.a === 'media'))) || (k === 'signals' && r.page === 'signals') ? ' mojo-nav-active' : '') + '" href="' + HOME + (k === 'signals' ? '#signals' : k === 'campaigns' && lens() === 'paid' ? '#w/media/list' : '#w/' + k) + '" data-tip="' + WSL[k][0] + '" title="' + esc(((D.spaces || {})[k] || {}).sub || '') + '">' + WSL[k][1] + '<span class="mojo-nav-label">' + WSL[k][0] + '</span></a>'; };
     var moreOpen = !!S.navMore;
     h += '<span class="mojo-nav-divider"></span><span class="v-nav-sec">Your workspaces</span><div class="mojo-pinned-apps">' + pins.map(wsA).join('') +
       (rest.length ? rest.map(function (k) { var act = (r.page === 'w' && r.a === k) || (r.page === 'signals' && k === 'signals'); return wsA(k).replace('<a class="mojo-pinned-app', '<a' + (moreOpen || act ? '' : ' hidden') + ' class="mojo-pinned-app v-nav-restitem'); }).join('') + '<button type="button" class="mojo-pinned-app v-nav-more" data-v-navmore data-tip="More workspaces" aria-expanded="' + !!moreOpen + '">' + I.chev + '<span class="v-more-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mojo-nav-label">' + (moreOpen ? 'Less' : 'More') + '</span></button>' : '') + '</div>';
@@ -643,7 +643,7 @@
     var q = route().q, fromI = q.from ? initiative(q.from) : null;
     wireGo();
     var par = sp.parent ? D.spaces[sp.parent] : null;
-    $('.wtitle').innerHTML = (par ? '<a class="v-crumb" href="' + HOME + '#w/' + sp.parent + '">' + esc(par.label) + '</a><span class="v-crumb-sep">/</span>' : '') + (fromI ? '<a class="v-crumb" href="' + HOME + '#i/' + fromI.id + '">' + esc(fromI.name) + '</a><span class="v-crumb-sep">/</span>' : '') + '<span class="v-cur">' + esc(sp.label) + '</span>' + chipH;
+    $('.wtitle').innerHTML = (fromI ? '<a class="v-crumb" href="' + HOME + '#i/' + fromI.id + '">' + esc(fromI.name) + '</a><span class="v-crumb-sep">/</span>' : '') + (par ? '<a class="v-crumb" href="' + HOME + '#w/' + sp.parent + (fromI ? '?from=' + fromI.id : '') + '">' + esc(par.label) + '</a><span class="v-crumb-sep">/</span>' : '') + '<span class="v-cur">' + esc(sp.label) + '</span>' + chipH;
     document.title = sp.label + ' · Mojo';
     $('#v-tabs').innerHTML = '';
     var root = $('#v-root');
@@ -655,6 +655,8 @@
     if (id === 'canvases') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = canvasesPage(q); wireCanvases(root); return; }
     if (id === 'import') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = importPage(); wireImport(root); return; }
     /* Every workspace: Overview (this week) · Build (make and launch) · Improve (fix) · Results (what's working). Old tab names still resolve. */
+    if (id === 'campaigns' && sub === 'ads') { location.replace(HOME + '#w/media/list' + (q.from ? '?from=' + q.from : '')); return; }
+    if (id === 'media' && sub === 'build') { location.replace(HOME + '#w/campaigns/build'); return; }
     var ALIAS = { 'campaigns/results': ['report'], 'content/library': ['build'], 'campaigns/improve': ['optimize'], 'pipeline/review': ['results', 'review'] };
     if (id === 'campaigns' && sub === 'build' && q.s === 'ideas') { sub = 'plan'; delete q.s; }
     if (id === 'campaigns' && sub === 'results') { sub = q.s === 'report' ? 'report' : ''; delete q.s; }
@@ -664,7 +666,7 @@
     var TABS = {
       audiences: [['', 'Overview', null], ['accounts', 'Accounts', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
       content: [['', 'Overview', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
-      campaigns: [['', 'Overview', null], ['plan', 'Plan', null], ['build', 'Build', null], ['optimize', 'Optimize', null], ['report', 'Results', null, [['', 'Summary', null], ['lift', 'What really works', null], ['impact', 'Impact', null], ['delivery', 'Delivery', null], ['quarter', 'Quarterly review', null]]], ['channels', 'Channels', null]],
+      campaigns: [['', 'Overview', null], ['plan', 'Plan', null], ['build', 'Build', null], ['ads', 'Ad campaigns', null], ['optimize', 'Optimize', null], ['report', 'Results', null, [['', 'Summary', null], ['lift', 'What really works', null], ['impact', 'Impact', null], ['delivery', 'Delivery', null], ['quarter', 'Quarterly review', null]]]],
       media: [['', 'Overview', null], ['list', 'Ad campaigns', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null], ['routines', 'Routines and rules', null]],
       aeo: [['', 'Overview', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
       pipeline: [['', 'Overview', null], ['handoffs', 'Sales handoffs', null], ['improve', 'Optimize', null], ['results', 'Results', null]]
@@ -687,6 +689,12 @@
         curSub = cur[3].filter(function (x) { return x[0] === (q.s || ''); })[0] || cur[3][0];
         subNav = '<nav class="v-subnav" aria-label="' + esc(cur[1]) + ' views">' + cur[3].map(function (x) { return '<a href="' + HOME + '#w/' + id + '/' + cur[0] + (x[0] ? '?s=' + x[0] + (q.from ? '&from=' + q.from : '') : fq) + '"' + (x === curSub ? ' aria-current="page"' : '') + '>' + esc(x[1]) + '</a>'; }).join('') + '</nav>';
       }
+      /* Ad campaigns live inside Campaigns: same tab bar, with their own views underneath */
+      if (id === 'media' && !adN) {
+        var MS = [['list', 'List'], ['', 'Spend and pacing'], ['improve', 'Optimize'], ['results', 'Results'], ['routines', 'Routines and rules']];
+        setTabs(TABS.campaigns.map(function (t) { return [t[0] === 'ads' ? HOME + '#w/media/list' + fq : HOME + '#w/campaigns' + (t[0] ? '/' + t[0] : '') + fq, t[0] || 'main', t[1]]; }), 'ads', '<button type="button" class="mojo-create-cta aud-create-cta" onclick="location.hash=\'#w/campaigns/build?create=1\'">' + I.plus + 'Create new campaign</button>');
+        subNav = '<nav class="v-subnav" aria-label="Ad campaign views">' + MS.map(function (x) { return '<a href="' + HOME + '#w/media' + (x[0] ? '/' + x[0] : '') + fq + '"' + ((sub || '') === x[0] ? ' aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') + '</nav>';
+      }
       var want = curSub ? curSub[2] : cur[2];
       tabSrc = want ? (q.p && q.p.split(/[?#]/)[0] === want.split(/[?#]/)[0] ? q.p : id === 'content' && q.go ? goUrl('content', q.go) : (id === 'audiences' || id === 'aeo') && q.go && !cur[0] ? goUrl(id, q.go) : want) : null;
     }
@@ -700,7 +708,7 @@
       $$('[data-askcreative]', root).forEach(function (b) { b.addEventListener('click', function () { var who = routeTo('content', b.getAttribute('data-i')); b.outerHTML = '<span class="v-req-st">' + I.check + ' Asked ' + esc(first(who.name)) + '</span>'; chatSay('I sent <b>' + esc(first(who.name)) + '</b> a request for new creative, due in 3 days. It’s in their feed and in your Waiting on others.'); }); });
       return;
     }
-    if (sp.native && !tabSrc) { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = nativeSpace(id); if (id === 'campaigns' && !sub) root.insertAdjacentHTML('afterbegin', '<p class="vwsl">Your programs, start to finish: email nurtures, events, webinars and sales plays. The LinkedIn, Google and Demandbase ads they run live in <a href="' + HOME + '#w/media/list">Ad campaigns →</a></p>'); if (lens() === 'ops' && !sub) root.insertAdjacentHTML('afterbegin', opsChecks(id));
+    if (sp.native && !tabSrc) { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = nativeSpace(id); if (id === 'campaigns' && !sub) root.insertAdjacentHTML('afterbegin', '<p class="vwsl">Every campaign, start to finish: email nurtures, events, webinars, sales plays and the LinkedIn, Google and Demandbase ad campaigns behind them. <a href="' + HOME + '#w/media/list">Ad campaigns →</a> <a href="' + HOME + '#w/campaigns/channels">Where they run →</a></p>'); if (lens() === 'ops' && !sub) root.insertAdjacentHTML('afterbegin', opsChecks(id));
       $$('[data-progjump]', root).forEach(function (r0) { var go2 = function () { var t2 = document.getElementById(r0.getAttribute('data-progjump')); if (t2) { t2.scrollIntoView({ block: 'center', behavior: 'smooth' }); t2.classList.remove('v-flash'); void t2.offsetWidth; t2.classList.add('v-flash'); } }; r0.addEventListener('click', go2); r0.addEventListener('keydown', function (e) { if (e.key === 'Enter') go2(); }); });
       if (q.go) setTimeout(function () { var t = document.getElementById('go-' + q.from + '-' + q.go) || $('[id$="-' + q.go + '"]'); if (t) { t.scrollIntoView({ block: 'center' }); t.classList.add('v-flash'); setTimeout(function () { t.classList.remove('v-flash'); }, 2400); } }, 60); $$('[data-v-dec]', root).forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); }); return; }
     document.body.classList.remove('v-nativespace');
@@ -1634,12 +1642,8 @@
   }
   function frPreview() {
     if (S.fr.stage === 1 && (S.fr.busy || (S.fr.done || []).length)) return '';
-    return '<section class="vfr-pre"><h3 class="v-sub-h">What this page shows once your tools are connected</h3><div class="vfr-pre-g">' + [
-      [I.pipeline, 'Your goal and pace', 'This quarter’s pipeline goal from Salesforce, and whether you’re ahead or behind.'],
-      [I.plan, 'Initiatives', 'The big efforts your campaigns roll up to. Mojo suggests them from what’s already running; you confirm.'],
-      [I.feed, 'What needs you', 'A short list each week: what changed, what’s at risk and what to decide.'],
-      [I.campaigns, 'Path to sales', 'Which accounts went to sales, who picked them up and what became pipeline.']
-    ].map(function (x) { return '<div class="vfr-pre-i"><span>' + x[0] + '</span><b>' + x[1] + '</b><p>' + x[2] + '</p></div>'; }).join('') + '</div></section>';
+    var bars = function (k, w) { var o = ''; for (var x = 0; x < k; x++) o += '<i style="width:' + w[x % w.length] + '%"></i>'; return o; };
+    return '<section class="vfr-sk" aria-label="This page fills in once your tools are connected"><div class="vfr-sk-goal"><span>Q1 goal</span><b></b><em><s></s></em></div><div class="vfr-sk-two"><div><span>Initiatives</span>' + bars(3, [78, 62, 70]) + '</div><div><span>Needs you</span>' + bars(3, [88, 70, 80]) + '</div></div><div class="vfr-sk-two"><div><span>Campaigns</span>' + bars(2, [66, 54]) + '</div><div><span>Path to sales</span><div class="vfr-sk-path">' + '<u></u><u></u><u></u><u></u>' + '</div></div></div></section>';
   }
   function frLight() {
     var on = !!S.fr && S.fr.stage < 2 && route().page === 'plan'; document.body.classList.toggle('v-fr', on);
