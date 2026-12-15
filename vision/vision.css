@@ -5460,3 +5460,13 @@ a.vnb-next .v-av,a.vnb-next [class*=av]{flex:none}
 .vpz-zoom .vpz-lv{position:static}
 .vpz-lv span.on{background:#efe9fa;color:var(--v-accent);padding:3px 9px;border-radius:999px}
 .vpz-lv span:not(.on){color:#b3acbd;padding:3px 6px}
+/* facets: combinable filters with live counts */
+.vpz-facets{display:flex;flex-direction:column;gap:8px;margin:16px 0 4px}
+.vpz-facets>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vpz-fk{width:92px;flex:none;font:500 12px Inter,sans-serif;color:var(--v-muted)}
+.vpz-f{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border:1px solid #e6e0ec;border-radius:999px;background:#fff;font:500 12.5px Inter,sans-serif;color:#4c4656;cursor:pointer}
+.vpz-f span{font-weight:400;color:#9a93a6}
+.vpz-f:hover{border-color:#cfc3e6}
+.vpz-f.on{border-color:var(--v-accent);background:#f3effb;color:var(--v-accent)}
+.vpz-f.on span{color:var(--v-accent)}
+.vpz-f.none{opacity:.45}

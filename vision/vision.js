@@ -2879,9 +2879,24 @@
     if (gk === 2) return pool.filter(function (a) { return a.stage === 'Sales-ready' && handState(a) !== 'accepted'; }).map(function (a) { var st = handState(a); return [a, st === 'rejected' ? 'Rejected: ' + rejWhy(a) : st === 'nurture' ? 'Recycled to nurture' : 'Waiting on ' + a.ae + ' for ' + a.waitH + 'h' + (a.waitH > 4 ? ', past the 4h goal' : ''), st === 'waiting' ? '<a href="#" data-pz-nudge="' + esc(a.ae + '|' + a.name) + '">Nudge ' + esc(first(a.ae)) + ' →</a>' : st === 'rejected' ? '<a href="' + HOME + '#w/rules">Tighten the rule →</a>' : '<a href="' + HOME + '#acct/' + a.slug + '">Open →</a>']; });
     return pool.filter(function (a) { return a.stage === 'Sales-ready' && handState(a) === 'waiting'; }).map(function (a) { return [a, 'With ' + a.ae + ' for ' + (2 + hsh(a.slug) % 9) + ' days, no meeting booked', '<a href="#" data-pz-nudge="' + esc(a.ae + '|' + a.name) + '">Nudge ' + esc(first(a.ae)) + ' →</a>']; });
   }
-  function pzModel() {
-    var t = pzTot(), inis = initiatives().map(function (i) { var c = iniCounts(i.id); if (!c) return null; var progs = ((assetsFor(i.id).journey || {}).programs || []).filter(function (p) { return p.status === 'live'; }).map(function (p) { return { p: p, c: campCounts(i.id, p, (D.programPerf || {})[p.name] || [0, 0, '—', 'new', '']), slug: slugify(p.name) }; }); return { i: i, c: c, progs: progs }; }).filter(Boolean);
+  /* Facets: first touch and account tier. Each narrows every count on the page, and each option shows its count given the other facet. */
+  var PZ_SRC = [['linkedin', 'LinkedIn', /linkedin|retarget/i], ['demandbase', 'Demandbase', /demandbase/i], ['email', 'Email', /email|recap/i], ['events', 'Events', /webinar|dinner/i], ['ai', 'AI answers', /ai answers|chatgpt|perplexity|gemini/i]];
+  var PZ_TIER = [['t1', 'Tier 1', .22, 1.25], ['t2', 'Tier 2', .36, 1.02], ['t3', 'Tier 3', .42, .84]];
+  function pzFac(iid, F) {
+    var srcS = 1, srcF = 1;
+    if (F.src) { var g = PZ_SRC.filter(function (x) { return x[0] === F.src; })[0], hit = (FLOW_SRC[iid] || []).filter(function (x) { return g && g[2].test(x[0]); }); srcS = hit.reduce(function (a, x) { return a + x[2]; }, 0); srcF = srcS ? hit.reduce(function (a, x) { return a + x[2] * x[3]; }, 0) / srcS : 1; }
+    var tr = F.tier ? PZ_TIER.filter(function (x) { return x[0] === F.tier; })[0] : null;
+    return { s: srcS * (tr ? tr[2] : 1), f: srcF * (tr ? tr[3] : 1) };
+  }
+  function pzAdj(c, fc) { if (fc.s === 1 && fc.f === 1) return c; var o = [Math.round(c[0] * fc.s)]; for (var k = 1; k < 5; k++) o.push(Math.min(o[k - 1], Math.round(c[k] * fc.s * Math.pow(fc.f, Math.min(k, 2) / 2)))); return o; }
+  function pzModel(F) {
+    F = F || {}; var t = [0, 0, 0, 0, 0];
+    var inis = initiatives().map(function (i) { var c0 = iniCounts(i.id); if (!c0) return null; var fc = pzFac(i.id, F), c = pzAdj(c0, fc); if (!c[0]) return null; c.forEach(function (v, k) { t[k] += v; }); var progs = ((assetsFor(i.id).journey || {}).programs || []).filter(function (p) { return p.status === 'live'; }).map(function (p) { return { p: p, c: pzAdj(campCounts(i.id, p, (D.programPerf || {})[p.name] || [0, 0, '—', 'new', '']), fc), slug: slugify(p.name) }; }).filter(function (x) { return x.c[0] > 0; }); return { i: i, c: c, progs: progs }; }).filter(Boolean);
     return { t: t, inis: inis };
+  }
+  function pzFacets(F) {
+    var opt = function (key, val, label) { var G = {}; G.src = F.src; G.tier = F.tier; G[key] = val; var n = pzModel(G).t[0], on = (F[key] || '') === (val || ''); return '<button type="button" class="vpz-f' + (on ? ' on' : '') + (n ? '' : ' none') + '" data-pz-f="' + key + '" data-v="' + (val || '') + '">' + esc(label) + ' <span>' + n + '</span></button>'; };
+    return '<div class="vpz-facets"><div><span class="vpz-fk">First touch</span>' + opt('src', '', 'All') + PZ_SRC.map(function (x) { return opt('src', x[0], x[1]); }).join('') + '</div><div><span class="vpz-fk">Account tier</span>' + opt('tier', '', 'All') + PZ_TIER.map(function (x) { return opt('tier', x[0], x[1]); }).join('') + '</div></div>';
   }
   function pzPanel(st, M) {
     var g = PZ_G[st.g] || PZ_G[0], t = M.t, L = st.level, h = '';
@@ -2909,10 +2924,11 @@
     q = q || {};
     if (!q.g && !q.top) { var L = lens(); if (L === 'ops') { q.g = 'acc'; q.auto = 1; } else if (L === 'demand') { q.g = 'sent'; q.auto = 1; } }
     var gk = Math.max(0, PZ_G.map(function (x) { return x[0]; }).indexOf(q.g)), level = q.c ? 3 : q.i ? 2 : q.g ? 1 : 0;
-    var st = { level: level, g: level ? gk : -1, i: q.i || null, c: q.c || null }, M = pzModel();
+    var F = { src: q.src || '', tier: q.tier || '' }, st = { level: level, g: level ? gk : -1, i: q.i || null, c: q.c || null }, M = pzModel(F);
+    if (q.i && !M.inis.some(function (x) { return x.i.id === q.i; })) { st.level = Math.min(st.level, 1); st.i = null; st.c = null; }
     setTimeout(function () { pzMount(st, M, !!q.auto); }, 0);
     if (!pathZoom.wired) { pathZoom.wired = 1; document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-pz-nudge]'); if (!b) return; e.preventDefault(); var v = b.getAttribute('data-pz-nudge').split('|'); b.outerHTML = '<span class="vpz-done">' + I.check + 'Nudged</span>'; vToast('Nudged ' + esc(v[0]) + ' in Slack about <b>' + esc(v[1]) + '</b>, with the buying group and talking points.'); }); }
-    return '<div class="v-ns vpz">' + wsHead('Path to sales', 'Every target account this quarter, flowing from first touch to an opportunity. Click a step to zoom in: it opens up, then splits into initiatives, campaigns and finally the accounts stuck there. Click the levels above the chart to zoom back out.') + '<div class="vpz-zoom"><span>Zoom</span><div class="vpz-lv" id="pz-lv"></div></div><div class="vpz-cv" id="pz-cv"><svg id="pz-svg" viewBox="0 0 920 500" role="img" aria-label="Path to sales flow"></svg><div class="vpz-tip" id="pz-tip" hidden></div></div><p class="vpz-say" id="pz-say"></p><div id="pz-panel"></div></div>';
+    return '<div class="v-ns vpz">' + wsHead('Path to sales', 'Every target account this quarter, flowing from first touch to an opportunity. Click a step to zoom in: it opens up, then splits into initiatives, campaigns and finally the accounts stuck there. Click the levels above the chart to zoom back out.') + pzFacets(F) + '<div class="vpz-zoom"><span>Zoom</span><div class="vpz-lv" id="pz-lv"></div></div><div class="vpz-cv" id="pz-cv"><svg id="pz-svg" viewBox="0 0 920 500" role="img" aria-label="Path to sales flow"></svg><div class="vpz-tip" id="pz-tip" hidden></div></div><p class="vpz-say" id="pz-say"></p><div id="pz-panel"></div></div>';
   }
   function pzMount(st, M, auto) {
     var svg = document.getElementById('pz-svg'); if (!svg) return;
@@ -2981,11 +2997,12 @@
       var g = PZ_G[st.g] || null, ii = I(), cc = C(), el2 = $('#pz-say'), p = $('#pz-panel'); if (!el2) return;
       el2.innerHTML = st.level === 0 ? '<b>Q1 2027.</b> ' + M.t[0] + ' target accounts, ' + M.t[4] + ' opportunities. The step in orange is below typical. Click it to zoom in.' : st.level === 1 ? '<b>' + esc(g[1]) + '.</b> This step opens up and the band splits by initiative. Orange shows what stalls here. Click a band to zoom into it.' : st.level === 2 ? '<b>' + esc(ii.i.name) + ', ' + esc(pzLc(g[1])) + '.</b> The band splits into its campaigns. Click one to see its accounts.' : '<b>' + esc(cc.p.name) + ', ' + esc(pzLc(g[1])) + '.</b> Each dot is an account: the ones that moved on, and the ones stuck here. Named ones are below.' + (auto && st.level === 1 ? '' : '');
       if (auto && st.level === 1) el2.innerHTML += ' <span class="vpz-auto">Opened where your role usually starts.</span>';
+      var fq = route().q || {}, fl = []; if (fq.src) fl.push('first touch ' + PZ_SRC.filter(function (x) { return x[0] === fq.src; })[0][1]); if (fq.tier) fl.push(PZ_TIER.filter(function (x) { return x[0] === fq.tier; })[0][1] + ' accounts'); if (fl.length) el2.innerHTML += ' <span class="vpz-auto">Showing only ' + esc(fl.join(', ')) + '.</span>';
       p.innerHTML = pzPanel(st, M);
     }
     function go(next, push) {
       var from = z, to = next.level, t0 = performance.now(), D = 720; Object.assign(st, next); cancelAnimationFrame(anim);
-      if (push !== false) { var qs = []; if (st.level >= 1) qs.push('g=' + PZ_G[st.g][0]); if (st.level >= 2) qs.push('i=' + st.i); if (st.level >= 3) qs.push('c=' + st.c); try { history.pushState(null, '', HOME + '#w/pipeline/path?' + (qs.join('&') || 'top=1')); } catch (e) {} }
+      if (push !== false) { var qs = []; if (st.level >= 1) qs.push('g=' + PZ_G[st.g][0]); if (st.level >= 2) qs.push('i=' + st.i); if (st.level >= 3) qs.push('c=' + st.c); var cur = route().q || {}; if (cur.src) qs.push('src=' + cur.src); if (cur.tier) qs.push('tier=' + cur.tier); try { history.pushState(null, '', HOME + '#w/pipeline/path?' + (qs.join('&') || 'top=1')); } catch (e) {} }
       say();
       var step = function (now) { var p = Math.min(1, (now - t0) / D); z = from + (to - from) * ease(p); draw(); if (p < 1) anim = requestAnimationFrame(step); else if (to < 1) st.g = -1; };
       anim = requestAnimationFrame(step);
@@ -3006,6 +3023,7 @@
     svg.addEventListener('mouseleave', function () { tip.hidden = true; });
     $('#pz-lv').addEventListener('click', function (e) { var b = e.target.closest('[data-pz-lv]'); if (b) { var k = +b.getAttribute('data-pz-lv'); go({ level: k, i: k < 2 ? null : st.i, c: null }); } if (e.target.closest('[data-pz-out]')) zoomOut(); });
     $('#pz-panel').addEventListener('click', function (e) { if (e.target.closest('[data-pz-next]')) { e.preventDefault(); zoomIn(null); } });
+    $$('[data-pz-f]').forEach(function (b) { b.addEventListener('click', function () { var cur = route().q || {}, o = {}; ['g', 'i', 'c', 'src', 'tier'].forEach(function (k) { if (cur[k]) o[k] = cur[k]; }); if (st.level >= 1) o.g = PZ_G[st.g][0]; else delete o.g; if (st.level >= 2) o.i = st.i; else delete o.i; if (st.level >= 3) o.c = st.c; else delete o.c; var key = b.getAttribute('data-pz-f'), v = b.getAttribute('data-v'); if (v) o[key] = v; else delete o[key]; var qs = Object.keys(o).map(function (k) { return k + '=' + o[k]; }); location.hash = '#w/pipeline/path?' + (qs.join('&') || 'top=1'); }); });
     var onRs = function () { if (!document.body.contains(svg)) { window.removeEventListener('resize', onRs); return; } fit(); draw(); }; window.addEventListener('resize', onRs);
     try { new ResizeObserver(function () { if (document.body.contains(svg)) { fit(); draw(); } }).observe(box); } catch (e) {}
     say(); draw();
