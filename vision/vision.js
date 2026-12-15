@@ -655,13 +655,13 @@
     var q = route().q, fromI = q.from ? initiative(q.from) : null;
     wireGo();
     var par = sp.parent ? D.spaces[sp.parent] : null;
-    $('.wtitle').innerHTML = zoomBar([['Q1 2027', '#plan']].concat(fromI ? [[fromI.name, '#i/' + fromI.id]] : []).concat(par ? [[par.label, '#w/' + sp.parent + (fromI ? '?from=' + fromI.id : '')]] : []).concat([[sp.label, null, fromI ? '' : 'All initiatives']]), chipH);
+    $('.wtitle').innerHTML = zoomBar([['Q1 2027', '#plan']].concat(fromI ? [[fromI.name, '#i/' + fromI.id]] : []).concat(par ? [[par.label, '#w/' + sp.parent + (fromI ? '?from=' + fromI.id : '')]] : []).concat(id === 'pipeline' ? [['Results', '#reports']] : []).concat([[sp.label, null, fromI ? '' : 'All initiatives']]), chipH);
     document.title = sp.label + ' · Mojo';
     $('#v-tabs').innerHTML = '';
     var root = $('#v-root');
     document.body.classList.remove('v-hastabs');
     /* Ops is a workspace: data health, and lead routing with the handoffs it feeds */
-    if (id === 'ops') { $('.wtitle').innerHTML = zoomBar([['Q1 2027', '#plan'], ['Ops', null, 'All initiatives']]); document.body.classList.add('v-hastabs'); setTabs([[HOME + '#w/ops', 'main', 'Data health'], [HOME + '#w/ops/routing', 'routing', 'Lead routing and handoffs'], [HOME + '#w/ops/jobs', 'jobs', 'Who does what'], [HOME + '#w/ops/activity', 'activity', 'Activity'], [HOME + '#w/ops/rules', 'rules', 'Routines and rules']], ['routing', 'rules', 'jobs', 'activity'].indexOf(sub) > -1 ? sub : 'main'); document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = sub === 'routing' ? routingView(q) : sub === 'rules' ? adRoutines() : sub === 'jobs' ? jobsPage() : sub === 'activity' ? activityPage() : opsPage(); wireOps(root); wireAccounts(root); if (sub === 'routing') wireRouting(root); if (sub === 'jobs') wireJobs(root); if (sub === 'activity') { wireFacets(root); wireActivity(root); } wireFb(root); return; }
+    if (id === 'ops') { $('.wtitle').innerHTML = zoomBar([['Q1 2027', '#plan'], ['Ops', null, 'All initiatives']]); document.body.classList.add('v-hastabs'); setTabs([[HOME + '#w/ops', 'main', 'Data health'], [HOME + '#w/ops/routing', 'routing', 'Lead routing and handoffs'], [HOME + '#w/ops/jobs', 'jobs', 'Who does what'], [HOME + '#w/ops/activity', 'activity', 'Activity'], [HOME + '#w/ops/rules', 'rules', 'Routines and rules']], ['routing', 'rules', 'jobs', 'activity'].indexOf(sub) > -1 ? sub : 'main'); document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = sub === 'routing' ? routingView(q) : sub === 'rules' ? adRoutines() : sub === 'jobs' ? jobsPage() : sub === 'activity' ? activityPage() : opsPage(); wireOps(root); wireAccounts(root); if (sub === 'routing') wireRouting(root); if (sub === 'jobs') wireJobs(root); if (sub === 'activity') { wireFacets(root); wireActivity(root); if (q && q.ini) { var fb = $('[data-fk="ini"][data-fv="' + q.ini + '"]', root); if (fb) fb.click(); } } wireFb(root); return; }
     if (['company', 'connections', 'rules', 'settings', 'audit', 'import'].indexOf(id) > -1) { $('.wtitle').innerHTML = '<span class="v-cur">Settings</span>'; document.body.classList.add('v-hastabs'); setTabs([[HOME + '#w/company', 'company', 'Company'], [HOME + '#w/connections', 'connections', 'Connected tools'], [HOME + '#w/rules', 'rules', 'Rules'], [HOME + '#w/audit', 'audit', 'Audit log'], [HOME + '#w/import', 'import', 'Bring campaigns in']], id === 'settings' ? 'rules' : id); }
     if (id === 'company' || id === 'connections' || id === 'rules' || id === 'settings') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = id === 'company' ? companyPage() : id === 'connections' ? connectionsPage() : rulesPage(); wireSettings(root); return; }
     if (id === 'ops' || id === 'audit') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = id === 'ops' ? opsPage() : auditPage(); wireOps(root); return; }
@@ -810,6 +810,7 @@
     var cnt = { working: 0, watch: 0, not: 0, notlive: 0, 'new': 0 }, pipe = 0, live = 0;
     all.forEach(function (a) { var v = a.p ? a.p[9] : 'notlive'; cnt[v]++; if (a.p) pipe += a.p[6]; if (a.it.status === 'live' || a.it.status === 'done') live++; });
     var h = '<div class="v-ns vcp">';
+    if (part === 'results') h += nextUp('content');
     if (part === 'results') h += '<div class="vcp-kpis">' + [['all', all.length, 'assets', live + ' live'], ['working', cnt.working, 'working', 'beating benchmark'], ['watch', cnt.watch, 'to watch', 'slipping or behind'], ['not', cnt.not, 'not working', 'fix or retire'], ['notlive', cnt.notlive + cnt['new'], 'not live yet', 'or too early']].map(function (k) {
       return '<button type="button" class="vcp-k k-' + k[0] + (cf.v === k[0] ? ' on' : '') + '" data-cf-v="' + k[0] + '"><b>' + k[1] + '</b><span>' + k[2] + '</span><small>' + k[3] + '</small></button>';
     }).join('') + '<div class="vcp-k vcp-k-pipe"><b>$' + (pipe / 1000).toFixed(1) + 'M</b><span>pipeline influenced</span><small>this quarter, by accounts that engaged</small></div></div>';
@@ -890,7 +891,12 @@
     var say = c[0] ? 'Most accounts drop between <b>' + lc(L[worst - 1]) + '</b> and <b>' + lc(L[worst]) + '</b>: ' + c[worst] + ' of ' + c[worst - 1] + ' made it.' : 'No accounts yet.';
     return '<section class="vdd-path"><div class="vdd-pt-h"><span class="vdd-k">Path to sales</span><a href="' + HOME + hq + '">Every handoff →</a></div><div class="vdd-bars">' + c.map(function (n, k) { return '<div class="vdd-bar' + (k === worst ? ' leak' : '') + '"><span class="vdd-bl">' + L[k] + '</span><span class="vdd-bt"><i style="width:' + Math.max(2, n / mx * 100).toFixed(1) + '%"></i></span><b>' + Number(n).toLocaleString() + '</b></div>'; }).join('') + '</div><p class="vdd-say">' + say + (extra ? ' ' + extra : '') + '</p></section>';
   }
-  function ddAuto(rows) { return '<section class="vdd-auto"><span class="vdd-k">Mojo does this on its own</span><ul>' + rows.map(function (r) { return '<li>' + ddIc(r[0]) + '<span>' + r[1] + '</span><button type="button" class="vdd-stop" data-dd-stop>Stop</button></li>'; }).join('') + '</ul></section>'; }
+  /* What Mojo does here on its own, and the last few things it actually did: one activity log, scoped to this page */
+  function ddAuto(rows, iid) {
+    var done = iid ? actRows().filter(function (r) { return r.i && r.i.id === iid; }).slice(0, 3) : [];
+    return '<section class="vdd-auto"><span class="vdd-k">Mojo does this on its own</span><ul>' + rows.map(function (r) { return '<li>' + ddIc(r[0]) + '<span>' + r[1] + '</span><button type="button" class="vdd-stop" data-dd-stop>Stop</button></li>'; }).join('') + '</ul>' +
+      (done.length ? '<div class="vdd-lately"><span class="vdd-k">Lately</span>' + done.map(function (r) { return '<div><time>' + esc(r.when) + '</time><span>' + esc(r.what) + '</span><em>' + (r.how === 'own' ? 'On its own' : 'After a yes') + '</em></div>'; }).join('') + '<a href="' + HOME + '#w/ops/activity?ini=' + iid + '">Everything Mojo did here →</a></div>' : '') + '</section>';
+  }
   function ddUsed(list) { return list.length ? '<section class="vdd-used"><span class="vdd-k">Used in</span><div>' + list.map(function (x) { return '<a href="' + x[1] + '">' + (x[2] || '') + esc(x[0]) + '</a>'; }).join('') + '</div></section>' : ''; }
   function contentItemPage(q) {
     var a = assetBy(q.a); if (!a) return '<div class="v-ns"><p class="v-none">That piece isn’t in the library anymore. <a href="' + HOME + '#w/content">See all content →</a></p></div>';
@@ -910,7 +916,7 @@
       h += ddPath(counts, i.id);
       h += ddAuto(tone === 'ok' ? [['rot', 'Keeps it in rotation for accounts at the ' + esc(p[7] || 'same') + ' stage'], ['spark', 'Suggests it for new campaigns that speak to ' + esc((p[8] || ['this buyer']).join(', '))], ['bell', 'Tells you if it drops below your usual']]
         : tone === 'idle' ? [['bell', 'Reminds the owner two days before it goes out'], ['eye', 'Fills in results once it’s live']]
-        : [['eye', it.kind === 'page' ? 'Checks what ChatGPT, Perplexity and Google say about it every day' : 'Watches results daily and tells you if it slips further'], ['hold', 'Keeps it out of new campaigns until it’s fixed'], ['sf', 'Logs every change in Salesforce']]);
+        : [['eye', it.kind === 'page' ? 'Checks what ChatGPT, Perplexity and Google say about it every day' : 'Watches results daily and tells you if it slips further'], ['hold', 'Keeps it out of new campaigns until it’s fixed'], ['sf', 'Logs every change in Salesforce']], i.id);
       h += ddUsed(used.map(function (x) { return [x.name, campHref(i.id, x.name), '<span class="vsp-ic" style="color:' + tzCol(x.type) + '">' + tzIc(x.type) + '</span>']; }));
     } else {
       h += '<p class="vcp1-lead">Accounts that engaged with this piece and then went to sales. It shows timing, not cause: most accounts saw several pieces first.</p>' + salesPath(accts, { iid: i.id, rows: 12, counts: counts });
@@ -1698,11 +1704,11 @@
       h += campStages(p);
       h += '<p class="vdd-sales">' + ddIc('acct') + '<span><b>' + cc[2] + '</b> accounts sent to sales, <b>' + cc[4] + '</b> ' + (cc[4] === 1 ? 'opportunity' : 'opportunities') + ' so far.</span><a href="' + HOME + ca2 + '?s=sales">See the handoffs →</a></p>';
       h += ddAuto(tone === 'idle' ? [['bell', 'Reminds ' + (own ? esc(first(own.name)) : 'the owner') + ' two days before the first step'], ['sf', 'Creates the Salesforce campaign and syncs member status'], ['eye', 'Fills in results once it starts']]
-        : [['rot', 'Sends each step on its date to accounts that qualify'], ['acct', 'Adds accounts that start surging, drops ones that go cold'], ['bell', 'Alerts the AE in Slack when an account is ready for sales'], ['sf', 'Syncs member status to the Salesforce campaign']].concat(tone === 'ok' ? [] : [['hold', 'Holds extra spend until you approve the fix']]));
+        : [['rot', 'Sends each step on its date to accounts that qualify'], ['acct', 'Adds accounts that start surging, drops ones that go cold'], ['bell', 'Alerts the AE in Slack when an account is ready for sales'], ['sf', 'Syncs member status to the Salesforce campaign']].concat(tone === 'ok' ? [] : [['hold', 'Holds extra spend until you approve the fix']]), i.id);
     } else if (s === 'assets') {
       h += campAssetsView(i, p);
     } else if (s === 'steps') {
-      h += '<p class="vcp1-lead">' + (steps.length ? done + ' of ' + steps.length + ' steps done. Each step goes out on its date unless you pause it.' : 'No steps yet.') + ' <a href="' + HOME + '#i/' + i.id + '/journey">Change the steps in the journey →</a></p>';
+      h += '<p class="vcp1-lead">' + (steps.length ? done + ' of ' + steps.length + ' steps done. Each step goes out on its date unless you pause it.' : 'No steps yet.') + ' <a href="' + HOME + '#i/' + i.id + '/journey">Change the steps →</a></p>';
       if (steps.length) h += '<ol class="vpd-steps vcp1-steps">' + steps.map(function (it, k) { var past = day(it[0]) < TODAY; return '<li class="' + (past ? 'done' : it === upcoming[0] ? 'next' : '') + '"><span class="vpd-dot"></span><span class="vpd-d">' + esc(fmtDate(it[0])) + '</span><span class="vpd-t">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '') + esc(it[1]) + '</span></li>'; }).join('') + '</ol>';
       var kinds = CP_KINDS[p.type] || [], items = (((assetsFor(i.id).content || {}).items) || []).filter(function (it) { return kinds.indexOf(it.kind) > -1; });
       var ads = ADS.filter(function (a) { return a[1] === i.id && (p.ch || []).some(function (c) { return c.indexOf(a[2]) === 0; }); });
@@ -1752,7 +1758,7 @@
     h += ddChart({ label: 'Spent so far', series: wk, usual: a[4], benchL: 'Budget', tone: tone, fmt: function (v) { return kUsd(v); }, note: pc + '% of budget', from: 'Flight start', annot: '', stats: [[String(a[9]), 'Opportunities'], [a[10] ? '$' + a[10] + 'K' : '—', 'Pipeline'], [cpo ? '$' + cpo.toLocaleString() : '—', 'Per opportunity'], [(a[6] / a[5] * 100).toFixed(2) + '%', 'Click-through']] });
     h += ddPath(pathCounts(Math.max(a[8] * 3, 12), a[9], a[8]), a[1]);
     if (accs.length) h += '<section class="vdd-used"><span class="vdd-k">Came to your site after a click</span><div>' + accs.map(function (x) { return '<a href="' + acctHref(x.name) + '">' + acctLogo(x) + esc(x.name) + '</a>'; }).join('') + '</div></section>';
-    h += ddAuto([['eye', 'Checks pacing daily and flags spend that runs ahead or behind'], ['rot', 'Drafts a swap when an ad’s clicks drop'], ['hold', 'Pauses an ad when someone sees it more than 5 times a week'], ['sf', 'Tags every link and matches the campaign in Salesforce']]);
+    h += ddAuto([['eye', 'Checks pacing daily and flags spend that runs ahead or behind'], ['rot', 'Drafts a swap when an ad’s clicks drop'], ['hold', 'Pauses an ad when someone sees it more than 5 times a week'], ['sf', 'Tags every link and matches the campaign in Salesforce']], a[1]);
     return h + '</div>';
   }
   var AD_ROUT = [['UTM checker', 'Every link in every ad, daily', 'All 214 links tagged; fixed 6 on its own this week', 'ok'], ['Pacing watch', 'Every flight, daily', '3 flights ended under half spent: $90k unused', 'warn'], ['Creative fatigue', 'Every ad, nightly', '2 ads tired; swaps drafted for you', 'warn'], ['Conversion tracking', 'Every campaign, hourly', 'Broke on 6 campaigns Nov 3; Mojo found the tag', 'warn'], ['Audience overlap', 'Weekly', '31% overlap between two LinkedIn audiences; merge drafted', 'ok'], ['Naming convention', 'When a campaign is created', '31 of 33 follow it', 'ok']];
@@ -1816,8 +1822,9 @@
     return h + pointer([['Every target account:', '#w/audiences/accounts', 'Accounts'], ['Change who’s in a list:', '#w/audiences/build', 'Build']]) + '</div>';
   }
   function aeoResults() {
+    var nxA = nextUp('answers');
     var w = webTiles(), t = w[0].split(SEPX);
-    return '<div class="v-ns"><div class="v-home-grid v-g2"><div class="v-mod">' + t[0] + '</div><div class="v-mod">' + t[1] + '</div></div><div class="v-mod-full">' + w[1] + '</div></div>';
+    return '<div class="v-ns">' + nxA + '<div class="v-home-grid v-g2"><div class="v-mod">' + t[0] + '</div><div class="v-mod">' + t[1] + '</div></div><div class="v-mod-full">' + w[1] + '</div></div>';
   }
   var OPS_AREA = {
     campaigns: [['warn', '6 campaigns stopped recording conversions on Nov 3', 'Fix tracking', '#feed'], ['warn', '4 campaigns have no matching Salesforce campaign', 'Create them', '#w/ops'], ['ok', 'UTMs on 96% of links; 3 are missing a campaign tag', 'See the 3', '#w/ops'], ['ok', 'Names follow your convention on 31 of 33 campaigns']],
@@ -1839,7 +1846,7 @@
   var CR_FIND = [['318 of 412 accounts reached on both Demandbase and LinkedIn never clicked LinkedIn. A click report counts none of that reach.', 'assoc', '#w/campaigns/channels'], ['42% of Demandbase impressions went to accounts outside your target lists.', 'exp', '#w/audiences'], ['Reached accounts spent 41 days in Evaluation on average, against 58 for target accounts no ad reached.', 'assoc', '#w/pipeline'], ['CTV used a third of spend but lines up with 5% of pipeline.', 'assoc', '#w/media'], ['61% of stalled Evaluation accounts had fewer than three buyer roles engaged.', 'eng', '#w/audiences']];
   var CR_DEL = [['Demandbase Ads', 'demandbase.png', 50664, 49294176, 29131, 'Demandbase summary', 'Demandbase reports this total itself.'], ['Google Ads', 'google-ads.svg', 42159, 105059, 5408, 'Mojo sum', 'Mojo added up the campaign-level numbers from Google Ads.'], ['LinkedIn Ads', 'linkedin.png', 28013, 179960, 1718, 'Mojo sum', 'Mojo added up the campaign-level numbers from LinkedIn Ads.']];
   var CR_QTR = [['Pipeline from target accounts', '~$1.8M', '$2.1M', '+18%', 85, 100, '$2.5M goal', ''], ['Target accounts reached', '~4.9K', '5,312', '+9%', 92, 100, 'of 6,400', ''], ['Spend', '~$327K', '$304K', '−7%', 100, 93, 'of $350K budget', 'mid'], ['Cost per opportunity', '~$6.0K', '~$5.3K', '−12%', 100, 88, '$5K goal', '']];
-  var CR_EVID = [['Pipeline from target accounts', 'The account match lines Q4 campaigns up with $2.1M in pipeline.', 'Demandbase accounts and Salesforce opportunities', 'Confirm the account match and compare against the holdout.'], ['Cost per opportunity', '$304K in spend over 57 opportunities is about $5.3K each.', 'Ad platform spend and Salesforce opportunities', 'Confirm which opportunities can be linked to campaigns.'], ['CTV pacing', 'CTV used 33% of spend and lines up with 5% of pipeline.', 'Demandbase Ads delivery and Salesforce', 'Confirm final spend and flight dates before cutting it.'], ['Buying-group coverage', '61% of stalled Evaluation accounts had fewer than three roles engaged.', 'Demandbase buying groups and journey stages', 'Find the missing roles before adding spend.']];
+  var CR_EVID = [['Pipeline from target accounts', 'The account match lines Q4 campaigns up with $2.1M in pipeline.', 'Demandbase accounts and Salesforce opportunities', 'Confirm the account match and compare against the holdout.'], ['Cost per opportunity', '$304K in spend over 57 opportunities is about $5.3K each.', 'Ad platform spend and Salesforce opportunities', 'Confirm which opportunities can be linked to campaigns.'], ['CTV pacing', 'CTV used 33% of spend and lines up with 5% of pipeline.', 'Demandbase Ads delivery and Salesforce', 'Confirm final spend and flight dates before cutting it.'], ['Buying-group coverage', '61% of stalled Evaluation accounts had fewer than three roles engaged.', 'Demandbase buying groups and campaign stages', 'Find the missing roles before adding spend.']];
   function crKind(k) { return '<span class="vcr-kind ' + k + '" tabindex="0" title="' + esc(CR_KIND[k][1]) + '">' + esc(CR_KIND[k][0]) + '</span>'; }
   function crMoney(m) { return m >= 1 ? '$' + (Math.round(m * 100) / 100) + 'M' : '$' + Math.round(m * 1000) + 'k'; }
   function campResults(q) {
@@ -1875,7 +1882,7 @@
       h += goingOut() + programTable();
       initiatives().forEach(function (i) {
         var j = assetsFor(i.id).journey; if (!j || !j.programs || !j.programs.length) return; GO.from = i.id; GO.native = true;
-        h += '<section class="v-ns-sec"><div class="v-ns-h"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><a href="' + HOME + '#i/' + i.id + '/journey">' + esc(i.name) + '</a><small>' + j.programs.length + ' campaigns</small><a class="v-ns-more" href="' + HOME + '#i/' + i.id + '/journey">See the journey →</a></div>' + progCards(j.programs) + '</section>';
+        h += '<section class="v-ns-sec"><div class="v-ns-h"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><a href="' + HOME + '#i/' + i.id + '/journey">' + esc(i.name) + '</a><small>' + j.programs.length + ' campaigns</small><a class="v-ns-more" href="' + HOME + '#i/' + i.id + '/journey">See the steps →</a></div>' + progCards(j.programs) + '</section>';
       });
     } else if (id === 'media') {
       var parts = paidTiles().split(SEPX);
@@ -2201,7 +2208,7 @@
   var FX_FIND = {
     marketo: ['14 campaigns running', 'tags', [['Denials nurture', 'working'], ['Q4 webinar follow-up', 'watch'], ['Legacy newsletter', 'not']], 'Mojo can keep sending through Marketo, or send from Mojo. Your call, per campaign.'],
     hubspot: ['6 active workflows', 'kv', [['Contacts', '4,200'], ['Forms on your site', '11']], 'Form fills become signals, and Mojo can enroll people in your workflows.'],
-    zoom: ['3 webinars this quarter', 'kv', [['Registered for Jan 14', '41'], ['Showed up last time', '58%']], 'Who registered and who showed up goes straight into the journey.'],
+    zoom: ['3 webinars this quarter', 'kv', [['Registered for Jan 14', '41'], ['Showed up last time', '58%']], 'Who registered and who showed up goes straight into the campaign.'],
     asana: ['38 open marketing tasks', 'kv', [['Due this week', '9'], ['Overdue', '4'], ['Tied to an initiative', '31 of 38']], 'Tasks show up on your timeline, and anything Mojo asks of a person becomes an Asana task.'],
     demandbase: ['2,560 target accounts', 'bars', [['Lakeshore Health', 92], ['Brightline Medical', 88], ['Northwell Partners', 81]], '212 of them are showing healthcare intent this week.'],
     salesforce: ['$7.4M in Q1 pipeline', 'money', [['Healthcare', 2.6], ['Everything else', 3.1], ['Tier 1 win-back', 1.1], ['AI answers', 0.6]], '41 open opportunities. You’re at 98% of pace.'],
@@ -3457,7 +3464,7 @@
   var ACCT_FIRST = ['Elena', 'Marcus', 'Pam', 'David', 'Sarah', 'Tom', 'Aisha', 'Kevin', 'Laura', 'Raj', 'Monica', 'Greg', 'Nadia', 'Owen', 'Julia', 'Hector'];
   var ACCT_LAST = ['Okafor', 'Brennan', 'Shah', 'Lindgren', 'Morales', 'Whitaker', 'Cho', 'Patel', 'Dubois', 'Reyes', 'Hartley', 'Nguyen', 'Castillo', 'Weber', 'Adeyemi', 'Foster'];
   var AES = ['Chris Alvarez', 'Hannah Lee', 'Ben Torres', 'Grace Kim'];
-  var STAGES = ['Aware', 'Engaged', 'Considering', 'Sales-ready', 'Opportunity'];
+  var ACC_STAGES = ['Aware', 'Engaged', 'Considering', 'Sales-ready', 'Opportunity'];
   var acctCache = null;
   var ACC_EXTRA = {};
   function acctHref(name) { var k = slugify(name); ACC_EXTRA[k] = ACC_EXTRA[k] || name; return HOME + '#acct/' + k; }
@@ -3728,7 +3735,7 @@
     d_angle: ['CFOs and revenue-cycle leaders at 212 accounts', '“Get paid for the care you give”', 'Ads, email and the landing page', 'It drew 2.1× the clicks of the other angles with CFOs', 'About $300k more pipeline by Mar 31 if the lift holds'],
     d_ads: ['38 surging healthcare accounts', '6 ads in the new message', 'LinkedIn and Demandbase', 'The same audience clicked twice as often in the test', 'Tracked to meetings and opportunities in Salesforce'],
     d_shift: ['Healthcare buying groups', 'The same ads, more reach', 'Moves from Google to LinkedIn', 'LinkedIn costs $2,950 per opportunity; Google $7,100', 'About 4 more opportunities a month for the same spend'],
-    d_journey: ['11 accounts that started surging overnight', 'The 4-touch healthcare journey', 'Email, ads and SDR outreach', 'Surging accounts convert 3× more in their first two weeks', 'Mojo reports which reach sales-ready'],
+    d_journey: ['11 accounts that started surging overnight', 'The surging account play', 'Email, ads and SDR outreach', 'Surging accounts convert 3× more in their first two weeks', 'Mojo reports which reach sales-ready'],
     d_sla: ['3 sales-ready accounts', 'A first call with talking points', 'The backup SDR, in Slack and Salesforce', 'After 4 hours, meeting rates drop by half', 'Meetings booked this week'],
     d_answers: ['Buyers asking AI about denial management software', '3 page fixes with plain answers', 'FAQ, pricing and comparison pages', 'Veritas Health is named first on 2 of 3 engines', 'Share of answers, checked every morning'],
     d_claims: ['Anyone reading the comparison page', 'Sourced versions of 3 claims', 'The comparison page', 'Unsourced claims fail legal review, and AI engines skip them', 'The page clears review and can publish'],
@@ -4092,14 +4099,14 @@
     var h = '<div class="v-ip vcal-pop"><div class="v-ip-head"><span class="v-ip-ws" style="background:color-mix(in srgb,' + hue(x.i.id) + ' 14%,#fff);color:' + hue(x.i.id) + '">' + esc(kind) + '</span><i>·</i><a href="' + HOME + '#i/' + x.i.id + '">' + esc(x.i.name) + '</a></div><h3 class="v-ip-t">' + esc(x.t) + '</h3>';
     h += '<dl class="v-ip-kv"><div><dt>When</dt><dd>' + fmtDate(x.d) + '</dd></div>' + (x.k === 'touch' ? '<div><dt>' + (x.st === 'planned' ? 'Status' : 'Result') + '</dt><dd>' + (x.n != null ? Number(x.n).toLocaleString() + ' ' + esc(x.st) : esc(x.st === 'planned' ? 'Planned' : x.st || '—')) + '</dd></div>' : '') + (x.k === 'due' ? '<div><dt>Owner</dt><dd>' + av(x.who, 'xs') + esc(x.who.name) + '</dd></div>' : '') + '</dl>';
     h += '<p class="v-ip-src">' + (src || '<img src="assets/' + (x.k === 'due' ? 'asana-clean.svg' : 'moj-mdot.svg') + '" alt="">') + (x.k === 'due' ? 'Synced with Asana' : x.k === 'ms' ? 'Set in the initiative plan' : 'Mojo runs this, dates synced from the channel') + '</p>';
-    h += '<div class="v-ip-links"><a href="' + HOME + '#i/' + x.i.id + '/journey">Open in journey →</a>' + (x.k === 'due' ? '<a href="' + HOME + '#feed">Open in Inbox →</a>' : '') + '</div></div>';
+    h += '<div class="v-ip-links"><a href="' + HOME + '#i/' + x.i.id + '/journey">Open the steps →</a>' + (x.k === 'due' ? '<a href="' + HOME + '#feed">Open in Inbox →</a>' : '') + '</div></div>';
     openPop(anchor, h, 380);
   }
   /* ---------- Initiative workspace: canvas ---------- */
   var NODES_ALL = [
     { id: 'audiences', key: 'audiences', label: 'Audiences', sub: 'Target accounts, buying groups and intent', icon: 'audiences' },
     { id: 'content', key: 'content', label: 'Content', sub: 'Messaging, creative and assets', icon: 'content' },
-    { id: 'campaigns', key: 'journey', label: 'Campaigns', sub: 'Campaigns, journeys and ads across channels', icon: 'campaigns' },
+    { id: 'campaigns', key: 'journey', label: 'Campaigns', sub: 'Campaigns and ads across channels', icon: 'campaigns' },
     { id: 'paid', key: 'media', label: 'Ad campaigns', sub: 'Every ad campaign, its spend and what it buys', icon: 'paid' },
     { id: 'aeo', key: 'aeo', label: 'AEO', sub: 'Visibility in search and AI answers', icon: 'aeo' },
     { id: 'pipeline', key: 'results', label: 'Pipeline', sub: 'Engagement to revenue', icon: 'pipeline' }
@@ -4199,14 +4206,14 @@
     h += '<div class="vlp-flow">' + step('You set', 'Goal and guardrails', '<ul>' + L.guard.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>', 'you') + '<i class="vlp-arr"></i>' + step('Plan', 'Budget and channels', '<ul>' + L.plan.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>', 'plan') + '<i class="vlp-arr"></i>' + step('Act', 'Every day', '<div class="vlp-acts">' + L.act.map(function (a) { return '<div class="' + a[2] + '"><em>' + a[0] + '</em><span>' + esc(a[1]) + '</span>' + (a[2] === 'review' ? '<a href="' + HOME + '#feed/you?i=' + i.id + '">Review →</a>' : ACT_HREF[a[0]] ? '<a class="q" href="' + HOME + ACT_HREF[a[0]] + '">See it →</a>' : '') + '</div>'; }).join('') + '</div>', 'act') + '<i class="vlp-arr"></i>' + step('Adjust', 'Every night', '<ul>' + L.adjust.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>', 'adj') + '</div>';
     h += '<div class="vlp-back"><span>Every night the plan updates on what actually turned into pipeline</span></div>';
     var flow = h.slice(flowStart); h = h.slice(0, flowStart);
-    h2 = '<div class="vlp-score"><span class="vlp-sk">Today</span>' + L.score.map(function (s) { var v = s[1] || (i.metric ? (i.metric.unit === '$M' ? '$' + i.metric.now + 'M / $' + i.metric.target + 'M' : i.metric.now + ' / ' + i.metric.target) : '—'); return '<div' + (/Waiting/.test(s[0]) ? ' class="wait"' : '') + '><b>' + esc(v) + '</b><small>' + esc(s[0]) + '</small></div>'; }).join('') + '<a href="' + HOME + '#w/audit">Everything Mojo did →</a></div>';
+    h2 = '<div class="vlp-score"><span class="vlp-sk">Today</span>' + L.score.map(function (s) { var v = s[1] || (i.metric ? (i.metric.unit === '$M' ? '$' + i.metric.now + 'M / $' + i.metric.target + 'M' : i.metric.now + ' / ' + i.metric.target) : '—'); return '<div' + (/Waiting/.test(s[0]) ? ' class="wait"' : '') + '><b>' + esc(v) + '</b><small>' + esc(s[0]) + '</small></div>'; }).join('') + '<a href="' + HOME + '#w/ops/activity?ini=' + i.id + '">Everything Mojo did →</a></div>';
     var head = h.slice(0, h.indexOf('<h3')) ; var line = '<div class="vlp-one"><span class="vops-mojo">M</span><span>Mojo handled <b>212 things</b> for this initiative this week' + (wait ? '. <b class="w">' + wait + ' wait' + (wait === 1 ? 's' : '') + ' on you</b>' : '') + '.</span></div>'; return '<section class="vlp vlp2"><details class="vlp-d"' + (S.loopOpen ? ' open' : '') + '><summary data-loop-t>' + line + '<em>' + (S.loopOpen ? 'Hide' : 'How Mojo runs this') + '</em></summary><div class="vlp-in">' + h.slice(h.indexOf('<h3')).replace(/^<h3 class="v-sub-h">How Mojo runs this <small>([^<]*)<\/small>/, '<p class="vlp-intro">$1 ') .replace('</h3>', '</p>') + h2 + flow + '</div></details></section>';
   }
   /* One page per initiative: views of the same thing, not separate tabs */
   function iniViews(id, tab) {
     var v = tab === 'plan' ? 'time' : tab === 'flow' ? 'res' : tab === 'journey' ? 'edit' : 'over';
     if (v !== 'edit') return '';
-    if (v === 'edit') return '<div class="v-iview"><span class="v-iv-note">Editing the journey for every campaign in this initiative.</span><a class="v-iv-back" href="' + HOME + '#i/' + id + '">Done, back to the initiative →</a></div>';
+    if (v === 'edit') return '<div class="v-iview"><span class="v-iv-note">Editing the steps for every campaign in this initiative.</span><a class="v-iv-back" href="' + HOME + '#i/' + id + '">Done, back to the initiative →</a></div>';
     return '<div class="v-iview" role="tablist" aria-label="View">' + [['over', '', 'Overview', 'Where it stands and what needs you'], ['time', '/plan', 'Timeline', 'What goes out, and when'], ['res', '/flow', 'Results', 'What worked, linked by week and account']].map(function (x) { return '<a role="tab" aria-selected="' + (v === x[0]) + '" class="' + (v === x[0] ? 'on' : '') + '" href="' + HOME + '#i/' + id + x[1] + '"><b>' + x[2] + '</b><small>' + x[3] + '</small></a>'; }).join('') + '</div>';
   }
   function renderWorkspace(id, tab, sub) {
@@ -4271,7 +4278,7 @@
   }
 
   /* ---------- Canvas: one calm strip, one part in focus ---------- */
-  var SEG_SUB = { audiences: 'Target accounts, buying groups and intent', content: 'Messaging, creative and assets', campaigns: 'Campaigns and journeys across channels', paid: 'Paid spend and what it buys', aeo: 'Visibility in search and AI answers', pipeline: 'Pipeline, revenue and lift' };
+  var SEG_SUB = { audiences: 'Target accounts, buying groups and intent', content: 'Messaging, creative and assets', campaigns: 'Campaigns and ads across channels', paid: 'Paid spend and what it buys', aeo: 'Visibility in search and AI answers', pipeline: 'Pipeline, revenue and lift' };
   function focusCanvas(i, A) {
     S.seg = S.seg || {};
     /* Ad campaigns are a kind of campaign: one Campaigns area holds programs and ads together */
@@ -4398,7 +4405,7 @@
     return SV(TI[k]);
   }
   /* ---------- 1. Campaign stages and success (Marketo program statuses, done plainly) ---------- */
-  var STAGES = {
+  var CSTAGES = {
     'Event': [['Invited', 1], ['Registered', .22], ['Attended', .12], ['Engaged after', .07], ['Meeting', .03, 1]],
     'Sales play': [['Targeted', 1], ['Reached', .86], ['Engaged', .48], ['Meeting', .22, 1], ['Opportunity', .12]],
     'Email nurture': [['In the nurture', 1], ['Opened', .34], ['Clicked', .09], ['Sales-ready', .045, 1], ['Meeting', .02]],
@@ -4407,7 +4414,7 @@
     'Direct mail': [['Sent', 1], ['Delivered', .95], ['Responded', .3], ['Meeting', .15, 1]]
   };
   function campStages(p) {
-    var st = STAGES[p.type] || STAGES['Sales play'], base = parseInt(String(p.size || '').replace(/,/g, ''), 10) || 200, rows = st.map(function (s) { return [s[0], Math.max(1, Math.round(base * s[1])), s[2]]; });
+    var st = CSTAGES[p.type] || CSTAGES['Sales play'], base = parseInt(String(p.size || '').replace(/,/g, ''), 10) || 200, rows = st.map(function (s) { return [s[0], Math.max(1, Math.round(base * s[1])), s[2]]; });
     var h = '<section class="vcs2"><div class="vcs2-h"><h3>Where people are</h3><p>Every ' + esc(p.type.toLowerCase()) + ' moves people through the same stages. Mojo syncs them to the Salesforce campaign member status.</p></div><div class="vcs2-f">';
     h += rows.map(function (r, k) { var prev = k ? rows[k - 1][1] : 0; return '<div class="vcs2-s' + (r[2] ? ' win' : '') + '"><span class="n">' + r[1].toLocaleString() + '</span><span class="b"><i style="width:' + Math.max(3, r[1] / rows[0][1] * 100) + '%"></i></span><span class="l">' + esc(r[0]) + (r[2] ? '<em>Counts as success</em>' : '') + '</span><span class="c">' + (k ? Math.round(r[1] / prev * 100) + '%' : '') + '</span></div>'; }).join('');
     return h + '</div></section>';
@@ -5228,11 +5235,11 @@
         return '<li>' + chanIc(c) + '<span class="vchn-t"><b>' + esc(c[1]) + '</b><small>' + esc(c[5]) + '</small></span><span class="vchn-s">' + (c[3] === 'off' ? '<a href="' + HOME + '#w/connections">Connect</a>' : '<em class="' + c[3] + '">' + ST[c[3]] + '</em>') + (cnt[c[0]] ? '<small>' + cnt[c[0]] + (cnt[c[0]] === 1 ? ' campaign' : ' campaigns') + '</small>' : '') + '</span></li>';
       }).join('') + '</ul></section>';
     }).join('') + '</div>';
-    var JL = [['Engagement', 'Opens, clicks, replies, meetings'], ['Intent', 'What the account is researching'], ['Site activity', 'Pages visited, by whom'], ['Stage', 'Where the account is in the journey']];
+    var JL = [['Engagement', 'Opens, clicks, replies, meetings'], ['Intent', 'What the account is researching'], ['Site activity', 'Pages visited, by whom'], ['Stage', 'Where the account is in its campaign']];
     var AL = [['Accounts', 'Demandbase Ads, LinkedIn, pages'], ['Buying groups', 'LinkedIn, email, field events'], ['People', 'Email, webinars, Customer Match'], ['Device IDs', 'Demandbase Ads'], ['Cookies', 'Demandbase Ads, retargeting, pages']];
     var layer = function (t, s, href, a, rows) { return '<section class="vchn-l"><div class="vchn-lh"><b>' + t + '</b><span>' + s + '</span><a href="' + HOME + href + '">' + a + ' →</a></div><div class="vchn-lr">' + rows.map(function (r) { return '<div><b>' + esc(r[0]) + '</b><small>' + esc(r[1]) + '</small></div>'; }).join('') + '</div></section>'; };
     var first_ = initiatives()[0];
-    h += layer('Journey', 'Tells each channel who gets what next', '#i/' + (first_ ? first_.id : '') + '/journey', 'See a journey', JL);
+    h += layer('Campaign steps', 'Tells each channel who gets what next', '#i/' + (first_ ? first_.id : '') + '/journey', 'See the steps', JL);
     h += layer('Audiences', 'Each channel gets the version of the audience it can use', '#w/audiences', 'Open Audiences', AL);
     return h + '</div>';
   }
@@ -5298,6 +5305,10 @@
   }
   /* ---------- What this tells you, and what to do next (top of every results page) ---------- */
   var NX = {
+    content: { read: 'Three pieces carry most of the pipeline: the Lakeshore case study, the denials guide and the AE intro. Two ads and the pricing and HIPAA pages have stopped working.', acts: [
+      ['Message', 'Swap the tired “Every buyer. One flow.” ad for the CFO version', 'Clicks fell 40% in four weeks', 'do'],
+      ['Message', 'Republish the pricing and HIPAA pages with current facts', 'AI answers quote last year’s prices', 'do'],
+      ['Channels', 'Put the Lakeshore case study in every healthcare AE follow-up', 'It was in 9 deals that moved', 'do']] },
     winback: { read: 'The AE recap is doing the work. All 9 accounts back in pipeline got one. Retargeting and the dinners got people to look, but nobody went further.', acts: [
       ['Channels', 'Send AE recaps to the 20 stalled accounts that haven’t had one', 'About 4 more back in pipeline if it holds', 'do'],
       ['Budget', 'Move $6k from retargeting into recap follow-up ads', 'Retargeting cost $10,500 per opportunity', 'do'],
@@ -6271,7 +6282,7 @@
         : ddMove({ drafted: true, title: esc(nx[0]), steps: [[null, 'Mojo drafts it from your sources', 'Ready today'], [aw || null, (aw ? first(aw.name) : 'You') + ' checks the facts', 'About 20 minutes'], [null, 'Mojo publishes and re-checks', 'Every morning until it’s cited']], impact: esc(nx[3]), href: nx[1], label: nx[2] });
       h += '<section class="vdd-eng"><span class="vdd-k">What each AI tool says today</span><div class="vaq-eng">' + ks.map(function (k) { return '<div class="vaq-e a-' + st[k] + '"><img src="assets/' + ENG[k][0] + '" alt=""><b>' + ENG[k][1] + '</b><span class="v-ans a-' + st[k] + '">' + AEO_L[st[k]] + '</span><small>' + AEO_SAY[st[k]] + '</small></div>'; }).join('') + '</div></section>';
       h += ddPath(counts, i.id);
-      h += ddAuto([['eye', 'Asks ChatGPT, Perplexity and Gemini this question every morning'], ['bell', 'Tells you the day a competitor overtakes you'], ['sf', 'Matches visits from AI answers to accounts in Salesforce']]);
+      h += ddAuto([['eye', 'Asks ChatGPT, Perplexity and Gemini this question every morning'], ['bell', 'Tells you the day a competitor overtakes you'], ['sf', 'Matches visits from AI answers to accounts in Salesforce']], i.id);
     } else {
       h += '<p class="vcp1-lead">Accounts whose first visit came from an AI answer to this question, then went to sales. AI tools rarely pass a click ID, so Mojo matches on the visit’s timing and the account.</p>' + salesPath(accts, { iid: i.id, rows: 12, counts: counts });
     }

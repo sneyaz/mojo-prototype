@@ -7469,3 +7469,7 @@ a.vas-r:hover b{color:#4b2f9e}
 .vtl-views button[aria-selected="true"]{background:#f3f0f8;color:var(--v-ink)}
 a.v-iedit.v-ilimits{text-decoration:none;margin-left:6px}a.v-iedit.v-ilimits.on{color:#6147ad}
 .vob-grid{margin-top:4px}
+.vdd-lately{margin-top:18px}
+.vdd-lately>div{display:grid;grid-template-columns:140px 1fr auto;gap:12px;align-items:baseline;padding:8px 0;font:400 13.5px Inter,sans-serif;color:#4a4453}
+.vdd-lately time{font:400 12.5px Inter,sans-serif;color:#8a8494}.vdd-lately em{font-style:normal;font:400 12px Inter,sans-serif;color:#8a8494}
+.vdd-lately a{display:inline-block;margin-top:8px;font:500 13.5px Inter,sans-serif;color:#6147ad;text-decoration:none}
