@@ -887,6 +887,14 @@
     if (bench != null) dots += '<span class="vdd-usual" style="top:' + (Y(bench) / H * 100).toFixed(2) + '%">' + (c.benchL || 'Your usual') + ' ' + c.fmt(bench) + '</span>';
     return '<section class="vdd-chart"><div class="vdd-ch-h"><div><span class="vdd-k">' + esc(c.label) + '</span><b class="vdd-now" style="color:' + col + '">' + c.fmt(arr[arr.length - 1]) + '</b><small>' + (c.note || 'this week') + '</small></div>' + (c.stats ? '<dl class="vdd-stats">' + c.stats.filter(function (x) { return x[0] && x[0] !== '—'; }).map(function (x) { return '<div><dt>' + x[1] + '</dt><dd>' + x[0] + '</dd></div>'; }).join('') + '</dl>' : '') + '</div><div class="vdd-plot">' + g + dots + '</div><div class="vdd-x"><span>' + (c.from || '8 weeks ago') + '</span><span>This week</span></div></section>';
   }
+  /* Did we reach and move the right accounts? Did it turn into pipeline? Two cards, three numbers each, each tagged with how it's known */
+  function ddImpact(o) {
+    var m = function (x) { return '<div class="vdi-m"><b>' + x[0] + '</b><span>' + x[1] + '</span>' + (x[3] != null ? '<i class="vcr-bar"><s style="width:' + Math.min(100, x[3] * 100) + '%"></s></i>' : '') + '<small>' + (x[2] || '') + '</small>' + (x[4] ? crKind(x[4]) : '') + '</div>'; };
+    var card = function (k, q, ms, note) { return '<section class="vdi-c"><span class="vdi-k">' + k + '</span><h3>' + q + '</h3><div class="vdi-ms">' + ms.map(m).join('') + '</div>' + (note ? '<p class="vdi-note">' + note + '</p>' : '') + '</section>'; };
+    var h = '<div class="vdi">' + card('Influence', 'Did we reach and move the right accounts?', o.reach, o.reachNote) + card('Impact', 'Did it turn into pipeline?', o.out, o.outNote) + '</div>';
+    if (o.found && o.found.length) h += '<section class="vdi-f"><span class="vdd-k">What we found</span><div class="vdi-fs">' + o.found.map(function (f) { return '<div class="vdi-fc">' + crKind(f[1]) + '<p>' + f[0] + '</p>' + (f[2] ? '<a href="' + HOME + f[2] + '">' + (f[3] || 'Look closer') + ' →</a>' : '') + '</div>'; }).join('') + '</div></section>';
+    return h;
+  }
   function ddMove(m) {
     var steps = m.steps || [];
     return '<section class="vdd-move' + (m.calm ? ' calm' : '') + '"><div class="vdd-mv-h"><span class="vdd-k">' + (m.calm ? 'Next' : 'Next move') + '</span>' + (m.drafted ? '<span class="vdd-drafted">' + ddIc('spark') + 'Mojo drafted it</span>' : '') + '</div><h3>' + m.title + '</h3>' +
@@ -1686,6 +1694,13 @@
     location.hash = r.d === 'a' ? campPath(r.a, (campBy(r.a + '~' + r.c) || { p: { name: r.c } }).p.name) + '?s=assets' : '#i/' + r.a + '/campaigns';
   });
   document.addEventListener('click', function (e) { if (e.target.closest('[data-ap-ok]')) { e.preventDefault(); vToast('<b>Approved.</b> It goes out on its date. You can still pause it from the campaign.'); } });
+  var PROG_FIND = {
+    'Surging account play': [['Accounts that got the AE email booked meetings 2× as often as accounts that only saw the ads.', 'assoc', '#w/campaigns/report?s=lift', 'See what really works']],
+    'Denials nurture': [['Email 1 (“The $118 claim”) gets twice the replies of the peer benchmark email.', 'eng', '', '']],
+    'Healthcare web experience': [['Target-account visitors convert 58% better on the healthcare page than on the generic one.', 'eng', '', '']],
+    'Personal recap': [['All 9 accounts back in pipeline got a recap from their AE.', 'assoc', '', '']],
+    'Buying-group retargeting': [['Most clicks come from roles that never open an opportunity.', 'eng', '#w/audiences', 'See the audience']]
+  };
   var CAMP_FIX = {
     'Webinar: Denials in 2027': ['Add a personal invite from each AE to their surging accounts, plus a LinkedIn push to CFOs.', 'About 150 registered by Jan 14', [[null, 'Mojo drafts the AE invites', 'Ready today'], ['<img class="vdd-logo" src="assets/salesforce.png" alt="">', 'AEs send from their inbox', 'Dec 17'], ['<img class="vdd-logo" src="assets/linkedin.png" alt="">', 'CFO ad goes live', 'Dec 18, $2k from retargeting']]],
     'Buying-group retargeting': ['Drop the two roles that never convert and move $2k to the CFO ad.', 'Cost per opportunity under your $3,000 limit', [[null, 'Mojo narrows the audience', 'Today'], ['<img class="vdd-logo" src="assets/linkedin.png" alt="">', '$2k moves to the CFO ad', 'Tomorrow'], [null, 'Mojo checks cost per opportunity', 'In 2 weeks']]],
@@ -1709,11 +1724,15 @@
       h += f[3] === 'watch' || f[3] === 'not' ? ddMove({ drafted: true, title: esc(fix ? fix[0] : 'Mojo drafted changes to the weakest step.'), steps: fix ? fix[2] : nxt, impact: fix ? esc(fix[1]) : '', href: '#w/campaigns/optimize?from=' + i.id, label: 'Review the changes' })
         : ddMove({ calm: true, title: f[3] === 'working' ? 'It’s working. Keep it running.' + (upcoming[0] ? ' Here’s what goes out next.' : '') : 'It hasn’t started. Check the steps before it goes out.', steps: nxt, href: ca2 + '?s=steps', label: 'See every step' });
       if (p.status !== 'live') h += buildChecklist(i, p);
-      var goal = num((String(f[4]).match(/(\d[\d,]*) by/) || [])[1]), hh = hsh(p.name), curve = function (end, n) { var out = []; for (var k = 0; k < n; k++) { var x = (k + 1) / n; out.push(Math.round(end * Math.pow(x, 1.4 + (hh % 5) / 10))); } return out; };
-      if (f[0]) h += ddChart({ label: 'Opportunities so far', series: [0].concat(curve(f[0], 7)), tone: tone, fmt: function (v) { return String(v); }, note: 'opportunities', from: 'Launch', annot: '', stats: [[f[1] ? rfmt(f[1], '$k') : '', 'Pipeline'], [f[2], 'Cost per opportunity'], [esc(p.metric || ''), 'So far']] });
-      else if (num(p.metric) && goal) h += ddChart({ label: (p.metric.replace(/[\d,.]+%?\s*/, '') + ' so far').replace(/^./, function (c) { return c.toUpperCase(); }), series: [0].concat(curve(num(p.metric), 5)), usual: goal, benchL: 'Goal', tone: tone, fmt: function (v) { return String(v); }, note: 'of ' + goal + ' needed', from: 'Invites went out', annot: '' });
+      var goal = num((String(f[4]).match(/(\d[\d,]*) by/) || [])[1]);
+      if (f[0] || num(p.metric)) h += ddImpact({
+        reach: [[cc[0].toLocaleString(), 'accounts reached', esc(p.size || ''), null, 'exp'], [cc[1].toLocaleString(), 'engaged', Math.round(cc[1] / Math.max(1, cc[0]) * 100) + '% of those reached', cc[1] / Math.max(1, cc[0]), 'eng'], [esc(p.metric || '—'), 'so far', goal ? 'Goal ' + goal + ' by the date' : '', goal ? num(p.metric) / goal : null, 'eng']],
+        reachNote: '<b>' + cc[2] + ' accounts went to sales</b> once they fit, showed intent and had two people engaged.',
+        out: [[String(f[0] || cc[4]), 'opportunities', 'Opened after this campaign touched the account', null, 'assoc'], [f[1] ? rfmt(f[1], '$k') : '—', 'in pipeline', '', null, 'assoc'], [esc(f[2] || '—'), 'per opportunity', 'Your goal is $5,000', null, null]],
+        outNote: f[0] ? (num(f[2]) && num(f[2]) <= 5000 ? '<b>Under your $5,000 goal</b> at ' + esc(f[2]) + ' per opportunity. Worth more budget before widening the audience.' : '<b>Over your $5,000 goal</b> at ' + esc(f[2]) + ' per opportunity. Check the weakest step before adding budget.') : '<b>No pipeline yet.</b> ' + esc(f[4] || ''),
+        found: (PROG_FIND[p.name] || []).concat([[cc[2] + ' of ' + cc[1] + ' engaged accounts reached sales; ' + cc[3] + ' were accepted by an AE.', 'assoc', ca2 + '?s=sales', 'See the handoffs']])
+      });
       h += campStages(p);
-      h += '<p class="vdd-sales">' + ddIc('acct') + '<span><b>' + cc[2] + '</b> accounts sent to sales, <b>' + cc[4] + '</b> ' + (cc[4] === 1 ? 'opportunity' : 'opportunities') + ' so far.</span><a href="' + HOME + ca2 + '?s=sales">See the handoffs →</a></p>';
       h += ddAuto(tone === 'idle' ? [['bell', 'Reminds ' + (own ? esc(first(own.name)) : 'the owner') + ' two days before the first step'], ['sf', 'Creates the Salesforce campaign and syncs member status'], ['eye', 'Fills in results once it starts']]
         : [['rot', 'Sends each step on its date to accounts that qualify'], ['acct', 'Adds accounts that start surging, drops ones that go cold'], ['bell', 'Alerts the AE in Slack when an account is ready for sales'], ['sf', 'Syncs member status to the Salesforce campaign']].concat(tone === 'ok' ? [] : [['hold', 'Holds extra spend until you approve the fix']]), i.id);
     } else if (s === 'assets') {
@@ -1765,10 +1784,14 @@
     var chk = (a[11].match(/\$[\d,]+/) || [])[0];
     h += tone === 'warn' ? ddMove({ drafted: true, title: esc(a[11]) + '.', steps: [[null, 'Mojo checks which clicks became meetings', 'Today, from Salesforce'], [pw || null, (pw ? first(pw.name) : 'You') + ' approves where it goes', 'One click'], [null, 'Mojo moves it and watches', 'Checks again in 2 weeks']], impact: chk ? chk + ' goes to what’s working' : 'Spend goes to what’s working', rev: rev('Budget', a[11]) + '|' + esc(a[12]), label: 'Review the change' })
       : ddMove({ calm: true, title: esc(a[11].replace(/^Keep: /, 'Keep it running: ')) + '.', steps: [[null, 'Mojo paces the rest of the budget', '$' + left.toLocaleString() + ' left'], [null, 'Mojo swaps tired ads', 'When clicks drop 30%'], [pw || null, (pw ? first(pw.name) : 'You') + ' gets the weekly readout', 'Mondays']], rev: rev('Budget', 'Keep this campaign running') + '|' + esc(a[12]), label: 'See what Mojo would change' });
-    var wk = [0, .1, .22, .35, .5, .62, .78, 1].map(function (x) { return Math.round(a[3] * x); });
-    h += ddChart({ label: 'Spent so far', series: wk, usual: a[4], benchL: 'Budget', tone: tone, fmt: function (v) { return kUsd(v); }, note: pc + '% of budget', from: 'Flight start', annot: '', stats: [[String(a[9]), 'Opportunities'], [a[10] ? '$' + a[10] + 'K' : '—', 'Pipeline'], [cpo ? '$' + cpo.toLocaleString() : '—', 'Per opportunity'], [(a[6] / a[5] * 100).toFixed(2) + '%', 'Click-through']] });
-    h += ddPath(pathCounts(Math.max(a[8] * 3, 12), a[9], a[8]), a[1]);
-    if (accs.length) h += '<section class="vdd-used"><span class="vdd-k">Came to your site after a click</span><div>' + accs.map(function (x) { return '<a href="' + acctHref(x.name) + '">' + acctLogo(x) + esc(x.name) + '</a>'; }).join('') + '</div></section>';
+    var pc3 = pathCounts(Math.max(a[8] * 3, 12), a[9], a[8]), ctr = a[6] / a[5] * 100, never = Math.max(0, pc3[0] - a[8]);
+    h += ddImpact({
+      reach: [[pc3[0].toLocaleString(), 'target accounts saw your ads', (a[5] >= 1e6 ? (a[5] / 1e6).toFixed(1) + 'M' : Math.round(a[5] / 1e3) + 'K') + ' impressions', null, 'exp'], [String(a[8]), 'engaged', Math.round(a[8] / pc3[0] * 100) + '% of those reached', a[8] / pc3[0], 'eng'], [ctr.toFixed(2) + '%', 'click-through', ctr >= .45 ? 'Above the 0.45% norm' : 'Below the 0.45% norm', null, 'eng']],
+      reachNote: '<b>Most reach never shows up as a click.</b> ' + never + ' of ' + pc3[0] + ' accounts saw the ads and never clicked, so a click report misses them.',
+      out: [[String(a[9]), a[9] === 1 ? 'opportunity' : 'opportunities', 'Opened after the account saw an ad', null, 'assoc'], [a[10] ? '$' + a[10] + 'K' : '—', 'in pipeline', kUsd(a[3]) + ' of ' + kUsd(a[4]) + ' spent', a[3] / a[4], 'assoc'], [cpo ? '$' + cpo.toLocaleString() : '—', 'per opportunity', 'Your goal is $5,000', null, null]],
+      outNote: cpo && cpo <= 5000 ? '<b>Under your $5,000 goal.</b> This is one of the cheaper ways you buy pipeline right now.' : cpo ? '<b>Over your $5,000 goal.</b> Check what the clicks turned into before adding budget.' : '<b>No opportunities yet.</b> Too early to judge cost.',
+      found: [[never + ' accounts were reached but never clicked. Mojo still counts them when an opportunity opens.', 'exp', '#w/campaigns/report?s=impact', 'See Impact'], [Math.round(a[8] / Math.max(1, pc3[0]) * 100) + '% of reached accounts came to your site. ' + (a[9] ? a[9] + ' of them opened an opportunity.' : 'None has opened an opportunity yet.'), 'assoc', '#w/pipeline/path', 'See the path to sales']]
+    });
     h += ddAuto([['eye', 'Checks pacing daily and flags spend that runs ahead or behind'], ['rot', 'Drafts a swap when an ad’s clicks drop'], ['hold', 'Pauses an ad when someone sees it more than 5 times a week'], ['sf', 'Tags every link and matches the campaign in Salesforce']], a[1]);
     return h + '</div>';
   }
