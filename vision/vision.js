@@ -397,7 +397,7 @@
   function route() {
     var raw = (location.hash || '#plan').slice(1).split('?'), h = raw[0].split('/'), q = {};
     (raw[1] || '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[p[0]] = decodeURIComponent(p[1] || ''); });
-    return { page: h[0] || 'plan', a: h[1], b: h[2], c: h[3], q: q };
+    return { page: h[0] || 'plan', a: h[1], b: h[2], c: h[3], d: h[4], e: h[5], q: q };
   }
   var SPACE_WS = { audiences: ['audiences'], content: ['content'], campaigns: ['campaigns'], media: ['paid'], aeo: ['aeo'], pipeline: ['pipeline'] };
   function qs(f) { var p = []; if (f.i) p.push('i=' + f.i); if (f.ws) p.push('ws=' + f.ws); return p.length ? '?' + p.join('&') : ''; }
@@ -435,6 +435,7 @@
     document.body.classList.toggle('v-feedpage', feedish);
     document.body.classList.toggle('v-spacepage', r.page === 'w');
     if (r.page === 'start') renderSetup();
+    else if (r.page === 'i' && initiative(r.a) && r.b === 'c' && r.c) renderSpine(r);
     else if (r.page === 'i' && initiative(r.a)) renderWorkspace(r.a, r.b || 'canvas', r.c);
     else if (r.page === 'feed') renderFeed(r.a);
     else if (r.page === 'w' && D.spaces[r.a]) renderSpace(r.a, r.b);
@@ -675,6 +676,7 @@
     if ((id === 'media' && sub === 'routines') || id === 'routines-rules') { location.replace(HOME + '#w/ops/rules'); return; }
     if (id === 'media' && sub === 'build') { location.replace(HOME + '#w/campaigns/build'); return; }
     var ALIAS = { 'campaigns/results': ['report'], 'campaigns/improve': ['optimize'], 'pipeline/review': ['results', 'review'] };
+    if (id === 'campaigns' && sub === 'c' && q.c && campBy(q.c)) { var k0 = q.c.split('~'); location.replace(HOME + '#i/' + k0[0] + '/c/' + k0[1] + '?from=all' + (q.s ? '&s=' + q.s : '')); return; }
     if (id === 'campaigns' && sub === 'build' && q.s === 'ideas') { sub = 'plan'; delete q.s; }
     if (id === 'campaigns' && sub === 'results') { sub = 'report'; if (q.s === 'report') delete q.s; }
     /* Campaigns keeps the old app's lifecycle tabs (Plan · Build · Live · Results). Each tab says what Mojo did and the next step. */
@@ -1371,7 +1373,7 @@
 
   /* ---------- One campaign: what it is, how it's doing, its steps, and what sales did with it ---------- */
   function campBy(c) { var k = String(c || '').split('~'), i = initiative(k[0]); if (!i) return null; var p = ((assetsFor(i.id).journey || {}).programs || []).filter(function (x) { return slugify(x.name) === k[1]; })[0]; if (!p) Object.keys(S.ideaAdded || {}).forEach(function (n) { if (S.ideaAdded[n] === i.id && slugify(n) === k[1]) p = ideaProg(n); }); return p ? { i: i, p: p } : null; }
-  function campHref(iid, name) { return HOME + '#w/campaigns/c?c=' + iid + '~' + slugify(name); }
+  function campHref(iid, name) { return HOME + campPath(iid, name) + '?in=1'; }
   var CP_KINDS = { 'Sales play': ['doc', 'email'], 'Email nurture': ['email'], 'Event': ['event'], 'Website': ['page'], 'Paid': ['ad'], 'Direct mail': ['doc'] };
   /* ---------- Initiatives page: every initiative and its campaigns; pin the ones you care about to the nav ---------- */
   var PIN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2v.8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
@@ -1523,8 +1525,8 @@
     var sentM = list.filter(function (a) { return a.kind === 'email' && a.st === 'live'; }), et = sentM.length ? emailTable({ live: 1, assets: sentM.map(function (a) { return ['email', a.name]; }), reach: (parseInt(String(p.size).replace(/,/g, ''), 10) || 110) * (/contact/.test(p.size) ? 1 : 8), sf: 'FY27-Q1-' + slugify(p.name).toUpperCase().slice(0, 18) }) : '';
     var h = '<div class="vas">' + et + '<div class="vas-bar"><p><b>' + list.length + ' assets</b> in this campaign</p><span>' + (view === 'list' ? '<a href="#" class="vas-all" data-ag-all>' + (groups.every(function (g) { return (S.assetOpen || {})[g[0]]; }) ? 'Collapse all' : 'Expand all') + '</a>' : '') + '<span class="vas-seg" role="tablist"><button type="button" data-av="list" role="tab" aria-selected="' + (view === 'list') + '">' + SV('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>') + 'List</button><button type="button" data-av="cards" role="tab" aria-selected="' + (view === 'cards') + '">' + SV('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>') + 'Cards</button></span></span></div>';
     var stc = function (a) { return statusChip(a.st === 'decision' ? 'decision' : a.st); };
-    if (view === 'list') h += '<div class="vas-list">' + groups.map(function (g) { var open = !!(S.assetOpen || {})[g[0]], nm = g[1].map(function (a) { return a.name; }); return '<div class="vas-g' + (open ? ' open' : '') + '"><button type="button" class="vas-gh" data-ag="' + g[0] + '" aria-expanded="' + open + '"><span class="vas-chev">' + I.chev + '</span><span class="vas-gi">' + (I[AK[g[0]][1]] || '') + '</span><span class="vas-gt"><b>' + AK[g[0]][0] + '</b><small>' + esc(nm.slice(0, 2).join(', ')) + (nm.length > 2 ? ' and ' + (nm.length - 2) + ' more' : '') + '</small></span><span class="vas-n">' + g[1].length + '</span></button><div class="vas-rows">' + g[1].map(function (a) { return '<div class="vas-r"><b>' + esc(a.name) + '</b><small>' + esc(a.sub || '') + '</small>' + stc(a) + '</div>'; }).join('') + '</div></div>'; }).join('') + '</div>';
-    else h += '<div class="vas-cards">' + list.map(function (a) { return '<article class="vas-c">' + assetThumb(a, i) + '<div class="vas-cb"><small>' + (I[AK[a.kind][1]] || '') + AK[a.kind][2] + '</small><b>' + esc(a.name) + '</b><p>' + esc(a.sub || '') + '</p>' + stc(a) + '</div></article>'; }).join('') + '</div>';
+    if (view === 'list') h += '<div class="vas-list">' + groups.map(function (g) { var open = !!(S.assetOpen || {})[g[0]], nm = g[1].map(function (a) { return a.name; }); return '<div class="vas-g' + (open ? ' open' : '') + '"><button type="button" class="vas-gh" data-ag="' + g[0] + '" aria-expanded="' + open + '"><span class="vas-chev">' + I.chev + '</span><span class="vas-gi">' + (I[AK[g[0]][1]] || '') + '</span><span class="vas-gt"><b>' + AK[g[0]][0] + '</b><small>' + esc(nm.slice(0, 2).join(', ')) + (nm.length > 2 ? ' and ' + (nm.length - 2) + ' more' : '') + '</small></span><span class="vas-n">' + g[1].length + '</span></button><div class="vas-rows">' + g[1].map(function (a) { return '<a class="vas-r" href="' + HOME + assetPath(i.id, p.name, a.name) + '"><b>' + esc(a.name) + '</b><small>' + esc(a.sub || '') + '</small>' + stc(a) + '</a>'; }).join('') + '</div></div>'; }).join('') + '</div>';
+    else h += '<div class="vas-cards">' + list.map(function (a) { return '<a class="vas-c" href="' + HOME + assetPath(i.id, p.name, a.name) + '">' + assetThumb(a, i) + '<div class="vas-cb"><small>' + (I[AK[a.kind][1]] || '') + AK[a.kind][2] + '</small><b>' + esc(a.name) + '</b><p>' + esc(a.sub || '') + '</p>' + stc(a) + '</div></a>'; }).join('') + '</div>';
     return h + '</div>';
   }
   document.addEventListener('click', function (e) {
@@ -1532,6 +1534,65 @@
     var g = e.target.closest('[data-ag]'); if (g) { S.assetOpen = S.assetOpen || {}; var k = g.getAttribute('data-ag'); S.assetOpen[k] = !S.assetOpen[k]; save(); g.parentNode.classList.toggle('open', !!S.assetOpen[k]); g.setAttribute('aria-expanded', !!S.assetOpen[k]); return; }
     var al = e.target.closest('[data-ag-all]'); if (al) { e.preventDefault(); var gs = $$('.vas-g'), all = gs.every(function (x) { return x.classList.contains('open'); }); S.assetOpen = S.assetOpen || {}; gs.forEach(function (x) { var k2 = $('[data-ag]', x).getAttribute('data-ag'); S.assetOpen[k2] = !all; x.classList.toggle('open', !all); }); al.textContent = all ? 'Expand all' : 'Collapse all'; save(); }
   });
+  /* ---------- One spine: Initiative › Campaign › Asset. Same frame at every level, up with Esc, sideways with the crumb switcher. ---------- */
+  function spineCrumbs(levels) {
+    var up = levels.length > 1 ? levels[levels.length - 2][1] : '#plan';
+    return '<nav class="v-zoom vsp-crumb" aria-label="Where you are"><a class="v-zo" href="' + HOME + up + '" title="Up to ' + esc(levels.length > 1 ? levels[levels.length - 2][0] : 'Home') + ' (Esc)" aria-label="Up one level">' + SV('<path d="M19 12H5M11 6l-6 6 6 6"/>') + '</a>' + levels.map(function (l, k) {
+      var last = k === levels.length - 1, sw = l[3] && l[3].length > 1;
+      return (k ? '<span class="v-zs">›</span>' : '') + (sw ? '<button type="button" class="vsp-sw' + (last ? ' cur' : '') + '" data-sp-sw="' + k + '">' + esc(l[0]) + SV('<path d="m6 9 6 6 6-6"/>') + '</button>' : last ? '<span class="v-zc">' + esc(l[0]) + (l[2] ? '<em>' + esc(l[2]) + '</em>' : '') + '</span>' : '<a class="v-zl" href="' + HOME + l[1] + '">' + esc(l[0]) + '</a>');
+    }).join('') + (levels[levels.length - 1][2] && levels[levels.length - 1][3] && levels[levels.length - 1][3].length > 1 ? '<span class="v-zc"><em>' + esc(levels[levels.length - 1][2]) + '</em></span>' : '') + '</nav>';
+  }
+  function wireSpineCrumbs(levels) {
+    $$('[data-sp-sw]').forEach(function (b) { b.addEventListener('click', function () { var l = levels[+b.getAttribute('data-sp-sw')]; openPop(b, '<div class="vn-popl vsp-pop"><b>' + esc(l[4] || 'Switch to') + '</b>' + l[3].map(function (x) { return '<a href="' + HOME + x[1] + '"' + (x[0] === l[0] ? ' class="on"' : '') + '>' + (x[2] || '') + '<span>' + esc(x[0]) + '</span></a>'; }).join('') + (l[5] ? '<a class="up" href="' + HOME + l[5] + '">' + esc(l[6] || 'See them all') + ' →</a>' : '') + '</div>', 280); $$('.vg-pop .vsp-pop a').forEach(function (a) { a.addEventListener('click', function () { closePop(true); }); }); }); });
+  }
+  function campPath(iid, name) { return '#i/' + iid + '/c/' + slugify(name); }
+  function assetPath(iid, name, an) { return campPath(iid, name) + '/a/' + slugify(an); }
+  function spineSiblingsC(i) { return (((assetsFor(i.id).journey || {}).programs) || []).map(function (p) { return [p.name, campPath(i.id, p.name), '<span class="vsp-ic" style="color:' + tzCol(p.type) + '">' + tzIc(p.type) + '</span>']; }); }
+  function renderSpine(r) {
+    var i = initiative(r.a), cp = campBy(r.a + '~' + r.c); if (!cp) { location.replace(HOME + '#i/' + r.a + '/campaigns'); return; }
+    var p = cp.p, q = r.q || {}, ca = campPath(i.id, p.name), assets = campAssets(i, p), A = r.d === 'a' && r.e ? assets.filter(function (x) { return slugify(x.name) === r.e; })[0] : null;
+    var lv = [[i.name, '#i/' + i.id + '/campaigns', 'Initiative'], [p.name, ca, 'Campaign', spineSiblingsC(i), 'Campaigns in ' + i.name, '#i/' + i.id + '/campaigns', 'All campaigns in this initiative']];
+    document.body.classList.add('v-hastabs');
+    if (A) {
+      lv[1][3] = null; lv.push([A.name, assetPath(i.id, p.name, A.name), AK[A.kind][2], assets.filter(function (x) { return x.kind !== 'set'; }).map(function (x) { return [x.name, assetPath(i.id, p.name, x.name), SV(TI[{ email: 'mail', ad: 'ad', page: 'web', doc: 'doc', event: 'event', auto: 'hand', audience: 'doc' }[x.kind] || 'doc'])]; }), 'Assets in ' + p.name, ca + '?s=assets', 'All assets in this campaign']);
+      var tab = q.s === 'results' || q.s === 'versions' ? q.s : '';
+      $('.wtitle').innerHTML = spineCrumbs(lv); document.title = A.name + ' · Mojo';
+      setTabs([[HOME + assetPath(i.id, p.name, A.name), '', 'Preview'], [HOME + assetPath(i.id, p.name, A.name) + '?s=results', 'results', 'Results'], [HOME + assetPath(i.id, p.name, A.name) + '?s=versions', 'versions', 'Versions']], tab);
+      $('#v-root').innerHTML = assetPage(i, p, A, tab); wireSpineCrumbs(lv); return;
+    }
+    var s = q.s || '';
+    $('.wtitle').innerHTML = spineCrumbs(lv); document.title = p.name + ' · Mojo';
+    setTabs([[HOME + ca, '', 'Overview'], [HOME + ca + '?s=assets', 'assets', 'Assets ' + assets.length], [HOME + ca + '?s=steps', 'steps', 'Steps'], [HOME + ca + '?s=sales', 'sales', 'Sales handoff']], s, q.from === 'all' ? '<a class="vsp-back" href="' + HOME + '#w/campaigns">← All campaigns</a>' : '');
+    var root = $('#v-root'); root.innerHTML = campPage({ c: i.id + '~' + slugify(p.name), s: s });
+    wireFacets(root); wireLift(root); $$('[data-v-dec]', root).forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
+    wireSpineCrumbs(lv);
+  }
+  function assetPage(i, p, A, tab) {
+    var big = assetThumb(A), seed = function (str, n) { var hh = 0; for (var k = 0; k < str.length; k++) hh = (hh * 31 + str.charCodeAt(k)) % 9973; return hh % n; };
+    var h = '<div class="v-ns vap"><header class="vap-h"><span class="vin-ic">' + SV(TI[{ email: 'mail', ad: 'ad', page: 'web', doc: 'doc', event: 'event', auto: 'hand', audience: 'doc' }[A.kind] || 'doc']) + '</span><div><span class="vap-k">' + esc(AK[A.kind][2]) + ' · ' + esc(p.name) + '</span><h2>' + esc(A.name) + '</h2><p>' + esc(A.sub || '') + '</p></div>' + statusChip(A.st === 'decision' ? 'decision' : A.st) + '</header>';
+    if (!tab) {
+      h += '<div class="vap-g"><div class="vap-prev">' + big + '</div><aside class="vap-side"><dl><div><dt>Campaign</dt><dd><a href="' + HOME + campPath(i.id, p.name) + '">' + esc(p.name) + '</a></dd></div><div><dt>Initiative</dt><dd><a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a></dd></div><div><dt>Status</dt><dd>' + statusChip(A.st === 'decision' ? 'decision' : A.st) + '</dd></div><div><dt>Owner</dt><dd>' + esc((holderFor(A.kind === 'ad' ? 'paid' : A.kind === 'email' || A.kind === 'page' || A.kind === 'doc' ? 'content' : 'demand', i.id) || {}).name || 'Mojo') + '</dd></div></dl>' + (A.st === 'draft' || A.st === 'decision' ? '<p class="vap-next">Mojo’s draft is ready. <a href="#" data-ap-ok>Approve it →</a></p>' : '<p class="vap-next">' + (A.st === 'live' ? 'Out and running. ' : 'Planned. Mojo drafts it a week ahead. ') + '<a href="' + HOME + assetPath(i.id, p.name, A.name) + '?s=results">See how it’s doing →</a></p>') + '</aside></div>';
+    } else if (tab === 'results') {
+      if (A.kind === 'email' && A.st === 'live') h += emailTable({ live: 1, assets: [['email', A.name]], reach: (parseInt(String(p.size).replace(/,/g, ''), 10) || 110) * (/contact/.test(p.size) ? 1 : 8), sf: 'FY27-Q1-' + slugify(p.name).toUpperCase().slice(0, 18) });
+      else if (A.st !== 'live') h += '<p class="vie-empty">It hasn’t gone out yet, so there are no results. Mojo shows them here from the first send.</p>';
+      else h += '<div class="vna-kpis">' + [[(1200 + seed(A.name, 4000)).toLocaleString(), 'saw it'], [(40 + seed(A.name + 'c', 160)), 'engaged'], [(2 + seed(A.name + 'm', 9)), 'meetings after'], ['$' + (40 + seed(A.name + 'p', 260)) + 'k', 'pipeline it touched']].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
+    } else {
+      var who = (holderFor('content', i.id) || {}).name || 'Sam';
+      h += '<ol class="vap-v">' + [['v3', A.st === 'live' ? 'Approved and sent' : 'Waiting on review', A.st === 'live' ? who + ' approved it' : 'Draft ready for ' + first(who), A.st === 'live' ? 'Dec 2' : 'Today'], ['v2', 'Mojo rewrote the subject', 'The plain subject won the split test 2 to 1', 'Nov 28'], ['v1', 'First draft', 'Mojo drafted it from the healthcare playbook', 'Nov 24']].map(function (v, k) { return '<li class="' + (k ? '' : 'cur') + '"><b>' + v[0] + '</b><span><em>' + esc(v[1]) + '</em><small>' + esc(v[2]) + '</small></span><time>' + v[3] + '</time></li>'; }).join('') + '</ol>';
+    }
+    return h + '</div>';
+  }
+  function iniCampaigns(i) {
+    var P = omProgs(i);
+    return '<section class="vic"><div class="vrt-h"><div><h3>Campaigns in ' + esc(i.name) + '</h3><p>Open one to see its stages, assets and steps. Esc takes you back up.</p></div><a class="vin-new" href="' + HOME + '#w/campaigns/build?create=1&from=' + i.id + '">' + I.plus + 'New campaign</a></div><div class="vin-list">' + P.list.map(function (p) { var seat = /Paid/.test(p.type) ? 'paid' : /Email|Website/.test(p.type) ? 'content' : 'demand', who = holderFor(seat, i.id), n = campAssets(i, { name: p.name, type: p.type, size: p.size, ch: [] }).length; return '<a class="vin-r kid" href="' + HOME + campPath(i.id, p.name) + '"><span class="vin-ic" style="color:' + (p.col || hue(i.id)) + '">' + (p.ic || '') + '</span><span class="vin-n"><b>' + esc(p.name) + '</b><small>' + esc(p.type) + (who ? ' · ' + esc(who.name) : '') + ' · ' + esc(p.when) + '</small></span><span class="vin-m"><span class="vin-mt sm">' + esc(p.metric || p.size || '') + '</span></span><span class="vin-c"><span class="vom-st ' + p.st + '">' + OM_ST[p.st] + '</span></span><span class="vic-go">›</span></a>'; }).join('') + P.sug.map(function (p) { return '<a class="vin-r kid sug" href="' + p.href + '"><span class="vin-ic sug">' + (p.ic || '') + '</span><span class="vin-n"><b>' + esc(p.name) + '</b><small>Suggested by Mojo</small></span><span class="vin-m"></span><span class="vin-c"><span class="vom-st sch">Suggested</span></span><span class="vic-go">›</span></a>'; }).join('') + '</div></section>';
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return;
+    var busy = $$('.vg-pop, .v-drawer').some(function (x) { var cs = getComputedStyle(x); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > .1 && x.getBoundingClientRect().width > 0; }); if (busy) { if ($('.vg-pop')) closePop(true); return; }
+    var r = route(); if (r.page !== 'i' || r.b !== 'c') return;
+    location.hash = r.d === 'a' ? campPath(r.a, (campBy(r.a + '~' + r.c) || { p: { name: r.c } }).p.name) + '?s=assets' : '#i/' + r.a + '/campaigns';
+  });
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-ap-ok]')) { e.preventDefault(); vToast('<b>Approved.</b> It goes out on its date. You can still pause it from the campaign.'); } });
   function campPage(q) {
     var cp = campBy(q.c); if (!cp) return '<div class="v-ns"><p class="v-none">That campaign isn’t on the plan anymore. <a href="' + HOME + '#w/campaigns">See every campaign →</a></p></div>';
     var i = cp.i, p = cp.p, s = q.s || '', f = (D.programPerf || {})[p.name] || [0, 0, '—', 'new', ''], t = PT[p.type] || ['play', '#6147ad', ''];
@@ -4059,7 +4120,7 @@
     document.title = i.name + ' · Mojo';
     var dn = openDecisions(function (d) { return d.initiative === id; }).length;
     document.body.classList.add('v-hastabs');
-    setTabs([[HOME + '#i/' + id, 'canvas', 'Overview'], [HOME + '#i/' + id + '/approve', 'approve', 'Plan and limits'], [HOME + '#i/' + id + '/plan', 'plan', 'Timeline'], [HOME + '#i/' + id + '/flow', 'flow', 'Results']], tab === 'plan' || tab === 'flow' || tab === 'approve' ? tab : tab === 'journey' ? '' : 'canvas', '');
+    setTabs([[HOME + '#i/' + id, 'canvas', 'Overview'], [HOME + '#i/' + id + '/campaigns', 'campaigns', 'Campaigns'], [HOME + '#i/' + id + '/plan', 'plan', 'Timeline'], [HOME + '#i/' + id + '/flow', 'flow', 'Results'], [HOME + '#i/' + id + '/approve', 'approve', 'Plan and limits']], tab === 'plan' || tab === 'flow' || tab === 'approve' || tab === 'campaigns' ? tab : tab === 'journey' ? '' : 'canvas', '');
     var m = i.metric, owner = routeTo(i.owner, id);
     var team = []; i.bars.forEach(function (b) { var p = holderFor(b[5], id); if (p && team.indexOf(p) < 0) team.push(p); });
     var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '<button type="button" class="v-iedit" data-v-iedit>' + SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>') + 'Edit</button></span><h2>' + esc(i.goal) + '</h2><p>' + ownBtn(id, i.owner, 'this initiative', av(owner, 'xs') + '<span>' + esc(first(owner.name)) + ' owns it</span>') + '<span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span>' + (dn ? '<span class="v-dotsep">·</span><a class="v-idec" href="' + HOME + '#feed/' + (openDecisions(function (d) { return d.initiative === id && mine(d); }).length ? 'you' : 'team') + '?i=' + id + '"><i></i>' + dn + (dn === 1 ? ' decision' : ' decisions') + ' in the feed →</a>' : '') + ((S.custom || []).some(function (c) { return c.id === id; }) ? '<span class="v-dotsep">·</span><button type="button" class="v-idel" data-v-idel="' + id + '">Delete</button>' : '') + '</p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
@@ -4067,6 +4128,7 @@
     if (!tab || tab === 'canvas') h += iniPulse(i) + iniStory(i) + iniLoop(i);
     if (tab === 'plan') h += '<div class="vtz-wrap" data-tz-root>' + timeZoom(i) + '</div>';
     else if (tab === 'approve') h += planApprove(i);
+    else if (tab === 'campaigns') h += iniCampaigns(i);
     else if (tab === 'journey') h += journey(i);
     else if (tab === 'flow') h += nextUp(i.id) + iniDrivers(i) + flow(i) + flowLinked(i);
     else if (tab === 'decisions') { location.replace(HOME + '#feed/' + (sub || 'you') + '?i=' + id); return; }
