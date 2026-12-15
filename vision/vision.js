@@ -3760,13 +3760,13 @@
     var pct = function (t) { return ((t - t0 + TZ_DAY / 2) / span * 100).toFixed(2) + '%'; };
     var next2 = all.filter(function (x) { return x.t >= TODAY && x.t < TODAY + 14 * TZ_DAY; }), hand = next2.filter(function (x) { return x.flag === 'handoff'; }), needs = all.filter(function (x) { return tzNeeds(i, x); });
     var h = mojoBrief('Mojo has <b>' + next2.length + ' touches</b> going out in the next two weeks across ' + lanes.length + ' campaigns' + (hand.length ? ', including <b>' + hand.length + ' handoff' + (hand.length === 1 ? '' : 's') + ' to sales</b>' : '') + '. It drafts each one for review a week before it goes out.' + (needs.length ? ' <b>' + needs.length + (needs.length === 1 ? ' needs' : ' need') + ' your review.</b>' : ''), needs.length ? '<a href="#" data-sz-need>Go to the next one that needs you →</a>' : next2.length ? '<a href="#" data-sz-go="' + next2[0].t + '" data-sz-fly>Zoom into what’s next →</a>' : '');
-    h += '<div class="vsz" data-sz data-t0="' + t0 + '" data-nd="' + nd + '" data-lvl="0"><div class="vsz-bar"><div class="vsz-ctl"><button type="button" data-sz-step="-1" aria-label="Zoom out">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/>') + '</button><input type="range" min="0" max="100" value="0" data-sz-range aria-label="Zoom"><button type="button" data-sz-step="1" aria-label="Zoom in">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/>') + '</button><span class="vsz-lv" data-sz-lv>The quarter</span><button type="button" class="vsz-back" data-sz-home hidden>Back to the quarter</button></div><small>Click anything to zoom in · pinch or Ctrl + scroll · drag to move · Esc to zoom out</small></div>';
+    h += '<div class="vsz vsz2" data-sz data-t0="' + t0 + '" data-nd="' + nd + '" data-lvl="0"><div class="vsz-bar"><div class="vsz-ctl"><button type="button" data-sz-step="-1" aria-label="Zoom out">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/>') + '</button><input type="range" min="0" max="100" value="0" data-sz-range aria-label="Zoom"><button type="button" data-sz-step="1" aria-label="Zoom in">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/>') + '</button><span class="vsz-lv" data-sz-lv>The quarter</span><button type="button" class="vsz-back" data-sz-home hidden>Back to the quarter</button></div><small>Pinch or Ctrl + scroll to zoom where you point · double-click to zoom in · drag to move · Esc to zoom out</small></div>';
     /* the whole quarter, always: drag the window to move */
     h += '<div class="vsz-mini" data-sz-mini aria-label="The whole quarter. Drag the box to move."><div class="vsz-mrows">' + lanes.map(function (l, li) { var its = all.filter(function (x) { return x.li === li; }); if (!its.length) return ''; return '<div class="vsz-mr">' + its.map(function (x) { return '<i class="' + (x.t < TODAY ? 'done' : '') + (tzNeeds(i, x) ? ' need' : '') + '" style="left:' + pct(x.t) + ';--c:' + tzCol(x.type) + '"></i>'; }).join('') + '</div>'; }).join('') + '</div>';
     var ms = []; for (var mt = t0; mt < t1; mt += TZ_DAY) { var md = new Date(mt + 12 * 36e5); if (md.getUTCDate() === 1 || mt === t0) ms.push('<span style="left:' + pct(mt) + '">' + tzLong(mt, { month: 'short' }) + '</span>'); }
     h += '<div class="vsz-mm">' + ms.join('') + '</div><span class="vsz-mnow" style="left:' + pct(TODAY) + '"></span><span class="vsz-win" data-sz-win></span></div>';
     h += '<div class="vsz-body"><div class="vsz-lanes"><div class="vsz-ah"><span class="vsz-where" data-sz-where>The whole quarter</span></div>' + lanes.map(function (l, li) { var its = all.filter(function (x) { return x.li === li; }); if (!its.length) return ''; return '<div class="vsz-ln" data-sz-ln="' + li + '"><span class="vtz-ic" style="color:' + tzCol(l.type) + '">' + tzIc(l.type) + '</span><span class="vsz-lt"><b>' + esc(l.program) + '</b><small>' + its.length + ' touches · ' + its.filter(function (x) { return x.t < TODAY; }).length + ' sent</small><button type="button" class="vsz-lnext" data-sz-lnext hidden></button></span></div>'; }).join('') + '</div>';
-    h += '<div class="vsz-vpw"><button type="button" class="vsz-edge l" data-sz-edge="-1" hidden></button><button type="button" class="vsz-edge r" data-sz-edge="1" hidden></button><div class="vsz-peek" data-sz-peek hidden></div><div class="vsz-vp" data-sz-vp><div class="vsz-track" data-sz-track><div class="vsz-axis">';
+    h += '<div class="vsz-vpw"><span class="vsz-scale" data-sz-scale><i></i><b></b></span><button type="button" class="vsz-edge l" data-sz-edge="-1" hidden></button><button type="button" class="vsz-edge r" data-sz-edge="1" hidden></button><div class="vsz-peek" data-sz-peek hidden></div><div class="vsz-vp" data-sz-vp><div class="vsz-track" data-sz-track><div class="vsz-axis">';
     for (var d = 0; d < nd; d++) { var t = t0 + d * TZ_DAY, dt = new Date(t + 12 * 36e5), wd = dt.getUTCDay(); h += '<span class="vsz-tk' + (wd === 1 ? ' mon' : '') + (dt.getUTCDate() === 1 || d === 0 ? ' m1' : '') + (wd % 6 === 0 ? ' we' : '') + (t === TODAY ? ' now' : '') + '" data-d="' + d + '" data-t="' + t + '"><em>' + tzLong(t, { month: 'short' }) + '</em><b>' + dt.getUTCDate() + '</b><i>' + tzLong(t, { weekday: 'short' }) + '</i></span>'; }
     h += '</div><span class="vsz-now" data-sz-now><em>Today</em></span>';
     h += lanes.map(function (l, li) {
@@ -3776,7 +3776,7 @@
         var res = need ? 'Needs your review' : x.n != null ? Number(x.n).toLocaleString() + ' ' + x.lab : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned';
         var rec = past ? (x.n != null ? 'Result so far: <b>' + Number(x.n).toLocaleString() + ' ' + esc(x.lab) + '</b>.' : 'Went out as planned.') + (x.flag === 'handoff' ? ' Sent to their AEs in Slack and Salesforce.' : '') : x.flag === 'handoff' ? 'Mojo sends the engaged accounts to their AE with the buying group and talking points.' : need ? 'Mojo’s draft is ready. Review it ' + (x.t - 2 * TZ_DAY <= TODAY ? 'today' : 'by ' + tzLong(x.t - 2 * TZ_DAY, { month: 'short', day: 'numeric' })) + ' so it goes out on time.' : 'Mojo drafts it ' + (when > TODAY ? 'on ' + tzLong(when, { month: 'short', day: 'numeric' }) : 'now') + ' for ' + (who ? esc(first(who.name)) + '’s' : 'your') + ' review.';
         var peek = esc(tzLong(x.t)) + '|' + esc(x.title) + '|' + esc(x.prog) + '|' + esc(who ? first(who.name) : 'Mojo') + '|' + esc(past ? 'Sent' : need ? 'Needs your review' : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned');
-        return '<div class="vsz-it' + (past ? ' done' : '') + (x.flag === 'handoff' ? ' hand' : '') + (need ? ' need' : '') + '" data-t="' + x.t + '" style="--c:' + tzCol(x.type) + '"><button type="button" class="vsz-dot" data-sz-go="' + x.t + '" data-peek="' + peek + '" aria-label="' + esc(x.title) + '"></button><button type="button" class="vsz-chip" data-sz-go="' + x.t + '" data-sz-deep><b>' + esc(x.title) + '</b><small>' + esc(res) + '</small></button><div class="vsz-card"><small>' + esc(tzLong(x.t)) + ' · ' + esc(x.type) + '</small><b>' + esc(x.title) + '</b><p>' + rec + '</p><span class="vsz-cf">' + (who ? av(who, 'xs') + esc(first(who.name)) : '') + '<a href="' + campHref(i.id, x.prog) + '&s=steps">' + (need ? 'Review the draft →' : 'Open →') + '</a></span></div></div>';
+        return '<div class="vsz-it' + (past ? ' done' : '') + (x.flag === 'handoff' ? ' hand' : '') + (need ? ' need' : '') + '" data-t="' + x.t + '" style="--c:' + tzCol(x.type) + '"><div class="vsz-m" role="button" tabindex="0" data-sz-go="' + x.t + '" data-peek="' + peek + '" aria-label="' + esc(x.title + ', ' + tzLong(x.t)) + '"><span class="vsz-fill"></span><div class="vsz-mc"><b>' + esc(x.title) + '</b><small>' + esc(res) + '</small></div><div class="vsz-md"><small>' + esc(tzLong(x.t)) + ' · ' + esc(x.type) + '</small><p>' + rec + '</p><span class="vsz-cf">' + (who ? av(who, 'xs') + esc(first(who.name)) : '') + '<a href="' + campHref(i.id, x.prog) + '&s=steps">' + (need ? 'Review the draft →' : 'Open →') + '</a></span></div></div></div>';
       }).join('') + '</div>';
     }).join('');
     h += '</div></div></div></div><p class="vtz-key"><span><i class="vtz-dot done"></i>Sent</span><span><i class="vtz-dot"></i>Planned</span><span><i class="vtz-dot need"></i>Needs your review</span><span><i class="vtz-dot hand"></i>Handoff to sales</span></p></div>';
@@ -3784,77 +3784,105 @@
   }
   function wireTimeZoom(i) {
     var root = $('[data-sz]'); if (!root || root._sz) return; root._sz = 1;
-    var vp = $('[data-sz-vp]', root), tr = $('[data-sz-track]', root), rng = $('[data-sz-range]', root), lv = $('[data-sz-lv]', root), mini = $('[data-sz-mini]', root), win = $('[data-sz-win]', root), where = $('[data-sz-where]', root), peekEl = $('[data-sz-peek]', root), home = $('[data-sz-home]', root);
+    var vp = $('[data-sz-vp]', root), tr = $('[data-sz-track]', root), rng = $('[data-sz-range]', root), lv = $('[data-sz-lv]', root), mini = $('[data-sz-mini]', root), win = $('[data-sz-win]', root), where = $('[data-sz-where]', root), peekEl = $('[data-sz-peek]', root), home = $('[data-sz-home]', root), scl = $('[data-sz-scale]', root);
     var eL = $('[data-sz-edge="-1"]', root), eR = $('[data-sz-edge="1"]', root);
-    var t0 = +root.getAttribute('data-t0'), nd = +root.getAttribute('data-nd'), span = nd * TZ_DAY, kFit = 8, kMax = 520, k = 8, anim = null, lvl = 0;
+    var t0 = +root.getAttribute('data-t0'), nd = +root.getAttribute('data-nd'), span = nd * TZ_DAY, kFit = 8, kMax = 520, k = 8, lvl = 0, raf = null;
     var its = $$('.vsz-it', root), spans = $$('.vsz-span', root), tks = $$('.vsz-tk', root), now = $('[data-sz-now]', root), rows = $$('.vsz-row', root), lns = $$('.vsz-ln', root);
     var times = its.map(function (e) { return +e.getAttribute('data-t'); }).sort(function (a, b) { return a - b; });
+    var ss = function (a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, lerp = function (a, b, t) { return a + (b - a) * t; };
     var xOf = function (t) { return (t - t0) / TZ_DAY * k; };
     var toR = function (kk) { return Math.round(Math.log(kk / kFit) / Math.log(kMax / kFit) * 100); }, fromR = function (r) { return kFit * Math.pow(kMax / kFit, r / 100); };
     var visA = function () { return t0 + vp.scrollLeft / k * TZ_DAY; }, visB = function () { return t0 + (vp.scrollLeft + vp.clientWidth) / k * TZ_DAY; };
+    var center = function () { return t0 + (vp.scrollLeft + vp.clientWidth / 2) / k * TZ_DAY; };
     var fmt = function (t) { return tzLong(t, { month: 'short', day: 'numeric' }); };
-    /* what you can see: the strip's window, the pinned label, the edge pointers, and rows with nothing in view */
+    var rowH = [];
     var view = function () {
       var a = visA() - TZ_DAY / 2, b = visB() - TZ_DAY / 2;
-      win.style.left = ((a - t0) / span * 100) + '%'; win.style.width = Math.max(1.5, (b - a) / span * 100) + '%';
+      win.style.left = ((a - t0) / span * 100) + '%'; win.style.width = Math.max(1.5, (b - a) / span * 100) + '%'; win.style.opacity = ss(kFit * 1.05, kFit * 1.6, k);
       var inView = times.filter(function (t) { return t >= a && t <= b; }).length, before = times.filter(function (t) { return t < a; }), after = times.filter(function (t) { return t > b; });
-      if (!lvl) where.innerHTML = '<b>The whole quarter</b><br>' + times.length + ' touches'; else { var mon = tzMon(Math.max(a, t0) + TZ_DAY / 2); where.innerHTML = (b - a <= 8 * TZ_DAY ? 'Week of <b>' + fmt(mon) + '</b>' : '<b>' + fmt(a + TZ_DAY / 2) + ' – ' + fmt(b) + '</b>') + '<br>' + inView + (inView === 1 ? ' touch' : ' touches') + ' in view'; }
-      eL.hidden = !before.length || lvl === 0; eR.hidden = !after.length || lvl === 0;
+      if (k < kFit * 1.15) where.innerHTML = '<b>The whole quarter</b><br>' + times.length + ' touches'; else { var mon = tzMon(Math.max(a, t0) + TZ_DAY / 2); where.innerHTML = (b - a <= 8 * TZ_DAY ? 'Week of <b>' + fmt(mon) + '</b>' : '<b>' + fmt(a + TZ_DAY / 2) + ' – ' + fmt(b) + '</b>') + '<br>' + inView + (inView === 1 ? ' touch' : ' touches') + ' in view'; }
+      var showE = k > kFit * 1.15; eL.hidden = !before.length || !showE; eR.hidden = !after.length || !showE;
       eL.textContent = '← ' + before.length + ' earlier'; eR.textContent = after.length + ' later →';
+      var base = lerp(lerp(62, 80, ss(18, 60, k)), 176, ss(150, 260, k));
       rows.forEach(function (r, n) {
-        var rt = $$('.vsz-it', r).map(function (e) { return +e.getAttribute('data-t'); }), vis = rt.filter(function (t) { return t >= a && t <= b; }).length, empty = lvl > 0 && !vis, ln = lns[n], nb = ln && $('[data-sz-lnext]', ln);
+        var rt = rowH[n] || (rowH[n] = $$('.vsz-it', r).map(function (e) { return +e.getAttribute('data-t'); })), vis = rt.filter(function (t) { return t >= a - TZ_DAY && t <= b; }).length, empty = showE && !vis, ln = lns[n], nb = ln && $('[data-sz-lnext]', ln);
         r.classList.toggle('empty', empty); if (ln) ln.classList.toggle('empty', empty);
-        var rh = empty ? 44 : [62, 78, 168][lvl]; r.style.height = rh + 'px'; if (ln) ln.style.height = rh + 'px';
-        if (nb) { if (empty) { var nx = rt.filter(function (t) { return t > b; })[0], pv = rt.filter(function (t) { return t < a; }).pop(), tg = nx != null ? nx : pv; nb.hidden = false; nb.setAttribute('data-sz-to', tg); nb.textContent = nx != null ? 'Next on ' + fmt(nx) + ' →' : '← Last on ' + fmt(pv); } else nb.hidden = true; }
+        var h = empty ? 44 : base; r.style.height = h + 'px'; if (ln) ln.style.height = h + 'px'; r.style.setProperty('--rh', h + 'px');
+        if (nb) { if (empty) { var nx = rt.filter(function (t) { return t > b; })[0], pv = rt.filter(function (t) { return t < a; }).pop(); nb.hidden = false; nb.setAttribute('data-sz-to', nx != null ? nx : pv); nb.textContent = nx != null ? 'Next on ' + fmt(nx) + ' →' : '← Last on ' + fmt(pv); } else nb.hidden = true; }
       });
+      /* scale bar, like a map: the largest of a day, a week or a month that fits */
+      var U = [[1, '1 day'], [7, '1 week'], [30, '1 month']], u = U[0]; U.forEach(function (x) { if (x[0] * k <= 150) u = x; }); $('i', scl).style.width = Math.max(20, u[0] * k) + 'px'; $('b', scl).textContent = u[1];
     };
-    var layout = function () {
-      lvl = k < 34 ? 0 : k < 150 ? 1 : 2; root.setAttribute('data-lvl', lvl); home.hidden = lvl === 0;
+    /* everything is a function of k: items morph dot → chip → card, labels fade in, rows grow */
+    var paint = function () {
+      var u1 = ss(20, 64, k), u2 = ss(150, 270, k);
+      lvl = u2 > .5 ? 2 : u1 > .5 ? 1 : 0; root.setAttribute('data-lvl', lvl); home.hidden = k <= kFit * 1.05; root.classList.toggle('cards', u2 > .6); root.classList.toggle('chips', u1 > .6);
+      var chipW = Math.max(70, Math.min(k * 1.7, 210)), cardW = Math.max(170, Math.min(k - 18, 330));
+      var mw = lerp(lerp(14, chipW, u1), cardW, u2), mh = lerp(lerp(14, 46, u1), 148, u2);
+      var st = root.style; st.setProperty('--u1', u1); st.setProperty('--u2', u2); st.setProperty('--mw', mw + 'px'); st.setProperty('--mh', mh + 'px'); st.setProperty('--mr', lerp(lerp(7, 9, u1), 12, u2) + 'px');
+      st.setProperty('--oc', ss(.18, .62, u1)); st.setProperty('--od', ss(.5, 1, u2)); st.setProperty('--oday', ss(26, 46, k)); st.setProperty('--owd', ss(60, 95, k)); st.setProperty('--omon', 1 - ss(150, 240, k) * .0);
       tr.style.width = Math.max(vp.clientWidth, nd * k) + 'px';
-      tks.forEach(function (e) { e.style.left = (+e.getAttribute('data-d')) * k + 'px'; e.style.width = k + 'px'; });
-      its.forEach(function (e) { var t = +e.getAttribute('data-t'); e.style.left = (xOf(t) + k / 2) + 'px'; $('.vsz-card', e).style.width = Math.max(160, Math.min(k - 16, 340)) + 'px'; $('.vsz-chip', e).style.maxWidth = Math.max(70, Math.min(k * 1.6, 220)) + 'px'; });
+      for (var n = 0; n < tks.length; n++) { var e = tks[n]; e.style.left = n * k + 'px'; e.style.width = k + 'px'; }
+      its.forEach(function (e) { e.style.left = (xOf(+e.getAttribute('data-t')) + k / 2) + 'px'; });
       spans.forEach(function (e) { var a = xOf(+e.getAttribute('data-a')) + k / 2, b = xOf(+e.getAttribute('data-b')) + k / 2; e.style.left = a + 'px'; e.style.width = Math.max(0, b - a) + 'px'; });
       now.style.left = (xOf(TODAY) + k / 2) + 'px';
-      rng.value = toR(k); lv.textContent = ['The quarter, week by week', 'Every touch, day by day', 'Exactly what goes out, and who reviews it'][lvl];
+      rng.value = toR(k); lv.textContent = u2 > .5 ? 'Exactly what goes out, and who reviews it' : u1 > .5 ? 'Every touch, day by day' : 'The quarter, week by week';
       peekEl.hidden = true; view();
     };
-    var setK = function (nk, at) { nk = Math.max(kFit, Math.min(kMax, nk)); var ax = at == null ? vp.clientWidth / 2 : at, tAt = t0 + (vp.scrollLeft + ax) / k * TZ_DAY; k = nk; layout(); vp.scrollLeft = (tAt - t0) / TZ_DAY * k - ax; view(); };
-    var keep = function (c) { S.tzk = S.tzk || {}; S.tzk[i.id] = [k, c]; save(); };
-    var tween = function (nk, tCenter, done) { if (anim) cancelAnimationFrame(anim); nk = Math.max(kFit, Math.min(kMax, nk)); var k0 = k, c0 = t0 + (vp.scrollLeft + vp.clientWidth / 2) / k * TZ_DAY, c1 = tCenter == null ? c0 : tCenter, st = null; var step = function (ts) { if (!st) st = ts; var p = Math.min(1, (ts - st) / 420), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; k = k0 * Math.pow(nk / k0, e); layout(); var c = c0 + (c1 - c0) * e; vp.scrollLeft = (c - t0) / TZ_DAY * k - vp.clientWidth / 2; view(); if (p < 1) anim = requestAnimationFrame(step); else { keep(c1); if (done) done(); } }; anim = requestAnimationFrame(step); };
-    var flash = function (t) { var e = its.filter(function (x) { return +x.getAttribute('data-t') === t; })[0]; if (!e) return; var c = $('.vsz-card', e); c.classList.remove('v-flash'); void c.offsetWidth; c.classList.add('v-flash'); };
+    var place = function (kk, tAt, px) { k = Math.max(kFit, Math.min(kMax, kk)); paint(); vp.scrollLeft = (tAt - t0) / TZ_DAY * k - px; view(); };
+    var keep = function () { S.tzk = S.tzk || {}; S.tzk[i.id] = [k, center()]; save(); };
+    var stop = function () { if (raf) cancelAnimationFrame(raf); raf = null; tgt = null; vel = 0; };
+    /* fly: for long jumps pull out a little, travel, then settle in (like a map) */
+    var fly = function (nk, tC, done) {
+      stop(); nk = Math.max(kFit, Math.min(kMax, nk)); var k0 = k, c0 = center(), c1 = tC == null ? c0 : tC, vis = vp.clientWidth / k0 * TZ_DAY, dist = Math.abs(c1 - c0);
+      var dip = dist > vis * .6 ? Math.min(1.6, Math.log(dist / (vis * .6) + 1)) : 0, dur = Math.min(900, 420 + dip * 260), st = null, L0 = Math.log(k0), L1 = Math.log(nk);
+      var step = function (ts) { if (!st) st = ts; var p = Math.min(1, (ts - st) / dur), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; var kk = Math.exp(lerp(L0, L1, e) - dip * Math.sin(Math.PI * e)); place(kk, lerp(c0, c1, e), vp.clientWidth / 2); if (p < 1) raf = requestAnimationFrame(step); else { raf = null; keep(); if (done) done(); } };
+      raf = requestAnimationFrame(step);
+    };
+    /* smooth, anchored zoom from pinch / ctrl-scroll: ease toward a target, keeping the point under the cursor fixed */
+    var tgt = null, anchorT = 0, anchorPx = 0;
+    var glide = function () { if (!tgt) return; var L = Math.log(k), LT = Math.log(tgt), d = LT - L; if (Math.abs(d) < .002) { place(tgt, anchorT, anchorPx); tgt = null; raf = null; keep(); return; } place(Math.exp(L + d * .24), anchorT, anchorPx); raf = requestAnimationFrame(glide); };
+    var zoomAt = function (factor, px) { if (raf && !tgt) stop(); anchorPx = px; anchorT = t0 + (vp.scrollLeft + px) / k * TZ_DAY; tgt = Math.max(kFit, Math.min(kMax, (tgt || k) * factor)); if (!raf) raf = requestAnimationFrame(glide); };
+    var flash = function (t) { var e = its.filter(function (x) { return +x.getAttribute('data-t') === t; })[0]; if (!e) return; var c = $('.vsz-m', e); c.classList.remove('v-flash'); void c.offsetWidth; c.classList.add('v-flash'); };
     var needT = its.filter(function (e) { return e.classList.contains('need'); }).map(function (e) { return +e.getAttribute('data-t'); }).sort(function (a, b) { return a - b; });
-    var goNeed = function () { if (!needT.length) return; var c = t0 + (vp.scrollLeft + vp.clientWidth / 2) / k * TZ_DAY, nx = lvl === 2 ? (needT.filter(function (t) { return t > c + TZ_DAY / 2; })[0] || needT[0]) : needT[0]; root.scrollIntoView({ behavior: 'smooth', block: 'start' }); tween(380, nx + TZ_DAY / 2, function () { flash(nx); }); };
+    var goNeed = function () { if (!needT.length) return; var c = center(), nx = k > 200 ? (needT.filter(function (t) { return t > c + TZ_DAY / 2; })[0] || needT[0]) : needT[0]; root.scrollIntoView({ behavior: 'smooth', block: 'start' }); fly(380, nx + TZ_DAY / 2, function () { flash(nx); }); };
     kFit = Math.max(4, vp.clientWidth / nd); k = kFit;
-    var saved = (S.tzk || {})[i.id]; layout();
-    if (saved) { k = Math.max(kFit, Math.min(kMax, saved[0])); layout(); vp.scrollLeft = (saved[1] - t0) / TZ_DAY * k - vp.clientWidth / 2; view(); }
-    vp.addEventListener('scroll', view, { passive: true });
-    var drag = null, dragged = false;
+    var saved = (S.tzk || {})[i.id]; paint();
+    if (saved) place(saved[0], saved[1], vp.clientWidth / 2);
+    vp.addEventListener('scroll', function () { if (!raf) view(); }, { passive: true });
+    var drag = null, dragged = false, vel = 0, lastX = 0, lastT = 0;
     root.addEventListener('click', function (e) {
-      var g = e.target.closest('[data-sz-go]'), st = e.target.closest('[data-sz-step]'), tk = e.target.closest('.vsz-tk'), ed = e.target.closest('[data-sz-edge]'), ln = e.target.closest('[data-sz-lnext]');
-      if (e.target.closest('[data-sz-home]')) { tween(kFit); return; }
-      if (ed) { var a = visA(), b = visB(), dir = +ed.getAttribute('data-sz-edge'), tg = dir < 0 ? times.filter(function (t) { return t < a - TZ_DAY / 2; }).pop() : times.filter(function (t) { return t > b - TZ_DAY / 2; })[0]; if (tg != null) tween(k, tg + TZ_DAY / 2); return; }
-      if (ln) { tween(k, +ln.getAttribute('data-sz-to') + TZ_DAY / 2); return; }
-      if (g && !dragged) { e.preventDefault(); tween(lvl === 0 && !g.hasAttribute('data-sz-deep') ? 110 : 380, +g.getAttribute('data-sz-go') + TZ_DAY / 2); return; }
-      if (st) { var dd = +st.getAttribute('data-sz-step'); tween(dd > 0 ? [110, 380, kMax][lvl] : [kFit, kFit, 110][lvl]); return; }
-      if (tk && !dragged) { tween(lvl === 0 ? 110 : 380, +tk.getAttribute('data-t') + TZ_DAY / 2); }
+      if (e.target.closest('a')) return;
+      var g = e.target.closest('[data-sz-go]'), stp = e.target.closest('[data-sz-step]'), tk = e.target.closest('.vsz-tk'), ed = e.target.closest('[data-sz-edge]'), ln = e.target.closest('[data-sz-lnext]');
+      if (e.target.closest('[data-sz-home]')) { fly(kFit); return; }
+      if (ed) { var a = visA(), b = visB(), dir = +ed.getAttribute('data-sz-edge'), tg = dir < 0 ? times.filter(function (t) { return t < a - TZ_DAY / 2; }).pop() : times.filter(function (t) { return t > b - TZ_DAY / 2; })[0]; if (tg != null) fly(k, tg + TZ_DAY / 2); return; }
+      if (ln) { fly(k, +ln.getAttribute('data-sz-to') + TZ_DAY / 2); return; }
+      if (dragged) return;
+      if (g) { e.preventDefault(); var tt = +g.getAttribute('data-sz-go'); if (k < 150) fly(k < 50 ? 110 : 380, tt + TZ_DAY / 2); return; }
+      if (stp) { var dd = +stp.getAttribute('data-sz-step'); fly(dd > 0 ? (k < 50 ? 110 : k < 200 ? 380 : kMax) : (k > 200 ? 110 : kFit)); return; }
+      if (tk) { fly(k < 50 ? 110 : 380, +tk.getAttribute('data-t') + TZ_DAY / 2); }
     });
-    vp.addEventListener('dblclick', function (e) { if (e.target.closest('.vsz-it')) return; tween(lvl === 2 ? 110 : kFit); });
-    document.addEventListener('keydown', function onKey(e) { if (!document.body.contains(root)) { document.removeEventListener('keydown', onKey); return; } if (e.key === 'Escape' && lvl > 0 && !document.querySelector('.vg-pop')) tween(lvl === 2 ? 110 : kFit); });
-    var bl = $('.vbrief [data-sz-fly]'); if (bl) bl.addEventListener('click', function (e) { e.preventDefault(); root.scrollIntoView({ behavior: 'smooth', block: 'start' }); tween(110, +bl.getAttribute('data-sz-go') + 3 * TZ_DAY); });
+    root.addEventListener('keydown', function (e) { var g = e.target.closest && e.target.closest('.vsz-m'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.click(); } });
+    vp.addEventListener('dblclick', function (e) { if (e.target.closest('a')) return; var r = vp.getBoundingClientRect(), px = e.clientX - r.left, tAt = t0 + (vp.scrollLeft + px) / k * TZ_DAY; e.preventDefault(); if (e.shiftKey || e.altKey) fly(k / 2.6, tAt); else fly(k * 2.6, tAt); });
+    document.addEventListener('keydown', function onKey(e) { if (!document.body.contains(root)) { document.removeEventListener('keydown', onKey); return; } if (document.querySelector('.vg-pop') || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return; if (e.key === 'Escape' && k > kFit * 1.05) fly(k > 200 ? 110 : kFit); if ((e.key === '+' || e.key === '=') && root.getBoundingClientRect().top < innerHeight) zoomAt(1.6, vp.clientWidth / 2); if (e.key === '-' && root.getBoundingClientRect().top < innerHeight) zoomAt(1 / 1.6, vp.clientWidth / 2); });
+    var bl = $('.vbrief [data-sz-fly]'); if (bl) bl.addEventListener('click', function (e) { e.preventDefault(); root.scrollIntoView({ behavior: 'smooth', block: 'start' }); fly(110, +bl.getAttribute('data-sz-go') + 3 * TZ_DAY); });
     var bn = $('.vbrief [data-sz-need]'); if (bn) bn.addEventListener('click', function (e) { e.preventDefault(); goNeed(); });
-    rng.addEventListener('input', function () { setK(fromR(+rng.value)); });
-    vp.addEventListener('wheel', function (e) { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); var r = vp.getBoundingClientRect(); setK(k * Math.exp(-e.deltaY * 0.006), e.clientX - r.left); }, { passive: false });
-    /* drag the canvas, or the window in the quarter strip */
+    rng.addEventListener('input', function () { stop(); place(fromR(+rng.value), center(), vp.clientWidth / 2); keep(); });
+    vp.addEventListener('wheel', function (e) { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); var r = vp.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0105)), e.clientX - r.left); }, { passive: false });
+    /* drag with momentum */
     var miniDrag = false, miniTo = function (cx) { var r = mini.getBoundingClientRect(), f = Math.max(0, Math.min(1, (cx - r.left) / r.width)); vp.scrollLeft = f * nd * k - vp.clientWidth / 2; view(); };
-    mini.addEventListener('pointerdown', function (e) { miniDrag = true; mini.classList.add('drag'); if (lvl === 0) { var r = mini.getBoundingClientRect(); miniDrag = false; mini.classList.remove('drag'); tween(110, t0 + (e.clientX - r.left) / r.width * span); return; } miniTo(e.clientX); e.preventDefault(); });
-    vp.addEventListener('pointerdown', function (e) { if (e.target.closest('a')) return; drag = [e.clientX, vp.scrollLeft]; dragged = false; });
-    window.addEventListener('pointermove', function (e) { if (miniDrag) { miniTo(e.clientX); return; } if (!drag) return; var dx = e.clientX - drag[0]; if (Math.abs(dx) > 4) { dragged = true; vp.classList.add('drag'); } vp.scrollLeft = drag[1] - dx; });
-    window.addEventListener('pointerup', function () { if (miniDrag) { miniDrag = false; mini.classList.remove('drag'); keep(t0 + (vp.scrollLeft + vp.clientWidth / 2) / k * TZ_DAY); } if (drag) { drag = null; vp.classList.remove('drag'); if (dragged) keep(t0 + (vp.scrollLeft + vp.clientWidth / 2) / k * TZ_DAY); setTimeout(function () { dragged = false; }, 0); } });
-    /* peek: a glance at a dot without zooming */
-    vp.addEventListener('mouseover', function (e) { var d = e.target.closest('.vsz-dot'); if (!d || lvl !== 0) return; var p = (d.getAttribute('data-peek') || '').split('|'), it = d.closest('.vsz-it'); peekEl.innerHTML = '<small>' + p[0] + '</small><b>' + p[1] + '</b><span>' + p[2] + ' · ' + p[3] + '</span><em class="' + (it.classList.contains('need') ? 'need' : it.classList.contains('done') ? 'done' : '') + '">' + p[4] + '</em><i>Click to zoom in</i>'; var r = d.getBoundingClientRect(), w = vp.parentElement.getBoundingClientRect(); peekEl.hidden = false; var x = r.left - w.left + r.width / 2, pw = peekEl.offsetWidth; peekEl.style.left = Math.max(8, Math.min(w.width - pw - 8, x - pw / 2)) + 'px'; peekEl.style.top = (r.bottom - w.top + 8) + 'px'; });
-    vp.addEventListener('mouseout', function (e) { if (e.target.closest('.vsz-dot')) peekEl.hidden = true; });
-    if (window.ResizeObserver) new ResizeObserver(function () { var nf = Math.max(4, vp.clientWidth / nd); if (Math.abs(nf - kFit) > .5) { var atFit = k <= kFit + .01; kFit = nf; if (atFit || k < kFit) k = kFit; layout(); } }).observe(vp);
+    mini.addEventListener('pointerdown', function (e) { stop(); if (k <= kFit * 1.15) { var r = mini.getBoundingClientRect(); fly(110, t0 + (e.clientX - r.left) / r.width * span); return; } miniDrag = true; mini.classList.add('drag'); miniTo(e.clientX); e.preventDefault(); });
+    vp.addEventListener('pointerdown', function (e) { if (e.target.closest('a') || e.button !== 0) return; stop(); drag = [e.clientX, vp.scrollLeft]; dragged = false; vel = 0; lastX = e.clientX; lastT = performance.now(); });
+    window.addEventListener('pointermove', function (e) { if (miniDrag) { miniTo(e.clientX); return; } if (!drag) return; var dx = e.clientX - drag[0]; if (Math.abs(dx) > 4) { dragged = true; vp.classList.add('drag'); } vp.scrollLeft = drag[1] - dx; var nt = performance.now(), dt = Math.max(1, nt - lastT); vel = .8 * vel + .2 * ((e.clientX - lastX) / dt); lastX = e.clientX; lastT = nt; });
+    window.addEventListener('pointerup', function () {
+      if (miniDrag) { miniDrag = false; mini.classList.remove('drag'); keep(); }
+      if (drag) { drag = null; vp.classList.remove('drag'); if (dragged && Math.abs(vel) > .05) { var v = vel * 16; var coast = function () { v *= .93; vp.scrollLeft -= v; view(); if (Math.abs(v) > .4) raf = requestAnimationFrame(coast); else { raf = null; keep(); } }; raf = requestAnimationFrame(coast); } else if (dragged) keep(); setTimeout(function () { dragged = false; }, 0); }
+    });
+    vp.addEventListener('mouseover', function (e) { var d = e.target.closest('.vsz-m'); if (!d || k > 30) return; var p = (d.getAttribute('data-peek') || '').split('|'), it = d.closest('.vsz-it'); peekEl.innerHTML = '<small>' + p[0] + '</small><b>' + p[1] + '</b><span>' + p[2] + ' · ' + p[3] + '</span><em class="' + (it.classList.contains('need') ? 'need' : it.classList.contains('done') ? 'done' : '') + '">' + p[4] + '</em><i>Click to zoom in</i>'; var r = d.getBoundingClientRect(), w = vp.parentElement.getBoundingClientRect(); peekEl.hidden = false; var x = r.left - w.left + r.width / 2, pw = peekEl.offsetWidth; peekEl.style.left = Math.max(8, Math.min(w.width - pw - 8, x - pw / 2)) + 'px'; peekEl.style.top = (r.bottom - w.top + 8) + 'px'; });
+    vp.addEventListener('mouseout', function (e) { if (e.target.closest('.vsz-m')) peekEl.hidden = true; });
+    if (window.ResizeObserver) new ResizeObserver(function () { var nf = Math.max(4, vp.clientWidth / nd); if (Math.abs(nf - kFit) > .5) { var c = center(), atFit = k <= kFit + .01; kFit = nf; place(atFit ? kFit : k, c, vp.clientWidth / 2); } }).observe(vp);
   }
+
 
 
   /* ---------- Flow: where accounts come from, where they drop, what they produce ---------- */

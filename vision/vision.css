@@ -6232,3 +6232,44 @@ html body.vision-body .vmd>.vmd-call.done{grid-row:1/3!important;align-self:star
 .vsz-ah .vsz-where b{font:600 12.5px Inter,sans-serif;color:var(--v-ink)}
 .vsz-edge{top:14px;bottom:auto}
 .vsz-card p b{display:inline;margin:0;font:600 12.5px Inter,sans-serif}
+/* ===== Timeline: one morphing shape per touch (dot → chip → card), everything driven by zoom ===== */
+.vsz2 .vsz-row{transition:height .16s ease-out}
+.vsz2 .vsz-ln{transition:height .16s ease-out}
+.vsz2 .vsz-span{top:calc(min(var(--rh,62px) / 2, 31px) - 2px)}
+.vsz2 .vsz-m{position:absolute;left:0;top:calc(min((var(--rh,62px) - var(--mh)) / 2, 14px + (1 - var(--u1)) * 10px));width:var(--mw);height:var(--mh);transform:translateX(-50%);box-sizing:border-box;border:2px solid var(--c);border-left-width:calc(2px + var(--u1) * 1px);border-radius:var(--mr);background:#fff;overflow:hidden;cursor:zoom-in;padding:calc(var(--u1) * 7px - var(--u2) * 0px) calc(var(--u1) * 10px + var(--u2) * 3px);text-align:left;box-shadow:0 calc(var(--u2) * 4px) calc(var(--u2) * 14px) rgba(41,31,53,calc(var(--u2) * .06));will-change:width,height}
+.vsz2.cards .vsz-m{cursor:default}
+.vsz2 .vsz-fill{position:absolute;inset:0;background:var(--c);opacity:0;pointer-events:none}
+.vsz2 .vsz-it.done .vsz-fill{opacity:calc(1 - var(--u1) * 1.4)}
+.vsz2 .vsz-it.hand .vsz-m{transform:translateX(-50%) rotate(calc((1 - var(--u1)) * 45deg));border-radius:calc(3px + var(--u1) * 6px)}
+.vsz2 .vsz-mc{opacity:var(--oc);white-space:nowrap;min-width:0}
+.vsz2 .vsz-mc b{display:block;font:500 12.5px Inter,sans-serif;color:var(--v-ink);overflow:hidden;text-overflow:ellipsis}
+.vsz2 .vsz-mc small{display:block;font:500 11px Inter,sans-serif;color:#6b6574;overflow:hidden;text-overflow:ellipsis}
+.vsz2.cards .vsz-mc b{font-size:14px;white-space:normal;line-height:1.3}
+.vsz2 .vsz-md{opacity:var(--od);margin-top:calc(var(--u2) * 6px);pointer-events:none}
+.vsz2.cards .vsz-md{pointer-events:auto}
+.vsz2 .vsz-md small{display:block;font:400 11.5px Inter,sans-serif;color:#9a93a6}
+.vsz2 .vsz-md p{margin:3px 0 8px;font:400 12.5px/1.45 Inter,sans-serif;color:#6b6574;white-space:normal}
+.vsz2 .vsz-it.done .vsz-m{background:#fff}
+.vsz2 .vsz-it.need .vsz-m{border-color:#d9822b;box-shadow:0 0 0 3px #fbe7d3}
+.vsz2 .vsz-it.need .vsz-mc small{color:#b4532a}
+.vsz2 .vsz-it.need .vsz-fill{background:#d9822b}
+.vsz2 .vsz-m:hover{border-color:color-mix(in srgb,var(--c) 70%,#000)}
+.vsz2 .vsz-m:focus-visible{outline:2px solid #6147ad;outline-offset:2px}
+.vsz2 .vsz-m.v-flash{animation:vszPulse 1.3s ease}
+@keyframes vszPulse{0%,100%{box-shadow:0 0 0 3px #fbe7d3}40%{box-shadow:0 0 0 9px rgba(217,130,43,.25)}}
+/* axis: weeks always, days and weekdays fade in with zoom */
+.vsz2 .vsz-tk b{display:block!important;position:absolute;bottom:10px;left:50%;transform:translateX(-50%);white-space:nowrap;opacity:var(--oday)}
+.vsz2 .vsz-tk.mon b{opacity:1}
+.vsz2 .vsz-tk i{display:block!important;position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);opacity:var(--owd);font-size:10px}
+.vsz2 .vsz-tk em{visibility:hidden}
+.vsz2 .vsz-tk.m1 em{visibility:visible}
+.vsz2 .vsz-tk{border-left-color:rgba(236,231,242,calc(var(--oday)))!important;background:transparent!important}
+.vsz2 .vsz-tk.mon{border-left-color:#ece7f2!important}
+.vsz2 .vsz-tk.we{background:rgba(248,246,250,calc(var(--oday)))!important}
+.vsz2 .vsz-tk b{bottom:14px}
+/* scale bar */
+.vsz-scale{position:absolute;left:12px;bottom:10px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:2px;pointer-events:none}
+.vsz-scale i{display:block;height:5px;border:1.5px solid #8a8494;border-top:0;transition:width .12s}
+.vsz-scale b{font:500 10.5px Inter,sans-serif;color:#8a8494}
+.vsz2 .vsz-m{background:color-mix(in srgb,var(--c) calc((1 - var(--u2)) * var(--u1) * 6%),#fff)}
+.vsz2 .vsz-it.need .vsz-m{background:color-mix(in srgb,#d9822b calc((1 - var(--u2)) * var(--u1) * 7%),#fff)}
