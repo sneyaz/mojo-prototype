@@ -1128,7 +1128,7 @@
   }
   document.addEventListener('click', function (e) {
     var dg = e.target.closest('[data-drv]'); if (dg) { drvPick(dg.getAttribute('data-drv')); return; }
-    var sg = e.target.closest('[data-seg]'); if (sg) { drvPick(sg.getAttribute('data-seg')); return; }
+    var sg = e.target.closest('[data-drvmap] [data-seg]'); if (sg) { drvPick(sg.getAttribute('data-seg')); return; }
     var nb = e.target.closest('[data-tst-nudge]'); if (nb) { e.preventDefault(); nb.textContent = 'Nudged'; vToast('Nudged them in Slack with the test plan.'); return; }
     var b = e.target.closest('[data-tst]'); if (!b) return; e.preventDefault();
     var t = TESTS.filter(function (x) { return x.id === b.getAttribute('data-tst-id'); })[0], k = b.getAttribute('data-tst'); S.tests = S.tests || {}; S.tests[t.id] = k; save(); render();
