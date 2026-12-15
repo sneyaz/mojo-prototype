@@ -994,10 +994,10 @@
     { id: 'webinar', name: 'Webinars with CFOs', eff: 0, st: 'unknown', proof: 'Not proven yet. Attendees buy more, but they were already more engaged before they signed up', learn: [], test: 'webinar', extra: [] }
   ];
   var TESTS = [
-    { id: 'webinar', ini: 'healthcare', seat: 'demand', q: 'Do webinars create pipeline with CFOs, or just reach the ones who’d buy anyway?', plan: 'Invite half of 200 healthcare accounts to the Jan 14 webinar and hold back the other half.', cost: 'No extra spend', by: 'Jan 28', st: 'ask' },
-    { id: 'ctv', ini: 'healthcare', seat: 'paid', q: 'Does CTV reach buying-group roles that LinkedIn misses?', plan: 'Run CTV on 60 Tier 1 accounts and compare them with 60 matched accounts.', cost: '$8k, over the $5k limit', by: 'Feb 2', st: 'ask' },
-    { id: 'faq', ini: 'answers', q: 'Do plain FAQ sections get pages cited in AI answers?', plan: 'FAQ sections on 4 more product pages, with 4 similar pages left as they are.', cost: 'No extra spend', by: 'Jan 5', st: 'run', day: [7, 21], read: 'Early read: 3 new citations, against none on the pages left alone' },
-    { id: 'subject', ini: 'winback', q: 'Do recaps get more replies when they come from the AE?', plan: 'Half the recaps from the AE, half from the marketing team.', cost: 'No extra spend', by: 'Dec 9', st: 'done', read: 'Yes: 38% replied to the AE, against 21% to marketing. It’s now the default, and in the playbook.', pb: 'subject' }
+    { id: 'webinar', ini: 'healthcare', seat: 'demand', short: 'Invite half of 200 accounts to the webinar, hold back half', a: ['Invited', 100, 'accounts'], b: ['Held back', 100], weeks: 6, q: 'Do webinars create pipeline with CFOs?', plan: 'Invite half of 200 healthcare accounts to the Jan 14 webinar and hold back the other half.', cost: 'No extra spend', by: 'Jan 28', st: 'ask' },
+    { id: 'ctv', ini: 'healthcare', seat: 'paid', a: ['See CTV ads', 60, 'accounts'], b: ['Held back', 60], weeks: 6, q: 'Does CTV reach roles LinkedIn misses?', plan: 'Run CTV on 60 Tier 1 accounts and compare them with 60 matched accounts.', cost: '$8k, over the $5k limit', by: 'Feb 2', st: 'ask' },
+    { id: 'faq', ini: 'answers', short: 'FAQ sections on 4 more pages, 4 left alone', a: ['FAQ added', 4, 'pages'], b: ['Left alone', 4], res: [3, 0, 'new citations'], weeks: 3, q: 'Do FAQ sections get pages cited by AI?', plan: 'FAQ sections on 4 more product pages, with 4 similar pages left as they are.', cost: 'No extra spend', by: 'Jan 5', st: 'run', day: [7, 21], read: 'Early read: 3 new citations, against none on the pages left alone' },
+    { id: 'subject', ini: 'winback', a: ['From the AE', 20, 'recaps'], b: ['From marketing', 20], res: [38, 21, '% replied'], weeks: 2, q: 'Do recaps from the AE get more replies?', plan: 'Half the recaps from the AE, half from the marketing team.', cost: 'No extra spend', by: 'Dec 9', st: 'done', read: 'Yes: 38% replied to the AE, against 21% to marketing. It’s now the default, and in the playbook.', pb: 'subject' }
   ];
   var PB = [
     { id: 'pricing', t: 'Follow up a second pricing-page visit within 4 hours', proof: 'Proven against a 10% holdout', add: 'Added $1.4M', used: 4, inis: ['healthcare', 'winback'], since: 'Nov 20' },
@@ -1026,6 +1026,54 @@
     h += '<g class="goal"><rect x="' + gx + '" y="' + gy + '" width="' + (gw - 2) + '" height="' + gh + '" rx="16"/><text class="k" x="' + (gx + 22) + '" y="' + (gy + 32) + '">' + esc(g.label || 'Q1 pipeline') + '</text><text class="v" x="' + (gx + 22) + '" y="' + (gy + 72) + '">$' + g.now + 'M of $' + g.target + 'M</text><text class="s" x="' + (gx + 22) + '" y="' + (gy + 106) + '">$' + traced.toFixed(1) + 'M traced to these causes.</text><text class="s" x="' + (gx + 22) + '" y="' + (gy + 126) + '">The rest would likely have come anyway.</text></g>';
     return h + '</svg>';
   }
+  /* cause → what Mojo changed → pipeline: the picked cause's line opens into its changes, in place */
+  function drvMid(d) {
+    var rows = [];
+    d.learn.forEach(function (lid) { var L = LEARN.filter(function (x) { return x.id === lid; })[0]; if (!L) return; var st = lnState(L); if (st === 'off') return; L.changes.forEach(function (c) { rows.push([c[0], c[1], L.ini, 'Last night', st === 'ask' ? 'ask' : 'live']); }); });
+    d.extra.forEach(function (x) { rows.push([x[0], x[1], x[2], x[3], 'live']); });
+    var t = d.test && TESTS.filter(function (x) { return x.id === d.test; })[0];
+    var big = d.st === 'unknown' ? '?' : (d.st === 'early' ? '~' : '+') + '$' + d.eff + 'M', bsub = d.st === 'proven' ? 'pipeline it adds this quarter' : d.st === 'early' ? 'so far, still testing' : d.st === 'weak' ? 'buyers were coming anyway' : 'not proven yet';
+    var h = '<div class="vwk-mid"><p class="vwk-big ' + d.st + '"><b>' + big + '</b><span>' + bsub + '</span></p><p class="vlr-proof ' + (d.st === 'proven' ? 'proven' : 'early') + '"><i></i>' + esc(d.proof) + '</p>';
+    h += '<p class="vlr-k">' + (rows.length ? 'So Mojo changed' : 'So Mojo proposed') + '</p><div class="vwk-chs">';
+    rows.forEach(function (r, n) { var i = initiative(r[2]); h += '<a class="vwk-ch" data-ch href="' + HOME + '#i/' + r[2] + '" style="--d:' + (n * 60) + 'ms"><span class="vlr-ic">' + (I[r[0]] || '') + '</span><span class="vwk-cht"><small>' + LN_AREA[r[0]] + '<span class="v-nav-dot" style="background:' + hue(r[2]) + '" title="' + esc(i ? i.name : '') + '"></span></small>' + esc(r[1]) + '</span><i class="vwk-st ' + r[4] + '" title="' + (r[4] === 'ask' ? 'Needs a sign-off' : 'Live since ' + esc(r[3])) + '"></i></a>'; });
+    if (t) h += '<a class="vwk-ch test" data-ch href="' + HOME + '#learn/tests" style="--d:' + (rows.length * 60) + 'ms"><span class="vlr-ic">' + SV('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>') + '</span><span class="vwk-cht"><small>Test · know by ' + esc(t.by) + '</small>' + esc(t.short || t.plan) + '</span><i class="vwk-st test" title="Test"></i></a>';
+    h += '</div>' + (d.pb ? '<p class="vwk-links"><a href="' + HOME + '#learn/playbook?p=' + d.pb + '">See it in the playbook →</a></p>' : '') + '</div>';
+    return h;
+  }
+  function drvMap(sel) {
+    var g = D.goal || { now: 7.4, target: 12 }, traced = DRV.reduce(function (t, d) { return t + d.eff; }, 0), d0 = DRV.filter(function (d) { return d.id === sel; })[0] || DRV[0];
+    var h = '<div class="vwk-map" data-drvmap data-sel="' + d0.id + '"><svg class="vwk-ln" aria-hidden="true"></svg><div class="vwk-cz-col">';
+    h += DRV.map(function (d) { var sub = d.st === 'proven' ? 'Proven · adds $' + d.eff + 'M' : d.st === 'early' ? 'Early signal · about $' + d.eff + 'M' : d.st === 'weak' ? 'Adds little · $' + d.eff + 'M' : 'Not proven yet'; return '<button type="button" class="vwk-cz ' + d.st + (d.id === d0.id ? ' on' : '') + '" data-drv="' + d.id + '" data-eff="' + d.eff + '" aria-pressed="' + (d.id === d0.id) + '"><b>' + esc(d.name) + '</b><small>' + esc(sub) + '</small></button>'; }).join('');
+    h += '</div>' + drvMid(d0) + '<div class="vwk-goal" data-goal><small>' + esc(g.label || 'Q1 pipeline') + '</small><b>$' + g.now + 'M</b><span>of $' + g.target + 'M</span><i class="vwk-gbar"><s style="width:' + (traced / g.now * 100) + '%"></s></i><p><b>$' + traced.toFixed(1) + 'M</b> traced to a cause</p></div></div>';
+    return h;
+  }
+  function drvDraw() {
+    var m = $('[data-drvmap]'); if (!m) return; var svg = $('.vwk-ln', m), R = m.getBoundingClientRect(), gl = $('[data-goal]', m).getBoundingClientRect();
+    svg.setAttribute('viewBox', '0 0 ' + R.width + ' ' + R.height); svg.setAttribute('width', R.width); svg.setAttribute('height', R.height);
+    var cz = $$('.vwk-cz', m), chs = $$('[data-ch]', m), gx = gl.left - R.left, gy0 = gl.top - R.top + 30, gy1 = gl.bottom - R.top - 30;
+    var cv = function (x1, y1, x2, y2) { var dx = Math.max(30, (x2 - x1) * .5); return 'M' + x1 + ' ' + y1 + ' C' + (x1 + dx) + ' ' + y1 + ' ' + (x2 - dx) + ' ' + y2 + ' ' + x2 + ' ' + y2; };
+    var p = '', n = cz.length;
+    cz.forEach(function (b, k) {
+      var r = b.getBoundingClientRect(), x1 = r.right - R.left, y1 = r.top - R.top + r.height / 2, ty = gy0 + (gy1 - gy0) * (n > 1 ? k / (n - 1) : .5), on = b.classList.contains('on'), st = b.className.replace(/vwk-cz|on/g, '').trim(), eff = +b.getAttribute('data-eff');
+      var sw = st === 'proven' ? 2 + eff * 4 : st === 'early' ? 2.5 : 1.4;
+      if (on && chs.length) {
+        /* one line in, fans out to each change, gathers back into one line to the goal */
+        var cr0 = chs[0].getBoundingClientRect(), cl = cr0.left - R.left, crr = cr0.right - R.left, ys = chs.map(function (c) { var r2 = c.getBoundingClientRect(); return r2.top - R.top + r2.height / 2; });
+        var lx = cl - 16, rx = crr + 16, y0 = ys[0], yN = ys[ys.length - 1], my = (y0 + yN) / 2, gmid = (gy0 + gy1) / 2, w = Math.max(2.5, Math.min(sw, 9));
+        var top = Math.min(y0, y1), bot = Math.max(yN, y1), gm = Math.max(gy0, Math.min(gy1, my)), rtop = Math.min(y0, gm), rbot = Math.max(yN, gm);
+        p += '<path class="sel ' + st + '" pathLength="1" d="M' + x1 + ' ' + y1 + ' H' + lx + '" stroke-width="' + w + '"/>';
+        p += '<path class="sel ' + st + ' sp" pathLength="1" style="--d:200ms" d="M' + lx + ' ' + top + ' V' + bot + '" stroke-width="2"/>';
+        ys.forEach(function (y, j) { p += '<path class="sel ' + st + ' sp" pathLength="1" style="--d:' + (300 + j * 50) + 'ms" d="M' + lx + ' ' + y + ' H' + cl + '" stroke-width="2"/><path class="sel ' + st + ' sp" pathLength="1" style="--d:' + (450 + j * 50) + 'ms" d="M' + crr + ' ' + y + ' H' + rx + '" stroke-width="2"/>'; });
+        p += '<path class="sel ' + st + ' sp" pathLength="1" style="--d:550ms" d="M' + rx + ' ' + rtop + ' V' + rbot + '" stroke-width="2"/>';
+        p += '<path class="sel ' + st + '" pathLength="1" style="--d:650ms" d="M' + rx + ' ' + gm + ' H' + gx + '" stroke-width="' + w + '"/>';
+      } else p += '<path class="bg ' + st + '" d="' + cv(x1, y1, gx, ty) + '" stroke-width="' + sw + '"/>';
+    });
+    svg.innerHTML = p;
+  }
+  function drvPick(id) {
+    var m = $('[data-drvmap]'); S.drv = id; save(); if (!m) return renderLearn('drivers', {});
+    var tmp = document.createElement('div'); tmp.innerHTML = drvMap(id); m.parentNode.replaceChild(tmp.firstChild, m); drvDraw();
+  }
   function drvPanel(d) {
     var stp = DRV_ST[d.st], rows = [];
     d.learn.forEach(function (lid) { var L = LEARN.filter(function (x) { return x.id === lid; })[0]; if (!L) return; var st = lnState(L); if (st === 'off') return; L.changes.forEach(function (c) { rows.push([c[0], c[1], L.ini, 'Last night', st === 'ask' ? 'ask' : 'live']); }); });
@@ -1040,10 +1088,13 @@
     var i = initiative(t.ini), st = tstState(t), who = t.seat ? holderFor(t.seat, t.ini) : null, mine = who && who.id === me().id;
     var pill = st === 'ask' ? '<span class="vlr-pill ask">' + (mine ? 'Needs you' : 'Waiting on ' + esc(first(who.name))) + '</span>' : st === 'run' ? '<span class="vlr-pill test">Running</span>' : st === 'done' ? '<span class="vlr-pill live">Done</span>' : '<span class="vlr-pill off">Not now</span>';
     var h = '<article class="vlr-c vwk-tc s-' + (st === 'ask' ? 'ask' : st === 'off' ? 'off' : 'live') + '"><header><a href="' + HOME + '#i/' + t.ini + '"><span class="v-nav-dot" style="background:' + hue(t.ini) + '"></span>' + esc(i ? i.name : '') + '</a>' + pill + '</header><h4>' + esc(t.q) + '</h4>';
-    h += '<p class="vwk-plan">' + esc(t.plan) + '</p>';
-    if (st === 'run') { var dd = t.day || [1, 14]; h += '<div class="vwk-meta"><div class="vwk-prog"><i style="width:' + (dd[0] / dd[1] * 100) + '%"></i></div>Day ' + dd[0] + ' of ' + dd[1] + ' · ' + esc(t.read || 'No read yet') + '</div>'; }
-    else if (st === 'done') h += '<p class="vwk-meta ok">' + esc(t.read) + '</p>';
-    else h += '<p class="vwk-meta">You’ll know by <b>' + esc(t.by) + '</b> · ' + esc(t.cost) + '</p>';
+    var dots = function (n, cls) { var k = Math.min(n, 30); return '<span class="vwk-dots ' + cls + (n <= 10 ? ' big' : '') + '">' + new Array(k + 1).join('<i></i>') + '</span>'; };
+    if (st === 'run' || st === 'done') {
+      var r = t.res || [0, 0, ''], mx = Math.max(r[0], r[1], 1), u = r[2].charAt(0) === '%' ? '%' : '', lab = u ? r[2].slice(1) : ' ' + r[2];
+      h += '<div class="vwk-vs res"><div><small>' + esc(t.a[0]) + '</small><span class="vwk-bar"><s style="width:' + Math.max(3, r[0] / mx * 100) + '%"></s></span><b>' + r[0] + u + '</b></div><div class="b"><small>' + esc(t.b[0]) + '</small><span class="vwk-bar"><s style="width:' + Math.max(3, r[1] / mx * 100) + '%"></s></span><b>' + r[1] + u + '</b></div><p>' + esc(lab.trim()) + (st === 'run' ? ', early read' : '') + '</p></div>';
+    } else h += '<div class="vwk-vs"><div><small>' + esc(t.a[0]) + '</small>' + dots(t.a[1], 'a') + '<b>' + t.a[1] + ' ' + esc(t.a[2]) + '</b></div><span class="vwk-vsx">vs</span><div class="b"><small>' + esc(t.b[0]) + '</small>' + dots(t.b[1], 'b') + '<b>' + t.b[1] + ' ' + esc(t.a[2]) + '</b></div></div>';
+    var dd = t.day || [st === 'done' ? 1 : 0, 1], fr = st === 'done' ? 1 : st === 'run' ? dd[0] / dd[1] : 0;
+    h += '<div class="vwk-tl"><span class="vwk-tlb"><s style="width:' + (fr * 100) + '%"></s>' + (st === 'run' ? '<i style="left:' + (fr * 100) + '%"></i>' : '') + '</span><small>' + (st === 'done' ? 'Done ' + esc(t.by) : st === 'run' ? 'Day ' + dd[0] + ' of ' + dd[1] + ' · know by ' + esc(t.by) : t.weeks + ' weeks · know by ' + esc(t.by)) + '</small>' + (st === 'ask' || st === 'off' ? '<em>' + esc(t.cost) + '</em>' : '') + '</div>';
     h += '<footer><span></span><span class="vlr-act">';
     if (st === 'ask') h += mine ? '<a href="#" data-tst="run" data-tst-id="' + t.id + '">Start the test →</a><a href="#" class="q" data-tst="off" data-tst-id="' + t.id + '">Not now</a>' : '<a href="#" class="q" data-tst-nudge="' + t.id + '">Nudge ' + esc(first(who.name)) + '</a>';
     else if (st === 'run') h += '<a href="#" class="q" data-tst="off" data-tst-id="' + t.id + '">Stop the test</a>';
@@ -1059,9 +1110,9 @@
     var h = '<div class="v-ns vwk">';
     if (sub === 'drivers') {
       var sel = DRV.filter(function (d) { return d.id === (q.d || S.drv); })[0] || DRV[0];
-      h += wsHead('What’s driving pipeline', 'What actually causes pipeline, measured against accounts Mojo held back. Thicker lines mean a bigger proven effect. Click a cause to see what Mojo changed because of it.');
+      h += wsHead('What’s driving pipeline', 'What actually causes pipeline, measured against accounts Mojo held back. Thicker lines mean a bigger proven effect. Pick a cause to see what Mojo changed because of it.');
       h += mojoBrief('Mojo re-measures this every night. <b>3 causes are proven</b>, 1 is an early signal, and broad search adds little. For webinars it can’t tell yet, so it proposed a test.', '<a href="' + HOME + '#learn/tests">See the tests →</a>');
-      h += '<div class="vwk-gw">' + drvGraph(sel.id) + '</div>' + drvPanel(sel);
+      h += drvMap(sel.id);
     } else if (sub === 'tests') {
       var ask = TESTS.filter(function (t) { return tstState(t) === 'ask'; }).length, run = TESTS.filter(function (t) { return tstState(t) === 'run'; }).length;
       h += wsHead('Tests', 'When Mojo can’t prove something yet, it designs a test with accounts held back, so the answer shows cause, not coincidence.');
@@ -1074,15 +1125,16 @@
     h += '</div>';
     $('#v-root').innerHTML = h;
     var hl = $('.vwk-pr.hl'); if (hl) hl.scrollIntoView({ block: 'center' });
+    if ($('[data-drvmap]')) { drvDraw(); if (window.ResizeObserver && !renderLearn._ro) { renderLearn._ro = new ResizeObserver(function () { drvDraw(); }); } if (renderLearn._ro) { renderLearn._ro.disconnect(); renderLearn._ro.observe($('#v-root')); } }
   }
   document.addEventListener('click', function (e) {
-    var dg = e.target.closest('[data-drv]'); if (dg) { S.drv = dg.getAttribute('data-drv'); save(); renderLearn('drivers', {}); return; }
+    var dg = e.target.closest('[data-drv]'); if (dg) { drvPick(dg.getAttribute('data-drv')); return; }
     var nb = e.target.closest('[data-tst-nudge]'); if (nb) { e.preventDefault(); nb.textContent = 'Nudged'; vToast('Nudged them in Slack with the test plan.'); return; }
     var b = e.target.closest('[data-tst]'); if (!b) return; e.preventDefault();
     var t = TESTS.filter(function (x) { return x.id === b.getAttribute('data-tst-id'); })[0], k = b.getAttribute('data-tst'); S.tests = S.tests || {}; S.tests[t.id] = k; save(); render();
     vToast(k === 'run' ? '<b>Test started.</b> Mojo set up the held-back group and will report back by ' + esc(t.by) + '.' : k === 'off' ? 'Okay. Mojo won’t run it. You can bring it back here.' : 'It’s back on the list.');
   });
-  document.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; var dg = e.target.closest && e.target.closest('[data-drv]'); if (dg) { e.preventDefault(); S.drv = dg.getAttribute('data-drv'); save(); renderLearn('drivers', {}); } });
+  document.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; var dg = e.target.closest && e.target.closest('[data-drv]'); if (dg && dg.tagName !== 'BUTTON') { e.preventDefault(); drvPick(dg.getAttribute('data-drv')); } });
   function renderSystem() {
     $('.wtitle').innerHTML = zoomBar([['Q1 2027', null, 'Home']]);
     document.title = 'Big picture · Mojo';
@@ -1248,7 +1300,7 @@
   /* One zoom spine: Q1 › Initiative › Item. Replaces tabs and breadcrumbs; each level is a click out. */
   function zoomBar(levels, extra) {
     var up = levels.length > 1 ? levels[levels.length - 2][1] : null;
-    return '<nav class="v-zoom" aria-label="Where you are">' + (up ? '<a class="v-zo" href="' + HOME + up + '" title="Zoom out to ' + esc(levels[levels.length - 2][0]) + '" aria-label="Zoom out">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/>') + '</a>' : '<span class="v-zo off">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>') + '</span>') + levels.map(function (l, k) { var last = k === levels.length - 1; return (k ? '<span class="v-zs">›</span>' : '') + (last ? '<span class="v-zc">' + esc(l[0]) + (l[2] ? '<em>' + esc(l[2]) + '</em>' : '') + '</span>' : '<a class="v-zl" href="' + HOME + l[1] + '">' + esc(l[0]) + '</a>'); }).join('') + '</nav>' + (extra || '');
+    return '<nav class="v-zoom" aria-label="Where you are">' + (up ? '<a class="v-zo" href="' + HOME + up + '" title="Back to ' + esc(levels[levels.length - 2][0]) + '" aria-label="Back to ' + esc(levels[levels.length - 2][0]) + '">' + SV('<path d="M19 12H5M11 6l-6 6 6 6"/>') + '</a>' : '') + levels.map(function (l, k) { var last = k === levels.length - 1; return (k ? '<span class="v-zs">›</span>' : '') + (last ? '<span class="v-zc">' + esc(l[0]) + (l[2] ? '<em>' + esc(l[2]) + '</em>' : '') + '</span>' : '<a class="v-zl" href="' + HOME + l[1] + '">' + esc(l[0]) + '</a>'); }).join('') + '</nav>' + (extra || '');
   }
   var ZTYPE = { 'Campaigns': 'Campaign', 'Ad campaigns': 'Ad campaign', 'Audiences': 'Audience', 'Content': 'Content', 'AEO': 'Buyer question' };
   function crumb3(iid, wsHref, wsLabel, name) {
@@ -3940,7 +3992,7 @@
     var t0 = Q0 - 3 * TZ_DAY, t1 = Q1 + 4 * TZ_DAY, nd = Math.round((t1 - t0) / TZ_DAY), span = t1 - t0, pct = function (t) { return ((t - t0) / span * 100).toFixed(2) + '%'; };
     S.izFocus = S.izFocus && list.some(function (i) { return i.id === S.izFocus; }) ? S.izFocus : (list[0] || {}).id;
     if (!S.izOpen) S.izOpen = {}; if (!Object.keys(S.izOpen).length && S.izFocus) S.izOpen[S.izFocus] = 1;
-    var h = '<div class="vsz vsz2 viz" data-iz data-t0="' + t0 + '" data-nd="' + nd + '"><div class="vsz-bar"><div class="vsz-ctl"><button type="button" data-iz-step="-1" aria-label="Zoom out">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/>') + '</button><input type="range" min="0" max="100" value="0" data-iz-range aria-label="Zoom"><button type="button" data-iz-step="1" aria-label="Zoom in">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/>') + '</button><span class="vsz-lv" data-iz-lv>Every initiative, and what each team is doing</span><button type="button" class="vsz-back" data-iz-home hidden>Back to the quarter</button></div><small>Click a bar to see who owns it · zoom over an initiative to open its campaigns · Esc to zoom out</small></div>';
+    var h = '<div class="vsz vsz2 viz" data-iz data-t0="' + t0 + '" data-nd="' + nd + '"><div class="vsz-bar"><div class="vsz-ctl"><button type="button" data-iz-step="-1" aria-label="Zoom out">' + SV('<path d="M6 12h12"/>') + '</button><input type="range" min="0" max="100" value="0" data-iz-range aria-label="Zoom"><button type="button" data-iz-step="1" aria-label="Zoom in">' + SV('<path d="M6 12h12M12 6v12"/>') + '</button><span class="vsz-lv" data-iz-lv>Every initiative, and what each team is doing</span><button type="button" class="vsz-back" data-iz-home hidden>Back to the quarter</button></div><small>Click a bar to see who owns it · zoom over an initiative to open its campaigns · Esc to zoom out</small></div>';
     h += '<div class="vsz-mini viz-mini" data-iz-mini><div class="vsz-mrows">' + list.map(function (i) { return '<div class="viz-mr"><i style="left:' + pct(day(i.from)) + ';width:calc(' + pct(day(i.to)) + ' - ' + pct(day(i.from)) + ');background:' + hue(i.id) + '"></i></div>'; }).join('') + '</div><div class="vsz-mm">' + ['2026-11-01', '2026-12-01', '2027-01-01', '2027-02-01', '2027-03-01'].map(function (m) { return '<span style="left:' + pct(day(m)) + '">' + tzLong(day(m), { month: 'short' }) + '</span>'; }).join('') + '</div><span class="vsz-mnow" style="left:' + pct(TODAY) + '"></span><span class="vsz-win" data-iz-win></span></div>';
     h += '<div class="viz-body"><div class="viz-vp" data-iz-vp><div class="viz-inner" data-iz-inner>';
     h += '<div class="viz-r viz-axis"><div class="viz-l"><span class="vsz-where" data-iz-where></span></div><div class="viz-t vsz-axis" data-iz-axis>';
@@ -4070,7 +4122,7 @@
     var pct = function (t) { return ((t - t0 + TZ_DAY / 2) / span * 100).toFixed(2) + '%'; };
     var next2 = all.filter(function (x) { return x.t >= TODAY && x.t < TODAY + 14 * TZ_DAY; }), hand = next2.filter(function (x) { return x.flag === 'handoff'; }), needs = all.filter(function (x) { return tzNeeds(i, x); });
     var h = mojoBrief('Mojo has <b>' + next2.length + ' touches</b> going out in the next two weeks across ' + lanes.length + ' campaigns' + (hand.length ? ', including <b>' + hand.length + ' handoff' + (hand.length === 1 ? '' : 's') + ' to sales</b>' : '') + '. It drafts each one for review a week before it goes out.' + (needs.length ? ' <b>' + needs.length + (needs.length === 1 ? ' needs' : ' need') + ' your review.</b>' : ''), needs.length ? '<a href="#" data-sz-need>Go to the next one that needs you →</a>' : next2.length ? '<a href="#" data-sz-go="' + next2[0].t + '" data-sz-fly>Zoom into what’s next →</a>' : '');
-    h += '<div class="vsz vsz2" data-sz data-t0="' + t0 + '" data-nd="' + nd + '" data-lvl="0"><div class="vsz-bar"><div class="vsz-ctl"><button type="button" data-sz-step="-1" aria-label="Zoom out">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/>') + '</button><input type="range" min="0" max="100" value="0" data-sz-range aria-label="Zoom"><button type="button" data-sz-step="1" aria-label="Zoom in">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/>') + '</button><span class="vsz-lv" data-sz-lv>The quarter</span><button type="button" class="vsz-back" data-sz-home hidden>Back to the quarter</button></div><small>Pinch or Ctrl + scroll to zoom where you point · double-click to zoom in · drag to move · Esc to zoom out</small></div>';
+    h += '<div class="vsz vsz2" data-sz data-t0="' + t0 + '" data-nd="' + nd + '" data-lvl="0"><div class="vsz-bar"><div class="vsz-ctl"><button type="button" data-sz-step="-1" aria-label="Zoom out">' + SV('<path d="M6 12h12"/>') + '</button><input type="range" min="0" max="100" value="0" data-sz-range aria-label="Zoom"><button type="button" data-sz-step="1" aria-label="Zoom in">' + SV('<path d="M6 12h12M12 6v12"/>') + '</button><span class="vsz-lv" data-sz-lv>The quarter</span><button type="button" class="vsz-back" data-sz-home hidden>Back to the quarter</button></div><small>Pinch or Ctrl + scroll to zoom where you point · double-click to zoom in · drag to move · Esc to zoom out</small></div>';
     /* the whole quarter, always: drag the window to move */
     h += '<div class="vsz-mini" data-sz-mini aria-label="The whole quarter. Drag the box to move."><div class="vsz-mrows">' + lanes.map(function (l, li) { var its = all.filter(function (x) { return x.li === li; }); if (!its.length) return ''; return '<div class="vsz-mr">' + its.map(function (x) { return '<i class="' + (x.t < TODAY ? 'done' : '') + (tzNeeds(i, x) ? ' need' : '') + '" style="left:' + pct(x.t) + ';--c:' + tzCol(x.type) + '"></i>'; }).join('') + '</div>'; }).join('') + '</div>';
     var ms = []; for (var mt = t0; mt < t1; mt += TZ_DAY) { var md = new Date(mt + 12 * 36e5); if (md.getUTCDate() === 1 || (mt === t0 && md.getUTCDate() < 26)) ms.push('<span style="left:' + pct(mt) + '">' + tzLong(mt, { month: 'short' }) + '</span>'); }
