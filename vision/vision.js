@@ -460,6 +460,8 @@
   /* Every page reads the same way: header, Mojo's read and the next move, then the numbers and the detail */
   function readFirst() {
     var root = $('#v-root'); if (!root) return;
+    $$('.vdd-facts', root).forEach(function (f) { var hd = f.previousElementSibling; if (hd && hd.tagName === 'HEADER') { var box = hd.querySelector(':scope > div'); if (box) { box.appendChild(f); hd.classList.add('v-hfacts'); } } });
+    $$('.vdd-read', root).forEach(function (rd) { var nx = rd.nextElementSibling; if (!nx || !nx.classList.contains('vdd-move') || rd.parentNode.classList.contains('vdd-duo')) return; var w = document.createElement('div'); w.className = 'vdd-duo'; rd.parentNode.insertBefore(w, rd); w.appendChild(rd); w.appendChild(nx); });
     $$('.vbr2, .vnx', root).forEach(function (b) {
       var par = b.parentNode, k = par.querySelector(':scope > .vna-kpis, :scope > .vacp-kpi'); if (!k) return;
       if (k.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) par.insertBefore(b, k);
@@ -893,7 +895,7 @@
   }
   /* Did we reach and move the right accounts? Did it turn into pipeline? Two cards, three numbers each, each tagged with how it's known */
   function ddImpact(o) {
-    var m = function (x) { return '<div class="vdi-m"><b>' + x[0] + '</b><span>' + x[1] + '</span>' + (x[3] != null ? '<i class="vcr-bar"><s style="width:' + Math.min(100, x[3] * 100) + '%"></s></i>' : '') + '<small>' + (x[2] || '') + '</small>' + (x[4] ? crKind(x[4]) : '') + '</div>'; };
+    var m = function (x) { return '<div class="vdi-m"><b>' + x[0] + '</b><span>' + x[1] + '</span>' + (x[3] != null ? '<i class="vcr-bar"><s style="width:' + Math.min(100, x[3] * 100) + '%"></s></i>' : '') + '<small>' + (x[2] || '') + '</small></div>'; };
     var card = function (k, q, ms, note) { return '<section class="vdi-c"><span class="vdi-k">' + k + '</span><h3>' + q + '</h3><div class="vdi-ms">' + ms.map(m).join('') + '</div>' + (note ? '<p class="vdi-note">' + note + '</p>' : '') + '</section>'; };
     var h = '<div class="vdi">' + card('Influence', 'Did we reach and move the right accounts?', o.reach, o.reachNote) + card('Impact', 'Did it turn into pipeline?', o.out, o.outNote) + '</div>';
     if (o.found && o.found.length) h += '<section class="vdi-f"><span class="vdd-k">What we found</span><div class="vdi-fs">' + o.found.map(function (f) { return '<div class="vdi-fc">' + crKind(f[1]) + '<p>' + f[0] + '</p>' + (f[2] ? '<a href="' + HOME + f[2] + '">' + (f[3] || 'Look closer') + ' →</a>' : '') + '</div>'; }).join('') + '</div></section>';
@@ -915,8 +917,8 @@
   /* What Mojo does here on its own, and the last few things it actually did: one activity log, scoped to this page */
   function ddAuto(rows, iid) {
     var done = iid ? actRows().filter(function (r) { return r.i && r.i.id === iid; }).slice(0, 3) : [];
-    return '<section class="vdd-auto"><span class="vdd-k">Mojo does this on its own</span><ul>' + rows.map(function (r) { return '<li>' + ddIc(r[0]) + '<span>' + r[1] + '</span><button type="button" class="vdd-stop" data-dd-stop>Stop</button></li>'; }).join('') + '</ul>' +
-      (done.length ? '<div class="vdd-lately"><span class="vdd-k">Lately</span>' + done.map(function (r) { return '<div><time>' + esc(r.when) + '</time><span>' + esc(r.what) + '</span><em>' + (r.how === 'own' ? 'On its own' : 'After a yes') + '</em></div>'; }).join('') + '<a href="' + HOME + '#w/ops/activity?ini=' + iid + '">Everything Mojo did here →</a></div>' : '') + '</section>';
+    return '<details class="vdd-auto v-fold"><summary><b>What Mojo does here on its own</b><small>' + rows.length + ' jobs' + (done.length ? ' · last: ' + esc(done[0].what.replace(/\.$/, '')) : '') + '</small></summary><ul>' + rows.map(function (r) { return '<li>' + ddIc(r[0]) + '<span>' + r[1] + '</span><button type="button" class="vdd-stop" data-dd-stop>Stop</button></li>'; }).join('') + '</ul>' +
+      (done.length ? '<div class="vdd-lately"><span class="vdd-k">Lately</span>' + done.map(function (r) { return '<div><time>' + esc(r.when) + '</time><span>' + esc(r.what) + '</span><em>' + (r.how === 'own' ? 'On its own' : 'After a yes') + '</em></div>'; }).join('') + '<a href="' + HOME + '#w/ops/activity?ini=' + iid + '">Everything Mojo did here →</a></div>' : '') + '</details>';
   }
   function ddUsed(list) { return list.length ? '<section class="vdd-used"><span class="vdd-k">Used in</span><div>' + list.map(function (x) { return '<a href="' + x[1] + '">' + (x[2] || '') + esc(x[0]) + '</a>'; }).join('') + '</div></section>' : ''; }
   function contentItemPage(q) {
@@ -4353,7 +4355,7 @@
     var team = []; i.bars.forEach(function (b) { var p = holderFor(b[5], id); if (p && team.indexOf(p) < 0) team.push(p); });
     var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '<button type="button" class="v-iedit" data-v-iedit>' + SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>') + 'Edit</button><a class="v-iedit v-ilimits' + (tab === 'approve' ? ' on' : '') + '" href="' + HOME + '#i/' + id + '/approve">' + SV('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>') + 'Plan and limits</a></span><h2>' + esc(i.goal) + '</h2><p>' + ownBtn(id, i.owner, 'this initiative', av(owner, 'xs') + '<span>' + esc(first(owner.name)) + ' owns it</span>') + '<span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span>' + (dn ? '<span class="v-dotsep">·</span><a class="v-idec" href="' + HOME + '#feed/' + (openDecisions(function (d) { return d.initiative === id && mine(d); }).length ? 'you' : 'team') + '?i=' + id + '"><i></i>' + dn + (dn === 1 ? ' decision' : ' decisions') + ' in the Feed →</a>' : '') + ((S.custom || []).some(function (c) { return c.id === id; }) ? '<span class="v-dotsep">·</span><button type="button" class="v-idel" data-v-idel="' + id + '">Delete</button>' : '') + '</p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
     h += iniViews(id, tab);
-    if (!tab || tab === 'canvas') h += iniPulse(i) + iniStory(i) + iniLoop(i);
+    if (!tab || tab === 'canvas') h += iniStory(i) + '<div class="vip-wrap">' + iniPulse(i) + iniLoop(i) + '</div>';
     if (tab === 'plan') { var tlv = S.iniTlv === 'board' ? 'board' : 'timeline'; h += '<div class="vtl-views" role="tablist">' + [['timeline', 'Timeline'], ['board', 'Board']].map(function (v) { return '<button type="button" role="tab" aria-selected="' + (tlv === v[0]) + '" data-tlv="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>' + (tlv === 'board' ? canvas(i, A) : '<div class="vtz-wrap" data-tz-root>' + timeZoom(i) + '</div>'); }
     else if (tab === 'approve') h += planApprove(i);
     else if (tab === 'campaigns') h += iniCampaigns(i);
@@ -4429,7 +4431,7 @@
       if (n.id === 'audiences') body = audienceArea(data);
       if (n.id === 'content') body = contentArea(data);
       try { if (n.id === 'campaigns' && data.programs && data.programs.length) body = journeyArea(data); } catch (e) { body = ''; }
-      if (n.id === 'campaigns' && A.media) { try { body += '<div class="vc-adsub"><div class="vc-adh"><div><b>Ad campaigns</b><small>Where the ad budget goes, what each opportunity costs, and the next step on each</small></div><a href="' + HOME + '#w/campaigns?type=ad&ini=' + i.id + '">All ' + adsI.length + ' in Campaigns →</a></div>' + mediaArea(A.media) + '</div>'; } catch (e2) {} }
+      if (n.id === 'campaigns' && A.media) { try { body += '<details class="v-fold vc-adsub"><summary><b>Ad campaigns</b><small>' + adsI.length + ' running · $' + A.media.budget.spent + 'k of $' + A.media.budget.total + 'k spent</small></summary><p class="v-fold-l"><a href="' + HOME + '#w/campaigns?type=ad&ini=' + i.id + '">All ' + adsI.length + ' in Campaigns →</a></p>' + mediaArea(A.media) + '</details>'; } catch (e2) {} }
       if (n.id === 'aeo') body = aeoArea(data);
       if (n.id === 'pipeline') body = resultsArea(data, i);
     }
@@ -6398,12 +6400,14 @@
       var t = PT[p.type] || ['play', '#6147ad', SV('<circle cx="12" cy="12" r="7"/>')], isDate = /^[A-Z][a-z]{2} \d/.test(p.size), resDate = /^(Ships|Email \d|Dec|Jan|Feb|Mar)/.test(p.metric);
       return '<div class="v-prog2 v-go' + (p.isNew ? ' v-new' : '') + '" style="--pc:' + t[1] + '"' + progAt(p.name) + '><div class="v-prog2-top"><span class="v-prog2-ic">' + t[2] + '</span><span class="v-prog2-type">' + esc(p.type) + '</span>' + statusChip(p.status) + '</div><b class="v-prog2-name">' + esc(p.name) + '</b><dl class="v-prog2-facts"><div><dt title="' + (isDate ? 'When' : 'Who it reaches') + '">' + (isDate ? RI.when : RI.who) + '</dt><dd>' + esc(p.size) + '</dd></div><div><dt title="' + (resDate ? 'Next' : 'Result so far') + '">' + (resDate ? RI.when : RI.res) + '</dt><dd>' + esc(p.metric) + '</dd></div></dl>' + (p.ch && p.ch.length ? '<div class="v-prog2-via"><span>Runs on</span>' + logos(p.ch) + '</div>' : '<div class="v-prog2-via"><span>Runs on</span><em>Mojo</em></div>') + '</div>';
     }).join('') + '</div>';
-    if (j.stages && j.stages.length) h += '<h4 class="v-sub-h">Lifecycle</h4>' + hbars(j.stages, j.stages[0][1], /sales-ready|re-engaged|using/i) + '<p class="vini-lk"><a href="' + HOME + '#w/audiences/accounts?from=' + GO.from + '&af=ready">See the accounts that are sales-ready →</a></p>';
-    if (!j.handoffs || !j.handoffs.length) return h;
-    h += '<h4 class="v-sub-h">Handoffs</h4><div class="v-handoffs">' + j.handoffs.map(function (x) {
+    var fold = '';
+    if (j.stages && j.stages.length) fold += '<h4 class="v-sub-h">Lifecycle</h4>' + hbars(j.stages, j.stages[0][1], /sales-ready|re-engaged|using/i) + '<p class="vini-lk"><a href="' + HOME + '#w/audiences/accounts?from=' + GO.from + '&af=ready">See the accounts that are sales-ready →</a></p>';
+    if (j.handoffs && j.handoffs.length) fold += '<h4 class="v-sub-h">Handoffs</h4><div class="v-handoffs">' + j.handoffs.map(function (x) {
       return '<div class="v-hand v-go' + (x.warn ? ' warn' : '') + '" data-go-href="' + HOME + '#w/pipeline/handoffs?from=' + GO.from + '" tabindex="0" role="link" title="See each account in this handoff"><div class="v-hand-path"><span>' + esc(x.from) + '</span><i aria-hidden="true">→</i><span>' + esc(x.to) + '</span><em>SLA ' + esc(x.sla) + '</em></div><b>' + esc(x.what) + '</b><div class="v-hand-met"><div class="v-sbar"><i style="width:' + x.met + '%"></i></div><span>' + x.met + '% on time · ' + esc(x.note) + '</span></div></div>';
-    }).join('') + '</div><h4 class="v-sub-h">Rules Mojo follows</h4><div class="v-tags">' + j.rules.map(function (r) { return '<a href="' + HOME + '#w/rules">' + esc(r) + '</a>'; }).join('') + '</div>';
-    return h;
+    }).join('') + '</div><h4 class="v-sub-h">Rules Mojo follows</h4><div class="v-tags">' + (j.rules || []).map(function (r) { return '<a href="' + HOME + '#w/rules">' + esc(r) + '</a>'; }).join('') + '</div>';
+    if (!fold) return h;
+    var ready = (j.stages || []).filter(function (x) { return /sales-ready|re-engaged/i.test(x[0]); })[0], low = (j.handoffs || []).reduce(function (m, x) { return Math.min(m, x.met == null ? 100 : x.met); }, 100);
+    return h + '<details class="v-fold"><summary><b>Path to sales and handoffs</b><small>' + (ready ? ready[1] + ' ' + esc(ready[0].toLowerCase()) + ' · ' : '') + ((j.handoffs || []).length ? 'handoffs ' + low + '% on time at worst' : 'Lifecycle stages') + '</small></summary>' + fold + '</details>';
   }
   function mediaArea(m) {
     var max = Math.max.apply(null, m.channels.map(function (c) { return c.spend; })) || 1;

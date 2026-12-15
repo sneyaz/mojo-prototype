@@ -7663,3 +7663,51 @@ a.vna-go.hl{box-shadow:none!important}
 html.v-dark .vgl-top,html.v-dark .vgl-i{background:#1b1822}
 html.v-dark .vgl-tr{background:#211d2a}
 html.v-dark .vgl-bar,html.v-dark .vgl-has span{background:#2a2633}
+
+/* ---------- Cleaner overviews: one read card, folded detail, quieter labels ---------- */
+.vdd-k,.vip-k{letter-spacing:0;text-transform:none;font:600 13px Inter,sans-serif;color:#6f6878}
+.v-hfacts{align-items:flex-start}
+.v-hfacts .vdd-facts{margin:10px 0 0}
+/* Mojo's read and the next move are one card */
+.vdd-duo{margin:0 0 28px;border:1px solid #ebe5f0;border-radius:16px;background:#fff;box-shadow:var(--v-card);overflow:hidden}
+.vdd-duo .vdd-read{margin:0!important;padding:20px 24px 18px!important;border:0!important;border-radius:0;background:#faf8f3;border-bottom:1px solid #efe9e0!important}
+.vdd-duo .vdd-move{margin:0;border:0;border-radius:0;padding:18px 24px 16px;background:#fff}
+.vdd-duo .vdd-move h3{font-size:18px;margin:6px 0 14px}
+.vdd-duo .vdd-line{font-size:21px}
+/* Influence and impact: numbers only, no tags */
+.vdi-m .vcr-kind,.vdi-m .vcr-k{display:none}
+/* What we found: a list, full width */
+.vdi-fs{display:flex;flex-direction:column;gap:0;margin-top:8px;border:1px solid #ece8f0;border-radius:14px;background:#fff;overflow:hidden}
+.vdi-fc{flex-direction:row;align-items:center;gap:14px;padding:14px 18px;border:0;border-radius:0;background:#fff;border-bottom:1px solid #f1eef4}
+.vdi-fc:last-child{border-bottom:0}
+.vdi-fc p{flex:1}
+.vdi-fc a{white-space:nowrap}
+@media(max-width:700px){.vdi-fc{flex-direction:column;align-items:flex-start}}
+/* Folded detail: open it when you need it */
+.v-fold{margin:18px 0 0;border:1px solid #ece8f0;border-radius:14px;background:#fff}
+.v-fold>summary{display:flex;align-items:baseline;gap:10px;padding:14px 18px;cursor:pointer;list-style:none;font:400 14px Inter,sans-serif;color:var(--v-ink)}
+.v-fold>summary::-webkit-details-marker{display:none}
+.v-fold>summary::before{content:'';width:7px;height:7px;flex:none;border-right:1.6px solid #8a8494;border-bottom:1.6px solid #8a8494;transform:rotate(-45deg);margin-right:4px;transition:transform .15s;align-self:center}
+.v-fold[open]>summary::before{transform:rotate(45deg)}
+.v-fold>summary b{font-weight:600}
+.v-fold>summary small{color:#8a8494;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v-fold>summary:hover{background:#faf8fc}
+.v-fold[open]>summary{border-bottom:1px solid #f1eef4}
+.v-fold>:not(summary){margin-left:18px;margin-right:18px}
+.v-fold>:last-child{margin-bottom:16px}
+.v-fold-l{margin:12px 18px 0;font:500 13.5px Inter,sans-serif}.v-fold-l a{color:#6147ad;text-decoration:none}
+.vdd-auto.v-fold{margin:0 0 28px}
+.vdd-auto.v-fold ul{margin-top:4px}
+.vc-adsub.v-fold{padding:0}
+/* Initiative: this week, next and what Mojo handled as one card */
+.vip-wrap{margin:0 0 22px;border:1px solid #ebe5f0;border-radius:16px;background:#fff;box-shadow:var(--v-card);overflow:hidden}
+.vip-wrap .vip{margin:0;border:0;border-radius:0;box-shadow:none}
+.vip-wrap .vlp{margin:0;border-top:1px solid #f1eef4}
+.vip-wrap .vlp .vlp-d,.vip-wrap .vlp-d>summary{border:0;border-radius:0;box-shadow:none;margin:0}
+.vst-ini{margin-bottom:18px}
+@media (prefers-reduced-motion:reduce){.v-fold>summary::before{transition:none}}
+html.v-dark .vdd-duo,html.v-dark .vip-wrap,html.v-dark .v-fold,html.v-dark .vdi-fs,html.v-dark .vdi-fc,html.v-dark .vdd-duo .vdd-move{background:#1b1822;border-color:#2e2a38}
+html.v-dark .vdd-duo .vdd-read{background:#221e29!important}
+.vip-wrap .vip,.vip-wrap .vip.vip2{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.vip-wrap .vlp2{margin:0!important;border:0!important;border-top:1px solid #f1eef4!important;border-radius:0!important;box-shadow:none!important}
+header.v-hfacts{margin-bottom:26px!important}
