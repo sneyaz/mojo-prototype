@@ -7473,3 +7473,36 @@ a.v-iedit.v-ilimits{text-decoration:none;margin-left:6px}a.v-iedit.v-ilimits.on{
 .vdd-lately>div{display:grid;grid-template-columns:140px 1fr auto;gap:12px;align-items:baseline;padding:8px 0;font:400 13.5px Inter,sans-serif;color:#4a4453}
 .vdd-lately time{font:400 12.5px Inter,sans-serif;color:#8a8494}.vdd-lately em{font-style:normal;font:400 12px Inter,sans-serif;color:#8a8494}
 .vdd-lately a{display:inline-block;margin-top:8px;font:500 13.5px Inter,sans-serif;color:#6147ad;text-decoration:none}
+/* ---------- Path to sales: staircase + steps that open in place ---------- */
+.vision-body #v-root.aud-content>.v-ns.vpx2{max-width:960px!important}
+.vpx-st{display:flex;align-items:flex-end;gap:0;margin:24px 0 10px;padding:24px 24px 20px;border:1px solid #ece8f0;border-radius:14px;background:#fff}
+.vpx-col{flex:1.3;display:flex;flex-direction:column;align-items:center;min-width:0}
+.vpx-col b{font:400 26px Lora,Georgia,serif;color:var(--v-ink)}.vpx-col>span{margin:2px 0 10px;font:400 12.5px Inter,sans-serif;color:#8a8494}
+.vpx-bar{display:flex;flex-direction:column-reverse;width:64px;border-radius:6px;overflow:hidden;gap:1px}.vpx-bar i{display:block;min-height:2px}
+.vpx-step{flex:1;align-self:center;display:flex;flex-direction:column;align-items:center;gap:2px;margin:60px 4px 0;padding:8px 4px;border:1px solid transparent;border-radius:10px;background:none;cursor:pointer;font:inherit}
+.vpx-step em{font-style:normal;font:500 16px Inter,sans-serif;color:var(--v-ink)}.vpx-step small{font:400 11.5px Inter,sans-serif;color:#8a8494}
+.vpx-step::before{content:'';display:block;width:100%;height:1px;margin-bottom:6px;background:linear-gradient(90deg,#d9d4df 0 90%,transparent 90%);}
+.vpx-step.low em{color:#b8730d}.vpx-step span{margin-top:3px;font:600 11px Inter,sans-serif;color:#b8730d}
+.vpx-step:hover{background:#f8f6fa}.vpx-step.on{border-color:#d9cff0;background:#f8f6fc}
+.vpx-leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 28px;font:400 12.5px Inter,sans-serif;color:#5d5767}.vpx-leg span{display:inline-flex;align-items:center;gap:6px}.vpx-leg i{width:8px;height:8px;border-radius:50%}
+.vpx-d{margin:0 0 28px}
+.vpx-dh h3{margin:6px 0 4px;font:400 26px Lora,Georgia,serif;color:var(--v-ink)}.vpx-dh h3 span{font:400 14px Inter,sans-serif;color:#8a8494}
+.vpx-dh p{margin:0 0 16px;font:400 14.5px/1.5 Inter,sans-serif;color:#4a4453}
+.vpx-rows{margin:0 0 24px;border-top:1px solid #f1eef4}
+.vpx-r{border-bottom:1px solid #f1eef4}
+.vpx-rh{display:grid;grid-template-columns:18px minmax(0,1.6fr) 90px minmax(120px,1fr) 48px;align-items:center;gap:14px;width:100%;padding:12px 4px;border:0;background:none;text-align:left;font:inherit;cursor:pointer}
+.vpx-rh:disabled{cursor:default}.vpx-rh:not(:disabled):hover{background:#faf9fb}
+.vpx-chev svg{width:14px;height:14px;fill:none;stroke:#8a8494;stroke-width:2;transition:transform .15s;transform:rotate(-90deg)}.vpx-r.open>.vpx-rh .vpx-chev svg{transform:none}
+.vpx-n{display:flex;align-items:center;gap:10px;min-width:0}.vpx-n b{display:block;font:500 14px Inter,sans-serif;color:var(--v-ink)}.vpx-n small{display:block;font:400 12px Inter,sans-serif;color:#8a8494}
+.vpx-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.vpx-ic{display:inline-flex}.vpx-ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vpx-ft{font:400 13px Inter,sans-serif;color:#5d5767;text-align:right}
+.vpx-rb{position:relative;height:8px;border-radius:4px;background:#f2f0f4}.vpx-rb i{display:block;height:100%;border-radius:4px;background:#b9a8e6}.vpx-rb s{position:absolute;top:-3px;width:2px;height:14px;background:#8a8494;border-radius:1px}
+.vpx-r.low>.vpx-rh .vpx-rb i{background:#e3a64a}
+.vpx-rt{font:500 14px Inter,sans-serif;color:var(--v-ink);text-align:right}.vpx-r.low>.vpx-rh .vpx-rt{color:#b8730d}
+.vpx-kids{padding:0 0 8px 32px}.vpx-kids .vpx-r{border-bottom:0;border-top:1px dashed #f1eef4}
+.vpx-acc{padding:6px 0 10px 32px}
+.vpx-a{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:8px 0}
+.vpx-a b{display:block;font:500 13.5px Inter,sans-serif;color:var(--v-ink)}.vpx-a small{display:block;font:400 12.5px Inter,sans-serif;color:#6f6878}
+.vpx-a a,.vpx-open{font:500 13px Inter,sans-serif;color:#6147ad;text-decoration:none}.vpx-open{display:inline-block;margin-top:6px}
+.vpx-none{margin:6px 0 10px 32px;font:400 13px Inter,sans-serif;color:#8a8494}

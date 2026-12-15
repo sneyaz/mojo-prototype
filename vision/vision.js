@@ -1239,7 +1239,7 @@
     if (id === 'campaigns' && key === 'c') return campPage(q);
     if (id === 'campaigns' && key === 'plan') return campPlan(q);
     if (id === 'campaigns' && key === 'channels') return channelsView();
-    if (id === 'pipeline' && key === 'path') return pathZoom(q);
+    if (id === 'pipeline' && key === 'path') return pathStages(q);
     if (id === 'pipeline' && key === 'handoffs') return handoffList(q);
     if (id === 'pipeline') return nativePipeline(key || 'overview');
     if (id === 'campaigns' && key === 'optimize') return areaQueue(id, q);
@@ -3619,6 +3619,51 @@
     var nx = st.g === 2 ? 'Nudge the AEs on anything past 4 hours. If rejections share a reason, tighten what counts as sales-ready.' : st.g === 1 ? 'These are engaged but missing buying intent or someone from finance. Mojo’s next touch goes to the missing roles, and each account goes to sales on its own once it qualifies.' : st.g === 3 ? 'Accepted but no meeting: a nudge to the AE usually moves these within a week.' : 'Nothing has landed yet. Check the next touch and the audience.';
     return h + nextBox(nx, st.g === 2 ? '#w/ops/routing' : campHref(I.i.id, C.p.name).replace(HOME, '') + '&s=steps', st.g === 2 ? 'See every handoff' : 'See the campaign steps');
   }
+  /* Path to sales as a staircase: five stages stacked by initiative, the weakest step called out, then the chosen step opens in place: initiatives → campaigns → the accounts stuck there. */
+  function pathStages(q) {
+    q = q || {};
+    var F = { src: q.src || '', tier: q.tier || '' }, M = pzModel(F), t = M.t, worst = pzWorst(t);
+    var g = q.g ? Math.max(0, PZ_G.map(function (x) { return x[0]; }).indexOf(q.g)) : (worst > -1 ? worst : 1);
+    S.pzOpen = S.pzOpen || {};
+    var mx = Math.max(t[0], 1), h = '<div class="v-ns vpz vpx2">' + wsHead('Path to sales', 'Every target account this quarter, from first touch to an opportunity. Pick a step to see where it leaks: by initiative, then campaign, then the accounts stuck there.') + pzFacets(F);
+    /* the staircase */
+    h += '<section class="vpx-st">' + t.map(function (n, k) {
+      var col = '<div class="vpx-col"><b>' + Number(n).toLocaleString() + '</b><span>' + PZ_SHORT[k] + '</span><div class="vpx-bar" style="height:' + Math.max(4, n / mx * 160) + 'px">' + M.inis.map(function (x) { return x.c[k] ? '<i style="flex:' + x.c[k] + ';background:' + hue(x.i.id) + '" title="' + esc(x.i.name + ': ' + x.c[k]) + '"></i>' : ''; }).join('') + '</div></div>';
+      if (k === 4) return col;
+      var r = pzRate(t, k), low = pzLow(r, PZ_G[k][3]);
+      return col + '<button type="button" class="vpx-step' + (k === g ? ' on' : '') + (low ? ' low' : '') + (k === worst ? ' worst' : '') + '" data-ps-g="' + PZ_G[k][0] + '"><em>' + pzPct(r) + '</em><small>typical ' + pzPct(PZ_G[k][3]) + '</small>' + (k === worst ? '<span>Biggest leak</span>' : '') + '</button>';
+    }).join('') + '</section><div class="vpx-leg">' + M.inis.map(function (x) { return '<span><i style="background:' + hue(x.i.id) + '"></i>' + esc(x.i.name) + '</span>'; }).join('') + '</div>';
+    /* the chosen step, opened in place */
+    var G = PZ_G[g], r0 = pzRate(t, g), gone = t[g] - t[g + 1], should = Math.max(0, Math.round(t[g] * G[3] - t[g + 1]));
+    h += '<section class="vpx-d"><div class="vpx-dh"><span class="vdd-k">' + esc(G[1]) + '</span><h3>' + pzPct(r0) + ' made it <span>' + Number(t[g + 1]).toLocaleString() + ' of ' + Number(t[g]).toLocaleString() + ' · typical ' + pzPct(G[3]) + '</span></h3><p>' + (should ? 'About <b>' + should + ' accounts</b> should have moved on and didn’t. Here’s where they’re stuck.' : 'This step is at or above typical. ' + gone + ' accounts haven’t moved yet.') + '</p></div>';
+    var rows = M.inis.slice().sort(function (a, b) { return pzRate(a.c, g) - pzRate(b.c, g); });
+    var row = function (key, name, dot, c, sub, kids) {
+      var r = pzRate(c, g), low = pzLow(r, G[3]), open = !!S.pzOpen[key];
+      return '<div class="vpx-r' + (low ? ' low' : '') + (open ? ' open' : '') + '"><button type="button" class="vpx-rh" data-ps-open="' + esc(key) + '" aria-expanded="' + open + '"' + (kids ? '' : ' disabled') + '><span class="vpx-chev">' + (kids ? I.chev : '') + '</span><span class="vpx-n">' + dot + '<span><b>' + esc(name) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></span><span class="vpx-ft">' + Number(c[g]).toLocaleString() + ' → ' + Number(c[g + 1]).toLocaleString() + '</span><span class="vpx-rb"><i style="width:' + Math.min(100, r * 100) + '%"></i><s style="left:' + G[3] * 100 + '%"></s></span><span class="vpx-rt">' + pzPct(r) + '</span></button>' + (open && kids ? '<div class="vpx-kids">' + kids() + '</div>' : '') + '</div>';
+    };
+    h += '<div class="vpx-rows">' + rows.map(function (x) {
+      var kids = x.progs.length ? function () {
+        return x.progs.slice().sort(function (a, b) { return pzRate(a.c, g) - pzRate(b.c, g); }).map(function (pp) {
+          return row(x.i.id + '~' + pp.slug, pp.p.name, '<span class="vpx-ic" style="color:' + tzCol(pp.p.type) + '">' + tzIc(pp.p.type) + '</span>', pp.c, esc(pp.p.type), function () {
+            var list = pzStuck(x.i, { p: pp.p }, g).slice(0, 6);
+            return list.length ? '<div class="vpx-acc">' + list.map(function (a) { return '<div class="vpx-a">' + acctLogo(a[0]) + '<span><b>' + esc(a[0].name) + '</b><small>' + esc(a[1]) + '</small></span>' + a[2] + '</div>'; }).join('') + '<a class="vpx-open" href="' + HOME + campPath(x.i.id, pp.p.name) + '">Open ' + esc(pp.p.name) + ' →</a></div>' : '<p class="vpx-none">Mojo can’t name the stuck accounts here yet.</p>';
+          });
+        }).join('');
+      } : null;
+      return row(x.i.id, x.i.name, '<i class="vpx-dot" style="background:' + hue(x.i.id) + '"></i>', x.c, x.progs.length + (x.progs.length === 1 ? ' live campaign' : ' live campaigns'), kids);
+    }).join('') + '</div>';
+    var lo = rows[0], nx = g === 2 ? 'Nudge the AEs on anything past 4 hours. If rejections share a reason, tighten what counts as sales-ready.' : g === 1 ? 'Most of these are engaged but missing buying intent or someone from finance. Mojo’s next touch goes to the missing roles, and each account goes to sales on its own once it qualifies.' : g === 0 ? 'Accounts that haven’t engaged yet get the next touch in their campaign. Mojo drops the ones that stay cold after three.' : 'Accepted accounts with no meeting after a week get a nudge to the AE with talking points.';
+    h += ddMove({ calm: !lo || !pzLow(pzRate(lo.c, g), G[3]), title: lo && pzLow(pzRate(lo.c, g), G[3]) ? esc(lo.i.name) + ' leaks the most here (' + pzPct(pzRate(lo.c, g)) + '). ' + esc(nx) : esc(nx), href: g === 2 ? '#w/ops/routing' : '#i/' + (lo ? lo.i.id : '') + '/campaigns', label: g === 2 ? 'See every handoff' : 'Open its campaigns' });
+    return h + '</section></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var fb = e.target.closest && e.target.closest('.vpx2 [data-pz-f]');
+    if (fb) { var cq = route().q || {}, oq = {}; ['src', 'tier', 'g'].forEach(function (k) { if (cq[k]) oq[k] = cq[k]; }); oq[fb.getAttribute('data-pz-f')] = fb.getAttribute('data-v'); location.hash = '#w/pipeline/path?' + Object.keys(oq).filter(function (k) { return oq[k]; }).map(function (k) { return k + '=' + oq[k]; }).join('&'); return; }
+    var s = e.target.closest && e.target.closest('[data-ps-g]');
+    if (s) { var cur = route().q || {}, o = []; ['src', 'tier'].forEach(function (k) { if (cur[k]) o.push(k + '=' + cur[k]); }); o.push('g=' + s.getAttribute('data-ps-g')); location.hash = '#w/pipeline/path?' + o.join('&'); return; }
+    var op = e.target.closest && e.target.closest('[data-ps-open]');
+    if (op && !op.disabled) { S.pzOpen = S.pzOpen || {}; var k = op.getAttribute('data-ps-open'); S.pzOpen[k] = !S.pzOpen[k]; save(); var sc = $('.canvaspane') ? $('.canvaspane').scrollTop : 0; render(); if ($('.canvaspane')) $('.canvaspane').scrollTop = sc; }
+  });
   function pathZoom(q) {
     q = q || {};
     if (!q.g && !q.top) { var L = lens(); if (L === 'ops') { q.g = 'acc'; q.auto = 1; } else if (L === 'demand') { q.g = 'sent'; q.auto = 1; } }
