@@ -30,7 +30,7 @@
     pipeline:  { label: 'Pipeline',  sub: 'Pipeline, revenue and what to fund next', url: 'Portfolio.html' },
     company:   { label: 'Company',   sub: 'ICP, brand and context every workspace uses', url: 'Company.html' },
     rules:     { label: 'Rules',     sub: 'What Mojo may do on its own, and what needs a person', url: 'BestPractices.html' },
-    ops:       { label: 'Data & sync', sub: 'Sync, lifecycle stages, scoring, duplicates, email health and consent', url: null },
+    ops:       { label: 'Ops', sub: 'Data health, lead routing and the handoff to sales', url: null, native: true },
     audit:     { label: 'Audit log', sub: 'Every change Mojo or your team made', url: null },
     canvases:  { label: 'Canvases', sub: 'Everything you and Mojo made', url: null },
     team:      { label: 'Apps', sub: 'Agents that do the work, their limits, and more to add', url: null },
