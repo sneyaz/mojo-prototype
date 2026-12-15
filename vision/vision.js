@@ -68,7 +68,7 @@
   function pct(m) { return m.target ? Math.min(100, Math.round(m.now / m.target * 100)) : 0; }
   function paceCls(p) { return p == null ? 'new' : p >= 100 ? 'ahead' : p < 90 ? 'behind' : 'even'; }
   function paceText(p) { return p == null ? 'Just started' : p + '% of pace'; }
-  var HUE = { healthcare: '#6147ad', winback: '#0f766e', answers: '#9d174d', launch: '#0369a1' };
+  var HUE = { healthcare: '#6d4fe0', winback: '#0ea38f', answers: '#e0457b', launch: '#2f7ee8' };
   function hue(id) { return HUE[id] || '#8b5cf6'; }
   function day(s) { return Date.parse(s); }
   function fmtDate(s) { return new Date(day(s) + 12 * 36e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
@@ -2694,59 +2694,68 @@
   var OM_ST = { run: 'Running', sch: 'Scheduled', att: 'Needs attention', new: 'Not built yet' };
   function omPill(p) { return p == null ? ['new', 'New'] : p >= 100 ? ['ok', 'Ahead'] : p >= 95 ? ['ok', 'On track'] : p >= 88 ? ['mid', 'At risk'] : ['bad', 'Behind']; }
   function ovMap(list) {
-    S.omOpen = S.omOpen || {}; var g = D.goal || { label: 'Q1 pipeline', now: 7.4, target: 12, pace: 98 }, gp = omPill(g.pace);
-    var h = '<div class="vom" data-om><div class="vom-bar"><span class="vom-key">' + ['run', 'sch', 'att', 'new'].map(function (k) { return '<span><i class="vom-d ' + k + '"></i>' + OM_ST[k] + '</span>'; }).join('') + '</span><span class="vom-ctl"><button type="button" data-om-all>' + (list.every(function (i) { return S.omOpen[i.id]; }) ? 'Collapse all' : 'Expand all') + '</button><button type="button" data-om-z="-1" aria-label="Zoom out">−</button><span data-om-pct>100%</span><button type="button" data-om-z="1" aria-label="Zoom in">+</button><button type="button" data-om-fit>Fit</button></span></div>';
-    h += '<div class="vom-vp" data-om-vp><div class="vom-c" data-om-c><div class="vom-tree">';
-    h += '<div class="vom-n goal"><small>Company goal · Q1 2027</small><h4>$' + g.target + 'M in pipeline by Mar 31</h4><span class="vom-pb ' + gp[0] + '"><s style="width:' + Math.min(100, g.now / g.target * 100) + '%"></s></span><div class="vom-mt"><span>$' + g.now + 'M of $' + g.target + 'M</span><em class="vom-pill ' + gp[0] + '">' + gp[1] + '</em></div><p class="vom-far-hide">Three initiatives feed it. ' + esc(izProj({ metric: { now: g.now, target: g.target, unit: '$M', pace: g.pace }, to: '2027-03-31' })) + '.</p></div>';
-    h += '<div class="vom-kids">' + list.map(function (i) {
-      var m = i.metric || {}, pl = omPill(m.pace), P = omProgs(i), open = !!S.omOpen[i.id], A = assetsFor(i.id), j = A.journey || {};
-      var waits = openDecisions(function (d) { return d.initiative === i.id; }).length, from = day(i.from || '2026-11-01'), to = day(i.to), f = Math.max(0.05, Math.min(1, (TODAY - from) / (to - from)));
-      var c = '<div class="vom-col' + (open ? ' open' : '') + '" data-om-col="' + i.id + '"><div class="vom-n ini" style="--c:' + hue(i.id) + '"><small>Initiative</small><h4><a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a></h4><span class="vom-pb ' + pl[0] + '"><s style="width:' + pct(m) + '%"></s></span><div class="vom-mt"><span>' + esc(metricText(m)) + '</span><em class="vom-pill ' + pl[0] + '">' + pl[1] + '</em></div>';
-      c += '<div class="vom-near">' + trendSvg({ w: 250, h: 70, t0: from, t1: to, y0: 0, y1: m.target * 1.08, start: 0, now: m.now, target: m.target, proj: m.pace == null ? m.now : m.now / f }) + (j.stages ? '<div class="v-ov-fun">' + j.stages.slice(0, 4).map(function (s, k) { return '<span style="--w:' + Math.max(18, 100 - k * 18) + '%"><b>' + Number(s[1]).toLocaleString() + '</b>' + esc(s[0]) + '</span>'; }).join('') + '</div>' : '') + '</div>';
-      c += '<p class="vom-note vom-far-hide"><i>✦</i>' + esc(izProj(i)) + (waits ? '. ' + waits + (waits === 1 ? ' decision is' : ' decisions are') + ' waiting.' : '.') + '</p></div>';
-      c += '<button type="button" class="vom-tog" data-om-open="' + i.id + '" aria-expanded="' + open + '">' + I.chev + (open ? 'Collapse' : 'Show ' + P.list.length + (P.list.length === 1 ? ' campaign' : ' campaigns') + (P.sug.length ? ' + ' + P.sug.length + ' suggested' : '')) + '</button>';
-      c += '<div class="vom-progs">' + P.list.map(function (p) { return '<div class="vom-p" data-om-p tabindex="0" role="button" aria-expanded="false"><span class="vom-pi">' + (I[PROG_IC[p.type]] || I.campaigns) + '<i class="vom-d ' + p.st + '" title="' + OM_ST[p.st] + '"></i></span><span class="vom-pt"><b>' + esc(p.name) + '</b><small>' + esc(p.type) + ' · ' + esc(p.when) + '</small>' + (p.metric || p.next ? '<em class="vom-near">' + esc(p.metric) + (p.next ? (p.metric ? ' · ' : '') + 'Next: ' + esc(p.next) : '') + '</em>' : '') + '<span class="vom-pd"><span class="vom-st ' + p.st + '">' + OM_ST[p.st] + '</span>' + (p.size ? '<span><i>Reach</i>' + esc(p.size) + '</span>' : '') + (p.metric ? '<span><i>So far</i>' + esc(p.metric) + '</span>' : '') + (p.next ? '<span><i>Next</i>' + esc(p.next) + '</span>' : '') + '<a href="' + p.href + '">Open the campaign →</a></span></span></div>'; }).join('') + P.sug.map(function (p) { var mine = !p.who || p.who.id === me().id; return '<div class="vom-p sug" data-om-p tabindex="0" role="button"><span class="vom-pi">✦</span><span class="vom-pt"><b>' + esc(p.name) + '</b><small>Suggested by Mojo · ' + esc(p.why) + '</small><span class="vom-sa">' + (mine ? '<button type="button" data-om-sug="' + p.key + '">Add it</button><button type="button" class="q" data-om-skip="' + p.key + '">Not now</button>' : '<span class="q">Waiting on ' + esc(first(p.who.name)) + '</span>') + '<a href="' + p.href + '">Why →</a></span></span></div>'; }).join('') + '</div></div>';
+    var g = D.goal || { label: 'Q1 pipeline', now: 7.4, target: 12, pace: 98 }, tot = list.reduce(function (t, i) { return t + (i.share || 1); }, 0);
+    var h = '<div class="vom2" data-om><div class="vom2-bar"><span class="vom2-lv" data-om-lv>The quarter at a glance</span><span class="vom-ctl"><button type="button" data-om-z="-1" aria-label="Zoom out">−</button><span data-om-pct>100%</span><button type="button" data-om-z="1" aria-label="Zoom in">+</button><button type="button" data-om-fit>Fit</button></span></div>';
+    h += '<div class="vom2-vp" data-om-vp><div class="vom2-c" data-om-c><svg class="vom2-ln" data-om-ln aria-hidden="true"></svg>';
+    h += '<div class="vom2-goal" data-om-goal><small>Q1 2027 · ' + esc(g.label || 'Pipeline') + '</small><b class="zs">$' + g.now + 'M <span>of $' + g.target + 'M</span></b><span class="vom2-gbar">' + list.map(function (i) { return '<i style="width:' + ((i.share || 1) / g.target * 100) + '%;background:' + hue(i.id) + '" title="' + esc(i.name) + '"></i>'; }).join('') + (g.other ? '<i class="o" style="width:' + (g.other / g.target * 100) + '%" title="Other sources"></i>' : '') + '</span><p class="u0">' + esc(izProj({ metric: { now: g.now, target: g.target, unit: '$M', pace: g.pace }, to: '2027-03-31' })) + '</p></div>';
+    h += '<div class="vom2-cols">' + list.map(function (i) {
+      var m = i.metric || {}, pl = omPill(m.pace), P = omProgs(i), A = assetsFor(i.id), j = A.journey || {}, from = day(i.from || '2026-11-01'), to = day(i.to), f = Math.max(0.05, Math.min(1, (TODAY - from) / (to - from))), t = metricText(m), k0 = t.indexOf(' of ');
+      var c = '<div class="vom2-col" data-om-col="' + i.id + '" style="--c:' + hue(i.id) + ';--w:' + ((i.share || 1) / tot) + '"><div class="vom2-ini" data-om-ini="' + i.id + '" role="button" tabindex="0"><small><i></i>' + esc(i.name) + '</small><b class="zs">' + (k0 > 0 ? esc(t.slice(0, k0)) + ' <span>' + esc(t.slice(k0 + 1)) + '</span>' : esc(t)) + '</b><span class="vom2-pb ' + pl[0] + '"><s style="width:' + pct(m) + '%"></s></span><p class="vom2-pace ' + pl[0] + '">' + esc(izProj(i)) + '</p>';
+      c += '<div class="vom2-near">' + trendSvg({ w: 260, h: 70, t0: from, t1: to, y0: 0, y1: m.target * 1.08, start: 0, now: m.now, target: m.target, proj: m.pace == null ? m.now : m.now / f }) + (j.stages ? '<div class="v-ov-fun">' + j.stages.slice(0, 4).map(function (s, k) { return '<span style="--w:' + Math.max(18, 100 - k * 18) + '%"><b>' + Number(s[1]).toLocaleString() + '</b>' + esc(s[0]) + '</span>'; }).join('') + '</div>' : '') + '<a class="vom2-open" href="' + HOME + '#i/' + i.id + '">Open the initiative →</a></div></div>';
+      c += '<div class="vom2-list">' + P.list.map(function (p) {
+        return '<div class="vom2-it st-' + p.st + '" data-om-it title="' + esc(p.name + ' · ' + OM_ST[p.st]) + '"><div class="vom2-m"><span class="vom2-f"></span><div class="vom2-t"><b>' + esc(p.name) + '</b><small>' + esc(p.type) + ' · ' + esc(p.when) + '</small></div><div class="vom2-d"><span class="vom-st ' + p.st + '">' + OM_ST[p.st] + '</span>' + (p.size ? '<span><i>Reach</i>' + esc(p.size) + '</span>' : '') + (p.metric ? '<span><i>So far</i>' + esc(p.metric) + '</span>' : '') + (p.next ? '<span><i>Next</i>' + esc(p.next) + '</span>' : '') + '<a href="' + p.href + '">Open the campaign →</a></div></div></div>';
+      }).join('') + P.sug.map(function (p) {
+        var mine = !p.who || p.who.id === me().id;
+        return '<div class="vom2-it st-sug" data-om-it title="' + esc(p.name + ' · suggested by Mojo') + '"><div class="vom2-m"><span class="vom2-f"></span><div class="vom2-t"><b>' + esc(p.name) + '</b><small>Suggested by Mojo</small></div><div class="vom2-d"><p>' + esc(p.why) + '</p><span class="vom-sa">' + (mine ? '<button type="button" data-om-sug="' + p.key + '">Add it</button><button type="button" class="q" data-om-skip="' + p.key + '">Not now</button>' : '<span class="q">Waiting on ' + esc(first(p.who.name)) + '</span>') + '<a href="' + p.href + '">Why →</a></span></div></div></div>';
+      }).join('') + '</div></div>';
       return c;
-    }).join('') + '</div></div></div><p class="vom-hint" data-om-hint>Click an initiative to open it · click a campaign for details · drag to move · zoom in for trends and funnels</p></div></div>';
+    }).join('') + '</div></div></div><div class="vom2-foot"><span class="vom-key">' + ['run', 'sch', 'att', 'new'].map(function (k) { return '<span><i class="vom-d ' + k + '"></i>' + OM_ST[k] + '</span>'; }).join('') + '<span><i class="vom-d sug"></i>Mojo suggests</span></span><p class="vom2-hint">Zoom in to see each campaign · click to glide to it · drag to move</p></div></div>';
     return h;
   }
   function wireOvMap() {
     var root = $('[data-om]'); if (!root || root._om) return; root._om = 1;
-    var vp = $('[data-om-vp]', root), cv = $('[data-om-c]', root), pctEl = $('[data-om-pct]', root);
-    var st = S.omV || { z: 1, x: 0, y: 0 }, set = function (anim) {
-      if (anim) { cv.classList.add('anim'); clearTimeout(set._t); set._t = setTimeout(function () { cv.classList.remove('anim'); }, 480); }
-      st.z = Math.max(.45, Math.min(1.8, st.z)); cv.style.transform = 'translate(' + st.x + 'px,' + st.y + 'px) scale(' + st.z + ')';
-      root.classList.toggle('far', st.z < .78); root.classList.toggle('near', st.z >= 1.25); pctEl.textContent = Math.round(st.z * 100) + '%'; S.omV = st; save();
+    var vp = $('[data-om-vp]', root), cv = $('[data-om-c]', root), pctEl = $('[data-om-pct]', root), lv = $('[data-om-lv]', root), ln = $('[data-om-ln]', root);
+    var ss = function (a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    var st = S.omV2 || null, raf = null, ZMIN = .5, ZMAX = 1.8;
+    var off = function (el) { var x = 0, y = 0; while (el && el !== cv) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; };
+    var lines = function () {
+      var gl = $('[data-om-goal]', root), gp = off(gl), gx = gp[0] + gl.offsetWidth / 2, gy = gp[1] + gl.offsetHeight, p = '';
+      ln.setAttribute('width', cv.scrollWidth); ln.setAttribute('height', cv.scrollHeight);
+      $$('.vom2-col', root).forEach(function (col) { var ini = $('.vom2-ini', col), o = off(ini), x = o[0] + 24, y = o[1], w = 2 + 10 * +getComputedStyle(col).getPropertyValue('--w'); p += '<path d="M' + gx + ' ' + gy + ' C' + gx + ' ' + (gy + 40) + ' ' + x + ' ' + (y - 40) + ' ' + x + ' ' + y + '" stroke="' + getComputedStyle(col).getPropertyValue('--c') + '" stroke-width="' + w + '"/>'; });
+      ln.innerHTML = p;
     };
-    var fit = function (anim) { var w = cv.scrollWidth, hh = cv.scrollHeight, W = vp.clientWidth, H = vp.clientHeight; st.z = Math.min(1, (W - 40) / w, (H - 40) / hh); st.x = (W - w * st.z) / 2; st.y = 20; set(anim); };
-    var zoomAt = function (f, px, py, anim) { var nz = Math.max(.45, Math.min(1.8, st.z * f)); st.x = px - (px - st.x) * nz / st.z; st.y = py - (py - st.y) * nz / st.z; st.z = nz; set(anim); };
-    /* glide to one initiative: open it, then frame its column */
-    var focusCol = function (col) {
-      var id = col.getAttribute('data-om-col'); if (!S.omOpen[id]) $('[data-om-open]', col).click();
-      setTimeout(function () { var ini = $('.vom-n.ini', col), cx = 0, cy = 0, el = ini; while (el && el !== cv) { cx += el.offsetLeft; cy += el.offsetTop; el = el.offsetParent; } var W = vp.clientWidth, H = vp.clientHeight, cw = col.offsetWidth, ch = col.offsetHeight; st.z = Math.max(.8, Math.min(1.15, (H - 60) / ch, (W - 60) / cw)); st.x = W / 2 - (cx + ini.offsetWidth / 2) * st.z; st.y = 30 - cy * st.z + 0; set(true); }, 20);
+    var apply = function () {
+      st.z = Math.max(ZMIN, Math.min(ZMAX, st.z));
+      var u1 = ss(.7, .95, st.z), u2 = ss(1.22, 1.5, st.z), s = root.style;
+      s.setProperty('--u1', u1); s.setProperty('--u2', u2); s.setProperty('--zs', Math.max(.62, Math.min(1, st.z)));
+      cv.style.transform = 'translate(' + st.x + 'px,' + st.y + 'px) scale(' + st.z + ')';
+      pctEl.textContent = Math.round(st.z * 100) + '%';
+      lv.textContent = u2 > .5 ? 'Each campaign in detail' : u1 > .5 ? 'Campaigns under each initiative' : 'The quarter at a glance';
+      root.classList.toggle('z-far', u1 < .5); root.classList.toggle('z-near', u2 > .5);
     };
-    if (!S.omV) fit(); else set();
+    var keep = function () { S.omV2 = { x: st.x, y: st.y, z: st.z }; save(); };
+    var glide = function (to) { if (raf) cancelAnimationFrame(raf); var fr = { x: st.x, y: st.y, z: st.z }, t0 = null, D_ = 520; var step = function (ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / D_), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; st.x = fr.x + (to.x - fr.x) * e; st.y = fr.y + (to.y - fr.y) * e; st.z = fr.z + (to.z - fr.z) * e; apply(); if (p < 1) raf = requestAnimationFrame(step); else { raf = null; keep(); } }; raf = requestAnimationFrame(step); };
+    var frame = function (el, z) { var o = off(el), W = vp.clientWidth; z = Math.max(ZMIN, Math.min(ZMAX, z)); return { z: z, x: W / 2 - (o[0] + el.offsetWidth / 2) * z, y: 40 - o[1] * z }; };
+    var fitT = function () { var W = vp.clientWidth, H = vp.clientHeight, w = cv.scrollWidth, hh = cv.scrollHeight, z = Math.max(ZMIN, Math.min(1, (W - 40) / w, (H - 30) / hh)); return { z: z, x: (W - w * z) / 2, y: 18 }; };
+    var zoomAt = function (f, px, py, anim) { var nz = Math.max(ZMIN, Math.min(ZMAX, st.z * f)), to = { z: nz, x: px - (px - st.x) * nz / st.z, y: py - (py - st.y) * nz / st.z }; if (anim) glide(to); else { st.x = to.x; st.y = to.y; st.z = to.z; apply(); keep(); } };
+    st = st || { x: 0, y: 0, z: .6 }; apply(); lines(); if (!S.omV2) { var ft = fitT(); st.x = ft.x; st.y = ft.y; st.z = ft.z; apply(); }
+    var moved = false, drag = null;
     root.addEventListener('click', function (e) {
       if (moved) return;
       var sg = e.target.closest('[data-om-sug]'), sk = e.target.closest('[data-om-skip]');
       if (sg || sk) { var key = (sg || sk).getAttribute(sg ? 'data-om-sug' : 'data-om-skip').split(':'); if (key[0] === 'learn') { S.learn = S.learn || {}; S.learn[key[1]] = sg ? 'ok' : 'off'; } else { S.tests = S.tests || {}; S.tests[key[1]] = sg ? 'run' : 'off'; } save(); render(); vToast(sg ? '<b>Added.</b> ' + (key[0] === 'learn' ? 'Mojo put it on the plan and drafted what needs review.' : 'Mojo set up the held-back group and started the test.') : 'Okay, Mojo won’t add it.'); return; }
-      var pc = e.target.closest('[data-om-p]'); if (pc && !e.target.closest('a,button')) { var on = !pc.classList.contains('open'); $$('.vom-p.open', root).forEach(function (x) { if (x !== pc) { x.classList.remove('open'); x.setAttribute('aria-expanded', 'false'); } }); pc.classList.toggle('open', on); pc.setAttribute('aria-expanded', on); return; }
-      var ic = e.target.closest('.vom-n.ini'); if (ic && !e.target.closest('a')) { focusCol(ic.closest('.vom-col')); return; }
-      var o = e.target.closest('[data-om-open]'), z = e.target.closest('[data-om-z]');
-      if (o) { var id = o.getAttribute('data-om-open'); S.omOpen[id] = !S.omOpen[id]; save(); var col = o.closest('.vom-col'); col.classList.toggle('open', !!S.omOpen[id]); var n = $$('.vom-p', col).length, ns = $$('.vom-p.sug', col).length; o.setAttribute('aria-expanded', !!S.omOpen[id]); o.innerHTML = I.chev + (S.omOpen[id] ? 'Collapse' : 'Show ' + (n - ns) + (n - ns === 1 ? ' campaign' : ' campaigns') + (ns ? ' + ' + ns + ' suggested' : '')); return; }
-      if (e.target.closest('[data-om-all]')) { var cols = $$('.vom-col', root), allOpen = cols.every(function (c) { return c.classList.contains('open'); }); cols.forEach(function (c) { var id = c.getAttribute('data-om-col'); if (!!S.omOpen[id] === allOpen) $('[data-om-open]', c).click(); }); e.target.closest('[data-om-all]').textContent = allOpen ? 'Expand all' : 'Collapse all'; setTimeout(fit, 30); return; }
-      if (z) { zoomAt(+z.getAttribute('data-om-z') > 0 ? 1.25 : 1 / 1.25, vp.clientWidth / 2, vp.clientHeight / 2, true); return; }
-      if (e.target.closest('[data-om-fit]')) fit(true);
+      if (e.target.closest('a')) return;
+      var z = e.target.closest('[data-om-z]'); if (z) { zoomAt(+z.getAttribute('data-om-z') > 0 ? 1.3 : 1 / 1.3, vp.clientWidth / 2, vp.clientHeight / 2, true); return; }
+      if (e.target.closest('[data-om-fit]')) { glide(fitT()); return; }
+      var it = e.target.closest('[data-om-it]'); if (it) { if (st.z < 1.4) glide(frame(it, 1.55)); return; }
+      var ini = e.target.closest('[data-om-ini]'); if (ini) { glide(frame(ini.parentNode, st.z < .95 ? 1.02 : 1.55)); }
     });
-    vp.addEventListener('wheel', function (e) { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); var r = vp.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * .01), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-    vp.addEventListener('dblclick', function (e) { if (e.target.closest('a,button,.vom-n,.vom-p')) return; var r = vp.getBoundingClientRect(); zoomAt(e.shiftKey ? 1 / 1.6 : 1.6, e.clientX - r.left, e.clientY - r.top, true); });
-    root.addEventListener('mouseover', function (e) { var col = e.target.closest('.vom-col'); $$('.vom-col.hl', root).forEach(function (c) { if (c !== col) c.classList.remove('hl'); }); if (col) col.classList.add('hl'); root.classList.toggle('hlon', !!col); });
-    root.addEventListener('mouseleave', function () { root.classList.remove('hlon'); $$('.vom-col.hl', root).forEach(function (c) { c.classList.remove('hl'); }); });
-    root.addEventListener('keydown', function (e) { var pc = e.target.closest && e.target.closest('[data-om-p]'); if (pc && (e.key === 'Enter' || e.key === ' ') && e.target === pc) { e.preventDefault(); pc.click(); } });
-    var drag = null, moved = false;
-    vp.addEventListener('pointerdown', function (e) { moved = false; if (e.target.closest('a,button')) return; drag = [e.clientX, e.clientY, st.x, st.y]; vp.classList.add('drag'); });
-    window.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; st.x = drag[2] + dx; st.y = drag[3] + dy; set(); });
-    window.addEventListener('pointerup', function () { drag = null; vp.classList.remove('drag'); });
+    vp.addEventListener('wheel', function (e) { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); if (raf) { cancelAnimationFrame(raf); raf = null; } var r = vp.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * .01), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    vp.addEventListener('dblclick', function (e) { if (e.target.closest('a,button')) return; var r = vp.getBoundingClientRect(); zoomAt(e.shiftKey ? 1 / 1.6 : 1.6, e.clientX - r.left, e.clientY - r.top, true); });
+    vp.addEventListener('pointerdown', function (e) { moved = false; if (e.target.closest('a,button')) return; if (raf) { cancelAnimationFrame(raf); raf = null; } drag = [e.clientX, e.clientY, st.x, st.y]; });
+    window.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; vp.classList.add('drag'); } if (moved) { st.x = drag[2] + dx; st.y = drag[3] + dy; apply(); } });
+    window.addEventListener('pointerup', function () { if (drag && moved) keep(); drag = null; vp.classList.remove('drag'); setTimeout(function () { moved = false; }, 0); });
+    root.addEventListener('keydown', function (e) { var t = e.target.closest && e.target.closest('[data-om-ini]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t.click(); } if (e.key === 'Escape') glide(fitT()); });
   }
   function overview(list) {
     return '<div class="v-ov">' + list.map(function (i) {
