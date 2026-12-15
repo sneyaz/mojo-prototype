@@ -212,8 +212,6 @@
     h += '<a href="#" role="button" class="v-chatnav' + (chatOn ? ' mojo-nav-active' : '') + '" data-v-chatnav data-tip="Chat" aria-label="Chat" aria-pressed="' + chatOn + '">' + I.chatnav + '<span class="mojo-nav-label">Chat</span></a>';
     h += item(HOME + '#plan', 'Home', I.plan, r.page === 'plan' || r.page === 'system');
     h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
-    h += item(HOME + '#learn', 'What works', I.works, r.page === 'learn');
-    h += item(HOME + '#signals', 'Routines', I.signal, r.page === 'signals') + item(HOME + '#reports', 'Reports', I.reports, r.page === 'reports');
  h += '<span class="v-nav-sec"><a class="v-nav-seclink' + (r.page === 'inits' ? ' on' : '') + '" href="' + HOME + '#inits" data-tip="All initiatives">Initiatives</a><a class="v-nav-secadd" href="' + HOME + '#new" aria-label="New initiative" data-tip="New initiative">' + I.plus + '</a></span><div class="mojo-pinned-apps">';
     var inis = initiatives().filter(function (i) { return iniPinned(i.id) || (r.page === 'i' && r.a === i.id); }), iniTop = inis.slice(0, 3), iniRest = inis.slice(3);
     if (r.page === 'i' && iniRest.some(function (i) { return i.id === r.a; })) { iniTop.push(iniRest.filter(function (i) { return i.id === r.a; })[0]); iniRest = iniRest.filter(function (i) { return i.id !== r.a; }); }
@@ -224,20 +222,21 @@
     if (iniRest.length) h += '<button type="button" class="mojo-pinned-app v-nav-more v-nav-inimore" data-v-inimore data-tip="' + (iniOpen ? 'Show fewer' : iniRest.length + ' more initiatives') + '" aria-expanded="' + iniOpen + '">' + I.chev + '<span class="v-more-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mojo-nav-label">' + (iniOpen ? 'Show fewer' : iniRest.length + ' more') + '</span></button>';
     if (!inis.length) h += '<a class="mojo-pinned-app v-nav-pinhint" href="' + HOME + '#inits" data-tip="Pin initiatives"><span class="mojo-nav-label">Pin the ones you work on →</span></a>';
     /* New initiative lives on the section header and on Plan */
-    var WSL = { audiences: ['Audiences', I.audiences], content: ['Content', I.content], campaigns: ['Campaigns', I.campaigns], media: ['Ad campaigns', I.paid], aeo: ['AEO', I.aeo], pipeline: ['Pipeline', I.pipeline] };
-    WSL.canvases = ['Canvases', I.canvases]; WSL.team = ['Apps', I.team]; WSL.ops = ['Ops', I.rules]; WSL.competitors = ['Competitors', I.compet]; WSL.inbound = ['Inbound', I.inbound]; /* Same order for every role, so the nav never reshuffles. Roles change what a page opens on, not the nav. */ var pins = ['canvases', 'team', 'campaigns', 'audiences', 'content', 'aeo', 'pipeline', 'ops', 'competitors', 'inbound'].filter(function (k) { return WSL[k]; }); pins = pins.concat(Object.keys(WSL).filter(function (k) { return pins.indexOf(k) < 0 && k !== 'media'; })); var rest = pins.slice(5); pins = pins.slice(0, 5);
-    var wsA = function (k) { return '<a class="mojo-pinned-app' + ((r.page === 'w' && (r.a === k || (k === 'campaigns' && r.a === 'media'))) || (k === 'signals' && r.page === 'signals') ? ' mojo-nav-active' : '') + '" href="' + HOME + (k === 'signals' ? '#signals' : k === 'campaigns' && lens() === 'paid' ? '#w/media/list' : '#w/' + k) + '" data-tip="' + WSL[k][0] + '" title="' + esc(((D.spaces || {})[k] || {}).sub || '') + '">' + WSL[k][1] + '<span class="mojo-nav-label">' + WSL[k][0] + '</span></a>'; };
-    /* See less: the list stays in one fixed order; it only collapses when you ask, and stays open while you're in a workspace below the fold */
-    var inRest = rest.some(function (k) { return r.page === 'w' && (r.a === k || (k === 'campaigns' && r.a === 'media')); }), moreOpen = !S.navLess || inRest;
-    h += '<span class="mojo-nav-divider"></span><span class="v-nav-sec">Your workspaces</span><div class="mojo-pinned-apps">' + pins.map(wsA).join('') +
-      (rest.length ? rest.map(function (k) { return wsA(k).replace('<a class="mojo-pinned-app', '<a' + (moreOpen ? '' : ' hidden') + ' class="mojo-pinned-app v-nav-restitem'); }).join('') + (inRest ? '' : '<button type="button" class="mojo-pinned-app v-nav-more v-nav-seeless" data-v-navmore data-tip="' + (moreOpen ? 'See less' : rest.length + ' more workspaces') + '" aria-expanded="' + !!moreOpen + '">' + I.chev + '<span class="v-more-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mojo-nav-label">' + (moreOpen ? 'See less' : 'See ' + rest.length + ' more') + '</span></button>') : '') + '</div>';
-    h += '<span class="mojo-nav-divider"></span>' + item(HOME + '#w/company', 'Settings', I.company, r.page === 'w' && ['company', 'connections', 'rules', 'settings'].indexOf(r.a) > -1);
+    /* Workspaces are the materials every initiative uses; same five areas as inside an initiative */
+    var WSL = { campaigns: ['Campaigns', I.campaigns], audiences: ['Audiences', I.audiences], content: ['Content', I.content], aeo: ['AEO', I.aeo], pipeline: ['Pipeline', I.pipeline] };
+    var wsOn = function (k) { return r.page === 'w' && (r.a === k || (k === 'campaigns' && r.a === 'media') || (k === 'aeo' && r.a === 'competitors') || (k === 'pipeline' && r.a === 'inbound')); };
+    var wsA = function (k) { return '<a class="mojo-pinned-app' + (wsOn(k) ? ' mojo-nav-active' : '') + '" href="' + HOME + (k === 'campaigns' && lens() === 'paid' ? '#w/media/list' : '#w/' + k) + '" data-tip="' + WSL[k][0] + '" title="' + esc(((D.spaces || {})[k] || {}).sub || '') + '">' + WSL[k][1] + '<span class="mojo-nav-label">' + WSL[k][0] + '</span></a>'; };
+    h += '<span class="mojo-nav-divider"></span><span class="v-nav-sec">Workspaces</span><div class="mojo-pinned-apps">' + Object.keys(WSL).map(wsA).join('') + '</div>';
+    h += '<span class="mojo-nav-divider"></span>' + item(HOME + '#reports', 'Results', I.reports, r.page === 'reports' || r.page === 'learn');
+    var moreOn = r.page === 'w' && ['canvases', 'team'].indexOf(r.a) > -1;
+    h += '<span class="mojo-nav-divider"></span>' + item(HOME + '#w/ops', 'Ops', I.rules, (r.page === 'w' && r.a === 'ops') || r.page === 'signals') + '<a href="#" role="button" class="' + (moreOn ? 'mojo-nav-active ' : '') + 'v-nav-morebtn" data-v-more data-tip="More" aria-label="More">' + SV('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>') + '<span class="mojo-nav-label">More</span></a>' + item(HOME + '#w/company', 'Settings', I.company, r.page === 'w' && ['company', 'connections', 'rules', 'settings', 'audit', 'import'].indexOf(r.a) > -1);
     h += '<span class="mojo-nav-spacer" aria-hidden="true"></span><div class="v-me-wrap"><button type="button" class="v-me" data-v-me data-tip="' + esc(me().name) + ', ' + esc(LENSES[lens()].label) + ' view" aria-expanded="false">' + av(me()) + '<span class="mojo-nav-label"><b>' + esc(me().name) + '</b><small>' + esc(LENSES[lens()].label) + ' view · switch</small></span></button>' + meMenu() + '</div>';
     rail.innerHTML = h;
     $('[data-v-navtoggle]', rail).addEventListener('click', function (e) { var open = document.body.classList.toggle('mojo-nav-expanded'); try { localStorage.setItem('mojo-vision-navclosed', open ? '0' : '1'); } catch (e2) {} hideTip(); e.currentTarget.setAttribute('data-tip', document.body.classList.contains('mojo-nav-expanded') ? 'Collapse sidebar' : 'Expand sidebar'); });
     var im = $('[data-v-inimore]', rail); if (im) im.addEventListener('click', function () {
       if (!document.body.classList.contains('mojo-nav-expanded') && !S.iniMore) { hideTip(); openPop(im, '<div class="vn-popl v-navfly"><b>More initiatives</b>' + iniRest.map(function (i) { return '<a href="' + HOME + '#i/' + i.id + '"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.charAt(0).toUpperCase()) + '</span><span>' + esc(i.name) + '</span></a>'; }).join('') + '</div>', 240); $$('.vg-pop .v-navfly a').forEach(function (a) { a.addEventListener('click', function () { closePop(true); }); }); return; }
       S.iniMore = !S.iniMore; save(); renderNav(); });
+    var mb = $('[data-v-more]', rail); if (mb) mb.addEventListener('click', function (e) { e.preventDefault(); hideTip(); openPop(mb, '<div class="vn-popl v-navfly v-morefly"><b>More</b>' + [['#w/canvases', I.canvases, 'Canvases', 'Saved canvases'], ['#w/team', I.team, 'Apps', 'Mojo’s agents and apps'], ['#w/competitors', I.compet, 'Competitors', 'Now a tab in AEO'], ['#w/inbound', I.inbound, 'Inbound', 'Now a tab in Pipeline'], ['#w/ops/rules', I.signal, 'Routines', 'Now in Ops']].map(function (x) { return '<a href="' + HOME + x[0] + '">' + x[1] + '<span>' + x[2] + '<small>' + x[3] + '</small></span></a>'; }).join('') + '</div>', 250); $$('.vg-pop .v-morefly a').forEach(function (a2) { a2.addEventListener('click', function () { closePop(true); }); }); });
     var nm = $('[data-v-navmore]', rail); if (nm) nm.addEventListener('click', function () { hideTip();
       S.navLess = !S.navLess; save(); renderNav(); });
     $('[data-v-navtoggle]', rail).setAttribute('data-tip', document.body.classList.contains('mojo-nav-expanded') ? 'Collapse sidebar' : 'Expand sidebar');
@@ -275,7 +274,7 @@
   var SRCH_L = { ini: 'Initiative', prog: 'Campaign', content: 'Content', aud: 'Audience', acct: 'Account', person: 'Person', dec: 'Decision', report: 'Report', page: 'Page' };
   function srchIndex() {
     var out = [], add = function (t, name, meta, go, extra) { out.push({ t: t, name: name, meta: meta || '', go: go, x: extra || [] }); };
-    [['Home', '#plan', 'Your week, by initiative'], ['Feed', '#feed', 'What needs you'], ['What works', '#learn', 'What drives pipeline, tests and the playbook'], ['Tests', '#learn/tests', 'What Mojo is testing next'], ['Playbook', '#learn/playbook', 'Everything Mojo has proven about your buyers'], ['Reports', '#reports', 'Every report'], ['Routines', '#signals', 'What runs on a signal or a schedule'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Settings', '#w/company', 'Company, connected tools and rules'], ['Rules', '#w/rules', 'Settings: what Mojo may do on its own'], ['Data health', '#w/ops', 'Settings: sync, stages, scoring, email health, consent'], ['Audit log', '#w/audit', 'Settings: every change Mojo or your team made'], ['Bring campaigns in', '#w/import', 'Settings: move campaigns, lists and forms into Mojo'], ['Connected tools', '#w/connections', 'Settings: every tool Mojo reads']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Ad campaigns', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
+    [['Home', '#plan', 'Your week, by initiative'], ['Feed', '#feed', 'What needs you'], ['What’s driving pipeline', '#learn', 'Results: what actually adds pipeline'], ['Tests', '#learn/tests', 'Results: what Mojo is testing next'], ['Playbook', '#learn/playbook', 'Results: everything Mojo has proven about your buyers'], ['Results', '#reports', 'Reports, what’s driving pipeline, tests, playbook'], ['Routines', '#w/ops/rules', 'Ops: what runs on a signal or a schedule'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Settings', '#w/company', 'Company, connected tools and rules'], ['Rules', '#w/rules', 'Settings: what Mojo may do on its own'], ['Data health', '#w/ops', 'Settings: sync, stages, scoring, email health, consent'], ['Audit log', '#w/audit', 'Settings: every change Mojo or your team made'], ['Bring campaigns in', '#w/import', 'Settings: move campaigns, lists and forms into Mojo'], ['Connected tools', '#w/connections', 'Settings: every tool Mojo reads']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Ad campaigns', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
     initiatives().forEach(function (i) {
       var A = assetsFor(i.id), own = holderFor(i.owner, i.id);
       add('ini', i.name, metricText(i.metric) + ' · ' + paceText(i.metric.pace), '#i/' + i.id, [['Owner', own ? own.name : 'Mojo'], ['Due', fmtDate(i.to)], ['Open decisions', String(openDecisions(function (d) { return d.initiative === i.id; }).length)]]);
@@ -662,6 +661,9 @@
     if (['company', 'connections', 'rules', 'settings', 'audit', 'import'].indexOf(id) > -1) { $('.wtitle').innerHTML = '<span class="v-cur">Settings</span>'; document.body.classList.add('v-hastabs'); setTabs([[HOME + '#w/company', 'company', 'Company'], [HOME + '#w/connections', 'connections', 'Connected tools'], [HOME + '#w/rules', 'rules', 'Rules'], [HOME + '#w/audit', 'audit', 'Audit log'], [HOME + '#w/import', 'import', 'Bring campaigns in']], id === 'settings' ? 'rules' : id); }
     if (id === 'company' || id === 'connections' || id === 'rules' || id === 'settings') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = id === 'company' ? companyPage() : id === 'connections' ? connectionsPage() : rulesPage(); wireSettings(root); return; }
     if (id === 'ops' || id === 'audit') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = id === 'ops' ? opsPage() : auditPage(); wireOps(root); return; }
+    if (id === 'aeo' && sub === 'competitors') id = 'competitors';
+    if (id === 'pipeline' && sub === 'inbound') id = 'inbound';
+    if (id === 'competitors' || id === 'inbound') { var hostT = id === 'competitors' ? ['aeo', 'AEO', [['', 'Buyer questions'], ['build', 'Build'], ['improve', 'Optimize'], ['results', 'Results'], ['competitors', 'Competitors']]] : ['pipeline', 'Pipeline', [['path', 'Path to sales'], ['inbound', 'Inbound'], ['improve', 'Optimize'], ['results', 'Results']]]; $('.wtitle').innerHTML = zoomBar([['Q1 2027', '#plan'], [hostT[1], null, 'All initiatives']]); document.body.classList.add('v-hastabs'); setTabs(hostT[2].map(function (t) { return [HOME + '#w/' + hostT[0] + (t[0] ? '/' + t[0] : ''), t[0] || 'main', t[1]]; }), id === 'competitors' ? 'competitors' : 'inbound'); }
     if (id === 'team' || id === 'competitors' || id === 'inbound') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = id === 'team' ? agentsPage() : id === 'competitors' ? competitorsPage() : inboundPage(); wireAgents(root); return; }
     if (id === 'canvases') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = canvasesPage(q); wireCanvases(root); return; }
     if (id === 'import') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = importPage(); wireImport(root); return; }
@@ -697,8 +699,8 @@
       content: [['library', 'All content', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
       campaigns: [['', 'Overview', null], ['plan', 'Plan', null], ['build', 'Build', null], ['ads', 'Ad campaigns', null], ['optimize', 'Optimize', null], ['report', 'Results', null, [['', 'Summary', null], ['lift', 'What really works', null], ['impact', 'Impact', null], ['delivery', 'Delivery', null], ['quarter', 'Quarterly review', null]]]],
       media: [['', 'Overview', null], ['list', 'Ad campaigns', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null], ['routines', 'Routines and rules', null]],
-      aeo: [['', 'Buyer questions', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
-      pipeline: [['path', 'Path to sales', null], ['improve', 'Optimize', null], ['results', 'Results', null]]
+      aeo: [['', 'Buyer questions', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null], ['competitors', 'Competitors', null]],
+      pipeline: [['path', 'Path to sales', null], ['inbound', 'Inbound', null], ['improve', 'Optimize', null], ['results', 'Results', null]]
     }, tabs = TABS[id], cur = null, tabSrc = null, subNav = '', curSub = null;
     var audN = id === 'audiences' && q.n ? audByslug(q.n) : null;
     var adN = id === 'media' && (sub === 'ad') && q.c ? adBy(q.c) : null, cpN = id === 'campaigns' && sub === 'c' && q.c ? campBy(q.c) : null, ciN = id === 'content' && sub === 'item' && q.a ? assetBy(q.a) : null, aqN = id === 'aeo' && sub === 'q' && q.q ? aeoQBy(q.q) : null;
@@ -1101,11 +1103,22 @@
     else h += '<a href="#" data-tst="ask" data-tst-id="' + t.id + '">Bring it back</a>';
     return h + '</span></footer></article>';
   }
+  function iniDrivers(i) {
+    var rel = DRV.filter(function (d) { return d.learn.some(function (lid) { var L = LEARN.filter(function (x) { return x.id === lid; })[0]; return L && L.ini === i.id; }) || d.extra.some(function (x) { return x[2] === i.id; }) || (d.test && TESTS.some(function (t) { return t.id === d.test && t.ini === i.id; })); });
+    if (!rel.length) return '';
+    var mx = Math.max.apply(null, DRV.map(function (d) { return d.eff; }));
+    return '<section class="vrk vrk-ini"><div class="vrk-ih"><div><h3>What’s driving this initiative</h3><p>Causes Mojo measured against held-back accounts, and what it changed here because of them.</p></div><a href="' + HOME + '#learn">All causes in Results →</a></div><div class="vrk-list">' + rel.map(function (d) {
+      var amt = d.st === 'unknown' ? '?' : (d.st === 'early' ? '~' : '+') + '$' + d.eff + 'M', tag = { proven: 'Proven', early: 'Testing', weak: 'Adds little', unknown: 'Not proven' }[d.st], ch = [];
+      d.learn.forEach(function (lid) { var L = LEARN.filter(function (x) { return x.id === lid; })[0]; if (L && L.ini === i.id && lnState(L) !== 'off') L.changes.forEach(function (c) { ch.push([c[0], c[1]]); }); });
+      d.extra.forEach(function (x) { if (x[2] === i.id) ch.push([x[0], x[1]]); });
+      return '<div class="vrk-r ' + d.st + ' static"><div class="vrk-rs"><span class="nm">' + esc(DRV_SHORT[d.id]) + '</span><span class="tr">' + (d.eff ? '<i style="width:' + (d.eff / mx * 100) + '%;background:' + DRV_COL[d.id] + '"></i>' : '<i class="q"></i>') + '</span><b>' + amt + '</b><em>' + tag + '</em></div>' + (ch.length ? '<ul class="vrk-ich">' + ch.map(function (c) { return '<li><span class="vlr-ic">' + (I[c[0]] || '') + '</span>' + esc(c[1]) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+    }).join('') + '</div></section>';
+  }
   function renderLearn(sub, q) {
     sub = sub === 'tests' || sub === 'playbook' ? sub : 'drivers'; q = q || {};
-    $('.wtitle').innerHTML = zoomBar([['What works', null, 'Q1 2027']]);
-    document.title = 'What works · Mojo';
-    setTabs([[HOME + '#learn', 'drivers', 'What’s driving pipeline'], [HOME + '#learn/tests', 'tests', 'Tests'], [HOME + '#learn/playbook', 'playbook', 'Playbook']], sub);
+    $('.wtitle').innerHTML = zoomBar([['Results', null, 'Q1 2027']]);
+    document.title = 'Results · Mojo';
+    resultsTabs(sub);
     var h = '<div class="v-ns vwk">';
     if (sub === 'drivers') {
       var sel = { id: q.d || S.drv || DRV[0].id };
@@ -1770,7 +1783,7 @@
         read: 'Pipeline is <b>' + rfmt(g.now, '$M') + '</b> of the ' + rfmt(g.target, '$M') + ' goal, ' + g.pace + '% of pace, and on track to finish near ' + rfmt(gm.proj, '$M') + '. Healthcare is the reason: <b>$2.6M</b>, up from $1.7M at this point last quarter. Win-back is the soft spot at 82% of pace. Cost per opportunity fell 17% as more budget moved to LinkedIn.',
         kpis: [['Pipeline', g.now, 6.1, '$M', 1], ['Sourced by marketing', mix.sourced, 2.6, '$M', 1], ['Cost per opportunity', 2.4, 2.9, '$k', -1], ['Win rate', 24, 22, '%', 1]],
         chart: { type: 'bars', title: 'Pipeline by initiative', note: 'Quarter to date, against the same point last quarter', unit: '$M', nowL: 'This quarter', prevL: 'Last quarter', rows: iniRows },
-        src: [['Pipeline overview', '#w/pipeline'], ['What works', '#learn']] },
+        src: [['Pipeline overview', '#w/pipeline'], ['Results', '#learn']] },
       { id: 'mojo', name: 'What Mojo did this month', area: 'pipeline', roles: ['cmo', 'ops', 'demand'], owner: 'cmo', q: 'What did Mojo do for us, and what is it worth?', period: 'November, compared with October', sched: { cad: 'monthly', to: 'Maya (email)' }, sent: ['Dec 1', 'Nov 1'],
         read: 'Mojo took <b>412 actions</b> in November inside your rules, and your team approved 38 more it suggested. That saved about <b>64 hours</b>. Campaigns Mojo ran or changed influenced <b>$1.9M</b> of pipeline. Your team undid 6 actions; each one is in the audit log with the reason. 5 of the 14 campaigns from your marketing automation tool now run in Mojo, and 5 more run side by side.',
         kpis: [['Actions Mojo took', 412, 288, '', 1], ['Hours saved', 64, 41, 'h', 1], ['Pipeline influenced', 1.9, 1.2, '$M', 1], ['Undone by your team', 6, 9, '', -1]],
@@ -1897,14 +1910,15 @@
     if (r.table) h += '<section class="vr-card"><h3>' + esc(r.table.title) + '</h3>' + (r.table.note ? '<p class="vr-note">' + esc(r.table.note) + '</p>' : '') + rTable(r.table) + '</section>';
     return h;
   }
+  function resultsTabs(active, right) { setTabs([[HOME + '#reports', 'rep', 'Reports'], [HOME + '#learn', 'drivers', 'What’s driving pipeline'], [HOME + '#learn/tests', 'tests', 'Tests'], [HOME + '#learn/playbook', 'playbook', 'Playbook'], [HOME + '#reports/wraps', 'wraps', 'Weekly wraps']], active, right || ''); }
   function renderReports(a) {
     var all = rptAll(), r = a && ['all', 'scheduled', 'wraps'].indexOf(a) < 0 ? rpt(a) : null;
     if (r) { renderReport(r); return; }
     var tab = ['all', 'scheduled', 'wraps'].indexOf(a) > -1 ? a : 'you', L = lens();
-    $('.wtitle').innerHTML = '<span class="v-cur">Reports</span>';
-    document.title = 'Reports · Mojo';
-    setTabs([[HOME + '#reports', 'you', 'For you'], [HOME + '#reports/all', 'all', 'All reports'], [HOME + '#reports/wraps', 'wraps', 'Weekly wraps']], tab, '<button type="button" class="mojo-create-cta aud-create-cta" data-r-new>' + I.plus + 'New report</button>');
-    var h = '<div class="v-ns vr-lib">' + scopeBar({ note: 'Every report below uses these.' });
+    $('.wtitle').innerHTML = zoomBar([['Results', null, 'Q1 2027']]);
+    document.title = 'Results · Mojo';
+    resultsTabs(tab === 'wraps' ? 'wraps' : 'rep', '<button type="button" class="mojo-create-cta aud-create-cta" data-r-new>' + I.plus + 'New report</button>');
+    var h = '<div class="v-ns vr-lib">' + (tab !== 'wraps' ? '<nav class="v-subnav vr-sub" aria-label="Reports"><a href="' + HOME + '#reports"' + (tab === 'you' ? ' aria-current="page"' : '') + '>For you</a><a href="' + HOME + '#reports/all"' + (tab === 'all' ? ' aria-current="page"' : '') + '>All reports</a></nav>' : '') + scopeBar({ note: 'Every report below uses these.' });
     if (tab === 'you') {
       var mine = all.filter(function (x) { return x.roles.indexOf(L) > -1; }).sort(function (x, y) { return (x.custom ? -1 : x.roles.indexOf(L)) - (y.custom ? -1 : y.roles.indexOf(L)); });
       h += '<p class="vr-intro">The reports a ' + esc(LENSES[L].label.toLowerCase().replace('cmo', 'CMO')) + ' lead usually needs, with what changed since last time. <a href="' + HOME + '#reports/all">Browse all ' + all.length + ' →</a></p>';
@@ -4051,7 +4065,7 @@
     if (tab === 'plan') h += '<div class="vtz-wrap" data-tz-root>' + timeZoom(i) + '</div>';
     else if (tab === 'approve') h += planApprove(i);
     else if (tab === 'journey') h += journey(i);
-    else if (tab === 'flow') h += nextUp(i.id) + flow(i) + flowLinked(i);
+    else if (tab === 'flow') h += nextUp(i.id) + iniDrivers(i) + flow(i) + flowLinked(i);
     else if (tab === 'decisions') { location.replace(HOME + '#feed/' + (sub || 'you') + '?i=' + id); return; }
     else h += focusCanvas(i, A);
     $('#v-root').innerHTML = h;
