@@ -672,7 +672,7 @@
       campaigns: [['', 'Overview', null], ['plan', 'Plan', null], ['build', 'Build', null], ['ads', 'Ad campaigns', null], ['optimize', 'Optimize', null], ['report', 'Results', null, [['', 'Summary', null], ['lift', 'What really works', null], ['impact', 'Impact', null], ['delivery', 'Delivery', null], ['quarter', 'Quarterly review', null]]]],
       media: [['', 'Overview', null], ['list', 'Ad campaigns', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null], ['routines', 'Routines and rules', null]],
       aeo: [['', 'Overview', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
-      pipeline: [['', 'Overview', null], ['handoffs', 'Sales handoffs', null], ['improve', 'Optimize', null], ['results', 'Results', null]]
+      pipeline: [['', 'Overview', null], ['path', 'Path to sales', null], ['handoffs', 'Sales handoffs', null], ['improve', 'Optimize', null], ['results', 'Results', null]]
     }, tabs = TABS[id], cur = null, tabSrc = null, subNav = '', curSub = null;
     var audN = id === 'audiences' && q.n ? audByslug(q.n) : null;
     var adN = id === 'media' && (sub === 'ad') && q.c ? adBy(q.c) : null, cpN = id === 'campaigns' && sub === 'c' && q.c ? campBy(q.c) : null, ciN = id === 'content' && sub === 'item' && q.a ? assetBy(q.a) : null, aqN = id === 'aeo' && sub === 'q' && q.q ? aeoQBy(q.q) : null;
@@ -703,7 +703,7 @@
     }
     if (tabs && !tabSrc && !(id === 'campaigns' && !cur[0])) {
       document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace');
-      root.innerHTML = (adN || cpN || audN || ciN || aqN ? '' : wsScope(id, fromI)) + subNav + (!cur[0] ? opsChecks(id) : '') + nativeTab(id, adN ? 'ad' : cpN ? 'c' : ciN ? 'item' : aqN ? 'q' : cur[0], q); if (adN) { crumb3(adN[1], '#w/media/list', 'Ad campaigns', adN[0]); wireAds(root); } if (cpN) crumb3(cpN.i.id, '#w/campaigns', 'Campaigns', cpN.p.name); if (ciN) crumb3(ciN.i.id, '#w/content', 'Content', ciN.it.name); if (aqN) crumb3(aqN.i.id, '#w/aeo', 'AEO', aqN.q[0]); if (id === 'media' && !adN) wireAds(root); if (audN && cur[0] !== 'list') $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences">Audiences</a><span class="v-crumb-sep">/</span><a class="v-crumb" href="' + HOME + '#w/audiences/list?n=' + q.n + '">' + esc(audN[1][0]) + '</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(cur[1]) + '</span>'; wireScope(root); if (cur[0] === "optimize" || (cur[0] === "improve" && (id === "audiences" || id === "aeo"))) wireCards(root); wireAccounts(root); wireNativeTabs(root, q);
+      root.innerHTML = (adN || cpN || audN || ciN || aqN || (id === 'pipeline' && cur[0] === 'path') ? '' : wsScope(id, fromI)) + subNav + (!cur[0] ? opsChecks(id) : '') + nativeTab(id, adN ? 'ad' : cpN ? 'c' : ciN ? 'item' : aqN ? 'q' : cur[0], q); if (adN) { crumb3(adN[1], '#w/media/list', 'Ad campaigns', adN[0]); wireAds(root); } if (cpN) crumb3(cpN.i.id, '#w/campaigns', 'Campaigns', cpN.p.name); if (ciN) crumb3(ciN.i.id, '#w/content', 'Content', ciN.it.name); if (aqN) crumb3(aqN.i.id, '#w/aeo', 'AEO', aqN.q[0]); if (id === 'media' && !adN) wireAds(root); if (audN && cur[0] !== 'list') $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences">Audiences</a><span class="v-crumb-sep">/</span><a class="v-crumb" href="' + HOME + '#w/audiences/list?n=' + q.n + '">' + esc(audN[1][0]) + '</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(cur[1]) + '</span>'; wireScope(root); if (cur[0] === "optimize" || (cur[0] === "improve" && (id === "audiences" || id === "aeo"))) wireCards(root); wireAccounts(root); wireNativeTabs(root, q);
       if (id === 'content') { wireContent(); if (q.go && /^a-/.test(q.go)) { try { history.replaceState(null, '', location.href.replace(/([?&])go=[^&]*&?/, '$1').replace(/[?&]$/, '')); } catch (e) {} } if (q.go && /^a-/.test(q.go)) setTimeout(function () { openAsset(q.go); var r0 = $('.vcp-tr[data-asset="' + q.go + '"]'); if (r0) r0.scrollIntoView({ block: 'center' }); }, 40); }
       wireLift(root);
       $$('[data-v-dec]', root).forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
@@ -982,6 +982,7 @@
     if (id === 'campaigns' && key === 'c') return campPage(q);
     if (id === 'campaigns' && key === 'plan') return campPlan(q);
     if (id === 'campaigns' && key === 'channels') return channelsView();
+    if (id === 'pipeline' && key === 'path') return pathZoom(q);
     if (id === 'pipeline' && key === 'handoffs') return handoffList(q);
     if (id === 'pipeline') return nativePipeline(key || 'overview');
     if (id === 'campaigns' && key === 'optimize') return areaQueue(id, q);
@@ -1079,9 +1080,9 @@
     }
     return h + '</section>';
   }
-  function pathCounts(R, O, E) {
+  function pathCounts(R, O, E, sr) {
     R = Math.max(R || 0, O || 0); O = O || 0;
-    var sent = Math.max(Math.round(O * 1.3), Math.round(R * .22)), eng = Math.max(E || Math.round(R * .6), sent + 2);
+    var sent = Math.max(Math.round(O * 1.3), Math.round(R * (sr || .22))), eng = Math.max(E || Math.round(R * .6), sent + 2);
     if (eng > R) R = eng; var acc = Math.min(sent, Math.max(O, Math.round(sent * .88)));
     return [R, eng, sent, acc, O];
   }
@@ -1089,7 +1090,8 @@
   function campCounts(iid, p, f) {
     var num = function (t) { var m = String(t || '').replace(/,/g, '').match(/\d+/); return m ? +m[0] : 0; }, ic = iniCounts(iid) || [];
     var R = /account|tier/i.test(p.size) ? num(p.size) : /regist/i.test(p.metric) ? num(p.metric) : /opps/i.test(p.size) ? num(p.size) : ic[0] || 40;
-    return pathCounts(R, f[0] || 0);
+    var hh = hsh(p.name);
+    return pathCounts(R, f[0] || 0, Math.round(R * (.48 + (hh % 17) / 100)), .14 + (hh % 13) / 100);
   }
   function nextBox(text, href, label) { return '<div class="vnx1"><span class="vnx1-k">What to do next</span><p>' + text + (href ? ' <a href="' + HOME + href + '">' + esc(label) + ' →</a>' : '') + '</p></div>'; }
 
@@ -2347,7 +2349,7 @@
   function salesLoopStrip() {
     var t = [0, 0, 0, 0, 0]; initiatives().forEach(function (i) { var c = iniCounts(i.id); if (c) c.forEach(function (v, k) { t[k] += +v || 0; }); });
     if (!t[2]) return ''; var back = t[2] - t[3], rej = back > 0 ? Math.max(1, Math.round(back * .6)) : 0, rec = Math.max(0, back - rej), pct = Math.round(t[3] / t[2] * 100);
-    return '<a class="vp-loop" href="' + HOME + '#w/ops/routing"><span class="vp-l">Handoffs to sales this quarter</span><span class="vp-loop-n"><b>' + pct + '%</b> accepted</span><span class="vp-loop-s">' + t[2] + ' sent · ' + t[3] + ' accepted · ' + rej + ' rejected · ' + rec + ' recycled to nurture · ' + t[4] + ' became opportunities</span><em>See why →</em></a>';
+    return '<a class="vp-loop" href="' + HOME + '#w/pipeline/path?top=1"><span class="vp-l">Handoffs to sales this quarter</span><span class="vp-loop-n"><b>' + pct + '%</b> accepted</span><span class="vp-loop-s">' + t[2] + ' sent · ' + t[3] + ' accepted · ' + rej + ' rejected · ' + rec + ' recycled to nurture · ' + t[4] + ' became opportunities</span><em>See why →</em></a>';
   }
   function briefBlock() {
     var L = lens(), b = (D.brief || {})[L]; if (!b) return '';
@@ -2843,6 +2845,87 @@
     $$('[data-acct-ask]').forEach(function (b) { b.addEventListener('click', function () { askChat('Change the next step for ' + b.getAttribute('data-acct-ask')); }); });
     var hb = $('[data-hand]'); if (hb) hb.addEventListener('click', function () { S.hand[a.slug] = 'sent'; save(); renderAccount(slug); chatSay('Sent <b>' + esc(a.name) + '</b> to ' + esc(a.ae) + ' in Slack and Salesforce, with the buying group and talking points.'); });
     var pl = $('[data-acct-play]'); if (pl) pl.addEventListener('click', function () { askChat('Start a play for ' + a.name); });
+  }
+  /* ---------- Path to sales, zoomable: quarter → where it leaks → which campaign → which accounts ---------- */
+  var PZ_ST = ['Target accounts', 'Engaged', 'Sent to sales', 'Accepted by an AE', 'Opportunities'];
+  var PZ_G = [['eng', 'Target → engaged', 'reached and engaged', .5], ['sent', 'Engaged → sent to sales', 'warm enough for sales', .6], ['acc', 'Sent → accepted by an AE', 'picked up by sales', .9], ['opp', 'Accepted → opportunity', 'turned into pipeline', .7]];
+  var PZ_SHORT = ['Target', 'Engaged', 'Sent', 'Accepted', 'Opps'];
+  function pzLow(r, b) { return r / b < .95; }
+  function pzLc(t) { return t.toLowerCase().replace(/\bae\b/, 'AE'); }
+  function pzTot() { var t = [0, 0, 0, 0, 0]; initiatives().forEach(function (i) { var c = iniCounts(i.id); if (c) c.forEach(function (v, k) { t[k] += +v || 0; }); }); return t; }
+  function pzRate(c, k) { return c[k] ? c[k + 1] / c[k] : 0; }
+  function pzPct(v) { return Math.round(v * 100) + '%'; }
+  function pzHref(o) { var p = []; ['g', 'i', 'c'].forEach(function (k) { if (o[k]) p.push(k + '=' + o[k]); }); if (!p.length) p.push('top=1'); return HOME + '#w/pipeline/path?' + p.join('&'); }
+  function pzWorst(c) { var w = -1, ws = .95; PZ_G.forEach(function (g, k) { var s = pzRate(c, k) / g[3]; if (s < ws) { ws = s; w = k; } }); return w; }
+  function pzCtx(t, gk) {
+    return '<a class="vpz-ctx" href="' + pzHref({}) + '" title="Zoom out to the whole quarter">' + PZ_ST.map(function (s, k) { return '<span class="vpz-cs"><b>' + t[k].toLocaleString() + '</b><small>' + PZ_SHORT[k] + '</small></span>' + (k < 4 ? '<i class="vpz-ca' + (k === gk ? ' on' : '') + '">' + pzPct(pzRate(t, k)) + '</i>' : ''); }).join('') + '<em>Zoom out ↑</em></a>';
+  }
+  function pzCrumb(q) {
+    var g = PZ_G.filter(function (x) { return x[0] === q.g; })[0], i = initiative(q.i), cp = q.c ? campBy(q.i + '~' + q.c) : null, out = ['<a href="' + pzHref({}) + '">Q1 2027</a>'];
+    if (g) out.push(q.i ? '<a href="' + pzHref({ g: q.g }) + '">' + esc(g[1]) + '</a>' : '<b>' + esc(g[1]) + '</b>');
+    if (i) out.push(q.c ? '<a href="' + pzHref({ g: q.g, i: q.i }) + '">' + esc(i.name) + '</a>' : '<b>' + esc(i.name) + '</b>');
+    if (cp) out.push('<b>' + esc(cp.p.name) + '</b>');
+    return '<nav class="vpz-crumb">' + out.join('<span>/</span>') + '</nav>';
+  }
+  function pzRow(href, name, dot, c, k, bench, sub) {
+    var r = pzRate(c, k), low = pzLow(r, bench), w = Math.min(100, r * 100);
+    return '<a class="vpz-r' + (low ? ' low' : '') + '" href="' + href + '"><span class="vpz-n">' + (dot ? '<span class="v-nav-dot" style="background:' + dot + '"></span>' : '') + '<span><b>' + esc(name) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></span><span class="vpz-ft">' + Number(c[k]).toLocaleString() + ' → ' + Number(c[k + 1]).toLocaleString() + '</span><span class="vpz-bar"><i style="width:' + w + '%"></i><s style="left:' + bench * 100 + '%" title="Typical"></s></span><span class="vpz-rt">' + pzPct(r) + '</span><span class="vpz-v">' + (low ? 'Below typical' : 'On track') + '</span><span class="vpz-go">→</span></a>';
+  }
+  function pathZoom(q) {
+    q = q || {};
+    if (!q.g && !q.top) { var L = lens(); if (L === 'ops') q.g = 'acc'; else if (L === 'demand') q.g = 'sent'; if (q.g) q.auto = 1; }
+    var t = pzTot(), depth = q.c ? 3 : q.i ? 2 : q.g ? 1 : 0, prev = +(sessionStorage.getItem('pzDepth') || 0); sessionStorage.setItem('pzDepth', depth);
+    var h = '<div class="v-ns vpz ' + (depth >= prev ? 'zin' : 'zout') + '">';
+    if (depth === 0) {
+      var w = pzWorst(t), wg = PZ_G[Math.max(0, w)];
+      h += wsHead('Path to sales', 'Every target account this quarter, from first touch to an opportunity in Salesforce. Click a step between two stages to zoom into it.');
+      h += '<section class="vpz-fun">' + PZ_ST.map(function (s, k) { var hgt = Math.max(10, Math.sqrt(t[k] / t[0]) * 150); return '<div class="vpz-st"><b>' + t[k].toLocaleString() + '</b><small>' + s + '</small><span class="vpz-col"><i style="height:' + hgt + 'px"></i></span></div>' + (k < 4 ? (function () { var r = pzRate(t, k), g = PZ_G[k], low = pzLow(r, g[3]); return '<a class="vpz-gap' + (k === w ? ' worst' : low ? ' low' : '') + '" href="' + pzHref({ g: g[0] }) + '"><b>' + pzPct(r) + '</b><small>typical ' + pzPct(g[3]) + '</small>' + (k === w ? '<em>Biggest drop</em>' : '') + '<span>Zoom in →</span></a>'; })() : ''); }).join('') + '</section>';
+      h += w > -1 ? nextBox('Accounts stall most at <b>' + esc(pzLc(wg[1])) + '</b>: ' + pzPct(pzRate(t, w)) + ' against a typical ' + pzPct(wg[3]) + '. That’s about ' + Math.round(t[w] * wg[3] - t[w + 1]) + ' accounts that should have moved on. Zoom in to see which initiative it comes from.', pzHref({ g: wg[0] }).replace(HOME, ''), 'Zoom into it') : nextBox('Every step is at or above typical this quarter. Keep the budget where it is and check again next week.', '#plan', 'Back to Home');
+      h += '<p class="vpz-note">Opportunities: ' + t[4] + ' this quarter. Every number links to the accounts behind it two clicks down.</p>';
+      return h + '</div>';
+    }
+    var gk = PZ_G.map(function (x) { return x[0]; }).indexOf(q.g); if (gk < 0) gk = 2; var G = PZ_G[gk];
+    h += pzCtx(t, gk) + pzCrumb(q) + (q.auto ? '<p class="vpz-auto">Opened where ' + esc(LENSES[lens()] ? LENSES[lens()].label || 'your role' : 'your role') + ' usually starts. <a href="' + pzHref({}) + '">See the whole quarter ↑</a></p>' : '');
+    if (depth === 1) {
+      var rows = initiatives().map(function (i) { return { i: i, c: iniCounts(i.id) }; }).filter(function (x) { return x.c; });
+      rows.sort(function (a, b) { return pzRate(a.c, gk) - pzRate(b.c, gk); });
+      h += '<header class="vpz-h"><h2>' + esc(G[1]) + '</h2><p>' + pzPct(pzRate(t, gk)) + ' of accounts were ' + esc(G[2]) + ' this quarter (typical ' + pzPct(G[3]) + '). Here’s how each initiative does on this step.</p></header>';
+      h += '<div class="vpz-list">' + rows.map(function (x) { return pzRow(pzHref({ g: q.g, i: x.i.id }), x.i.name, hue(x.i.id), x.c, gk, G[3], x.i.goal); }).join('') + '</div>';
+      var low = rows[0];
+      h += nextBox(pzLow(pzRate(low.c, gk), G[3]) ? '<b>' + esc(low.i.name) + '</b> drops the most here: ' + pzPct(pzRate(low.c, gk)) + '. Zoom in to see which campaign.' : 'Every initiative is near typical on this step. Look at a different step if you’re hunting for the leak.', pzLow(pzRate(low.c, gk), G[3]) ? pzHref({ g: q.g, i: low.i.id }).replace(HOME, '') : pzHref({}).replace(HOME, ''), pzLow(pzRate(low.c, gk), G[3]) ? 'Zoom into ' + low.i.name : 'Back to the quarter');
+      return h + '</div>';
+    }
+    var i = initiative(q.i); if (!i) return h + '<p class="v-none">That initiative isn’t on the plan.</p></div>';
+    if (depth === 2) {
+      var all = ((assetsFor(i.id).journey || {}).programs || []), ps = all.filter(function (p) { return p.status === 'live'; }).map(function (p) { return { p: p, c: campCounts(i.id, p, (D.programPerf || {})[p.name] || [0, 0, '—', 'new', '']) }; }), idle = all.filter(function (p) { return p.status !== 'live'; });
+      ps.sort(function (a, b) { return pzRate(a.c, gk) - pzRate(b.c, gk); });
+      var ic = iniCounts(i.id);
+      h += '<header class="vpz-h"><h2>' + esc(i.name) + ': ' + esc(pzLc(G[1])) + '</h2><p>' + pzPct(pzRate(ic, gk)) + ' for the initiative. Here’s each campaign on this step. Accounts can be in more than one campaign, so these don’t add up to the initiative total.</p></header>';
+      h += '<div class="vpz-list">' + ps.map(function (x) { return pzRow(pzHref({ g: q.g, i: i.id, c: slugify(x.p.name) }), x.p.name, '', x.c, gk, G[3], x.p.type); }).join('') + '</div>' + (idle.length ? '<p class="vpz-idle">Not running yet, so not counted: ' + idle.map(function (p) { return '<a href="' + campHref(i.id, p.name) + '">' + esc(p.name) + '</a>'; }).join(', ') + '.</p>' : '');
+      var lw = ps[0];
+      h += nextBox(lw ? (pzLow(pzRate(lw.c, gk), G[3]) ? '<b>' + esc(lw.p.name) + '</b> loses the most here: ' + pzPct(pzRate(lw.c, gk)) + ' against a typical ' + pzPct(G[3]) + '. Zoom in to see the accounts stuck at it.' : 'Every running campaign is near typical on this step. <b>' + esc(lw.p.name) + '</b> is the lowest at ' + pzPct(pzRate(lw.c, gk)) + '.') : 'No campaigns are running yet.', lw ? pzHref({ g: q.g, i: i.id, c: slugify(lw.p.name) }).replace(HOME, '') : '#i/' + i.id, lw ? 'See the accounts' : 'Open the initiative');
+      return h + '</div>';
+    }
+    var cp = campBy(i.id + '~' + q.c); if (!cp) return h + '<p class="v-none">That campaign isn’t on the plan.</p></div>';
+    var f = (D.programPerf || {})[cp.p.name] || [0, 0, '—', 'new', ''], cc = campCounts(i.id, cp.p, f), pool = acctsFor(i.id, cp.p.name), list, head, sayN;
+    if (gk === 0) { list = pool.filter(function (a) { return a.stage === 'Aware'; }); head = 'Not engaged yet'; }
+    else if (gk === 1) { list = pool.filter(function (a) { return a.stage === 'Engaged' || a.stage === 'Considering'; }); head = 'Engaged, not ready for sales'; }
+    else if (gk === 2) { list = pool.filter(function (a) { return a.stage === 'Sales-ready' && handState(a) !== 'accepted'; }); head = 'Sent, not accepted yet'; }
+    else { list = pool.filter(function (a) { return a.stage === 'Sales-ready' && handState(a) !== 'rejected' && handState(a) !== 'nurture'; }); head = 'Accepted, no opportunity yet'; }
+    var stuck = cc[gk] - cc[gk + 1];
+    h += '<header class="vpz-h"><h2>' + esc(cp.p.name) + ': ' + esc(pzLc(G[1])) + '</h2><p>' + cc[gk] + ' → ' + cc[gk + 1] + ' (' + pzPct(pzRate(cc, gk)) + '). ' + stuck + ' accounts are at this step. <a href="' + campHref(i.id, cp.p.name) + '">Open the campaign →</a></p></header>';
+    h += '<section class="vpz-acc"><h3 class="v-sub-h">' + head + ' <small>' + (list.length < stuck ? 'Showing ' + list.length + ' of ' + stuck : list.length + ' accounts') + '</small></h3>' + (list.length ? list.map(function (a) {
+      var st = handState(a), why, act;
+      if (gk === 0) { why = 'No opens or site visits yet'; act = '<a href="' + campHref(i.id, cp.p.name) + '&s=steps">See the next touch →</a>'; }
+      else if (gk === 1) { var hot = parseInt(a.engaged, 10) || 0; why = hot < 2 ? 'Only ' + hot + ' person engaged. Sales gets it at 2.' : (a.surging ? hot + ' people engaged, but ' + (a.trend === 'cooling' ? 'interest dropped this week' : 'no one from finance yet') : hot + ' people engaged, no buying intent yet (no pricing or comparison visits)'); act = '<a href="' + HOME + '#acct/' + a.slug + '">' + (hot < 2 ? 'See who’s missing →' : 'See what they read →') + '</a>'; }
+      else if (gk === 2) { why = st === 'rejected' ? 'Rejected: ' + rejWhy(a) : st === 'nurture' ? 'Recycled to nurture' : st === 'accepted' ? 'Accepted by ' + a.ae : 'Waiting on ' + a.ae + ' for ' + a.waitH + 'h' + (a.waitH > 4 ? ', past the 4h goal' : ''); act = st === 'waiting' ? '<a href="#" data-pz-nudge="' + esc(a.ae + '|' + a.name) + '">Nudge ' + esc(first(a.ae)) + ' →</a>' : st === 'rejected' ? '<a href="' + HOME + '#w/rules">Tighten the rule →</a>' : '<a href="' + HOME + '#acct/' + a.slug + '">Open →</a>'; }
+      else { why = 'With ' + a.ae + ' for ' + (2 + hsh(a.slug) % 9) + ' days, no meeting booked'; act = '<a href="#" data-pz-nudge="' + esc(a.ae + '|' + a.name) + '">Nudge ' + esc(first(a.ae)) + ' →</a>'; }
+      return '<div class="vpz-a' + ((gk === 2 && st === 'waiting' && a.waitH > 4) || st === 'rejected' ? ' warn' : '') + '"><a class="vpz-an" href="' + HOME + '#acct/' + a.slug + '">' + acctLogo(a) + '<b>' + esc(a.name) + '</b></a><span class="vpz-aw">' + esc(why) + '</span><span class="vpz-ao">' + esc(a.ae) + '</span><span class="vpz-act">' + act + '</span></div>';
+    }).join('') : '<p class="vie-empty">No accounts at this step right now.</p>') + '</section>';
+    var nx = gk === 2 ? 'Nudge the AEs on anything past 4 hours. If rejections share a reason, tighten what counts as sales-ready.' : gk === 1 ? 'These are engaged but missing buying intent or someone from finance. Mojo’s next touch goes to the missing roles, and each account goes to sales on its own once it qualifies.' : gk === 3 ? 'Accepted but no meeting: a nudge to the AE usually moves these within a week.' : 'Nothing has landed yet. Check the next touch and the audience.';
+    h += nextBox(nx, gk === 2 ? '#w/ops/routing' : campHref(i.id, cp.p.name).replace(HOME, '') + '&s=steps', gk === 2 ? 'See every handoff' : 'See the campaign steps');
+    if (!pathZoom.wired) { pathZoom.wired = 1; document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-pz-nudge]'); if (!b) return; e.preventDefault(); var v = b.getAttribute('data-pz-nudge').split('|'); b.outerHTML = '<span class="vpz-done">' + I.check + 'Nudged</span>'; vToast('Nudged ' + esc(v[0]) + ' in Slack about <b>' + esc(v[1]) + '</b>, with the buying group and talking points.'); }); }
+    return h + '</div>';
   }
   function handoffList(q) {
     S.hand = S.hand || {};
