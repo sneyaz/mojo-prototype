@@ -7095,3 +7095,9 @@ a.vps-r:hover{background:#fbfafc}
 .viz-mr u{position:absolute;top:3px;width:7px;height:7px;margin-left:-3.5px;transform:rotate(45deg);border:1.5px solid var(--c);background:#fff;border-radius:1px}
 .viz-mini{height:auto!important;padding:8px 0 22px!important}
 .viz-mini .vsz-mrows{position:relative;top:0;gap:2px}
+/* touch icons: know what it is without reading */
+.vsz2 .vsz-mc{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:8px;align-items:center}
+.vsz2 .vsz-mc .vsz-ti{grid-row:span 2;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;color:var(--c)}
+.vsz2 .vsz-mc .vsz-ti svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vsz2 .vsz-mc .vsz-ti img{width:16px;height:16px;object-fit:contain;border-radius:3px}
+.vsz2 .vsz-it.need .vsz-ti{color:#c9782d}
