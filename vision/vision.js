@@ -660,7 +660,7 @@
     /* Every workspace: Overview (this week) · Build (make and launch) · Improve (fix) · Results (what's working). Old tab names still resolve. */
     if (id === 'campaigns' && sub === 'ads') { location.replace(HOME + '#w/media/list' + (q.from ? '?from=' + q.from : '')); return; }
     if (id === 'media' && sub === 'build') { location.replace(HOME + '#w/campaigns/build'); return; }
-    var ALIAS = { 'campaigns/results': ['report'], 'content/library': ['build'], 'campaigns/improve': ['optimize'], 'pipeline/review': ['results', 'review'] };
+    var ALIAS = { 'campaigns/results': ['report'], 'campaigns/improve': ['optimize'], 'pipeline/review': ['results', 'review'] };
     if (id === 'campaigns' && sub === 'build' && q.s === 'ideas') { sub = 'plan'; delete q.s; }
     if (id === 'campaigns' && sub === 'results') { sub = q.s === 'report' ? 'report' : ''; delete q.s; }
     var al = ALIAS[id + '/' + (sub || '')]; if (al) { sub = al[0]; if (al[1]) q.s = al[1]; }
@@ -668,7 +668,7 @@
     var AUD = 'AppWorkspace.html?app=audience-builder', AEO = 'AppWorkspace.html?app=aeo';
     var TABS = {
       audiences: [['', 'Overview', null], ['accounts', 'Accounts', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
-      content: [['', 'Overview', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
+      content: [['', 'Overview', null], ['library', 'All content', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
       campaigns: [['', 'Overview', null], ['plan', 'Plan', null], ['build', 'Build', null], ['ads', 'Ad campaigns', null], ['optimize', 'Optimize', null], ['report', 'Results', null, [['', 'Summary', null], ['lift', 'What really works', null], ['impact', 'Impact', null], ['delivery', 'Delivery', null], ['quarter', 'Quarterly review', null]]]],
       media: [['', 'Overview', null], ['list', 'Ad campaigns', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null], ['routines', 'Routines and rules', null]],
       aeo: [['', 'Overview', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null]],
@@ -703,7 +703,7 @@
     }
     if (tabs && !tabSrc && !(id === 'campaigns' && !cur[0])) {
       document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace');
-      root.innerHTML = (adN || cpN || audN || ciN || aqN || (id === 'pipeline' && cur[0] === 'path') ? '' : wsScope(id, fromI)) + subNav + (!cur[0] ? opsChecks(id) : '') + nativeTab(id, adN ? 'ad' : cpN ? 'c' : ciN ? 'item' : aqN ? 'q' : cur[0], q); if (adN) { crumb3(adN[1], '#w/media/list', 'Ad campaigns', adN[0]); wireAds(root); } if (cpN) crumb3(cpN.i.id, '#w/campaigns', 'Campaigns', cpN.p.name); if (ciN) crumb3(ciN.i.id, '#w/content', 'Content', ciN.it.name); if (aqN) crumb3(aqN.i.id, '#w/aeo', 'AEO', aqN.q[0]); if (id === 'media' && !adN) wireAds(root); if (audN && cur[0] !== 'list') $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences">Audiences</a><span class="v-crumb-sep">/</span><a class="v-crumb" href="' + HOME + '#w/audiences/list?n=' + q.n + '">' + esc(audN[1][0]) + '</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(cur[1]) + '</span>'; wireScope(root); if (cur[0] === "optimize" || (cur[0] === "improve" && (id === "audiences" || id === "aeo"))) wireCards(root); wireAccounts(root); wireNativeTabs(root, q);
+      root.innerHTML = (adN || cpN || audN || ciN || aqN || (id === 'pipeline' && cur[0] === 'path') ? '' : wsScope(id, fromI)) + subNav + (!cur[0] ? opsChecks(id) : '') + nativeTab(id, adN ? 'ad' : cpN ? 'c' : ciN ? 'item' : aqN ? 'q' : cur[0], q); if (adN) { crumb3(adN[1], '#w/media/list', 'Ad campaigns', adN[0]); wireAds(root); } wireFacets(root); if (cpN) crumb3(cpN.i.id, '#w/campaigns', 'Campaigns', cpN.p.name); if (ciN) crumb3(ciN.i.id, '#w/content', 'Content', ciN.it.name); if (aqN) crumb3(aqN.i.id, '#w/aeo', 'AEO', aqN.q[0]); if (id === 'media' && !adN) wireAds(root); if (audN && cur[0] !== 'list') $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences">Audiences</a><span class="v-crumb-sep">/</span><a class="v-crumb" href="' + HOME + '#w/audiences/list?n=' + q.n + '">' + esc(audN[1][0]) + '</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(cur[1]) + '</span>'; wireScope(root); if (cur[0] === "optimize" || (cur[0] === "improve" && (id === "audiences" || id === "aeo"))) wireCards(root); wireAccounts(root); wireNativeTabs(root, q);
       if (id === 'content') { wireContent(); if (q.go && /^a-/.test(q.go)) { try { history.replaceState(null, '', location.href.replace(/([?&])go=[^&]*&?/, '$1').replace(/[?&]$/, '')); } catch (e) {} } if (q.go && /^a-/.test(q.go)) setTimeout(function () { openAsset(q.go); var r0 = $('.vcp-tr[data-asset="' + q.go + '"]'); if (r0) r0.scrollIntoView({ block: 'center' }); }, 40); }
       wireLift(root);
       $$('[data-v-dec]', root).forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
@@ -975,6 +975,7 @@
   /* ---------- Native tabs for the four-tab workspaces ---------- */
   function nativeTab(id, key, q) {
     if (id === 'content' && key === 'item') return contentItemPage(q);
+    if (id === 'content' && key === 'library') return contentLibrary();
     if (id === 'aeo' && key === 'q') return aeoQPage(q);
     if (id === 'content' && key === 'build') return q.f ? formEditor() : contentBuild();
     if (id === 'content') return key ? nativeContent(q, key) : contentOverview();
@@ -1018,6 +1019,38 @@
     return h + pointer([['How each campaign is doing:', '#w/' + id, 'Overview']]) + '</div>';
   }
   function pointer(links) { return '<p class="v-ns-pointer">' + links.map(function (l) { return esc(l[0]) + ' <a href="' + HOME + l[1] + '">' + esc(l[2]) + ' →</a>'; }).join('<span>·</span>') + '</p>'; }
+  /* ---------- Faceted filters: combine groups; every option shows how many rows it would leave ---------- */
+  function facetBar(groups) {
+    return '<div class="vfx" data-fx>' + groups.filter(function (g) { return g.opts.length > 1; }).map(function (g) { return '<div class="vfx-g"><span class="vpz-fk">' + esc(g.label) + '</span>' + [['', 'All']].concat(g.opts).map(function (o) { return '<button type="button" class="vpz-f' + ((g.sel || '') === o[0] ? ' on' : '') + '" data-fk="' + g.k + '" data-fv="' + esc(o[0]) + '">' + esc(o[1]) + ' <span></span></button>'; }).join('') + '</div>'; }).join('') + '<div class="vfx-foot"><span data-fx-n></span><button type="button" class="vfx-clear" data-fx-clear hidden>Clear filters</button></div></div>';
+  }
+  function wireFacets(root) {
+    var bar = $('[data-fx]', root); if (!bar) return; var sel = {}, rows = $$('[data-fx-row]', root);
+    $$('.vpz-f.on', bar).forEach(function (b) { sel[b.getAttribute('data-fk')] = b.getAttribute('data-fv'); });
+    var match = function (r, s) { return Object.keys(s).every(function (k) { return !s[k] || (' ' + (r.getAttribute('data-f-' + k) || '') + ' ').indexOf(' ' + s[k] + ' ') > -1; }); };
+    var apply = function () {
+      rows.forEach(function (r) { r.hidden = !match(r, sel); });
+      $$('.vpz-f', bar).forEach(function (b) { var s2 = {}; Object.keys(sel).forEach(function (k) { s2[k] = sel[k]; }); s2[b.getAttribute('data-fk')] = b.getAttribute('data-fv'); var n = rows.filter(function (r) { return match(r, s2); }).length; b.querySelector('span').textContent = n; b.classList.toggle('on', (sel[b.getAttribute('data-fk')] || '') === b.getAttribute('data-fv')); b.classList.toggle('none', !n); });
+      var shown = rows.filter(function (r) { return !r.hidden; });
+      $('[data-fx-n]', bar).textContent = 'Showing ' + shown.length + ' of ' + rows.length; $('[data-fx-clear]', bar).hidden = !Object.keys(sel).some(function (k) { return sel[k]; });
+      var sum = function (k) { return shown.reduce(function (a, r) { return a + (+r.getAttribute('data-v-' + k) || 0); }, 0); };
+      $$('[data-fx-sum]', root).forEach(function (e) { var k = e.getAttribute('data-fx-sum'), v = k === 'ctr' ? (sum('i') ? (sum('c') / sum('i') * 100).toFixed(2) + '%' : '—') : sum(k), f = e.getAttribute('data-fx-fmt'); e.textContent = k === 'ctr' ? v : f === 'k$' ? '$' + (v >= 1e3 ? Math.round(v / 1e3) + 'k' : v) : f === 'k' ? (v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : v) : v.toLocaleString(); });
+      var empty = $('[data-fx-empty]', root); if (empty) empty.hidden = !!shown.length;
+    };
+    bar.addEventListener('click', function (e) { var b = e.target.closest('.vpz-f'); if (b) { sel[b.getAttribute('data-fk')] = b.getAttribute('data-fv'); apply(); } if (e.target.closest('[data-fx-clear]')) { sel = {}; apply(); } });
+    apply();
+  }
+  var AD_STATUS = { 'Q4 Enterprise Pipeline': ['tired', 'waiting', 'pacing'], 'Healthcare CFO: get paid': ['good'], '2026-Q4-Customer-TryIt-NA': ['tired'], 'GO Prep': ['pacing'], 'Q4 Pipeline Search': ['pacing'], 'Enterprise Retargeting': ['pacing'], 'AI answers: comparison': ['waiting'], '2026-Q4-EMEA-TAL-ABX': [], '2026-Q4-ENT-TAL-NA-ABX': [] };
+  function adOwner(a) { var o = holderFor('paid', a[1]); return o ? o.id : ''; }
+  /* Content: every piece in one list, filterable */
+  function contentLibrary() {
+    var all = allAssets(), K = {}, O = {}, IN = {};
+    all.forEach(function (a) { K[a.it.kind] = 1; IN[a.i.id] = 1; var o = holderFor('content', a.i.id); if (o) O[o.id] = o; });
+    var perf = function (a) { var p = a.p; return !p || a.it.status !== 'live' ? 'new' : p[9] === 'not' ? 'tired' : p[9] === 'working' ? 'working' : 'watch'; };
+    var h = '<div class="v-ns vcl">' + wsHead('All content', 'Every email, ad, page, event and sales asset across your initiatives. Combine filters to find what needs work; each count shows what a filter would leave.');
+    h += facetBar([{ k: 'kind', label: 'Type', opts: Object.keys(K).map(function (k) { return [k, KIND_LABEL[k] || k]; }) }, { k: 'ini', label: 'Initiative', opts: Object.keys(IN).map(function (id) { return [id, initiative(id).name]; }) }, { k: 'owner', label: 'Owner', opts: Object.keys(O).map(function (id) { return [id, first(O[id].name)]; }) }, { k: 'st', label: 'Status', opts: [['live', 'Live'], ['decision', 'Waiting on a decision'], ['draft', 'In draft'], ['planned', 'Planned']] }, { k: 'perf', label: 'How it’s doing', opts: [['working', 'Working'], ['tired', 'Tired'], ['watch', 'Watch'], ['new', 'Not live yet']] }]);
+    h += '<div class="vcl-list">' + all.map(function (a) { var o = holderFor('content', a.i.id), st = a.it.status === 'building' ? 'draft' : a.it.status, pf = perf(a); return '<a class="vcl-r" data-fx-row data-f-kind="' + a.it.kind + '" data-f-ini="' + a.i.id + '" data-f-owner="' + (o ? o.id : '') + '" data-f-st="' + st + '" data-f-perf="' + pf + '" href="' + assetHref(a.key) + '">' + kindIc(a.it) + '<span class="vcl-n"><b>' + esc(a.it.name) + '</b><small><span class="v-nav-dot" style="background:' + hue(a.i.id) + '"></span>' + esc(a.i.name) + ' · ' + esc(KIND_LABEL[a.it.kind] || a.it.kind) + '</small></span><span class="vcl-s">' + esc(a.it.stat || '') + '</span><span class="vcl-p p-' + pf + '">' + ({ working: 'Working', tired: 'Tired', watch: 'Watch', 'new': 'Not live yet' })[pf] + '</span><span class="vcl-o">' + (o ? av(o, 'xs') + esc(first(o.name)) : '') + '</span></a>'; }).join('') + '<p class="vie-empty" data-fx-empty hidden>Nothing matches these filters. <button type="button" class="vfx-clear" onclick="this.closest(\'.vcl\').querySelector(\'[data-fx-clear]\').click()">Clear filters</button></p></div>';
+    return h + pointer([['What’s working and what isn’t:', '#w/content/results', 'Results'], ['What to fix:', '#w/content/improve', 'Optimize']]) + '</div>';
+  }
   function contentOverview() {
     var all = allAssets(), by = { decision: [], draft: [], planned: [], live: 0 };
     all.forEach(function (a) { var st = a.it.status; if (st === 'decision') by.decision.push(a); else if (st === 'draft' || st === 'building') by.draft.push(a); else if (st === 'planned') by.planned.push(a); else by.live++; });
@@ -1129,13 +1162,14 @@
   function adBy(sl) { return ADS.filter(function (a) { return slugify(a[0]) === sl; })[0] || null; }
   function adHref(a) { return HOME + '#w/media/ad?c=' + slugify(a[0]); }
   function adList(q) {
-    var f = (q && q.ch) || '', fi = (q && q.from) || '', inI = function (a) { return fi ? a[1] === fi : inScope(a[1]); }, list = ADS.filter(function (a) { return (!f || a[2] === f) && inI(a); }), tot = { s: 0, i: 0, c: 0 };
+    var f = (q && q.ch) || '', fi = (q && q.from) || '', inI = function (a) { return inScope(a[1]) || a[1] === fi; }, list = ADS.filter(inI), tot = { s: 0, i: 0, c: 0 };
     list.forEach(function (a) { tot.s += a[3]; tot.i += a[5]; tot.c += a[6]; });
     var k = function (n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n); };
     var h = '<div class="v-ns vad2">' + wsHead('Ad campaigns', (function () { var n2 = ADS.filter(inI).length; return (n2 === ADS.length ? 'All ' + n2 : n2 + ' of ' + ADS.length) + ' ad campaigns across LinkedIn, Google and Demandbase, with the one thing to do next on each. Click one for its page and what sales did with it.'; })());
-    h += '<div class="vna-kpis">' + [['$' + k(tot.s), 'spent'], [k(tot.i), 'impressions'], [tot.c.toLocaleString(), 'clicks'], [(tot.c / tot.i * 100).toFixed(2) + '%', 'click-through rate']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>';
-    h += '<nav class="vac-f">' + [['', 'All'], ['linkedin', 'LinkedIn'], ['google', 'Google Ads'], ['demandbase', 'Demandbase']].map(function (x) { var n = ADS.filter(function (a) { return (!x[0] || a[2] === x[0]) && inI(a); }).length; return '<a href="' + HOME + '#w/media/list' + (x[0] ? '?ch=' + x[0] + (fi ? '&from=' + fi : '') : fi ? '?from=' + fi : '') + '"' + (f === x[0] ? ' class="on"' : '') + '>' + x[1] + ' <span>' + n + '</span></a>'; }).join('') + '</nav>';
-    h += '<div class="vadt"><div class="vadt-r vna-h"><span>Campaign</span><span>Spend</span><span>Impressions</span><span>Clicks</span><span>CTR</span><span>Next step</span></div>' + list.map(function (a) { var i = initiative(a[1]), pc = Math.round(a[3] / a[4] * 100); return '<a class="vadt-r" href="' + adHref(a) + '"><span class="vadt-n"><img src="assets/' + ADCH[a[2]][1] + '" alt="' + ADCH[a[2]][0] + '"><span><b>' + esc(a[0]) + '</b><small><span class="v-nav-dot" style="background:' + hue(a[1]) + '"></span>' + esc(i ? i.name : '') + '</small></span></span><span class="vadt-sp"><b>$' + a[3].toLocaleString() + '</b><i><s style="width:' + pc + '%"></s></i><small>' + pc + '% of $' + k(a[4]) + '</small></span><span>' + a[5].toLocaleString() + '</span><span>' + a[6].toLocaleString() + '</span><span>' + (a[6] / a[5] * 100).toFixed(2) + '%</span><span class="vadt-nx"><b>' + esc(a[11]) + ' →</b><small>' + esc(a[12]) + '</small></span></a>'; }).join('') + '</div><p class="vcr-note">Each platform’s numbers use its own reporting, over the same complete days. Demandbase counts accounts reached, so its click-through rate isn’t comparable to LinkedIn’s or Google’s.</p>';
+    h += '<div class="vna-kpis">' + [['$' + k(tot.s), 'spent', 's', 'k$'], [k(tot.i), 'impressions', 'i', 'k'], [tot.c.toLocaleString(), 'clicks', 'c', ''], [(tot.c / tot.i * 100).toFixed(2) + '%', 'click-through rate', 'ctr', '']].map(function (x) { return '<div><b data-fx-sum="' + x[2] + '" data-fx-fmt="' + x[3] + '">' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>';
+    var owners = {}; ADS.filter(inI).forEach(function (a) { var o = holderFor('paid', a[1]); if (o) owners[o.id] = o; });
+    h += facetBar([{ k: 'ch', label: 'Channel', sel: f, opts: [['linkedin', 'LinkedIn'], ['google', 'Google Ads'], ['demandbase', 'Demandbase']] }, { k: 'ini', label: 'Initiative', sel: fi, opts: initiatives().filter(function (i) { return ADS.some(function (a) { return a[1] === i.id; }); }).map(function (i) { return [i.id, i.name]; }) }, { k: 'owner', label: 'Owner', opts: Object.keys(owners).map(function (id) { return [id, first(owners[id].name)]; }) }, { k: 'st', label: 'Status', opts: [['tired', 'Tired creative'], ['waiting', 'Waiting on someone'], ['pacing', 'Pacing issue'], ['good', 'Doing well']] }]);
+    h += '<div class="vadt"><div class="vadt-r vna-h"><span>Campaign</span><span>Spend</span><span>Impressions</span><span>Clicks</span><span>CTR</span><span>Next step</span></div>' + list.map(function (a) { var i = initiative(a[1]), pc = Math.round(a[3] / a[4] * 100); return '<a class="vadt-r" data-fx-row data-f-ch="' + a[2] + '" data-f-ini="' + a[1] + '" data-f-owner="' + adOwner(a) + '" data-f-st="' + (AD_STATUS[a[0]] || []).join(' ') + '" data-v-s="' + a[3] + '" data-v-i="' + a[5] + '" data-v-c="' + a[6] + '" href="' + adHref(a) + '"><span class="vadt-n"><img src="assets/' + ADCH[a[2]][1] + '" alt="' + ADCH[a[2]][0] + '"><span><b>' + esc(a[0]) + '</b><small><span class="v-nav-dot" style="background:' + hue(a[1]) + '"></span>' + esc(i ? i.name : '') + '</small></span></span><span class="vadt-sp"><b>$' + a[3].toLocaleString() + '</b><i><s style="width:' + pc + '%"></s></i><small>' + pc + '% of $' + k(a[4]) + '</small></span><span>' + a[5].toLocaleString() + '</span><span>' + a[6].toLocaleString() + '</span><span>' + (a[6] / a[5] * 100).toFixed(2) + '%</span><span class="vadt-nx"><b>' + esc(a[11]) + ' →</b><small>' + esc(a[12]) + '</small></span></a>'; }).join('') + '</div><p class="vcr-note">Each platform’s numbers use its own reporting, over the same complete days. Demandbase counts accounts reached, so its click-through rate isn’t comparable to LinkedIn’s or Google’s.</p>';
     return h + pointer([['Spend and pacing across all of them:', '#w/media', 'Overview'], ['Checks that run on every ad campaign:', '#w/media/routines', 'Routines and rules']]) + '</div>';
   }
   function adPage(q) {
