@@ -7360,3 +7360,14 @@ a.vas-r:hover b{color:#4b2f9e}
 .vsp-pop a:hover{background:#f6f2fd}
 .vsp-pop a svg{flex:none;color:#8a8494}
 .vsp-pop a.up{color:#4e3590!important;font-weight:500;padding-top:9px;border-radius:0 0 7px 7px}
+.vic .vin-ic,.vic .vin-ic.sug{background:none;width:22px;justify-content:flex-start}
+.vic .vin-ic svg{width:17px;height:17px}
+/* No tinted tiles behind icons anywhere: the icon carries its own color */
+.v-node-ic,.v-prog-ic,.vg-ws-ic,.vpg-ic,.v-clear-ic,.vr-ic,.vp-wrapbar-ic,.fx-role .v-lens-ic,.fx-role.on .v-lens-ic,.fx-opt-ic,.fx-opt.on .fx-opt-ic,.vsr-ic,.vsr-ic.t-ini,.vsr-ic.t-ask,.vsig-ic,.vchn-ic,.vtl-ic,.vag-ic,.vcp1-ic,.vcs-ic,.vtz-ic,.vom2-ic,.vom2-ic.sug,.vin-ic,.vin-ic.sug,.vas-gi,.vcp-kic,.vcx-kic,.vcv-rk i,.vcv-nm i{background:none!important;box-shadow:none!important}
+.vp-wrapbar-ic,.fx-role.on .v-lens-ic,.fx-opt.on .fx-opt-ic,.vsr-ic.t-ask{color:#5b3fa0!important}
+.vp-wrapbar-ic svg,.fx-role.on .v-lens-ic svg,.fx-opt.on .fx-opt-ic svg,.vsr-ic.t-ask svg{stroke:#5b3fa0!important}
+.vic .vin-ic,.vic .vin-ic.sug{width:22px;justify-content:flex-start}
+.vas.vas2{display:block;padding:0;margin:0;border:0;border-radius:0;background:none}
+.vic-sub{display:flex;align-items:baseline;gap:8px;margin:28px 0 6px;font:600 11.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a8494}
+.vic-sub em{font-style:normal;color:#b3acbb}.vic-sub span{margin-left:auto;font:400 12.5px Inter,sans-serif;letter-spacing:0;text-transform:none;color:#8a8494}
+.vsp-logo{width:16px;height:16px;object-fit:contain;border-radius:3px}
