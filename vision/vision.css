@@ -7506,3 +7506,32 @@ a.v-iedit.v-ilimits{text-decoration:none;margin-left:6px}a.v-iedit.v-ilimits.on{
 .vpx-a b{display:block;font:500 13.5px Inter,sans-serif;color:var(--v-ink)}.vpx-a small{display:block;font:400 12.5px Inter,sans-serif;color:#6f6878}
 .vpx-a a,.vpx-open{font:500 13px Inter,sans-serif;color:#6147ad;text-decoration:none}.vpx-open{display:inline-block;margin-top:6px}
 .vpx-none{margin:6px 0 10px 32px;font:400 13px Inter,sans-serif;color:#8a8494}
+/* ---------- One way every page reads: Mojo's read + next, then a calm stat line ---------- */
+.vbr2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(220px,1fr);gap:28px;margin:6px 0 26px;padding:20px 24px;border:1px solid #e6e0f0;border-left:3px solid #6147ad;border-radius:12px;background:#fff}
+.vbr2-read p{margin:8px 0 0;font:400 17px/1.5 Lora,Georgia,serif;color:var(--v-ink)}
+.vbr2-read p b{font-weight:600}
+.vbr2-read p a{color:#6147ad;text-decoration:none}
+.vbr2-next{padding-left:24px;border-left:1px solid #f1eef4}
+.vbr2-a{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.vbr2-a a{font:500 15px/1.4 Inter,sans-serif;color:#6147ad;text-decoration:none}.vbr2-a a:hover{text-decoration:underline}
+.vbr2-a button{align-self:flex-start}
+@media (max-width:900px){.vbr2{grid-template-columns:1fr}.vbr2-next{padding-left:0;border-left:0}}
+/* stat tiles become one quiet line of numbers */
+.vna-kpis{display:flex!important;flex-wrap:wrap;gap:0!important;margin:0 0 28px!important;padding:4px 0;border:0}
+.vna-kpis>div{flex:1;min-width:120px;padding:2px 20px!important;border:0!important;border-left:1px solid #ece8f0!important;border-radius:0!important;background:none!important}
+.vna-kpis>div:first-child{padding-left:0!important;border-left:0!important}
+.vna-kpis b{font-size:24px!important}
+/* AEO answer states read at a glance */
+.vnae-s::before{content:'';display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:currentColor;vertical-align:1px}
+/* the read/next panel matches Mojo's read everywhere */
+.vnx{grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr)!important;border:1px solid #e6e0f0!important;border-left:3px solid #6147ad!important;border-radius:12px!important}
+.vnx-read{background:#fff!important;border-right:1px solid #f1eef4!important;padding:20px 24px!important}
+.vnx-read p{font-size:17px!important}
+.vnx-read p.vnx-more{margin-top:8px!important;font:400 13.5px/1.5 Inter,sans-serif!important;color:#6f6878!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vnx-k{font:600 11px Inter,sans-serif!important;letter-spacing:.07em;color:#8a8494!important}
+.vnx-acts>.vnx-k{color:#8a8494!important}
+.vnx-ask{display:none}
+.vbr2-btn{border:0;background:none;padding:0;text-align:left;font:500 15px/1.4 Inter,sans-serif;color:#6147ad;cursor:pointer}.vbr2-btn:hover{text-decoration:underline}
+.vacp-kpi{display:flex!important;gap:0!important;margin:0 0 28px!important;border:0!important;background:none!important}
+.vacp-kpi>div{flex:1;padding:2px 20px!important;border:0!important;border-left:1px solid #ece8f0!important;border-radius:0!important;background:none!important}
+.vacp-kpi>div:first-child{padding-left:0!important;border-left:0!important}
