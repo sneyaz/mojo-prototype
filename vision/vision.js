@@ -701,7 +701,7 @@
     var adN = id === 'media' && (sub === 'ad') && q.c ? adBy(q.c) : null, cpN = id === 'campaigns' && sub === 'c' && q.c ? campBy(q.c) : null, ciN = id === 'content' && sub === 'item' && q.a ? assetBy(q.a) : null, aqN = id === 'aeo' && sub === 'q' && q.q ? aeoQBy(q.q) : null;
     if (aqN) { tabs = [['q', 'Overview', null], ['q?s=sales', 'Sales handoff', null]]; }
     if (ciN) { tabs = [['item', 'Overview', null], ['item?s=sales', 'Sales handoff', null]]; }
-    if (cpN) { tabs = [['c', 'Overview', null], ['c?s=steps', 'Steps', null], ['c?s=sales', 'Sales handoff', null]]; }
+    if (cpN) { tabs = [['c', 'Overview', null], ['c?s=assets', 'Assets ' + campAssets(cpN.i, cpN.p).length, null], ['c?s=steps', 'Steps', null], ['c?s=sales', 'Sales handoff', null]]; }
     if (adN) { tabs = [['ad', 'Overview', null], ['ad?s=creatives', 'Creatives', null], ['ad?s=results', 'Results', null], ['ad?s=optimize', 'Optimize', null]]; }
     if (audN) { tabs = [['list', 'Overview', null], ['accounts', 'Accounts', null], ['build', 'Build', null], ['results', 'Results', null]]; if (!sub) sub = 'list'; }
     if (tabs) {
@@ -1360,6 +1360,52 @@
   function campBy(c) { var k = String(c || '').split('~'), i = initiative(k[0]); if (!i) return null; var p = ((assetsFor(i.id).journey || {}).programs || []).filter(function (x) { return slugify(x.name) === k[1]; })[0]; if (!p) Object.keys(S.ideaAdded || {}).forEach(function (n) { if (S.ideaAdded[n] === i.id && slugify(n) === k[1]) p = ideaProg(n); }); return p ? { i: i, p: p } : null; }
   function campHref(iid, name) { return HOME + '#w/campaigns/c?c=' + iid + '~' + slugify(name); }
   var CP_KINDS = { 'Sales play': ['doc', 'email'], 'Email nurture': ['email'], 'Event': ['event'], 'Website': ['page'], 'Paid': ['ad'], 'Direct mail': ['doc'] };
+  /* ---------- A campaign's assets: list by type, or cards with a preview of each ---------- */
+  var AK = { audience: ['Audiences', 'audiences', 'Audience'], email: ['Emails', 'content', 'Email'], ad: ['Ads', 'paid', 'Ad'], page: ['Landing pages', 'aeo', 'Landing page'], doc: ['Content', 'brief', 'Content'], event: ['Events', 'plan', 'Event'], auto: ['Automations', 'signal', 'Automation'], set: ['Tracking and settings', 'layout', 'Setting'] };
+  function campAssets(i, p) {
+    var lane = ((D.touches || {})[i.id] || []).filter(function (l) { return l.program === p.name; })[0], steps = lane ? lane.items : [], out = [], seen = {};
+    var add = function (o) { if (seen[o.kind + o.name]) return; seen[o.kind + o.name] = 1; out.push(o); };
+    var A = assetsFor(i.id), items = ((A.content || {}).items) || [], kinds = CP_KINDS[p.type] || [];
+    add({ kind: 'audience', name: p.size + ' · ' + i.name, sub: 'Refreshed daily from Demandbase intent and Salesforce', st: 'live', n: parseInt(p.size, 10) || 0 });
+    steps.forEach(function (it) {
+      var past = day(it[0]) < TODAY, st = past ? 'live' : day(it[0]) - TODAY < 8 * 864e5 ? 'draft' : 'planned', sub = (past ? 'Went out ' : 'Goes out ') + fmtDate(it[0]) + (it[3] != null ? ' · ' + Number(it[3]).toLocaleString() + ' ' + it[4] : '');
+      if (it[5] === 'handoff') add({ kind: 'auto', name: 'Sales alert: ' + it[1], sub: 'Slack + Salesforce, within 4 hours', st: past ? 'live' : 'planned' });
+      else if (/linkedin|demandbase/.test(it[2] || '')) add({ kind: 'ad', name: it[1], sub: sub, st: st, ch: /demandbase/.test(it[2]) ? 'Demandbase' : 'LinkedIn' });
+      else if (it[5] === 'event' || /Webinar|Dinner/.test(it[1])) add({ kind: 'event', name: it[1], sub: sub, st: st });
+      else if (/hero|page|guide gated/i.test(it[1])) add({ kind: 'page', name: it[1], sub: sub, st: st });
+      else if (/kit|ships/i.test(it[1])) add({ kind: 'doc', name: it[1], sub: sub, st: st });
+      else add({ kind: 'email', name: it[1], sub: sub, st: st });
+    });
+    items.forEach(function (it) { if (kinds.indexOf(it.kind) < 0 && !(it.kind === 'ad' && (p.ch || []).some(function (c) { return /linkedin|demandbase/.test(c); }))) return; add({ kind: it.kind, name: it.name, sub: it.stat, st: it.status === 'decision' ? 'decision' : it.status, img: it.img, ch: it.channel }); });
+    add({ kind: 'set', name: 'Salesforce campaign', sub: 'FY27-Q1-' + slugify(p.name).toUpperCase().slice(0, 18) + ' · synced 4 min ago', st: 'live' });
+    add({ kind: 'set', name: 'Tracking', sub: 'UTM tags and conversion events on every link', st: 'live' });
+    return out;
+  }
+  function assetThumb(a, i) {
+    var co = 'ACME';
+    if (a.kind === 'audience') return '<div class="vas-th aud"><span class="vas-avs">' + ['JR', 'SR', 'TK', 'AL', 'DP'].map(function (x, k) { return '<i style="--h:' + (k * 50 + 250) + '">' + x + '</i>'; }).join('') + '</span><b>' + esc(String(a.n || '')) + ' accounts</b><ul><li>Revenue-cycle and finance roles</li><li>Surging on denial management</li><li>Healthcare, 200 to 2,000 beds</li></ul></div>';
+    if (a.kind === 'email') return '<div class="vas-th mail"><small>Subject: ' + esc(a.name) + '</small><div><em>' + co + '</em><b>' + esc(a.name) + '</b><p>Written by Mojo for the accounts at this stage, from what they read and searched.</p><span>Take a look</span><p class="f">Acme Inc. · Unsubscribe</p></div></div>';
+    if (a.kind === 'ad') return a.img ? '<div class="vas-th img"><img src="' + esc(a.img) + '" alt=""></div>' : '<div class="vas-th ad"><div><em>' + esc(a.ch || 'LinkedIn') + ' · Sponsored</em><b>' + esc(a.name) + '</b><span>Learn more</span></div></div>';
+    if (a.kind === 'page') return '<div class="vas-th page"><div><i></i><i></i><i></i><small>acme.com/healthcare</small></div><section><b>' + esc(a.name) + '</b><span>Book a meeting</span></section><p></p><p class="s"></p></div>';
+    if (a.kind === 'doc') return '<div class="vas-th doc"><div><em>' + co + ' · PDF</em><b>' + esc(a.name) + '</b><p></p><p></p></div></div>';
+    if (a.kind === 'event') return '<div class="vas-th ev"><div><em>' + esc((a.sub.match(/[A-Z][a-z]{2} \d+/) || ['Jan 14'])[0]) + '</em><b>' + esc(a.name) + '</b><span>Save my seat</span></div></div>';
+    if (a.kind === 'auto') return '<div class="vas-th auto"><span>When an account is ready</span><i></i><span>Alert the AE in Slack</span><i></i><span>Log it in Salesforce</span></div>';
+    return '<div class="vas-th set"><p><span>Campaign</span><b>' + esc(a.sub.split(' · ')[0]) + '</b></p><p><span>Source</span><b>Mojo</b></p><p><span>Sync</span><b>Every 5 min</b></p></div>';
+  }
+  function campAssetsView(i, p) {
+    var list = campAssets(i, p), view = S.assetView || 'cards', groups = [];
+    Object.keys(AK).forEach(function (k) { var g = list.filter(function (a) { return a.kind === k; }); if (g.length) groups.push([k, g]); });
+    var h = '<div class="vas"><div class="vas-bar"><p><b>' + list.length + ' assets</b> in this campaign</p><span>' + (view === 'list' ? '<a href="#" class="vas-all" data-ag-all>' + (groups.every(function (g) { return (S.assetOpen || {})[g[0]]; }) ? 'Collapse all' : 'Expand all') + '</a>' : '') + '<span class="vas-seg" role="tablist"><button type="button" data-av="list" role="tab" aria-selected="' + (view === 'list') + '">' + SV('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>') + 'List</button><button type="button" data-av="cards" role="tab" aria-selected="' + (view === 'cards') + '">' + SV('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>') + 'Cards</button></span></span></div>';
+    var stc = function (a) { return statusChip(a.st === 'decision' ? 'decision' : a.st); };
+    if (view === 'list') h += '<div class="vas-list">' + groups.map(function (g) { var open = !!(S.assetOpen || {})[g[0]], nm = g[1].map(function (a) { return a.name; }); return '<div class="vas-g' + (open ? ' open' : '') + '"><button type="button" class="vas-gh" data-ag="' + g[0] + '" aria-expanded="' + open + '"><span class="vas-chev">' + I.chev + '</span><span class="vas-gi">' + (I[AK[g[0]][1]] || '') + '</span><span class="vas-gt"><b>' + AK[g[0]][0] + '</b><small>' + esc(nm.slice(0, 2).join(', ')) + (nm.length > 2 ? ' and ' + (nm.length - 2) + ' more' : '') + '</small></span><span class="vas-n">' + g[1].length + '</span></button><div class="vas-rows">' + g[1].map(function (a) { return '<div class="vas-r"><b>' + esc(a.name) + '</b><small>' + esc(a.sub || '') + '</small>' + stc(a) + '</div>'; }).join('') + '</div></div>'; }).join('') + '</div>';
+    else h += '<div class="vas-cards">' + list.map(function (a) { return '<article class="vas-c">' + assetThumb(a, i) + '<div class="vas-cb"><small>' + (I[AK[a.kind][1]] || '') + AK[a.kind][2] + '</small><b>' + esc(a.name) + '</b><p>' + esc(a.sub || '') + '</p>' + stc(a) + '</div></article>'; }).join('') + '</div>';
+    return h + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var v = e.target.closest('[data-av]'); if (v) { S.assetView = v.getAttribute('data-av'); save(); render(); return; }
+    var g = e.target.closest('[data-ag]'); if (g) { S.assetOpen = S.assetOpen || {}; var k = g.getAttribute('data-ag'); S.assetOpen[k] = !S.assetOpen[k]; save(); g.parentNode.classList.toggle('open', !!S.assetOpen[k]); g.setAttribute('aria-expanded', !!S.assetOpen[k]); return; }
+    var al = e.target.closest('[data-ag-all]'); if (al) { e.preventDefault(); var gs = $$('.vas-g'), all = gs.every(function (x) { return x.classList.contains('open'); }); S.assetOpen = S.assetOpen || {}; gs.forEach(function (x) { var k2 = $('[data-ag]', x).getAttribute('data-ag'); S.assetOpen[k2] = !all; x.classList.toggle('open', !all); }); al.textContent = all ? 'Expand all' : 'Collapse all'; save(); }
+  });
   function campPage(q) {
     var cp = campBy(q.c); if (!cp) return '<div class="v-ns"><p class="v-none">That campaign isn’t on the plan anymore. <a href="' + HOME + '#w/campaigns">See every campaign →</a></p></div>';
     var i = cp.i, p = cp.p, s = q.s || '', f = (D.programPerf || {})[p.name] || [0, 0, '—', 'new', ''], t = PT[p.type] || ['play', '#6147ad', ''];
@@ -1375,6 +1421,8 @@
         : f[3] === 'watch' || f[3] === 'not' ? nextBox(esc(f[4]) + ' Look at what Mojo would change before it costs more.', '#w/campaigns/optimize?from=' + i.id, 'Review changes')
         : nextBox('It hasn’t started.' + nx + ' Check the steps before it goes out.', '#w/campaigns/c?c=' + i.id + '~' + slugify(p.name) + '&s=steps', 'Check the steps');
       h += salesPath(accts, { iid: i.id, counts: campCounts(i.id, p, f) }) + '<p class="vsp-link"><a href="' + href + '&s=sales">See each account sales got from this campaign →</a></p>';
+    } else if (s === 'assets') {
+      h += campAssetsView(i, p);
     } else if (s === 'steps') {
       h += '<p class="vcp1-lead">' + (steps.length ? done + ' of ' + steps.length + ' steps done. Each step goes out on its date unless you pause it.' : 'No steps yet.') + ' <a href="' + HOME + '#i/' + i.id + '/journey">Change the steps in the journey →</a></p>';
       if (steps.length) h += '<ol class="vpd-steps vcp1-steps">' + steps.map(function (it, k) { var past = day(it[0]) < TODAY; return '<li class="' + (past ? 'done' : it === upcoming[0] ? 'next' : '') + '"><span class="vpd-dot"></span><span class="vpd-d">' + esc(fmtDate(it[0])) + '</span><span class="vpd-t">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '') + esc(it[1]) + '</span></li>'; }).join('') + '</ol>';
@@ -2554,8 +2602,8 @@
     });
     if (!out.length) i.bars.forEach(function (b) { var st = barStatus(b); out.push({ name: b[1], type: ws(b[0]).label, st: st === 'decision' ? 'att' : st === 'active' ? 'run' : st === 'done' ? 'run' : 'new', when: fmtDate(b[2]) + ' – ' + fmtDate(b[3]), metric: '', size: '', next: '', href: HOME + '#i/' + i.id }); });
     var sug = [];
-    LEARN.forEach(function (L) { if (L.ini === i.id && L.touch && L.touch.kind === 'add' && lnState(L) === 'ask') sug.push({ name: L.touch.title, why: 'Because ' + L.title.charAt(0).toLowerCase() + L.title.slice(1), href: HOME + '#i/' + i.id }); });
-    TESTS.forEach(function (t) { if (t.ini === i.id && tstState(t) === 'ask') sug.push({ name: 'Test: ' + t.q.replace(/\?$/, ''), why: t.weeks + ' weeks · know by ' + t.by, href: HOME + '#learn/tests' }); });
+    LEARN.forEach(function (L) { if (L.ini === i.id && L.touch && L.touch.kind === 'add' && lnState(L) === 'ask') sug.push({ key: 'learn:' + L.id, name: L.touch.title, why: 'Because ' + L.title.charAt(0).toLowerCase() + L.title.slice(1), href: HOME + '#i/' + i.id }); });
+    TESTS.forEach(function (t) { if (t.ini === i.id && tstState(t) === 'ask') sug.push({ key: 'test:' + t.id, name: 'Test: ' + t.q.replace(/\?$/, ''), why: t.weeks + ' weeks · know by ' + t.by, href: HOME + '#learn/tests', who: t.seat ? holderFor(t.seat, t.ini) : null }); });
     return { list: out, sug: sug };
   }
   var OM_ST = { run: 'Running', sch: 'Scheduled', att: 'Needs attention', new: 'Not built yet' };
@@ -2572,31 +2620,46 @@
       c += '<div class="vom-near">' + trendSvg({ w: 250, h: 70, t0: from, t1: to, y0: 0, y1: m.target * 1.08, start: 0, now: m.now, target: m.target, proj: m.pace == null ? m.now : m.now / f }) + (j.stages ? '<div class="v-ov-fun">' + j.stages.slice(0, 4).map(function (s, k) { return '<span style="--w:' + Math.max(18, 100 - k * 18) + '%"><b>' + Number(s[1]).toLocaleString() + '</b>' + esc(s[0]) + '</span>'; }).join('') + '</div>' : '') + '</div>';
       c += '<p class="vom-note vom-far-hide"><i>✦</i>' + esc(izProj(i)) + (waits ? '. ' + waits + (waits === 1 ? ' decision is' : ' decisions are') + ' waiting.' : '.') + '</p></div>';
       c += '<button type="button" class="vom-tog" data-om-open="' + i.id + '" aria-expanded="' + open + '">' + I.chev + (open ? 'Collapse' : 'Show ' + P.list.length + (P.list.length === 1 ? ' campaign' : ' campaigns') + (P.sug.length ? ' + ' + P.sug.length + ' suggested' : '')) + '</button>';
-      c += '<div class="vom-progs">' + P.list.map(function (p) { return '<a class="vom-p" href="' + p.href + '"><span class="vom-pi">' + (I[PROG_IC[p.type]] || I.campaigns) + '<i class="vom-d ' + p.st + '" title="' + OM_ST[p.st] + '"></i></span><span class="vom-pt"><b>' + esc(p.name) + '</b><small>' + esc(p.type) + ' · ' + esc(p.when) + '</small>' + (p.metric || p.next ? '<em class="vom-near">' + esc(p.metric) + (p.next ? (p.metric ? ' · ' : '') + 'Next: ' + esc(p.next) : '') + '</em>' : '') + '</span></a>'; }).join('') + P.sug.map(function (p) { return '<a class="vom-p sug" href="' + p.href + '"><span class="vom-pi">✦</span><span class="vom-pt"><b>' + esc(p.name) + '</b><small>Suggested by Mojo · ' + esc(p.why) + '</small></span></a>'; }).join('') + '</div></div>';
+      c += '<div class="vom-progs">' + P.list.map(function (p) { return '<div class="vom-p" data-om-p tabindex="0" role="button" aria-expanded="false"><span class="vom-pi">' + (I[PROG_IC[p.type]] || I.campaigns) + '<i class="vom-d ' + p.st + '" title="' + OM_ST[p.st] + '"></i></span><span class="vom-pt"><b>' + esc(p.name) + '</b><small>' + esc(p.type) + ' · ' + esc(p.when) + '</small>' + (p.metric || p.next ? '<em class="vom-near">' + esc(p.metric) + (p.next ? (p.metric ? ' · ' : '') + 'Next: ' + esc(p.next) : '') + '</em>' : '') + '<span class="vom-pd"><span class="vom-st ' + p.st + '">' + OM_ST[p.st] + '</span>' + (p.size ? '<span><i>Reach</i>' + esc(p.size) + '</span>' : '') + (p.metric ? '<span><i>So far</i>' + esc(p.metric) + '</span>' : '') + (p.next ? '<span><i>Next</i>' + esc(p.next) + '</span>' : '') + '<a href="' + p.href + '">Open the campaign →</a></span></span></div>'; }).join('') + P.sug.map(function (p) { var mine = !p.who || p.who.id === me().id; return '<div class="vom-p sug" data-om-p tabindex="0" role="button"><span class="vom-pi">✦</span><span class="vom-pt"><b>' + esc(p.name) + '</b><small>Suggested by Mojo · ' + esc(p.why) + '</small><span class="vom-sa">' + (mine ? '<button type="button" data-om-sug="' + p.key + '">Add it</button><button type="button" class="q" data-om-skip="' + p.key + '">Not now</button>' : '<span class="q">Waiting on ' + esc(first(p.who.name)) + '</span>') + '<a href="' + p.href + '">Why →</a></span></span></div>'; }).join('') + '</div></div>';
       return c;
-    }).join('') + '</div></div></div><p class="vom-hint" data-om-hint>Drag to move · pinch or Ctrl + scroll to zoom · zoom in for trends and funnels</p></div></div>';
+    }).join('') + '</div></div></div><p class="vom-hint" data-om-hint>Click an initiative to open it · click a campaign for details · drag to move · zoom in for trends and funnels</p></div></div>';
     return h;
   }
   function wireOvMap() {
     var root = $('[data-om]'); if (!root || root._om) return; root._om = 1;
     var vp = $('[data-om-vp]', root), cv = $('[data-om-c]', root), pctEl = $('[data-om-pct]', root);
-    var st = S.omV || { z: 1, x: 0, y: 0 }, set = function (fit) {
+    var st = S.omV || { z: 1, x: 0, y: 0 }, set = function (anim) {
+      if (anim) { cv.classList.add('anim'); clearTimeout(set._t); set._t = setTimeout(function () { cv.classList.remove('anim'); }, 480); }
       st.z = Math.max(.45, Math.min(1.8, st.z)); cv.style.transform = 'translate(' + st.x + 'px,' + st.y + 'px) scale(' + st.z + ')';
       root.classList.toggle('far', st.z < .78); root.classList.toggle('near', st.z >= 1.25); pctEl.textContent = Math.round(st.z * 100) + '%'; S.omV = st; save();
     };
-    var fit = function () { var w = cv.scrollWidth, hh = cv.scrollHeight, W = vp.clientWidth, H = vp.clientHeight; st.z = Math.min(1, (W - 40) / w, (H - 40) / hh); st.x = (W - w * st.z) / 2; st.y = 20; set(); };
-    var zoomAt = function (f, px, py) { var nz = Math.max(.45, Math.min(1.8, st.z * f)); st.x = px - (px - st.x) * nz / st.z; st.y = py - (py - st.y) * nz / st.z; st.z = nz; set(); };
+    var fit = function (anim) { var w = cv.scrollWidth, hh = cv.scrollHeight, W = vp.clientWidth, H = vp.clientHeight; st.z = Math.min(1, (W - 40) / w, (H - 40) / hh); st.x = (W - w * st.z) / 2; st.y = 20; set(anim); };
+    var zoomAt = function (f, px, py, anim) { var nz = Math.max(.45, Math.min(1.8, st.z * f)); st.x = px - (px - st.x) * nz / st.z; st.y = py - (py - st.y) * nz / st.z; st.z = nz; set(anim); };
+    /* glide to one initiative: open it, then frame its column */
+    var focusCol = function (col) {
+      var id = col.getAttribute('data-om-col'); if (!S.omOpen[id]) $('[data-om-open]', col).click();
+      setTimeout(function () { var ini = $('.vom-n.ini', col), cx = 0, cy = 0, el = ini; while (el && el !== cv) { cx += el.offsetLeft; cy += el.offsetTop; el = el.offsetParent; } var W = vp.clientWidth, H = vp.clientHeight, cw = col.offsetWidth, ch = col.offsetHeight; st.z = Math.max(.8, Math.min(1.15, (H - 60) / ch, (W - 60) / cw)); st.x = W / 2 - (cx + ini.offsetWidth / 2) * st.z; st.y = 30 - cy * st.z + 0; set(true); }, 20);
+    };
     if (!S.omV) fit(); else set();
     root.addEventListener('click', function (e) {
+      if (moved) return;
+      var sg = e.target.closest('[data-om-sug]'), sk = e.target.closest('[data-om-skip]');
+      if (sg || sk) { var key = (sg || sk).getAttribute(sg ? 'data-om-sug' : 'data-om-skip').split(':'); if (key[0] === 'learn') { S.learn = S.learn || {}; S.learn[key[1]] = sg ? 'ok' : 'off'; } else { S.tests = S.tests || {}; S.tests[key[1]] = sg ? 'run' : 'off'; } save(); render(); vToast(sg ? '<b>Added.</b> ' + (key[0] === 'learn' ? 'Mojo put it on the plan and drafted what needs review.' : 'Mojo set up the held-back group and started the test.') : 'Okay, Mojo won’t add it.'); return; }
+      var pc = e.target.closest('[data-om-p]'); if (pc && !e.target.closest('a,button')) { var on = !pc.classList.contains('open'); $$('.vom-p.open', root).forEach(function (x) { if (x !== pc) { x.classList.remove('open'); x.setAttribute('aria-expanded', 'false'); } }); pc.classList.toggle('open', on); pc.setAttribute('aria-expanded', on); return; }
+      var ic = e.target.closest('.vom-n.ini'); if (ic && !e.target.closest('a')) { focusCol(ic.closest('.vom-col')); return; }
       var o = e.target.closest('[data-om-open]'), z = e.target.closest('[data-om-z]');
       if (o) { var id = o.getAttribute('data-om-open'); S.omOpen[id] = !S.omOpen[id]; save(); var col = o.closest('.vom-col'); col.classList.toggle('open', !!S.omOpen[id]); var n = $$('.vom-p', col).length, ns = $$('.vom-p.sug', col).length; o.setAttribute('aria-expanded', !!S.omOpen[id]); o.innerHTML = I.chev + (S.omOpen[id] ? 'Collapse' : 'Show ' + (n - ns) + (n - ns === 1 ? ' campaign' : ' campaigns') + (ns ? ' + ' + ns + ' suggested' : '')); return; }
       if (e.target.closest('[data-om-all]')) { var cols = $$('.vom-col', root), allOpen = cols.every(function (c) { return c.classList.contains('open'); }); cols.forEach(function (c) { var id = c.getAttribute('data-om-col'); if (!!S.omOpen[id] === allOpen) $('[data-om-open]', c).click(); }); e.target.closest('[data-om-all]').textContent = allOpen ? 'Expand all' : 'Collapse all'; setTimeout(fit, 30); return; }
-      if (z) { zoomAt(+z.getAttribute('data-om-z') > 0 ? 1.2 : 1 / 1.2, vp.clientWidth / 2, vp.clientHeight / 2); return; }
-      if (e.target.closest('[data-om-fit]')) fit();
+      if (z) { zoomAt(+z.getAttribute('data-om-z') > 0 ? 1.25 : 1 / 1.25, vp.clientWidth / 2, vp.clientHeight / 2, true); return; }
+      if (e.target.closest('[data-om-fit]')) fit(true);
     });
     vp.addEventListener('wheel', function (e) { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); var r = vp.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * .01), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    vp.addEventListener('dblclick', function (e) { if (e.target.closest('a,button,.vom-n,.vom-p')) return; var r = vp.getBoundingClientRect(); zoomAt(e.shiftKey ? 1 / 1.6 : 1.6, e.clientX - r.left, e.clientY - r.top, true); });
+    root.addEventListener('mouseover', function (e) { var col = e.target.closest('.vom-col'); $$('.vom-col.hl', root).forEach(function (c) { if (c !== col) c.classList.remove('hl'); }); if (col) col.classList.add('hl'); root.classList.toggle('hlon', !!col); });
+    root.addEventListener('mouseleave', function () { root.classList.remove('hlon'); $$('.vom-col.hl', root).forEach(function (c) { c.classList.remove('hl'); }); });
+    root.addEventListener('keydown', function (e) { var pc = e.target.closest && e.target.closest('[data-om-p]'); if (pc && (e.key === 'Enter' || e.key === ' ') && e.target === pc) { e.preventDefault(); pc.click(); } });
     var drag = null, moved = false;
-    vp.addEventListener('pointerdown', function (e) { if (e.target.closest('a,button')) return; drag = [e.clientX, e.clientY, st.x, st.y]; moved = false; vp.classList.add('drag'); });
+    vp.addEventListener('pointerdown', function (e) { moved = false; if (e.target.closest('a,button')) return; drag = [e.clientX, e.clientY, st.x, st.y]; vp.classList.add('drag'); });
     window.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; st.x = drag[2] + dx; st.y = drag[3] + dy; set(); });
     window.addEventListener('pointerup', function () { drag = null; vp.classList.remove('drag'); });
   }
