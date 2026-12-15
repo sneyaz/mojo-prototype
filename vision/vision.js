@@ -3467,7 +3467,7 @@
     if (!tab || tab === 'canvas') h += iniPulse(i) + iniStory(i) + iniLoop(i);
     if (tab === 'plan') h += gantt(id);
     else if (tab === 'journey') h += journey(i);
-    else if (tab === 'flow') h += nextUp(i.id) + flow(i);
+    else if (tab === 'flow') h += nextUp(i.id) + flow(i) + flowLinked(i);
     else if (tab === 'decisions') { location.replace(HOME + '#feed/' + (sub || 'you') + '?i=' + id); return; }
     else h += focusCanvas(i, A);
     $('#v-root').innerHTML = h;
@@ -3670,12 +3670,43 @@
       renderWorkspace(id, 'journey'); chatSay('Added <b>' + esc(nm) + '</b> to ' + esc(pg) + ' on ' + fmtDate(f.d.value) + '. I’ll draft it for review a week before.');
     }); });
   }
+  /* Results, linked: the flow, a weekly chart and the account list share one selection (source and/or week) */
+  var FL_WEEKS = ['Oct 27', 'Nov 3', 'Nov 10', 'Nov 17', 'Nov 24', 'Dec 1', 'Dec 8'];
+  function flowSrc(i) { return FLOW_SRC[i.id] || [['Paid', 'linkedin.png', .5, 1.05, 0], ['Email', null, .3, 1, 0], ['Other', null, .2, .95, 0]]; }
+  function flowLinked(i) {
+    var src = flowSrc(i), accts = acctAll().filter(function (a) { return a.inis.indexOf(i.id) > -1; });
+    if (!accts.length) return '';
+    var per = FL_WEEKS.map(function (w, k) { return src.map(function (x, si) { return Math.max(1, Math.round(x[2] * 26 * (0.55 + k * 0.13) * (0.8 + (hsh(i.id + w + si) % 40) / 100))); }); });
+    var tot = per.map(function (r) { return r.reduce(function (a, b) { return a + b; }, 0); }), mx = Math.max.apply(null, tot);
+    var pickS = function (a) { var r = (hsh(a.slug + i.id) % 100) / 100, c = 0; for (var k = 0; k < src.length; k++) { c += src[k][2]; if (r < c) return k; } return 0; };
+    var h = '<section class="vfl2"><div class="vfl2-sel"><span data-fl-lab>Pick a source in the flow, a week, or a bar to see the accounts behind it.</span><button type="button" class="vfx-clear" data-fl-clear hidden>Show everything</button></div><div class="vfl2-g">';
+    h += '<div class="vpp-card vfl2-wk"><h3 class="v-sub-h">Target accounts engaging each week <small>By the source that reached them first</small></h3><div class="vfl2-cols">' + per.map(function (r, k) { return '<button type="button" class="vfl2-c" data-fl-wk="' + k + '" title="Week of ' + FL_WEEKS[k] + ': ' + tot[k] + ' accounts"><span class="vfl2-stk" style="height:' + Math.round(tot[k] / mx * 100) + '%">' + r.map(function (v, si) { return '<i data-fl-seg="' + si + '" style="flex:' + v + ';background:' + FLOW_C[si % 5] + '"></i>'; }).reverse().join('') + '</span><small>' + FL_WEEKS[k] + '</small><b>' + tot[k] + '</b></button>'; }).join('') + '</div><div class="vfl2-leg">' + src.map(function (x, si) { return '<button type="button" data-fl-s="' + si + '"><i style="background:' + FLOW_C[si % 5] + '"></i>' + esc(x[0]) + '</button>'; }).join('') + '</div></div>';
+    h += '<div class="vpp-card vfl2-ac"><h3 class="v-sub-h">Named accounts <small data-fl-n>' + accts.length + ' in this initiative</small></h3><div class="vfl2-list">' + accts.map(function (a) { var si = pickS(a), wk = hsh(a.slug + 'w') % FL_WEEKS.length; return '<a class="vfl2-r" href="' + HOME + '#acct/' + a.slug + '" data-fl-row data-s="' + si + '" data-wk="' + wk + '">' + acctLogo(a) + '<span class="vfl2-nm"><b>' + esc(a.name) + '</b><small><i style="background:' + FLOW_C[si % 5] + '"></i>' + esc(src[si][0]) + ' · first engaged ' + FL_WEEKS[wk] + '</small></span>' + stagePill(a.stage) + '</a>'; }).join('') + '<p class="vie-empty" data-fl-empty hidden>None of the named accounts first engaged in this slice. The weekly chart counts every target account, not just the named ones.</p></div></div></div></section>';
+    return h;
+  }
   function wireFlow() {
     var root = $('.vf'); if (!root) return;
-    var all = $('[data-vf-all]');
-    var focus = function (s) { root.classList.toggle('focus', s != null); $$('[data-s]', root).forEach(function (el) { el.classList.toggle('on', s != null && el.getAttribute('data-s') === String(s)); }); all.hidden = s == null; };
-    $$('.vf-lab, .vf-node, .vf-b', root).forEach(function (el) { el.addEventListener('click', function () { focus(el.getAttribute('data-s')); }); });
-    all.addEventListener('click', function () { focus(null); });
+    var all = $('[data-vf-all]'), L = $('.vfl2'), src = null, wk = null;
+    var sync = function () {
+      root.classList.toggle('focus', src != null); $$('[data-s]', root).forEach(function (el) { el.classList.toggle('on', src != null && el.getAttribute('data-s') === String(src)); }); all.hidden = src == null;
+      if (!L) return;
+      $$('[data-fl-wk]', L).forEach(function (c) { c.classList.toggle('dim', wk != null && c.getAttribute('data-fl-wk') !== String(wk)); c.classList.toggle('on', wk != null && c.getAttribute('data-fl-wk') === String(wk)); });
+      $$('[data-fl-seg]', L).forEach(function (g) { g.classList.toggle('dim', src != null && g.getAttribute('data-fl-seg') !== String(src)); });
+      $$('[data-fl-s]', L).forEach(function (b) { b.classList.toggle('on', src != null && b.getAttribute('data-fl-s') === String(src)); });
+      var rows = $$('[data-fl-row]', L), n = 0; rows.forEach(function (r) { var ok = (src == null || r.getAttribute('data-s') === String(src)) && (wk == null || r.getAttribute('data-wk') === String(wk)); r.hidden = !ok; if (ok) n++; });
+      $('[data-fl-empty]', L).hidden = !!n; $('[data-fl-n]', L).textContent = (src == null && wk == null) ? rows.length + ' in this initiative' : n + ' of ' + rows.length;
+      var lab = [], S2 = flowSrc(initiative(route().a) || {}); if (src != null) lab.push('<b>' + esc((S2[src] || [''])[0]) + '</b>'); if (wk != null) lab.push('week of <b>' + FL_WEEKS[wk] + '</b>');
+      $('[data-fl-lab]', L).innerHTML = lab.length ? 'Showing ' + lab.join(' · ') + ' across the flow, the weekly chart and the accounts.' : 'Pick a source in the flow, a week, or a bar to see the accounts behind it.';
+      $('[data-fl-clear]', L).hidden = !lab.length;
+    };
+    $$('.vf-lab, .vf-node, .vf-b', root).forEach(function (el) { el.addEventListener('click', function () { var v = +el.getAttribute('data-s'); src = src === v ? null : v; sync(); }); });
+    all.addEventListener('click', function () { src = null; sync(); });
+    if (L) L.addEventListener('click', function (e) {
+      var seg = e.target.closest('[data-fl-seg]'), c = e.target.closest('[data-fl-wk]'), sb = e.target.closest('[data-fl-s]');
+      if (e.target.closest('[data-fl-clear]')) { src = null; wk = null; sync(); return; }
+      if (sb) { var v = +sb.getAttribute('data-fl-s'); src = src === v ? null : v; sync(); return; }
+      if (c) { var w = +c.getAttribute('data-fl-wk'); if (seg) { src = +seg.getAttribute('data-fl-seg'); wk = w; } else wk = wk === w ? null : w; sync(); }
+    });
   }
 
   /* ---------- Journey: what reaches the buyer, in order ---------- */
