@@ -7085,3 +7085,13 @@ a.vps-r:hover{background:#fbfafc}
 .vom2-cols{grid-template-columns:repeat(3,330px)}
 .vom2-cols{grid-template-columns:repeat(3,300px)}
 .vom2-m{left:calc(var(--u1) * -15px);width:calc(12px + var(--u1) * min(273px / var(--zs), 300px))}
+/* Home mini strip: each initiative's touches as dots, not a solid line */
+.viz-mini{height:auto;padding:10px 0 18px}
+.viz-mr{position:relative;height:14px}
+.viz-mr i.span{position:absolute;top:6px;height:2px;border-radius:1px;background:var(--c);opacity:.18}
+.viz-mr b{position:absolute;top:3px;width:8px;height:8px;margin-left:-4px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--c);background:#fff}
+.viz-mr b.done{background:var(--c)}
+.viz-mr b.need{border-color:#d9822b;box-shadow:0 0 0 2.5px #fbe7d3}
+.viz-mr u{position:absolute;top:3px;width:7px;height:7px;margin-left:-3.5px;transform:rotate(45deg);border:1.5px solid var(--c);background:#fff;border-radius:1px}
+.viz-mini{height:auto!important;padding:8px 0 22px!important}
+.viz-mini .vsz-mrows{position:relative;top:0;gap:2px}
