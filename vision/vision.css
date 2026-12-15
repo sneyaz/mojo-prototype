@@ -5842,3 +5842,29 @@ a.vnae-r.vnae-go:hover b{color:var(--v-accent)}
 .vfx-menu .vpz-f.on{color:var(--v-accent);font-weight:500;background:#f3effb!important}
 .vfx-menu .vpz-f.none{color:#c3bccc}
 .vfx-compact .vfx-foot{margin:0 0 0 auto}
+/* ===== Where to go next: preview cards instead of bare links ===== */
+.v-next{margin:34px 0 8px}
+.v-next>h3{margin-bottom:10px}
+.v-next-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.v-nc{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid #ebe5ee;border-radius:14px;background:#fff;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s}
+.v-nc:hover{border-color:#d4c8ea;box-shadow:0 6px 18px rgba(41,31,53,.07);transform:translateY(-1px)}
+.v-nc>small{font:400 12.5px Inter,sans-serif;color:#8a8494}
+.v-nc>b{font:500 14.5px Inter,sans-serif;color:var(--v-accent)}
+.v-nc>b span{transition:margin .15s}
+.v-nc:hover>b span{margin-left:3px}
+.v-nc-pv{display:flex;flex-direction:column;gap:3px;margin-top:10px;padding-top:12px;border-top:1px solid #f3eff6}
+.v-nc-big{font:500 20px Inter,sans-serif;color:var(--v-ink);letter-spacing:-.01em}
+.v-nc-sm{font:400 12.5px Inter,sans-serif;color:#6b6574}
+.v-nc-ln{margin-top:4px;font:400 12.5px Inter,sans-serif;color:#4c4656;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-nc-sp{width:100%;height:28px;margin-top:6px}
+.v-nc-sp polyline{fill:none;stroke:#7c62c4;stroke-width:1.8;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.v-nc-sp.bad polyline{stroke:#d07a4c}
+.v-nc-bar{display:block;height:6px;margin-top:8px;border-radius:3px;background:#f1edf5;overflow:hidden}
+.v-nc-bar i{display:block;height:100%;border-radius:3px;background:#8d74d0}
+.v-nc-bl{font:400 11.5px Inter,sans-serif;color:#9a93a6}
+.v-nc-dots{display:flex;gap:3px;margin-top:8px}
+.v-nc-dots i{width:10px;height:10px;border-radius:3px;background:#e9e4ef}
+.v-nc-dots i.s-engaged{background:#cbbde9}.v-nc-dots i.s-considering{background:#a996d6}.v-nc-dots i.s-sales-ready{background:#7c62c4}.v-nc-dots i.s-opportunity{background:#3f8f6b}
+.v-nc-fun{display:flex;align-items:flex-end;gap:4px;height:34px;margin-top:8px}
+.v-nc-fun i{flex:1;border-radius:3px 3px 1px 1px;background:#cbbde9}
+.v-nc-fun i:last-child{background:#7c62c4}
