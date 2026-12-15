@@ -5219,3 +5219,22 @@ a.vpl-c .vpl-when{color:var(--v-accent);font-weight:500}
 .vrl-note{font:400 12.5px/1.5 Inter,sans-serif;color:var(--v-muted);margin:0 0 16px}
 .vrl-go{display:flex;align-items:center;gap:16px}
 @media (max-width:1180px){.vpl-ideas,.vrl-list{grid-template-columns:1fr}}
+/* one piece of content */
+.vci-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:stretch;margin:0 0 28px}
+.vci-thumb{display:grid;place-items:center;padding:18px;border:1px solid #ebe5ee;border-radius:14px;background:#faf9fc;min-height:180px}
+.vci-thumb img{max-width:100%;max-height:220px;border-radius:8px}
+.vci-thumb svg{width:70%;max-width:240px}
+.vci-res{padding:18px 20px;border:1px solid #ebe5ee;border-radius:14px;background:#fff}
+.vci-k{display:block;font:500 12.5px Inter,sans-serif;color:var(--v-muted)}
+.vci-res>b{display:block;margin:4px 0 2px;font:400 34px Lora,Georgia,serif;color:var(--v-ink)}
+.vci-res>small{font:400 13px Inter,sans-serif;color:#6b6574}
+.vci-spark{margin-top:14px}
+.vci-spark svg{width:100%;height:auto}
+.vci .vcp1-how .vna-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vci .vcp1-how .vna-kpis b{font-size:17px}
+.vci-ic{color:var(--v-accent)}
+.vci-ic svg{fill:none;stroke:currentColor}
+.vci .vcp1-h{margin-bottom:22px}
+.vcp1-uses a b{flex:none;max-width:45%}
+.vcp1-uses a span{text-align:right}
+.vci-top{margin-top:18px}
