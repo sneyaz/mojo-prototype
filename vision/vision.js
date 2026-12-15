@@ -2887,17 +2887,17 @@
     var g = PZ_G[st.g] || PZ_G[0], t = M.t, L = st.level, h = '';
     if (L === 0) {
       var w = pzWorst(t), wg = PZ_G[Math.max(0, w)];
-      h += w > -1 ? nextBox('Accounts stall most at <b>' + esc(pzLc(wg[1])) + '</b>: ' + pzPct(pzRate(t, w)) + ' against a typical ' + pzPct(wg[3]) + '. That’s about ' + Math.round(t[w] * wg[3] - t[w + 1]) + ' accounts that should have moved on. Zoom into that step.', null, '') : nextBox('Every step is at or above typical this quarter.', null, '');
+      h += w > -1 ? nextBox('Accounts stall most at <b>' + esc(pzLc(wg[1])) + '</b>: ' + pzPct(pzRate(t, w)) + ' against a typical ' + pzPct(wg[3]) + '. That’s about ' + Math.round(t[w] * wg[3] - t[w + 1]) + ' accounts that should have moved on. <a href="#" data-pz-next>Zoom into that step →</a>', null, '') : nextBox('Every step is at or above typical this quarter.', null, '');
       return h;
     }
     var I = M.inis.filter(function (x) { return x.i.id === st.i; })[0];
     if (L === 1) {
       var rows = M.inis.slice().sort(function (a, b) { return pzRate(a.c, st.g) - pzRate(b.c, st.g); }), lo = rows[0];
-      return nextBox(pzLow(pzRate(lo.c, st.g), g[3]) ? '<b>' + esc(lo.i.name) + '</b> loses the most at this step: ' + pzPct(pzRate(lo.c, st.g)) + ' against a typical ' + pzPct(g[3]) + '. Zoom into its band.' : 'Every initiative is near typical on this step. The leak is somewhere else: zoom out and pick another step.', null, '');
+      return nextBox(pzLow(pzRate(lo.c, st.g), g[3]) ? '<b>' + esc(lo.i.name) + '</b> loses the most at this step: ' + pzPct(pzRate(lo.c, st.g)) + ' against a typical ' + pzPct(g[3]) + '. <a href="#" data-pz-next>Zoom into ' + esc(lo.i.name) + ' →</a>' : 'Every initiative is near typical on this step. The leak is somewhere else: zoom out and pick another step.', null, '');
     }
     if (L === 2 && I) {
       var ps = I.progs.slice().sort(function (a, b) { return pzRate(a.c, st.g) - pzRate(b.c, st.g); }), lw = ps[0];
-      return nextBox(lw ? (pzLow(pzRate(lw.c, st.g), g[3]) ? '<b>' + esc(lw.p.name) + '</b> loses the most here: ' + pzPct(pzRate(lw.c, st.g)) + '. Zoom into it to see the accounts stuck at this step.' : 'Every running campaign is near typical here.') : 'No campaigns running yet.', null, '') + '<p class="vpz-idle">Campaign bands are drawn as each campaign’s share of the initiative; an account can be in more than one campaign.</p>';
+      return nextBox(lw ? (pzLow(pzRate(lw.c, st.g), g[3]) ? '<b>' + esc(lw.p.name) + '</b> loses the most here: ' + pzPct(pzRate(lw.c, st.g)) + '. <a href="#" data-pz-next>See the accounts stuck here →</a>' : 'Every running campaign is near typical here.') : 'No campaigns running yet.', null, '') + '<p class="vpz-idle">Campaign bands are drawn as each campaign’s share of the initiative; an account can be in more than one campaign.</p>';
     }
     var C = I && I.progs.filter(function (x) { return x.slug === st.c; })[0]; if (!C) return '';
     var list = pzStuck(I.i, { p: C.p }, st.g), stuck = C.c[st.g] - C.c[st.g + 1];
@@ -2912,11 +2912,12 @@
     var st = { level: level, g: level ? gk : -1, i: q.i || null, c: q.c || null }, M = pzModel();
     setTimeout(function () { pzMount(st, M, !!q.auto); }, 0);
     if (!pathZoom.wired) { pathZoom.wired = 1; document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-pz-nudge]'); if (!b) return; e.preventDefault(); var v = b.getAttribute('data-pz-nudge').split('|'); b.outerHTML = '<span class="vpz-done">' + I.check + 'Nudged</span>'; vToast('Nudged ' + esc(v[0]) + ' in Slack about <b>' + esc(v[1]) + '</b>, with the buying group and talking points.'); }); }
-    return '<div class="v-ns vpz">' + wsHead('Path to sales', 'Every target account this quarter, flowing from first touch to an opportunity. Scroll or click to zoom: a step opens up, then splits into initiatives, campaigns and finally the accounts stuck there.') + '<div class="vpz-cv" id="pz-cv"><svg id="pz-svg" viewBox="0 0 920 500" role="img" aria-label="Path to sales flow"></svg><div class="vpz-zc"><button type="button" data-pz-in aria-label="Zoom in">+</button><button type="button" data-pz-out aria-label="Zoom out">−</button></div><div class="vpz-lv" id="pz-lv"></div></div><p class="vpz-say" id="pz-say"></p><div id="pz-panel"></div></div>';
+    return '<div class="v-ns vpz">' + wsHead('Path to sales', 'Every target account this quarter, flowing from first touch to an opportunity. Click a step to zoom in: it opens up, then splits into initiatives, campaigns and finally the accounts stuck there. Click the levels above the chart to zoom back out.') + '<div class="vpz-zoom"><span>Zoom</span><div class="vpz-lv" id="pz-lv"></div></div><div class="vpz-cv" id="pz-cv"><svg id="pz-svg" viewBox="0 0 920 500" role="img" aria-label="Path to sales flow"></svg><div class="vpz-tip" id="pz-tip" hidden></div></div><p class="vpz-say" id="pz-say"></p><div id="pz-panel"></div></div>';
   }
   function pzMount(st, M, auto) {
     var svg = document.getElementById('pz-svg'); if (!svg) return;
-    var NS = 'http://www.w3.org/2000/svg', VW = 920, VH = 500, X0 = 96, SPAN = 712, Y0 = 96, BH = 240, POOL_Y = 380;
+    var NS = 'http://www.w3.org/2000/svg', box = $('#pz-cv'), VW = 920, VH = 500, X0 = 80, SPAN = 712, Y0 = 96, BH = 240, POOL_Y = 380;
+    var fit = function () { VW = Math.max(600, Math.round(box.clientWidth || 920)); SPAN = VW - X0 - 96; svg.setAttribute('viewBox', '0 0 ' + VW + ' ' + VH); }; fit();
     var z = st.level, anim = null, lastWheel = 0;
     var cl = function (v) { return Math.max(0, Math.min(1, v)); }, ease = function (p) { return p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; };
     var el = function (tag, a, txt) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
@@ -2933,7 +2934,7 @@
       /* flows: [counts, colour, opacity, scale, gap, data] */
       var flows = [];
       if (e1 < 1) flows.push({ c: t, col: '#7e68c9', op: 1 - e1, sc: s0, gap: 0 });
-      M.inis.forEach(function (x) { var foc = ii && x.i.id === ii.i.id; var hscale = foc ? sc * (1 - e2) : s0 * (1 - .92 * e2); var op = e1 * (foc ? 1 - e2 : 1 - .7 * e2); flows.push({ c: x.c, col: hue(x.i.id), op: op, sc: hscale, gap: 8 * e1, data: { pz: 'i', id: x.i.id }, label: x.i.name, lop: e1 * (1 - e2) * (st.g > -1 ? 1 : 0) }); if (foc && e2 > 0) { var tot0 = x.progs.reduce(function (a, p) { return a + p.c[0]; }, 0) || 1; x.progs.forEach(function (p, n) { var share = x.c[0] / tot0, f2 = cc && p.slug === cc.slug; flows.push({ c: p.c.map(function (v) { return v * share; }), real: p.c, col: hue(x.i.id), shade: .35 + .5 * ((n % 3) / 2), op: e2 * (f2 ? 1 : 1 - .75 * e3), sc: f2 ? sc : sc * (1 - .9 * e3), gap: 5 * e2, data: { pz: 'c', id: p.slug }, label: p.p.name, lop: e2 * (1 - e3), sub: f2, dots: f2 }); }); } });
+      M.inis.forEach(function (x) { var foc = ii && x.i.id === ii.i.id; var hscale = foc ? sc * (1 - e2) : s0 * (1 - .92 * e2); var op = e1 * (foc ? 1 - e2 : 1 - .7 * e2); flows.push({ c: x.c, col: hue(x.i.id), op: op, sc: hscale, gap: 8 * e1, data: { pz: 'i', id: x.i.id, name: x.i.name }, label: x.i.name, lop: e1 * (1 - e2) * (st.g > -1 ? 1 : 0) }); if (foc && e2 > 0) { var tot0 = x.progs.reduce(function (a, p) { return a + p.c[0]; }, 0) || 1; x.progs.forEach(function (p, n) { var share = x.c[0] / tot0, f2 = cc && p.slug === cc.slug; flows.push({ c: p.c.map(function (v) { return v * share; }), real: p.c, col: hue(x.i.id), shade: .35 + .5 * ((n % 3) / 2), op: e2 * (f2 ? 1 : 1 - .75 * e3), sc: f2 ? sc : sc * (1 - .9 * e3), gap: 5 * e2, data: { pz: 'c', id: p.slug, name: p.p.name }, label: p.p.name, lop: e2 * (1 - e3), sub: f2, dots: f2 }); }); } });
       /* stack each stage */
       var segs = flows.map(function () { return []; });
       for (var k2 = 0; k2 < 5; k2++) { var y = Y0; flows.forEach(function (f, n) { var hgt = f.c[k2] * f.sc; segs[n][k2] = [y, hgt]; y += hgt + (hgt > .5 ? f.gap : 0); }); }
@@ -2948,8 +2949,8 @@
           if (f.dots && k3 === g && e3 > .05) { /* the band dissolves into accounts */ }
           else if (moved > .3) ribbon(x1, a[0], a[0] + moved, x2, b[0], b[0] + b[1], f.col, f.op * (f.shade || .42), f.data);
           if (drop > .5) {
-            if (k3 === g && st.g > -1) { var dw = Math.min(drop, 40), m = (x1 + poolX) / 2; el('path', { d: 'M' + x1 + ' ' + (a[0] + moved) + ' C' + (x1 + 60) + ' ' + (a[0] + moved) + ' ' + poolX + ' ' + (POOL_Y - 70) + ' ' + poolX + ' ' + POOL_Y + ' L' + (poolX + dw) + ' ' + POOL_Y + ' C' + (poolX + dw) + ' ' + (POOL_Y - 60) + ' ' + (x1 + 40) + ' ' + (a[0] + a[1]) + ' ' + x1 + ' ' + (a[0] + a[1]) + ' Z', fill: '#e0925a', opacity: f.op * .28 * e1 }); poolX += dw + 4; }
-            else el('path', { d: 'M' + x1 + ' ' + (a[0] + moved) + ' C' + (x1 + 26) + ' ' + (a[0] + moved) + ' ' + (x1 + 30) + ' ' + (a[0] + a[1] + 14) + ' ' + (x1 + 34) + ' ' + (a[0] + a[1] + 18) + ' L' + x1 + ' ' + (a[0] + a[1]) + ' Z', fill: '#b9b1c6', opacity: f.op * .25 });
+            if (k3 === g && st.g > -1) { var dw = Math.min(drop, 40), m = (x1 + poolX) / 2; el('path', { d: 'M' + x1 + ' ' + (a[0] + moved) + ' C' + (x1 + 60) + ' ' + (a[0] + moved) + ' ' + poolX + ' ' + (POOL_Y - 70) + ' ' + poolX + ' ' + POOL_Y + ' L' + (poolX + dw) + ' ' + POOL_Y + ' C' + (poolX + dw) + ' ' + (POOL_Y - 60) + ' ' + (x1 + 40) + ' ' + (a[0] + a[1]) + ' ' + x1 + ' ' + (a[0] + a[1]) + ' Z', fill: '#e0925a', opacity: f.op * .16 * e1 }); poolX += dw + 4; }
+
           }
         }
         if (f.label && f.lop > .05 && st.g > -1) { var sa = segs[n][g]; if (sa[1] > 9) { var rl = f.real || f.c; tx(xs[g] + 16, sa[0] + Math.min(sa[1] / 2, 18) + 4, f.label + '  ' + Math.round(rl[g]) + ' → ' + Math.round(rl[g + 1]) + ' · ' + pzPct(pzRate(rl, g)), 'pz-fl', f.lop, 'start'); } }
@@ -2957,9 +2958,9 @@
       /* stage columns and numbers (the numbers change with what you're looking at) */
       var cnt = z < 1.5 || !ii ? t : z < 2.5 || !cc ? ii.c : cc.c;
       for (var k4 = 0; k4 < 5; k4++) { var top = Y0, bot = Y0; flows.forEach(function (f, n) { if (f.op > .05) bot = Math.max(bot, segs[n][k4][0] + segs[n][k4][1]); }); el('rect', { x: xs[k4] - 6, y: top, width: 12, height: Math.max(6, Math.min(bot, POOL_Y - 14) - top), rx: 3, fill: k4 === 4 ? '#1D9E75' : '#4b3a8f', opacity: .9 });
-        var narrow = st.g > -1 && e1 > .5 && k4 !== g && k4 !== g + 1; tx(xs[k4], 40, Math.round(cnt[k4]).toLocaleString(), 'pz-n', 1); tx(xs[k4], 60, narrow ? PZ_SHORT[k4] : PZ_ST[k4], 'pz-s', 1); }
+        var sp = Math.min(k4 > 0 ? xs[k4] - xs[k4 - 1] : 999, k4 < 4 ? xs[k4 + 1] - xs[k4] : 999); tx(xs[k4], 40, Math.round(cnt[k4]).toLocaleString(), 'pz-n', 1); tx(xs[k4], 60, sp < 130 ? PZ_SHORT[k4] : PZ_ST[k4], 'pz-s', 1); }
       for (var k5 = 0; k5 < 4; k5++) { var r = pzRate(cnt, k5), low = pzLow(r, PZ_G[k5][3]), foc = k5 === g && st.g > -1, mx = (xs[k5] + xs[k5 + 1]) / 2;
-        var gr = el('g', { 'class': 'pz-hit', 'data-pz': 'g', 'data-id': k5 }); var bx = document.createElementNS(NS, 'rect'); bx.setAttribute('x', mx - 34); bx.setAttribute('y', 66); bx.setAttribute('width', 68); bx.setAttribute('height', 22); bx.setAttribute('rx', 11); bx.setAttribute('fill', foc ? '#fff1e6' : low ? '#fff7f1' : '#f4f1f8'); gr.appendChild(bx);
+        var gr = el('g', { 'class': 'pz-hit', 'data-pz': 'g', 'data-id': k5, 'data-name': PZ_G[k5][1] }); var bx = document.createElementNS(NS, 'rect'); bx.setAttribute('x', mx - 34); bx.setAttribute('y', 66); bx.setAttribute('width', 68); bx.setAttribute('height', 22); bx.setAttribute('rx', 11); bx.setAttribute('fill', foc ? '#fff1e6' : low ? '#fff7f1' : '#f4f1f8'); gr.appendChild(bx);
         var tt = document.createElementNS(NS, 'text'); tt.setAttribute('x', mx); tt.setAttribute('y', 81); tt.setAttribute('text-anchor', 'middle'); tt.setAttribute('class', 'pz-r' + (low ? ' low' : '')); tt.textContent = pzPct(r); gr.appendChild(tt); }
       if (pOp > 0) { var stuckN = Math.round(cnt[g] - cnt[g + 1]); tx(px1 + 14, POOL_Y + 22, 'Stuck at this step: ' + stuckN.toLocaleString() + (z >= 2.5 ? '' : ' accounts'), 'pz-pl', pOp, 'start'); tx(px1 + 14, POOL_Y + 40, 'Typical would leave ' + Math.max(0, Math.round(cnt[g] * (1 - PZ_G[g][3]))) + ' here', 'pz-ps', pOp * (1 - e3), 'start'); }
       /* accounts as dots */
@@ -2969,16 +2970,16 @@
         for (var d = 0; d < Math.ceil(moved / unit); d++) el('circle', { cx: xs[g + 1] - 14 - (d % cols) * 9, cy: sb[0] + 6 + Math.floor(d / cols) * 9, r: 3.2, fill: hue(ii.i.id), opacity: e3 * .85 });
         tx(xs[g + 1] - 14 - cols * 9, sb[0] + 4, moved + ' moved on', 'pz-ps', e3, 'end');
         var pc = Math.max(1, Math.floor((px2 - px1 - 210) / 10)), unitS = Math.max(unit, Math.ceil(stuck / (pc * 6)));
-        for (var d2 = 0; d2 < Math.ceil(stuck / unitS); d2++) { var isN = d2 < named.length, c = el('circle', { cx: px1 + 16 + (d2 % pc) * 10, cy: POOL_Y + 52 + Math.floor(d2 / pc) * 9, r: isN ? 4.5 : 3, fill: isN ? '#b4581a' : '#e9b48f', opacity: e3 }); if (isN) { c.setAttribute('class', 'pz-hit'); c.setAttribute('data-pz', 'a'); c.setAttribute('data-id', named[d2][0].slug); } }
+        for (var d2 = 0; d2 < Math.ceil(stuck / unitS); d2++) { var isN = d2 < named.length, c = el('circle', { cx: px1 + 16 + (d2 % pc) * 10, cy: POOL_Y + 52 + Math.floor(d2 / pc) * 9, r: isN ? 4.5 : 3, fill: isN ? '#b4581a' : '#e9b48f', opacity: e3 }); if (isN) { c.setAttribute('class', 'pz-hit'); c.setAttribute('data-pz', 'a'); c.setAttribute('data-id', named[d2][0].slug); c.setAttribute('data-name', named[d2][0].name); } }
         named.slice(0, 4).forEach(function (r2, n) { tx(px2 - 190, POOL_Y + 20 + n * 17, r2[0].name, 'pz-an', e3, 'start'); });
         if (unitS > 1) tx(px2 - 12, POOL_Y + 98, '1 dot = ' + unitS + ' accounts', 'pz-ps', e3, 'end');
       }
       $$('.pz-hit', svg).forEach(function (h) { h.style.cursor = 'pointer'; });
-      var lvn = ['Quarter', 'Step', 'Initiative', 'Campaign'], lv = $('#pz-lv'); if (lv) lv.innerHTML = lvn.map(function (n, k) { return '<span class="' + (Math.round(z) === k ? 'on' : '') + '">' + n + '</span>'; }).join('');
+      var lvn = ['Quarter', 'Step', 'Initiative', 'Campaign'], lv = $('#pz-lv'); if (lv) lv.innerHTML = lvn.map(function (n, k) { var on = Math.round(z) === k, can = k < st.level; return can ? '<button type="button" data-pz-lv="' + k + '">' + n + '</button>' : '<span class="' + (on ? 'on' : '') + '">' + n + '</span>'; }).join('<i>›</i>');
     }
     function say() {
       var g = PZ_G[st.g] || null, ii = I(), cc = C(), el2 = $('#pz-say'), p = $('#pz-panel'); if (!el2) return;
-      el2.innerHTML = st.level === 0 ? '<b>Q1 2027.</b> ' + M.t[0] + ' target accounts, ' + M.t[4] + ' opportunities. The orange rate is the step below typical. Click it, or scroll over it, to zoom in.' : st.level === 1 ? '<b>' + esc(g[1]) + '.</b> This step opens up and the band splits by initiative. Orange shows what stalls here. Click a band to zoom into it.' : st.level === 2 ? '<b>' + esc(ii.i.name) + ', ' + esc(pzLc(g[1])) + '.</b> The band splits into its campaigns. Click one to see its accounts.' : '<b>' + esc(cc.p.name) + ', ' + esc(pzLc(g[1])) + '.</b> Each dot is an account: the ones that moved on, and the ones stuck here. Named ones are below.' + (auto && st.level === 1 ? '' : '');
+      el2.innerHTML = st.level === 0 ? '<b>Q1 2027.</b> ' + M.t[0] + ' target accounts, ' + M.t[4] + ' opportunities. The step in orange is below typical. Click it to zoom in.' : st.level === 1 ? '<b>' + esc(g[1]) + '.</b> This step opens up and the band splits by initiative. Orange shows what stalls here. Click a band to zoom into it.' : st.level === 2 ? '<b>' + esc(ii.i.name) + ', ' + esc(pzLc(g[1])) + '.</b> The band splits into its campaigns. Click one to see its accounts.' : '<b>' + esc(cc.p.name) + ', ' + esc(pzLc(g[1])) + '.</b> Each dot is an account: the ones that moved on, and the ones stuck here. Named ones are below.' + (auto && st.level === 1 ? '' : '');
       if (auto && st.level === 1) el2.innerHTML += ' <span class="vpz-auto">Opened where your role usually starts.</span>';
       p.innerHTML = pzPanel(st, M);
     }
@@ -2999,9 +3000,14 @@
     function zoomOut() { if (st.level === 0) return; go({ level: st.level - 1, c: st.level - 1 < 3 ? null : st.c, i: st.level - 1 < 2 ? null : st.i }); }
     var hitOf = function (e) { var h = e.target.closest && e.target.closest('.pz-hit'); return h ? { pz: h.getAttribute('data-pz'), id: h.getAttribute('data-id') } : null; };
     svg.addEventListener('click', function (e) { var h = hitOf(e); if (!h) return; if (h.pz === 'g' && st.level > 0 && +h.id === st.g) return; if (h.pz === 'i' && st.level !== 1) return; if (h.pz === 'c' && st.level !== 2) return; zoomIn(h); });
-    $('#pz-cv').addEventListener('wheel', function (e) { e.preventDefault(); var now = Date.now(); if (now - lastWheel < 650 || Math.abs(e.deltaY) < 4) return; lastWheel = now; if (e.deltaY < 0) { var h = hitOf(e); zoomIn(h && ((h.pz === 'i' && st.level === 1) || (h.pz === 'c' && st.level === 2) || h.pz === 'g') ? h : null); } else zoomOut(); }, { passive: false });
-    $('[data-pz-in]').addEventListener('click', function () { zoomIn(null); });
-    $('[data-pz-out]').addEventListener('click', zoomOut);
+    $('#pz-cv').addEventListener('wheel', function (e) { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); var now = Date.now(); if (now - lastWheel < 650 || Math.abs(e.deltaY) < 4) return; lastWheel = now; if (e.deltaY < 0) { var h = hitOf(e); zoomIn(h && ((h.pz === 'i' && st.level === 1) || (h.pz === 'c' && st.level === 2) || h.pz === 'g') ? h : null); } else zoomOut(); }, { passive: false });
+    var tip = $('#pz-tip');
+    svg.addEventListener('mousemove', function (e) { var h = e.target.closest && e.target.closest('.pz-hit'), ok = h && ((h.getAttribute('data-pz') === 'g' && !(st.level > 0 && +h.getAttribute('data-id') === st.g)) || (h.getAttribute('data-pz') === 'i' && st.level === 1) || (h.getAttribute('data-pz') === 'c' && st.level === 2) || h.getAttribute('data-pz') === 'a'); svg.style.cursor = ok ? (h.getAttribute('data-pz') === 'a' ? 'pointer' : 'zoom-in') : 'default'; if (!ok) { tip.hidden = true; return; } var r = box.getBoundingClientRect(); tip.textContent = h.getAttribute('data-pz') === 'a' ? 'Open ' + h.getAttribute('data-name') : 'Zoom into ' + h.getAttribute('data-name'); tip.style.left = (e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top + 12) + 'px'; tip.hidden = false; });
+    svg.addEventListener('mouseleave', function () { tip.hidden = true; });
+    $('#pz-lv').addEventListener('click', function (e) { var b = e.target.closest('[data-pz-lv]'); if (b) { var k = +b.getAttribute('data-pz-lv'); go({ level: k, i: k < 2 ? null : st.i, c: null }); } if (e.target.closest('[data-pz-out]')) zoomOut(); });
+    $('#pz-panel').addEventListener('click', function (e) { if (e.target.closest('[data-pz-next]')) { e.preventDefault(); zoomIn(null); } });
+    var onRs = function () { if (!document.body.contains(svg)) { window.removeEventListener('resize', onRs); return; } fit(); draw(); }; window.addEventListener('resize', onRs);
+    try { new ResizeObserver(function () { if (document.body.contains(svg)) { fit(); draw(); } }).observe(box); } catch (e) {}
     say(); draw();
   }
   function handoffList(q) {

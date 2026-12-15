@@ -5449,3 +5449,14 @@ a.vnb-next .v-av,a.vnb-next [class*=av]{flex:none}
 #pz-panel .v-sub-h small a{color:var(--v-accent);text-decoration:none}
 .vpz-lv{top:auto;bottom:12px;left:16px}
 .vpz-lv{left:auto;right:16px}
+.vnx1 a[data-pz-next]{color:var(--v-accent);font-weight:500;text-decoration:none;white-space:nowrap}
+.vpz-cv .vpz-lv{position:absolute;top:12px;bottom:auto;right:14px;left:auto;display:flex;align-items:center;gap:2px}
+.vpz-lv i{font-style:normal;color:#c9c2d2;font-size:12px;margin:0 2px}
+.vpz-lv button{border:0;background:none;padding:3px 8px;border-radius:999px;font:500 12px Inter,sans-serif;color:var(--v-accent);cursor:pointer}
+.vpz-lv button:hover{background:#f3effb}
+.vpz-lv span{font-size:12px}
+.vpz-tip{position:absolute;pointer-events:none;padding:5px 9px;border-radius:7px;background:#2c2833;color:#fff;font:500 12px Inter,sans-serif;white-space:nowrap;z-index:2}
+.vpz-zoom{display:flex;align-items:center;gap:8px;margin:14px 0 10px;font:500 12px Inter,sans-serif;color:var(--v-muted)}
+.vpz-zoom .vpz-lv{position:static}
+.vpz-lv span.on{background:#efe9fa;color:var(--v-accent);padding:3px 9px;border-radius:999px}
+.vpz-lv span:not(.on){color:#b3acbd;padding:3px 6px}
