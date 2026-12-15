@@ -7586,3 +7586,32 @@ a.vna-go.hl{box-shadow:none!important}
 .vcr-ch{min-width:0}.vcr-ch span,.vcr-ch{overflow:hidden}
 .vdi-m>b{white-space:normal!important;font-size:20px!important;line-height:1.2}
 .vdi-m .vcr-kind{white-space:normal;font-size:11.5px;line-height:1.3}
+.vsp-pop{max-height:420px;overflow:auto}.vsp-acl{display:inline-flex;width:18px;height:18px}.vsp-acl>*{width:18px!important;height:18px!important;font-size:9px}
+/* ---------- Campaign steps as a story (vsx) ---------- */
+.vsx{margin:0 0 28px;padding:0;list-style:none}
+.vsx-s{display:grid;grid-template-columns:72px 24px minmax(0,1fr);gap:14px;align-items:center;position:relative}
+.vsx-when b{display:block;font:500 13.5px Inter,sans-serif;color:var(--v-ink)}.vsx-when small{font:400 12px Inter,sans-serif;color:#8a8494}
+.vsx-s.next .vsx-when small{color:#6147ad;font-weight:600}
+.vsx-node{position:relative;z-index:1;justify-self:center;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:2px solid #cfc7dc;background:#fff}
+.vsx-s.done .vsx-node{border-color:#1f8a5b;background:#1f8a5b}.vsx-node svg{width:10px;height:10px;fill:none;stroke:#fff;stroke-width:3}
+.vsx-s.next .vsx-node{border-color:#6147ad;box-shadow:0 0 0 4px #ece6fa}
+.vsx-s::before{content:'';position:absolute;left:97px;top:0;bottom:0;width:2px;background:#ece8f0}
+.vsx-s:first-child::before{top:50%}.vsx-s:last-child::before{bottom:50%}
+.vsx-c{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;margin:6px 0;padding:14px 16px;border:1px solid #ece8f0;border-radius:12px;background:#fff}
+.vsx-s.next .vsx-c{border-color:#d9cff0;background:#fcfbff}
+.vsx-s.done .vsx-c{background:#fcfcfd}
+.vsx-s.paused .vsx-c{opacity:.55}
+.vsx-ic{display:inline-flex}.vsx-ic img{width:20px;height:20px;object-fit:contain}.vsx-ic svg{width:18px;height:18px;fill:none;stroke:#6f6878;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vsx-b b{display:block;font:500 14.5px Inter,sans-serif;color:var(--v-ink)}.vsx-b b a{color:inherit;text-decoration:none}.vsx-b b a:hover{color:#6147ad}
+.vsx-b small{display:block;margin-top:2px;font:400 13px Inter,sans-serif;color:#6f6878}.vsx-b small b{display:inline;font-weight:600;color:var(--v-ink)}
+.vsx-a a{font:500 13.5px Inter,sans-serif;color:#6147ad;text-decoration:none;white-space:nowrap}
+.vsx-ready{font:500 13px Inter,sans-serif;color:#1f8a5b}
+.vsx-pause{border:0;background:none;padding:0;font:400 13px Inter,sans-serif;color:#8a8494;cursor:pointer}.vsx-pause:hover{color:var(--v-ink)}
+.vsx-gap{display:grid;grid-template-columns:72px 24px minmax(0,1fr);gap:14px;position:relative;height:30px;align-items:center}
+.vsx-gap::before{content:'';position:absolute;left:97px;top:0;bottom:0;width:0;border-left:2px dashed #e3dfe8}
+.vsx-gap em{grid-column:3;font:400 12px Inter,sans-serif;font-style:normal;color:#a29bab}
+.vsx-ok{display:inline-flex;align-items:center;gap:6px;font:500 14px Inter,sans-serif;color:#1f8a5b}.vsx-ok svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.vsx-along{margin:0 0 24px}.vsx-along>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}
+.vsx-along a{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #ece8f0;border-radius:10px;text-decoration:none}.vsx-along a:hover{border-color:#d9cff0}
+.vsx-along b{display:block;font:500 13.5px Inter,sans-serif;color:var(--v-ink)}.vsx-along small{display:block;font:400 12px Inter,sans-serif;color:#8a8494}
+.vsx-foot{margin:0;font:400 13.5px Inter,sans-serif;color:#6f6878}.vsx-foot a{color:#6147ad;text-decoration:none;font-weight:500}

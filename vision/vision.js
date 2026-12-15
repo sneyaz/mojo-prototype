@@ -1738,12 +1738,21 @@
     } else if (s === 'assets') {
       h += campAssetsView(i, p);
     } else if (s === 'steps') {
-      h += '<p class="vcp1-lead">' + (steps.length ? done + ' of ' + steps.length + ' steps done. Each step goes out on its date unless you pause it.' : 'No steps yet.') + ' <a href="' + HOME + '#i/' + i.id + '/journey">Change the steps →</a></p>';
-      if (steps.length) h += '<ol class="vpd-steps vcp1-steps">' + steps.map(function (it, k) { var past = day(it[0]) < TODAY; return '<li class="' + (past ? 'done' : it === upcoming[0] ? 'next' : '') + '"><span class="vpd-dot"></span><span class="vpd-d">' + esc(fmtDate(it[0])) + '</span><span class="vpd-t">' + (it[2] ? '<img src="assets/' + it[2] + '" alt="">' : '') + esc(it[1]) + '</span></li>'; }).join('') + '</ol>';
-      var kinds = CP_KINDS[p.type] || [], items = (((assetsFor(i.id).content || {}).items) || []).filter(function (it) { return kinds.indexOf(it.kind) > -1; });
+      /* Steps as a story: what already went out and what it did, what goes next and what it needs from you, then the rest */
+      var asl = campAssets(i, p), own2 = holderFor(/Paid/.test(p.type) ? 'paid' : /Email|Website/.test(p.type) ? 'content' : 'demand', i.id);
+      var nxt0 = upcoming[0], dleft = nxt0 ? Math.round((day(nxt0[0]) - TODAY) / 864e5) : 0, needRev = nxt0 && (p.status !== 'live' || dleft <= 7);
+      h += mojoBrief(steps.length ? '<b>' + done + ' of ' + steps.length + ' steps</b> have gone out.' + (nxt0 ? ' Next: <b>' + esc(nxt0[1]) + '</b> ' + (dleft <= 0 ? 'today' : dleft === 1 ? 'tomorrow' : 'in ' + dleft + ' days') + '.' : ' Nothing left to send.') : 'No steps yet.', nxt0 ? (needRev ? '<a href="' + HOME + '#w/campaigns/build?e=' + i.id + '">Review “' + esc(nxt0[1]) + '” →</a>' : '<span class="vsx-ok">' + I.check + 'Ready. It goes out on its own.</span>') : '<a href="' + HOME + ca2 + '?s=sales">See what it handed to sales →</a>');
+      var stIc = function (it) { return it[2] ? '<img src="assets/' + it[2] + '" alt="">' : SV(TI[/email|reminder|recap/i.test(it[1]) ? 'mail' : /webinar|event|dinner/i.test(it[1]) ? 'event' : /page|hero|site/i.test(it[1]) ? 'web' : /ad/i.test(it[1]) ? 'ad' : 'hand'] || TI.mail); };
+      h += '<ol class="vsx">' + steps.map(function (it, k) {
+        var t = day(it[0]), past = t < TODAY, isNext = it === nxt0, gap = k ? Math.round((t - day(steps[k - 1][0])) / 864e5) : 0;
+        var A = asl.filter(function (x) { return slugify(x.name) === slugify(it[1]); })[0];
+        var res = past ? (it[3] != null ? '<b>' + Number(it[3]).toLocaleString() + '</b> ' + esc(it[4] || '') : 'Sent') : it[5] === 'handoff' ? 'Goes to the AE in Slack and Salesforce' : it[5] === 'event' ? 'The live session' : 'Goes to ' + esc(/^[A-Z][a-z]{2} \d/.test(p.size || '') ? 'everyone in the audience' : (p.size || 'everyone in the audience'));
+        var act = past ? (A ? '<a href="' + HOME + assetPath(i.id, p.name, A.name) + '?s=results">See results →</a>' : '') : isNext ? (needRev ? '<a href="' + HOME + '#w/campaigns/build?e=' + i.id + '">Review the draft →</a>' : '<span class="vsx-ready">Ready</span>') : '<button type="button" class="vsx-pause" data-st-pause>Pause</button>';
+        return (gap > 1 ? '<li class="vsx-gap"><span></span><em>waits ' + gap + ' days</em></li>' : '') + '<li class="vsx-s ' + (past ? 'done' : isNext ? 'next' : 'later') + '"><span class="vsx-when"><b>' + esc(fmtDate(it[0])) + '</b><small>' + (past ? 'Done' : isNext ? 'Next' : 'Later') + '</small></span><span class="vsx-node">' + (past ? I.check : '') + '</span><div class="vsx-c"><span class="vsx-ic">' + stIc(it) + '</span><div class="vsx-b"><b>' + (A ? '<a href="' + HOME + assetPath(i.id, p.name, A.name) + '">' + esc(it[1]) + '</a>' : esc(it[1])) + '</b><small>' + res + '</small></div><span class="vsx-a">' + act + '</span></div></li>';
+      }).join('') + '</ol>';
       var ads = ADS.filter(function (a) { return a[1] === i.id && (p.ch || []).some(function (c) { return c.indexOf(a[2]) === 0; }); });
-      if (items.length) h += '<section class="vcp1-uses"><h3 class="v-sub-h">Content it sends</h3>' + items.map(function (it) { return '<a href="' + HOME + '#w/content?go=a-' + slugify(it.name) + '&from=' + i.id + '"><b>' + esc(it.name) + '</b><span>' + statusChip(it.status) + esc(it.stat) + '</span></a>'; }).join('') + '</section>';
-      if (ads.length) h += '<section class="vcp1-uses"><h3 class="v-sub-h">Ad campaigns behind it</h3>' + ads.map(function (a) { return '<a href="' + adHref(a) + '"><b><img src="assets/' + ADCH[a[2]][1] + '" alt="">' + esc(a[0]) + '</b><span>$' + a[3].toLocaleString() + ' spent · ' + esc(a[11]) + '</span></a>'; }).join('') + '</section>';
+      if (ads.length) h += '<section class="vsx-along"><span class="vdd-k">Running alongside</span><div>' + ads.map(function (a) { return '<a href="' + HOME + adPath(a) + '">' + adLogo(a) + '<span><b>' + esc(a[0]) + '</b><small>' + kUsd(a[3]) + ' of ' + kUsd(a[4]) + ' · ' + esc(a[11]) + '</small></span></a>'; }).join('') + '</div></section>';
+      h += '<p class="vsx-foot">Each step goes out on its date unless you pause it.' + (own2 ? ' ' + esc(first(own2.name)) + ' owns this campaign.' : '') + ' <a href="' + HOME + '#i/' + i.id + '/journey">Add or move a step →</a></p>';
     } else {
       h += '<p class="vcp1-lead">Accounts this campaign warmed up enough to hand to sales. Each one goes to the AE in Slack and Salesforce with the buying group and talking points. The goal is an answer within 4 hours.</p>' + salesPath(accts, { iid: i.id, rows: 12, counts: campCounts(i.id, p, f) });
     }
@@ -3555,7 +3564,12 @@
   function renderAccount(slug) {
     var a = acctBy(slug); if (!a && slug) { ACC_EXTRA[slug] = slug.split('-').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); acctCache = null; a = acctBy(slug); } if (!a) { location.hash = '#w/audiences/accounts'; return; }
     S.acctSent = S.acctSent || {}; S.hand = S.hand || {};
-    var ai0 = initiative((a.inis || [])[0]); $('.wtitle').innerHTML = zoomBar([['Q1 2027', '#plan']].concat(ai0 ? [[ai0.name, '#i/' + ai0.id]] : []).concat([[a.name, null, 'Account']]));
+    var ai0 = initiative((a.inis || [])[0]);
+    /* Same spine as campaigns: the account name switches to any other account in the initiative */
+    var sibA = ai0 ? acctAll().filter(function (x) { return (x.inis || []).indexOf(ai0.id) > -1; }).sort(function (x, y) { return y.score - x.score; }) : [];
+    if (sibA.indexOf(a) < 0 && sibA.length) sibA.unshift(a);
+    var lvA = (ai0 ? [[ai0.name, '#i/' + ai0.id, 'Initiative']] : [['Q1 2027', '#plan']]).concat([[a.name, '#acct/' + a.slug, 'Account', sibA.slice(0, 14).map(function (x) { return [x.name, '#acct/' + x.slug, '<span class="vsp-acl">' + acctLogo(x) + '</span>']; }), ai0 ? 'Accounts in ' + ai0.name + ', by Mojo score' : 'Accounts', '#w/audiences/accounts' + (ai0 ? '?from=' + ai0.id : ''), 'All ' + sibA.length + ' accounts']]);
+    $('.wtitle').innerHTML = spineCrumbs(lvA); setTimeout(function () { wireSpineCrumbs(lvA); }, 0);
     document.title = a.name + ' · Mojo'; $('#v-tabs').innerHTML = '';
     var hs = S.hand[a.slug], ready = a.stage === 'Sales-ready' || a.stage === 'Opportunity';
     var h = '<div class="v-ns vacp"><header class="vacp-h"><div class="vacp-id">' + acctLogo(a) + '<div><h2>' + esc(a.name) + '</h2><p>' + a.inis.map(function (iid) { var i = initiative(iid); return i ? '<a href="' + HOME + '#i/' + iid + '"><span class="v-nav-dot" style="background:' + hue(iid) + '"></span>' + esc(i.name) + '</a>' : ''; }).join('') + '<span>AE: ' + esc(a.ae) + '</span></p></div></div>';
@@ -5764,6 +5778,7 @@
     return h + '<p class="vsg-note">Want to change who’s in ' + esc(l[0]) + ' instead? <a href="' + HOME + '#w/audiences/build?n=' + slug + '">Edit its rules →</a></p></div>';
   }
   document.addEventListener('click', function (e) {
+    var ps = e.target.closest && e.target.closest('[data-st-pause]'); if (ps) { var li = ps.closest('.vsx-s'), on = li.classList.toggle('paused'); ps.textContent = on ? 'Resume' : 'Pause'; vToast(on ? 'Paused. It won’t go out until you resume it.' : 'Back on. It goes out on its date.'); return; }
     var b = e.target.closest && e.target.closest('[data-seg-by]'); if (b) { S.segBy = b.getAttribute('data-seg-by'); save(); render(); return; }
     var sv = e.target.closest && e.target.closest('[data-seg-save]'); if (sv) { S.segSaved = S.segSaved || {}; S.segSaved[sv.getAttribute('data-seg-save')] = 1; save(); render(); vToast('Saved as an audience. It stays in sync with the parent list.'); return; }
     var al = e.target.closest && e.target.closest('[data-seg-all]'); if (al) { S.segSaved = S.segSaved || {}; $$('[data-seg-save]').forEach(function (x) { S.segSaved[x.getAttribute('data-seg-save')] = 1; }); save(); render(); vToast('Saved the segments as audiences. Each stays in sync with the parent list.'); }
