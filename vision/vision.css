@@ -7436,3 +7436,36 @@ a.vas-r:hover b{color:#4b2f9e}
 .v-node-ads{margin-top:12px;padding-top:10px;border-top:1px dashed #ece8f0}
 .v-node-adk{display:block;margin-bottom:6px;font:500 12px Inter,sans-serif;color:#6f6878}
 .v-node-ads .v-node-logos{margin-top:8px}
+/* ---------- Initiatives at a glance (vob) ---------- */
+.vob{margin:4px 0 8px}
+.vob-k{display:block;font:600 11px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#8a8494}.vob-k em{font-style:normal;color:#b3acbb;margin-left:4px}
+.vob-goal{display:grid;grid-template-columns:minmax(220px,auto) 1fr;gap:40px;align-items:end;padding:4px 2px 24px;margin-bottom:24px;border-bottom:1px solid #f1eef4}
+.vob-gl b{display:block;margin:6px 0 4px;font:400 36px Lora,Georgia,serif;color:var(--v-ink)}.vob-gl b span{font:400 15px Inter,sans-serif;color:#8a8494}
+.vob-gl p{margin:0;font:400 13.5px Inter,sans-serif;color:#5d5767}
+.vob-gbar{display:flex;height:10px;border-radius:5px;background:#f2f0f4;overflow:hidden;gap:2px}.vob-gbar i{display:block;height:100%}.vob-gbar i.o{background:repeating-linear-gradient(135deg,#ddd8e3 0 4px,#efecf2 4px 8px)}
+.vob-leg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px;font:400 13px Inter,sans-serif;color:#4a4453}
+.vob-leg span{display:inline-flex;align-items:center;gap:7px}.vob-leg i{width:8px;height:8px;border-radius:50%}.vob-leg i.o{background:#d9d4df}.vob-leg em{font-style:normal;color:#8a8494}
+.vob-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+.vob-c{display:flex;flex-direction:column;padding:20px 20px 16px;border:1px solid #ece8f0;border-radius:14px;background:#fff}
+.vob-h{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none}
+.vob-name{display:inline-flex;align-items:center;gap:8px;font:600 14.5px Inter,sans-serif;color:var(--v-ink)}.vob-name i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.vob-h:hover .vob-name{color:#6147ad}
+.vob-pill{font:500 12px Inter,sans-serif;color:#5d5767}.vob-pill.ok{color:#1f8a5b}.vob-pill.mid{color:#b8730d}.vob-pill.bad{color:#c2413b}
+.vob-m{display:block;margin:14px 0 8px;font:400 28px Lora,Georgia,serif;color:var(--v-ink)}.vob-m span{font:400 14px Inter,sans-serif;color:#8a8494}
+.vob-pb{display:block;height:6px;border-radius:3px;background:#f2f0f4;overflow:hidden}.vob-pb s{display:block;height:100%;border-radius:3px;background:var(--c)}
+.vob-pace{margin:8px 0 0;font:400 13px/1.45 Inter,sans-serif;color:#5d5767}.vob-pace.bad{color:#c2413b}.vob-pace.mid{color:#b8730d}
+.vob-list{margin-top:18px;padding-top:14px;border-top:1px solid #f1eef4}
+.vob-list .vob-k{margin-bottom:6px}
+.vob-r,.vob-sug{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:8px 6px;margin:0 -6px;border-radius:8px;text-decoration:none}
+.vob-r:hover{background:#f8f6fa}
+.vob-ic{display:inline-flex;align-items:center}.vob-ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.vob-ic.sug{color:#6147ad}
+.vob-n{min-width:0}.vob-n b{display:block;font:500 13.5px Inter,sans-serif;color:var(--v-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vob-n small{display:block;margin-top:1px;font:400 12px Inter,sans-serif;color:#8a8494;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vob-more{display:inline-block;margin-top:6px;font:500 13px Inter,sans-serif;color:#6147ad;text-decoration:none}
+.vob-sug{margin-top:10px;padding-top:12px;border-top:1px dashed #ece8f0;border-radius:0}.vob-sug a{font:500 13px Inter,sans-serif;color:#6147ad;text-decoration:none}
+.vob-foot{display:flex;gap:18px;margin-top:16px;font:400 12.5px Inter,sans-serif;color:#8a8494}.vob-foot span{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:900px){.vob-goal{grid-template-columns:1fr;gap:16px}}
+.vtl-views{display:inline-flex;gap:2px;margin:0 0 18px;padding:3px;border:1px solid #ece8f0;border-radius:10px;background:#fff}
+.vtl-views button{border:0;background:none;padding:6px 14px;border-radius:7px;font:500 13px Inter,sans-serif;color:#6f6878;cursor:pointer}
+.vtl-views button[aria-selected="true"]{background:#f3f0f8;color:var(--v-ink)}
+a.v-iedit.v-ilimits{text-decoration:none;margin-left:6px}a.v-iedit.v-ilimits.on{color:#6147ad}
+.vob-grid{margin-top:4px}
