@@ -5329,3 +5329,14 @@ a.vnb-next .v-av,a.vnb-next [class*=av]{flex:none}
 .vadc-open:hover b{color:var(--v-accent)}
 .vadc-open img{display:block;width:100%}
 .vadc-open b{display:block}
+/* ===== Collapsed nav: one 40px column, everything centered, badges pinned to the icon ===== */
+.vision-body:not(.mojo-nav-expanded) .rail{align-items:center;padding-left:10px;padding-right:10px}
+.vision-body:not(.mojo-nav-expanded) .rail .v-nav-sec,.vision-body:not(.mojo-nav-expanded) .rail .v-fr-hint,.vision-body:not(.mojo-nav-expanded) .rail .mojo-nav-label{display:none!important}
+.vision-body:not(.mojo-nav-expanded) .rail a,.vision-body:not(.mojo-nav-expanded) .rail .mojo-pinned-app,.vision-body:not(.mojo-nav-expanded) .rail button.v-nav-more{position:relative;width:40px!important;height:40px!important;min-height:40px;padding:0!important;margin:1px auto!important;display:flex!important;align-items:center;justify-content:center;gap:0!important;border-radius:10px}
+.vision-body:not(.mojo-nav-expanded) .rail .mojo-pinned-apps{display:flex;flex-direction:column;align-items:center;gap:0;width:100%}
+.vision-body:not(.mojo-nav-expanded) .rail .mojo-nav-divider{display:block;width:24px!important;margin:8px auto!important}
+.vision-body:not(.mojo-nav-expanded) .rail .v-nav-count{position:absolute!important;top:1px!important;right:1px!important;min-width:16px!important;height:16px!important;padding:0 4px!important;border:2px solid #e9eef6!important;font:700 9px/12px Inter,sans-serif!important;margin:0!important;box-sizing:border-box}
+.vision-body:not(.mojo-nav-expanded) .rail .v-nav-risk{position:absolute;top:5px;right:5px;width:8px!important;height:8px!important;min-width:0;padding:0;font-size:0!important;border-radius:50%;background:#d9822b;margin:0!important}
+.vision-body:not(.mojo-nav-expanded) .rail .v-ini{margin:0!important}
+.vision-body:not(.mojo-nav-expanded) .rail .v-me{justify-content:center}
+.vision-body:not(.mojo-nav-expanded) .rail .v-me>*:not(:first-child){display:none!important}
