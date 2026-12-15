@@ -4227,7 +4227,7 @@
       });
     });
     h += '</div></div><div class="vsz-peek" data-iz-peek hidden></div></div>';
-    return h + '<p class="vtz-key"><span><i class="viz-k"></i>Initiative, filled to where it stands against its goal</span><span><i class="viz-kd"></i>Waiting on a decision</span><span><i class="vtz-dot done"></i>Sent</span><span><i class="vtz-dot"></i>Planned</span><span><i class="vtz-dot need"></i>Needs your review</span><span class="vsz-scale" data-iz-scale><i></i><b></b></span></p></div>';
+    return h + '<p class="vtz-key"><span><i class="viz-k"></i>Initiative: what’s next and where it’s headed</span><span><i class="viz-kd"></i>Waiting on a decision</span><span><i class="vtz-dot done"></i>Sent</span><span><i class="vtz-dot"></i>Planned</span><span><i class="vtz-dot need"></i>Needs your review</span><span class="vsz-scale" data-iz-scale><i></i><b></b></span></p></div>';
   }
   function wireIniZoom() {
     var root = $('[data-iz]'); if (!root || root._iz) return; root._iz = 1;

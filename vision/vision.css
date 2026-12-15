@@ -7005,3 +7005,5 @@ a.vps-r:hover{background:#fbfafc}
 .vom2-gbar i{border-right-color:#fff}
 .vom2-near{height:calc(var(--u2) * 108px)}
 .vom2-vp{height:min(62vh,520px)}
+.viz-prog{display:none!important}
+.viz-k{box-shadow:none;background:#efebfb;border:1px solid #ddd3f5}
