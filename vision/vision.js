@@ -2871,61 +2871,138 @@
     var r = pzRate(c, k), low = pzLow(r, bench), w = Math.min(100, r * 100);
     return '<a class="vpz-r' + (low ? ' low' : '') + '" href="' + href + '"><span class="vpz-n">' + (dot ? '<span class="v-nav-dot" style="background:' + dot + '"></span>' : '') + '<span><b>' + esc(name) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></span><span class="vpz-ft">' + Number(c[k]).toLocaleString() + ' → ' + Number(c[k + 1]).toLocaleString() + '</span><span class="vpz-bar"><i style="width:' + w + '%"></i><s style="left:' + bench * 100 + '%" title="Typical"></s></span><span class="vpz-rt">' + pzPct(r) + '</span><span class="vpz-v">' + (low ? 'Below typical' : 'On track') + '</span><span class="vpz-go">→</span></a>';
   }
+  /* Semantic zoom on one canvas. z: 0 quarter, 1 a step, 2 an initiative on that step, 3 a campaign on that step (accounts as dots). */
+  function pzStuck(i, cp, gk) {
+    var pool = acctsFor(i.id, cp.p.name);
+    if (gk === 0) return pool.filter(function (a) { return a.stage === 'Aware'; }).map(function (a) { return [a, 'No opens or site visits yet', '<a href="' + campHref(i.id, cp.p.name) + '&s=steps">See the next touch →</a>']; });
+    if (gk === 1) return pool.filter(function (a) { return a.stage === 'Engaged' || a.stage === 'Considering'; }).map(function (a) { var hot = parseInt(a.engaged, 10) || 0; return [a, hot < 2 ? 'Only ' + hot + ' person engaged. Sales gets it at 2.' : (a.surging ? hot + ' people engaged, no one from finance yet' : hot + ' people engaged, no buying intent yet'), '<a href="' + HOME + '#acct/' + a.slug + '">' + (hot < 2 ? 'See who’s missing →' : 'See what they read →') + '</a>']; });
+    if (gk === 2) return pool.filter(function (a) { return a.stage === 'Sales-ready' && handState(a) !== 'accepted'; }).map(function (a) { var st = handState(a); return [a, st === 'rejected' ? 'Rejected: ' + rejWhy(a) : st === 'nurture' ? 'Recycled to nurture' : 'Waiting on ' + a.ae + ' for ' + a.waitH + 'h' + (a.waitH > 4 ? ', past the 4h goal' : ''), st === 'waiting' ? '<a href="#" data-pz-nudge="' + esc(a.ae + '|' + a.name) + '">Nudge ' + esc(first(a.ae)) + ' →</a>' : st === 'rejected' ? '<a href="' + HOME + '#w/rules">Tighten the rule →</a>' : '<a href="' + HOME + '#acct/' + a.slug + '">Open →</a>']; });
+    return pool.filter(function (a) { return a.stage === 'Sales-ready' && handState(a) === 'waiting'; }).map(function (a) { return [a, 'With ' + a.ae + ' for ' + (2 + hsh(a.slug) % 9) + ' days, no meeting booked', '<a href="#" data-pz-nudge="' + esc(a.ae + '|' + a.name) + '">Nudge ' + esc(first(a.ae)) + ' →</a>']; });
+  }
+  function pzModel() {
+    var t = pzTot(), inis = initiatives().map(function (i) { var c = iniCounts(i.id); if (!c) return null; var progs = ((assetsFor(i.id).journey || {}).programs || []).filter(function (p) { return p.status === 'live'; }).map(function (p) { return { p: p, c: campCounts(i.id, p, (D.programPerf || {})[p.name] || [0, 0, '—', 'new', '']), slug: slugify(p.name) }; }); return { i: i, c: c, progs: progs }; }).filter(Boolean);
+    return { t: t, inis: inis };
+  }
+  function pzPanel(st, M) {
+    var g = PZ_G[st.g] || PZ_G[0], t = M.t, L = st.level, h = '';
+    if (L === 0) {
+      var w = pzWorst(t), wg = PZ_G[Math.max(0, w)];
+      h += w > -1 ? nextBox('Accounts stall most at <b>' + esc(pzLc(wg[1])) + '</b>: ' + pzPct(pzRate(t, w)) + ' against a typical ' + pzPct(wg[3]) + '. That’s about ' + Math.round(t[w] * wg[3] - t[w + 1]) + ' accounts that should have moved on. Zoom into that step.', null, '') : nextBox('Every step is at or above typical this quarter.', null, '');
+      return h;
+    }
+    var I = M.inis.filter(function (x) { return x.i.id === st.i; })[0];
+    if (L === 1) {
+      var rows = M.inis.slice().sort(function (a, b) { return pzRate(a.c, st.g) - pzRate(b.c, st.g); }), lo = rows[0];
+      return nextBox(pzLow(pzRate(lo.c, st.g), g[3]) ? '<b>' + esc(lo.i.name) + '</b> loses the most at this step: ' + pzPct(pzRate(lo.c, st.g)) + ' against a typical ' + pzPct(g[3]) + '. Zoom into its band.' : 'Every initiative is near typical on this step. The leak is somewhere else: zoom out and pick another step.', null, '');
+    }
+    if (L === 2 && I) {
+      var ps = I.progs.slice().sort(function (a, b) { return pzRate(a.c, st.g) - pzRate(b.c, st.g); }), lw = ps[0];
+      return nextBox(lw ? (pzLow(pzRate(lw.c, st.g), g[3]) ? '<b>' + esc(lw.p.name) + '</b> loses the most here: ' + pzPct(pzRate(lw.c, st.g)) + '. Zoom into it to see the accounts stuck at this step.' : 'Every running campaign is near typical here.') : 'No campaigns running yet.', null, '') + '<p class="vpz-idle">Campaign bands are drawn as each campaign’s share of the initiative; an account can be in more than one campaign.</p>';
+    }
+    var C = I && I.progs.filter(function (x) { return x.slug === st.c; })[0]; if (!C) return '';
+    var list = pzStuck(I.i, { p: C.p }, st.g), stuck = C.c[st.g] - C.c[st.g + 1];
+    h += '<section class="vpz-acc"><h3 class="v-sub-h">Stuck at ' + esc(pzLc(g[1])) + ' <small>' + (list.length < stuck ? 'Showing the ' + list.length + ' Mojo can name, of ' + stuck : list.length + ' accounts') + ' · <a href="' + campHref(I.i.id, C.p.name) + '">Open ' + esc(C.p.name) + ' →</a></small></h3>' + (list.length ? list.map(function (r) { var a = r[0], warn = /past the 4h|Rejected/.test(r[1]); return '<div class="vpz-a' + (warn ? ' warn' : '') + '"><a class="vpz-an" href="' + HOME + '#acct/' + a.slug + '">' + acctLogo(a) + '<b>' + esc(a.name) + '</b></a><span class="vpz-aw">' + esc(r[1]) + '</span><span class="vpz-ao">' + esc(a.ae) + '</span><span class="vpz-act">' + r[2] + '</span></div>'; }).join('') : '<p class="vie-empty">No named accounts stuck here right now.</p>') + '</section>';
+    var nx = st.g === 2 ? 'Nudge the AEs on anything past 4 hours. If rejections share a reason, tighten what counts as sales-ready.' : st.g === 1 ? 'These are engaged but missing buying intent or someone from finance. Mojo’s next touch goes to the missing roles, and each account goes to sales on its own once it qualifies.' : st.g === 3 ? 'Accepted but no meeting: a nudge to the AE usually moves these within a week.' : 'Nothing has landed yet. Check the next touch and the audience.';
+    return h + nextBox(nx, st.g === 2 ? '#w/ops/routing' : campHref(I.i.id, C.p.name).replace(HOME, '') + '&s=steps', st.g === 2 ? 'See every handoff' : 'See the campaign steps');
+  }
   function pathZoom(q) {
     q = q || {};
-    if (!q.g && !q.top) { var L = lens(); if (L === 'ops') q.g = 'acc'; else if (L === 'demand') q.g = 'sent'; if (q.g) q.auto = 1; }
-    var t = pzTot(), depth = q.c ? 3 : q.i ? 2 : q.g ? 1 : 0, prev = +(sessionStorage.getItem('pzDepth') || 0); sessionStorage.setItem('pzDepth', depth);
-    var h = '<div class="v-ns vpz ' + (depth >= prev ? 'zin' : 'zout') + '">';
-    if (depth === 0) {
-      var w = pzWorst(t), wg = PZ_G[Math.max(0, w)];
-      h += wsHead('Path to sales', 'Every target account this quarter, from first touch to an opportunity in Salesforce. Click a step between two stages to zoom into it.');
-      h += '<section class="vpz-fun">' + PZ_ST.map(function (s, k) { var hgt = Math.max(10, Math.sqrt(t[k] / t[0]) * 150); return '<div class="vpz-st"><b>' + t[k].toLocaleString() + '</b><small>' + s + '</small><span class="vpz-col"><i style="height:' + hgt + 'px"></i></span></div>' + (k < 4 ? (function () { var r = pzRate(t, k), g = PZ_G[k], low = pzLow(r, g[3]); return '<a class="vpz-gap' + (k === w ? ' worst' : low ? ' low' : '') + '" href="' + pzHref({ g: g[0] }) + '"><b>' + pzPct(r) + '</b><small>typical ' + pzPct(g[3]) + '</small>' + (k === w ? '<em>Biggest drop</em>' : '') + '<span>Zoom in →</span></a>'; })() : ''); }).join('') + '</section>';
-      h += w > -1 ? nextBox('Accounts stall most at <b>' + esc(pzLc(wg[1])) + '</b>: ' + pzPct(pzRate(t, w)) + ' against a typical ' + pzPct(wg[3]) + '. That’s about ' + Math.round(t[w] * wg[3] - t[w + 1]) + ' accounts that should have moved on. Zoom in to see which initiative it comes from.', pzHref({ g: wg[0] }).replace(HOME, ''), 'Zoom into it') : nextBox('Every step is at or above typical this quarter. Keep the budget where it is and check again next week.', '#plan', 'Back to Home');
-      h += '<p class="vpz-note">Opportunities: ' + t[4] + ' this quarter. Every number links to the accounts behind it two clicks down.</p>';
-      return h + '</div>';
-    }
-    var gk = PZ_G.map(function (x) { return x[0]; }).indexOf(q.g); if (gk < 0) gk = 2; var G = PZ_G[gk];
-    h += pzCtx(t, gk) + pzCrumb(q) + (q.auto ? '<p class="vpz-auto">Opened where ' + esc(LENSES[lens()] ? LENSES[lens()].label || 'your role' : 'your role') + ' usually starts. <a href="' + pzHref({}) + '">See the whole quarter ↑</a></p>' : '');
-    if (depth === 1) {
-      var rows = initiatives().map(function (i) { return { i: i, c: iniCounts(i.id) }; }).filter(function (x) { return x.c; });
-      rows.sort(function (a, b) { return pzRate(a.c, gk) - pzRate(b.c, gk); });
-      h += '<header class="vpz-h"><h2>' + esc(G[1]) + '</h2><p>' + pzPct(pzRate(t, gk)) + ' of accounts were ' + esc(G[2]) + ' this quarter (typical ' + pzPct(G[3]) + '). Here’s how each initiative does on this step.</p></header>';
-      h += '<div class="vpz-list">' + rows.map(function (x) { return pzRow(pzHref({ g: q.g, i: x.i.id }), x.i.name, hue(x.i.id), x.c, gk, G[3], x.i.goal); }).join('') + '</div>';
-      var low = rows[0];
-      h += nextBox(pzLow(pzRate(low.c, gk), G[3]) ? '<b>' + esc(low.i.name) + '</b> drops the most here: ' + pzPct(pzRate(low.c, gk)) + '. Zoom in to see which campaign.' : 'Every initiative is near typical on this step. Look at a different step if you’re hunting for the leak.', pzLow(pzRate(low.c, gk), G[3]) ? pzHref({ g: q.g, i: low.i.id }).replace(HOME, '') : pzHref({}).replace(HOME, ''), pzLow(pzRate(low.c, gk), G[3]) ? 'Zoom into ' + low.i.name : 'Back to the quarter');
-      return h + '</div>';
-    }
-    var i = initiative(q.i); if (!i) return h + '<p class="v-none">That initiative isn’t on the plan.</p></div>';
-    if (depth === 2) {
-      var all = ((assetsFor(i.id).journey || {}).programs || []), ps = all.filter(function (p) { return p.status === 'live'; }).map(function (p) { return { p: p, c: campCounts(i.id, p, (D.programPerf || {})[p.name] || [0, 0, '—', 'new', '']) }; }), idle = all.filter(function (p) { return p.status !== 'live'; });
-      ps.sort(function (a, b) { return pzRate(a.c, gk) - pzRate(b.c, gk); });
-      var ic = iniCounts(i.id);
-      h += '<header class="vpz-h"><h2>' + esc(i.name) + ': ' + esc(pzLc(G[1])) + '</h2><p>' + pzPct(pzRate(ic, gk)) + ' for the initiative. Here’s each campaign on this step. Accounts can be in more than one campaign, so these don’t add up to the initiative total.</p></header>';
-      h += '<div class="vpz-list">' + ps.map(function (x) { return pzRow(pzHref({ g: q.g, i: i.id, c: slugify(x.p.name) }), x.p.name, '', x.c, gk, G[3], x.p.type); }).join('') + '</div>' + (idle.length ? '<p class="vpz-idle">Not running yet, so not counted: ' + idle.map(function (p) { return '<a href="' + campHref(i.id, p.name) + '">' + esc(p.name) + '</a>'; }).join(', ') + '.</p>' : '');
-      var lw = ps[0];
-      h += nextBox(lw ? (pzLow(pzRate(lw.c, gk), G[3]) ? '<b>' + esc(lw.p.name) + '</b> loses the most here: ' + pzPct(pzRate(lw.c, gk)) + ' against a typical ' + pzPct(G[3]) + '. Zoom in to see the accounts stuck at it.' : 'Every running campaign is near typical on this step. <b>' + esc(lw.p.name) + '</b> is the lowest at ' + pzPct(pzRate(lw.c, gk)) + '.') : 'No campaigns are running yet.', lw ? pzHref({ g: q.g, i: i.id, c: slugify(lw.p.name) }).replace(HOME, '') : '#i/' + i.id, lw ? 'See the accounts' : 'Open the initiative');
-      return h + '</div>';
-    }
-    var cp = campBy(i.id + '~' + q.c); if (!cp) return h + '<p class="v-none">That campaign isn’t on the plan.</p></div>';
-    var f = (D.programPerf || {})[cp.p.name] || [0, 0, '—', 'new', ''], cc = campCounts(i.id, cp.p, f), pool = acctsFor(i.id, cp.p.name), list, head, sayN;
-    if (gk === 0) { list = pool.filter(function (a) { return a.stage === 'Aware'; }); head = 'Not engaged yet'; }
-    else if (gk === 1) { list = pool.filter(function (a) { return a.stage === 'Engaged' || a.stage === 'Considering'; }); head = 'Engaged, not ready for sales'; }
-    else if (gk === 2) { list = pool.filter(function (a) { return a.stage === 'Sales-ready' && handState(a) !== 'accepted'; }); head = 'Sent, not accepted yet'; }
-    else { list = pool.filter(function (a) { return a.stage === 'Sales-ready' && handState(a) !== 'rejected' && handState(a) !== 'nurture'; }); head = 'Accepted, no opportunity yet'; }
-    var stuck = cc[gk] - cc[gk + 1];
-    h += '<header class="vpz-h"><h2>' + esc(cp.p.name) + ': ' + esc(pzLc(G[1])) + '</h2><p>' + cc[gk] + ' → ' + cc[gk + 1] + ' (' + pzPct(pzRate(cc, gk)) + '). ' + stuck + ' accounts are at this step. <a href="' + campHref(i.id, cp.p.name) + '">Open the campaign →</a></p></header>';
-    h += '<section class="vpz-acc"><h3 class="v-sub-h">' + head + ' <small>' + (list.length < stuck ? 'Showing ' + list.length + ' of ' + stuck : list.length + ' accounts') + '</small></h3>' + (list.length ? list.map(function (a) {
-      var st = handState(a), why, act;
-      if (gk === 0) { why = 'No opens or site visits yet'; act = '<a href="' + campHref(i.id, cp.p.name) + '&s=steps">See the next touch →</a>'; }
-      else if (gk === 1) { var hot = parseInt(a.engaged, 10) || 0; why = hot < 2 ? 'Only ' + hot + ' person engaged. Sales gets it at 2.' : (a.surging ? hot + ' people engaged, but ' + (a.trend === 'cooling' ? 'interest dropped this week' : 'no one from finance yet') : hot + ' people engaged, no buying intent yet (no pricing or comparison visits)'); act = '<a href="' + HOME + '#acct/' + a.slug + '">' + (hot < 2 ? 'See who’s missing →' : 'See what they read →') + '</a>'; }
-      else if (gk === 2) { why = st === 'rejected' ? 'Rejected: ' + rejWhy(a) : st === 'nurture' ? 'Recycled to nurture' : st === 'accepted' ? 'Accepted by ' + a.ae : 'Waiting on ' + a.ae + ' for ' + a.waitH + 'h' + (a.waitH > 4 ? ', past the 4h goal' : ''); act = st === 'waiting' ? '<a href="#" data-pz-nudge="' + esc(a.ae + '|' + a.name) + '">Nudge ' + esc(first(a.ae)) + ' →</a>' : st === 'rejected' ? '<a href="' + HOME + '#w/rules">Tighten the rule →</a>' : '<a href="' + HOME + '#acct/' + a.slug + '">Open →</a>'; }
-      else { why = 'With ' + a.ae + ' for ' + (2 + hsh(a.slug) % 9) + ' days, no meeting booked'; act = '<a href="#" data-pz-nudge="' + esc(a.ae + '|' + a.name) + '">Nudge ' + esc(first(a.ae)) + ' →</a>'; }
-      return '<div class="vpz-a' + ((gk === 2 && st === 'waiting' && a.waitH > 4) || st === 'rejected' ? ' warn' : '') + '"><a class="vpz-an" href="' + HOME + '#acct/' + a.slug + '">' + acctLogo(a) + '<b>' + esc(a.name) + '</b></a><span class="vpz-aw">' + esc(why) + '</span><span class="vpz-ao">' + esc(a.ae) + '</span><span class="vpz-act">' + act + '</span></div>';
-    }).join('') : '<p class="vie-empty">No accounts at this step right now.</p>') + '</section>';
-    var nx = gk === 2 ? 'Nudge the AEs on anything past 4 hours. If rejections share a reason, tighten what counts as sales-ready.' : gk === 1 ? 'These are engaged but missing buying intent or someone from finance. Mojo’s next touch goes to the missing roles, and each account goes to sales on its own once it qualifies.' : gk === 3 ? 'Accepted but no meeting: a nudge to the AE usually moves these within a week.' : 'Nothing has landed yet. Check the next touch and the audience.';
-    h += nextBox(nx, gk === 2 ? '#w/ops/routing' : campHref(i.id, cp.p.name).replace(HOME, '') + '&s=steps', gk === 2 ? 'See every handoff' : 'See the campaign steps');
+    if (!q.g && !q.top) { var L = lens(); if (L === 'ops') { q.g = 'acc'; q.auto = 1; } else if (L === 'demand') { q.g = 'sent'; q.auto = 1; } }
+    var gk = Math.max(0, PZ_G.map(function (x) { return x[0]; }).indexOf(q.g)), level = q.c ? 3 : q.i ? 2 : q.g ? 1 : 0;
+    var st = { level: level, g: level ? gk : -1, i: q.i || null, c: q.c || null }, M = pzModel();
+    setTimeout(function () { pzMount(st, M, !!q.auto); }, 0);
     if (!pathZoom.wired) { pathZoom.wired = 1; document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-pz-nudge]'); if (!b) return; e.preventDefault(); var v = b.getAttribute('data-pz-nudge').split('|'); b.outerHTML = '<span class="vpz-done">' + I.check + 'Nudged</span>'; vToast('Nudged ' + esc(v[0]) + ' in Slack about <b>' + esc(v[1]) + '</b>, with the buying group and talking points.'); }); }
-    return h + '</div>';
+    return '<div class="v-ns vpz">' + wsHead('Path to sales', 'Every target account this quarter, flowing from first touch to an opportunity. Scroll or click to zoom: a step opens up, then splits into initiatives, campaigns and finally the accounts stuck there.') + '<div class="vpz-cv" id="pz-cv"><svg id="pz-svg" viewBox="0 0 920 500" role="img" aria-label="Path to sales flow"></svg><div class="vpz-zc"><button type="button" data-pz-in aria-label="Zoom in">+</button><button type="button" data-pz-out aria-label="Zoom out">−</button></div><div class="vpz-lv" id="pz-lv"></div></div><p class="vpz-say" id="pz-say"></p><div id="pz-panel"></div></div>';
+  }
+  function pzMount(st, M, auto) {
+    var svg = document.getElementById('pz-svg'); if (!svg) return;
+    var NS = 'http://www.w3.org/2000/svg', VW = 920, VH = 500, X0 = 96, SPAN = 712, Y0 = 96, BH = 240, POOL_Y = 380;
+    var z = st.level, anim = null, lastWheel = 0;
+    var cl = function (v) { return Math.max(0, Math.min(1, v)); }, ease = function (p) { return p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; };
+    var el = function (tag, a, txt) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+    var tx = function (x, y, s, cls, o, anc) { if (o <= .02) return null; return el('text', { x: x, y: y, 'class': cls, 'text-anchor': anc || 'middle', opacity: o }, s); };
+    var I = function () { return M.inis.filter(function (x) { return x.i.id === st.i; })[0]; };
+    var C = function () { var ii = I(); return ii && ii.progs.filter(function (x) { return x.slug === st.c; })[0]; };
+    function ribbon(x1, a1, b1, x2, a2, b2, fill, op, data) { var m = (x1 + x2) / 2; var p = el('path', { d: 'M' + x1 + ' ' + a1 + ' C' + m + ' ' + a1 + ' ' + m + ' ' + a2 + ' ' + x2 + ' ' + a2 + ' L' + x2 + ' ' + b2 + ' C' + m + ' ' + b2 + ' ' + m + ' ' + b1 + ' ' + x1 + ' ' + b1 + ' Z', fill: fill, opacity: op }); if (data) { p.setAttribute('class', 'pz-hit'); for (var k in data) p.setAttribute('data-' + k, data[k]); } return p; }
+    function draw() {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      var e1 = cl(z), e2 = cl(z - 1), e3 = cl(z - 2), g = st.g < 0 ? 0 : st.g, t = M.t, ii = I(), cc = C();
+      /* focus + context: the chosen step widens, the others squeeze */
+      var w = [1, 1, 1, 1]; if (st.g > -1) w[g] = 1 + 4.2 * e1; var sw = w.reduce(function (a, b) { return a + b; }, 0), xs = [X0]; for (var k = 0; k < 4; k++) xs.push(xs[k] + SPAN * w[k] / sw);
+      var s0 = BH / t[0], s2 = ii ? BH / ii.c[0] : s0, s3 = cc ? BH / cc.c[0] : s2, sc = z <= 1 ? s0 : z <= 2 ? s0 + (s2 - s0) * e2 : s2 + (s3 - s2) * e3;
+      /* flows: [counts, colour, opacity, scale, gap, data] */
+      var flows = [];
+      if (e1 < 1) flows.push({ c: t, col: '#7e68c9', op: 1 - e1, sc: s0, gap: 0 });
+      M.inis.forEach(function (x) { var foc = ii && x.i.id === ii.i.id; var hscale = foc ? sc * (1 - e2) : s0 * (1 - .92 * e2); var op = e1 * (foc ? 1 - e2 : 1 - .7 * e2); flows.push({ c: x.c, col: hue(x.i.id), op: op, sc: hscale, gap: 8 * e1, data: { pz: 'i', id: x.i.id }, label: x.i.name, lop: e1 * (1 - e2) * (st.g > -1 ? 1 : 0) }); if (foc && e2 > 0) { var tot0 = x.progs.reduce(function (a, p) { return a + p.c[0]; }, 0) || 1; x.progs.forEach(function (p, n) { var share = x.c[0] / tot0, f2 = cc && p.slug === cc.slug; flows.push({ c: p.c.map(function (v) { return v * share; }), real: p.c, col: hue(x.i.id), shade: .35 + .5 * ((n % 3) / 2), op: e2 * (f2 ? 1 : 1 - .75 * e3), sc: f2 ? sc : sc * (1 - .9 * e3), gap: 5 * e2, data: { pz: 'c', id: p.slug }, label: p.p.name, lop: e2 * (1 - e3), sub: f2, dots: f2 }); }); } });
+      /* stack each stage */
+      var segs = flows.map(function () { return []; });
+      for (var k2 = 0; k2 < 5; k2++) { var y = Y0; flows.forEach(function (f, n) { var hgt = f.c[k2] * f.sc; segs[n][k2] = [y, hgt]; y += hgt + (hgt > .5 ? f.gap : 0); }); }
+      /* stuck pool under the focused step */
+      var px1 = xs[g] + 26, px2 = xs[g + 1] - 26, pOp = st.g > -1 ? e1 : 0;
+      if (pOp > 0) { el('rect', { x: px1, y: POOL_Y, width: Math.max(10, px2 - px1), height: 106, rx: 12, fill: '#fff7f1', stroke: '#f2d9c4', opacity: pOp }); }
+      var poolX = px1 + 12;
+      flows.forEach(function (f, n) {
+        if (f.op <= .01) return;
+        for (var k3 = 0; k3 < 4; k3++) {
+          var a = segs[n][k3], b = segs[n][k3 + 1], moved = f.c[k3 + 1] * f.sc, drop = a[1] - moved, x1 = xs[k3] + 6, x2 = xs[k3 + 1] - 6;
+          if (f.dots && k3 === g && e3 > .05) { /* the band dissolves into accounts */ }
+          else if (moved > .3) ribbon(x1, a[0], a[0] + moved, x2, b[0], b[0] + b[1], f.col, f.op * (f.shade || .42), f.data);
+          if (drop > .5) {
+            if (k3 === g && st.g > -1) { var dw = Math.min(drop, 40), m = (x1 + poolX) / 2; el('path', { d: 'M' + x1 + ' ' + (a[0] + moved) + ' C' + (x1 + 60) + ' ' + (a[0] + moved) + ' ' + poolX + ' ' + (POOL_Y - 70) + ' ' + poolX + ' ' + POOL_Y + ' L' + (poolX + dw) + ' ' + POOL_Y + ' C' + (poolX + dw) + ' ' + (POOL_Y - 60) + ' ' + (x1 + 40) + ' ' + (a[0] + a[1]) + ' ' + x1 + ' ' + (a[0] + a[1]) + ' Z', fill: '#e0925a', opacity: f.op * .28 * e1 }); poolX += dw + 4; }
+            else el('path', { d: 'M' + x1 + ' ' + (a[0] + moved) + ' C' + (x1 + 26) + ' ' + (a[0] + moved) + ' ' + (x1 + 30) + ' ' + (a[0] + a[1] + 14) + ' ' + (x1 + 34) + ' ' + (a[0] + a[1] + 18) + ' L' + x1 + ' ' + (a[0] + a[1]) + ' Z', fill: '#b9b1c6', opacity: f.op * .25 });
+          }
+        }
+        if (f.label && f.lop > .05 && st.g > -1) { var sa = segs[n][g]; if (sa[1] > 9) { var rl = f.real || f.c; tx(xs[g] + 16, sa[0] + Math.min(sa[1] / 2, 18) + 4, f.label + '  ' + Math.round(rl[g]) + ' → ' + Math.round(rl[g + 1]) + ' · ' + pzPct(pzRate(rl, g)), 'pz-fl', f.lop, 'start'); } }
+      });
+      /* stage columns and numbers (the numbers change with what you're looking at) */
+      var cnt = z < 1.5 || !ii ? t : z < 2.5 || !cc ? ii.c : cc.c;
+      for (var k4 = 0; k4 < 5; k4++) { var top = Y0, bot = Y0; flows.forEach(function (f, n) { if (f.op > .05) bot = Math.max(bot, segs[n][k4][0] + segs[n][k4][1]); }); el('rect', { x: xs[k4] - 6, y: top, width: 12, height: Math.max(6, Math.min(bot, POOL_Y - 14) - top), rx: 3, fill: k4 === 4 ? '#1D9E75' : '#4b3a8f', opacity: .9 });
+        var narrow = st.g > -1 && e1 > .5 && k4 !== g && k4 !== g + 1; tx(xs[k4], 40, Math.round(cnt[k4]).toLocaleString(), 'pz-n', 1); tx(xs[k4], 60, narrow ? PZ_SHORT[k4] : PZ_ST[k4], 'pz-s', 1); }
+      for (var k5 = 0; k5 < 4; k5++) { var r = pzRate(cnt, k5), low = pzLow(r, PZ_G[k5][3]), foc = k5 === g && st.g > -1, mx = (xs[k5] + xs[k5 + 1]) / 2;
+        var gr = el('g', { 'class': 'pz-hit', 'data-pz': 'g', 'data-id': k5 }); var bx = document.createElementNS(NS, 'rect'); bx.setAttribute('x', mx - 34); bx.setAttribute('y', 66); bx.setAttribute('width', 68); bx.setAttribute('height', 22); bx.setAttribute('rx', 11); bx.setAttribute('fill', foc ? '#fff1e6' : low ? '#fff7f1' : '#f4f1f8'); gr.appendChild(bx);
+        var tt = document.createElementNS(NS, 'text'); tt.setAttribute('x', mx); tt.setAttribute('y', 81); tt.setAttribute('text-anchor', 'middle'); tt.setAttribute('class', 'pz-r' + (low ? ' low' : '')); tt.textContent = pzPct(r); gr.appendChild(tt); }
+      if (pOp > 0) { var stuckN = Math.round(cnt[g] - cnt[g + 1]); tx(px1 + 14, POOL_Y + 22, 'Stuck at this step: ' + stuckN.toLocaleString() + (z >= 2.5 ? '' : ' accounts'), 'pz-pl', pOp, 'start'); tx(px1 + 14, POOL_Y + 40, 'Typical would leave ' + Math.max(0, Math.round(cnt[g] * (1 - PZ_G[g][3]))) + ' here', 'pz-ps', pOp * (1 - e3), 'start'); }
+      /* accounts as dots */
+      if (cc && e3 > .05) {
+        var stuck = Math.round(cc.c[g] - cc.c[g + 1]), moved = Math.round(cc.c[g + 1]), named = pzStuck(ii.i, { p: cc.p }, g), unit = Math.max(1, Math.ceil((stuck + moved) / 150));
+        var fi = flows.map(function (f) { return f.dots; }).indexOf(true), sb = segs[fi][g + 1], cols = Math.max(1, Math.floor((xs[g + 1] - xs[g]) * .35 / 9));
+        for (var d = 0; d < Math.ceil(moved / unit); d++) el('circle', { cx: xs[g + 1] - 14 - (d % cols) * 9, cy: sb[0] + 6 + Math.floor(d / cols) * 9, r: 3.2, fill: hue(ii.i.id), opacity: e3 * .85 });
+        tx(xs[g + 1] - 14 - cols * 9, sb[0] + 4, moved + ' moved on', 'pz-ps', e3, 'end');
+        var pc = Math.max(1, Math.floor((px2 - px1 - 210) / 10)), unitS = Math.max(unit, Math.ceil(stuck / (pc * 6)));
+        for (var d2 = 0; d2 < Math.ceil(stuck / unitS); d2++) { var isN = d2 < named.length, c = el('circle', { cx: px1 + 16 + (d2 % pc) * 10, cy: POOL_Y + 52 + Math.floor(d2 / pc) * 9, r: isN ? 4.5 : 3, fill: isN ? '#b4581a' : '#e9b48f', opacity: e3 }); if (isN) { c.setAttribute('class', 'pz-hit'); c.setAttribute('data-pz', 'a'); c.setAttribute('data-id', named[d2][0].slug); } }
+        named.slice(0, 4).forEach(function (r2, n) { tx(px2 - 190, POOL_Y + 20 + n * 17, r2[0].name, 'pz-an', e3, 'start'); });
+        if (unitS > 1) tx(px2 - 12, POOL_Y + 98, '1 dot = ' + unitS + ' accounts', 'pz-ps', e3, 'end');
+      }
+      $$('.pz-hit', svg).forEach(function (h) { h.style.cursor = 'pointer'; });
+      var lvn = ['Quarter', 'Step', 'Initiative', 'Campaign'], lv = $('#pz-lv'); if (lv) lv.innerHTML = lvn.map(function (n, k) { return '<span class="' + (Math.round(z) === k ? 'on' : '') + '">' + n + '</span>'; }).join('');
+    }
+    function say() {
+      var g = PZ_G[st.g] || null, ii = I(), cc = C(), el2 = $('#pz-say'), p = $('#pz-panel'); if (!el2) return;
+      el2.innerHTML = st.level === 0 ? '<b>Q1 2027.</b> ' + M.t[0] + ' target accounts, ' + M.t[4] + ' opportunities. The orange rate is the step below typical. Click it, or scroll over it, to zoom in.' : st.level === 1 ? '<b>' + esc(g[1]) + '.</b> This step opens up and the band splits by initiative. Orange shows what stalls here. Click a band to zoom into it.' : st.level === 2 ? '<b>' + esc(ii.i.name) + ', ' + esc(pzLc(g[1])) + '.</b> The band splits into its campaigns. Click one to see its accounts.' : '<b>' + esc(cc.p.name) + ', ' + esc(pzLc(g[1])) + '.</b> Each dot is an account: the ones that moved on, and the ones stuck here. Named ones are below.' + (auto && st.level === 1 ? '' : '');
+      if (auto && st.level === 1) el2.innerHTML += ' <span class="vpz-auto">Opened where your role usually starts.</span>';
+      p.innerHTML = pzPanel(st, M);
+    }
+    function go(next, push) {
+      var from = z, to = next.level, t0 = performance.now(), D = 720; Object.assign(st, next); cancelAnimationFrame(anim);
+      if (push !== false) { var qs = []; if (st.level >= 1) qs.push('g=' + PZ_G[st.g][0]); if (st.level >= 2) qs.push('i=' + st.i); if (st.level >= 3) qs.push('c=' + st.c); try { history.pushState(null, '', HOME + '#w/pipeline/path?' + (qs.join('&') || 'top=1')); } catch (e) {} }
+      say();
+      var step = function (now) { var p = Math.min(1, (now - t0) / D); z = from + (to - from) * ease(p); draw(); if (p < 1) anim = requestAnimationFrame(step); else if (to < 1) st.g = -1; };
+      anim = requestAnimationFrame(step);
+    }
+    function zoomIn(target) {
+      if (st.level === 0) { var w = pzWorst(M.t); go({ level: 1, g: target && target.pz === 'g' ? +target.id : Math.max(0, w), i: null, c: null }); }
+      else if (st.level === 1) { if (target && target.pz === 'g') return go({ level: 1, g: +target.id }); var lo = target && target.pz === 'i' ? target.id : M.inis.slice().sort(function (a, b) { return pzRate(a.c, st.g) - pzRate(b.c, st.g); })[0].i.id; go({ level: 2, i: lo }); }
+      else if (st.level === 2) { if (target && target.pz === 'g') return go({ level: 2, g: +target.id }); var ii = I(), lc = target && target.pz === 'c' ? target.id : ii && ii.progs.slice().sort(function (a, b) { return pzRate(a.c, st.g) - pzRate(b.c, st.g); })[0]; lc = typeof lc === 'string' ? lc : lc && lc.slug; if (lc) go({ level: 3, c: lc }); }
+      else if (target && target.pz === 'a') location.href = HOME + '#acct/' + target.id;
+      else if (target && target.pz === 'g') go({ level: 3, g: +target.id });
+    }
+    function zoomOut() { if (st.level === 0) return; go({ level: st.level - 1, c: st.level - 1 < 3 ? null : st.c, i: st.level - 1 < 2 ? null : st.i }); }
+    var hitOf = function (e) { var h = e.target.closest && e.target.closest('.pz-hit'); return h ? { pz: h.getAttribute('data-pz'), id: h.getAttribute('data-id') } : null; };
+    svg.addEventListener('click', function (e) { var h = hitOf(e); if (!h) return; if (h.pz === 'g' && st.level > 0 && +h.id === st.g) return; if (h.pz === 'i' && st.level !== 1) return; if (h.pz === 'c' && st.level !== 2) return; zoomIn(h); });
+    $('#pz-cv').addEventListener('wheel', function (e) { e.preventDefault(); var now = Date.now(); if (now - lastWheel < 650 || Math.abs(e.deltaY) < 4) return; lastWheel = now; if (e.deltaY < 0) { var h = hitOf(e); zoomIn(h && ((h.pz === 'i' && st.level === 1) || (h.pz === 'c' && st.level === 2) || h.pz === 'g') ? h : null); } else zoomOut(); }, { passive: false });
+    $('[data-pz-in]').addEventListener('click', function () { zoomIn(null); });
+    $('[data-pz-out]').addEventListener('click', zoomOut);
+    say(); draw();
   }
   function handoffList(q) {
     S.hand = S.hand || {};

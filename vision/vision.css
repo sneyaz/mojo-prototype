@@ -5422,3 +5422,30 @@ a.vnb-next .v-av,a.vnb-next [class*=av]{flex:none}
 .vpz-ctx{gap:8px;padding:10px 14px}
 .vpz-ca,.vpz-cs,.vpz-ctx em{white-space:nowrap;flex:none}
 .vpz-ca{padding:2px 6px}
+/* Path to sales: one canvas, semantic zoom */
+.vpz-cv{position:relative;margin:6px 0 0;border:1px solid #ebe5ee;border-radius:16px;background:#fff;overflow:hidden;overscroll-behavior:contain}
+#pz-svg{display:block;width:100%;height:auto;user-select:none}
+#pz-svg .pz-n{font:400 22px Lora,Georgia,serif;fill:var(--v-ink)}
+#pz-svg .pz-s{font:400 12px Inter,sans-serif;fill:#8a8494}
+#pz-svg .pz-r{font:600 12.5px Inter,sans-serif;fill:#4b3a8f}
+#pz-svg .pz-r.low{fill:#b4581a}
+#pz-svg .pz-fl{font:500 12.5px Inter,sans-serif;fill:#2c2833;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+#pz-svg .pz-pl{font:600 13px Inter,sans-serif;fill:#b4581a}
+#pz-svg .pz-ps{font:400 11.5px Inter,sans-serif;fill:#8a8494}
+#pz-svg .pz-an{font:500 12px Inter,sans-serif;fill:#4c4656}
+#pz-svg .pz-hit:hover{filter:brightness(.94)}
+.vpz-zc{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;border:1px solid #e3dde8;border-radius:10px;background:#fff;overflow:hidden}
+.vpz-zc button{width:32px;height:30px;border:0;background:#fff;font:500 17px/1 Inter,sans-serif;color:#4c4656;cursor:pointer}
+.vpz-zc button+button{border-top:1px solid #eee9f2}
+.vpz-zc button:hover{background:#f6f3fb;color:var(--v-accent)}
+.vpz-lv{position:absolute;left:16px;top:14px;display:flex;gap:4px}
+.vpz-lv span{padding:3px 9px;border-radius:999px;font:500 11.5px Inter,sans-serif;color:#a19aac}
+.vpz-lv span.on{background:#efe9fa;color:var(--v-accent)}
+.vpz-say{margin:14px 2px 0;font:400 14px/1.55 Inter,sans-serif;color:#4c4656}
+.vpz-say b{font-weight:600;color:var(--v-ink)}
+.vpz-say .vpz-auto{display:inline;color:var(--v-muted);font-size:12.5px}
+#pz-panel .vnx1{margin-top:14px}
+#pz-panel .vpz-acc{margin-top:18px}
+#pz-panel .v-sub-h small a{color:var(--v-accent);text-decoration:none}
+.vpz-lv{top:auto;bottom:12px;left:16px}
+.vpz-lv{left:auto;right:16px}
