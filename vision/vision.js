@@ -1050,8 +1050,8 @@
     d.extra.forEach(function (x) { rows.push([x[0], x[1], x[2], 'live']); });
     var t = d.test && TESTS.filter(function (x) { return x.id === d.test; })[0];
     var h = '<div class="vrk-x"><p class="vrk-proof ' + (d.st === 'proven' ? 'ok' : '') + '"><i></i>' + esc(d.proof) + '</p>';
-    if (rows.length) h += '<p class="vrk-k">What Mojo changed</p><ul>' + rows.map(function (r) { return '<li><span class="vlr-ic">' + (I[r[0]] || '') + '</span><span>' + esc(r[1]) + '</span><i class="vwk-st ' + r[3] + '" title="' + (r[3] === 'ask' ? 'Needs a sign-off' : 'Live') + '"></i></li>'; }).join('') + '</ul>';
-    if (t) h += '<p class="vrk-k">What Mojo proposed</p><ul><li class="test"><span class="vlr-ic">' + SV('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>') + '</span><span>' + esc(t.short || t.plan) + ' · know by ' + esc(t.by) + '</span><i class="vwk-st test"></i></li></ul>';
+    if (rows.length) h += '<p class="vrk-k">What Mojo changed</p><ul>' + rows.map(function (r) { return '<li><span class="vlr-ic">' + (I[r[0]] || '') + '</span><span>' + esc(r[1]) + '</span><em class="vrk-s ' + r[3] + '">' + (r[3] === 'ask' ? 'Needs a sign-off' : 'Live') + '</em></li>'; }).join('') + '</ul>';
+    if (t) h += '<p class="vrk-k">What Mojo proposed</p><ul><li class="test"><span class="vlr-ic">' + SV('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>') + '</span><span>' + esc(t.short || t.plan) + '</span><em class="vrk-s test">Know by ' + esc(t.by) + '</em></li></ul>';
     return h + '<p class="vrk-l">' + (d.pb ? '<a href="' + HOME + '#learn/playbook?p=' + d.pb + '">In the playbook →</a>' : '') + (d.test ? '<a href="' + HOME + '#learn/tests">See the test →</a>' : '') + '</p></div>';
   }
   function drvMap(sel) {

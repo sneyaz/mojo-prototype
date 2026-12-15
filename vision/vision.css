@@ -7021,3 +7021,16 @@ a.vps-r:hover{background:#fbfafc}
 .vet-r.tot{background:#fbfafc;font-weight:600;color:var(--v-ink)}
 .vet-r>span:first-child{color:var(--v-ink);font-weight:500}
 @media (max-width:900px){.vet-r{grid-template-columns:minmax(120px,1fr) repeat(3,70px)}.vet-r>span:nth-child(n+5){display:none}}
+/* What works: a readable column, not full width */
+.vwk{max-width:900px}
+.vwk .vnh p{max-width:620px}
+.vrk-r>button{grid-template-columns:minmax(0,1fr) 180px 72px 92px 14px;gap:14px}
+.vrk-x{margin-left:4px;max-width:640px;padding:2px 16px 18px;border-left:2px solid #ece6f7;margin-bottom:8px}
+.vrk-x li{grid-template-columns:18px minmax(0,1fr) auto}
+.vrk-s{font:500 11.5px Inter,sans-serif;font-style:normal;color:#2f7a52;white-space:nowrap}
+.vrk-s.ask{color:#b4532a}.vrk-s.test{color:#6147ad}
+.vrk-tt b{font-size:26px}
+@media (max-width:760px){.vrk-r>button{grid-template-columns:minmax(0,1fr) 64px 14px}}
+.v-ns.vwk{max-width:900px!important}
+.vrk-s{padding:0;background:none!important}
+.vision-body #v-root.aud-content>.v-ns.vwk{max-width:900px!important}
