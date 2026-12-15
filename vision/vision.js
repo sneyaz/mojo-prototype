@@ -3758,6 +3758,7 @@
   function iniZoom(list) {
     var t0 = Q0 - 3 * TZ_DAY, t1 = Q1 + 4 * TZ_DAY, nd = Math.round((t1 - t0) / TZ_DAY), span = t1 - t0, pct = function (t) { return ((t - t0) / span * 100).toFixed(2) + '%'; };
     S.izFocus = S.izFocus && list.some(function (i) { return i.id === S.izFocus; }) ? S.izFocus : (list[0] || {}).id;
+    if (!S.izOpen) S.izOpen = {}; if (!Object.keys(S.izOpen).length && S.izFocus) S.izOpen[S.izFocus] = 1;
     var h = '<div class="vsz vsz2 viz" data-iz data-t0="' + t0 + '" data-nd="' + nd + '"><div class="vsz-bar"><div class="vsz-ctl"><button type="button" data-iz-step="-1" aria-label="Zoom out">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/>') + '</button><input type="range" min="0" max="100" value="0" data-iz-range aria-label="Zoom"><button type="button" data-iz-step="1" aria-label="Zoom in">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/>') + '</button><span class="vsz-lv" data-iz-lv>Every initiative, and what each team is doing</span><button type="button" class="vsz-back" data-iz-home hidden>Back to the quarter</button></div><small>Click a bar to see who owns it · zoom over an initiative to open its campaigns · Esc to zoom out</small></div>';
     h += '<div class="vsz-mini viz-mini" data-iz-mini><div class="vsz-mrows">' + list.map(function (i) { return '<div class="viz-mr"><i style="left:' + pct(day(i.from)) + ';width:calc(' + pct(day(i.to)) + ' - ' + pct(day(i.from)) + ');background:' + hue(i.id) + '"></i></div>'; }).join('') + '</div><div class="vsz-mm">' + ['2026-11-01', '2026-12-01', '2027-01-01', '2027-02-01', '2027-03-01'].map(function (m) { return '<span style="left:' + pct(day(m)) + '">' + tzLong(day(m), { month: 'short' }) + '</span>'; }).join('') + '</div><span class="vsz-mnow" style="left:' + pct(TODAY) + '"></span><span class="vsz-win" data-iz-win></span></div>';
     h += '<div class="viz-body"><div class="viz-vp" data-iz-vp><div class="viz-inner" data-iz-inner>';
@@ -3767,7 +3768,7 @@
     list.forEach(function (i) {
       var m = i.metric || {}, pace = m.pace, ds = openDecisions(function (d) { return d.initiative === i.id; }).length, all = tzTouches(i), lanes = lanesFor(i), need = all.filter(function (x) { return tzNeeds(i, x); }).length;
       var prog = m.target ? Math.min(1, m.now / m.target) : 0;
-      h += '<div class="viz-r viz-ini" data-iz-ini="' + i.id + '"><div class="viz-l"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase()) + '</span><span class="viz-lt"><a href="' + HOME + '#i/' + i.id + '"><b>' + esc(i.name) + '</b></a><small>' + esc(metricText(m)) + (pace != null ? ' · <em class="' + (pace >= 95 ? 'ok' : pace >= 85 ? 'mid' : 'bad') + '">' + pace + '% of pace</em>' : '') + '</small></span></div><div class="viz-t"><button type="button" class="viz-bar' + (pace != null && pace < 90 ? ' behind' : '') + '" data-iz-bar="' + i.id + '" data-a="' + day(i.from) + '" data-b="' + day(i.to) + '" style="--c:' + hue(i.id) + '"><i class="viz-prog" style="width:' + (prog * 100) + '%"></i><span class="viz-bt"><b>' + esc(i.name) + '</b><small>' + esc(metricText(m)) + (ds ? ' · ' + ds + (ds === 1 ? ' decision' : ' decisions') + ' open' : '') + (need ? ' · ' + need + ' need' + (need === 1 ? 's' : '') + ' you' : '') + '</small></span></button></div></div>';
+      h += '<div class="viz-r viz-ini" data-iz-ini="' + i.id + '"><div class="viz-l"><button type="button" class="viz-tog" data-iz-open="' + i.id + '" aria-label="Show what each team is doing">' + I.chev + '</button><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase()) + '</span><span class="viz-lt"><a href="' + HOME + '#i/' + i.id + '"><b>' + esc(i.name) + '</b></a><small>' + esc(metricText(m)) + (pace != null ? ' · <em class="' + (pace >= 95 ? 'ok' : pace >= 85 ? 'mid' : 'bad') + '">' + pace + '% of pace</em>' : '') + '</small></span></div><div class="viz-t"><button type="button" class="viz-bar' + (pace != null && pace < 90 ? ' behind' : '') + '" data-iz-bar="' + i.id + '" data-a="' + day(i.from) + '" data-b="' + day(i.to) + '" style="--c:' + hue(i.id) + '"><i class="viz-prog" style="width:' + (prog * 100) + '%"></i><span class="viz-bt"><b>' + esc(i.name) + '</b><small>' + esc(metricText(m)) + (ds ? ' · ' + ds + (ds === 1 ? ' decision' : ' decisions') + ' open' : '') + (need ? ' · ' + need + ' need' + (need === 1 ? 's' : '') + ' you' : '') + '</small></span></button></div></div>';
       /* zoomed all the way out: what every team is doing for this initiative (folds away as you zoom into one) */
       var rank = { decision: 0, active: 1, planned: 2, done: 3 };
       NODES.forEach(function (nd0) {
@@ -3831,12 +3832,12 @@
           var ln = 0; while (ln < lanesE.length && lanesE[ln] > o.a) ln++; lanesE[ln] = o.end;
           var fl = o.sh && o.end > nd * k - 10; o.b.style.left = o.a + 'px'; o.b.style.width = o.w + 'px'; o.b.style.top = (9 + ln * 32) + 'px'; o.b.classList.toggle('short', o.sh); o.b.classList.toggle('flip', fl);
         });
-        var of = r.getAttribute('data-iz-ws'), keepOpen = of === S.izFocus && !camps.some(function (c) { return c.getAttribute('data-iz-of') === of; }), hh = (Math.max(1, lanesE.length) * 32 + 10) * (keepOpen ? 1 : 1 - e); r.style.height = hh + 'px'; r.classList.toggle('shut', hh < 6);
+        var of = r.getAttribute('data-iz-ws'), keepOpen = of === S.izFocus && !camps.some(function (c) { return c.getAttribute('data-iz-of') === of; }), hh = (Math.max(1, lanesE.length) * 32 + 10) * (keepOpen ? 1 : S.izOpen[of] ? 1 - e : 0); r.style.height = hh + 'px'; r.classList.toggle('shut', hh < 6);
       });
       /* only the initiative you're zoomed into opens; the rest stay as thin bars for context */
       var base = lerp(lerp(48, 72, u1), 172, u2);
       camps.forEach(function (r) { var on = r.getAttribute('data-iz-of') === S.izFocus, hh = on ? base * e : 0; r.style.height = hh + 'px'; r.style.setProperty('--rh', hh + 'px'); r.classList.toggle('shut', hh < 10); });
-      $$('.viz-ini', root).forEach(function (r) { var on = r.getAttribute('data-iz-ini') === S.izFocus; r.classList.toggle('focus', on && e > .3); r.classList.toggle('dim', !on && e > .3); });
+      $$('.viz-ini', root).forEach(function (r) { var id0 = r.getAttribute('data-iz-ini'), tg = $('[data-iz-open]', r); tg.classList.toggle('on', !!S.izOpen[id0]); tg.setAttribute('aria-expanded', !!S.izOpen[id0]); tg.style.opacity = 1 - e; tg.style.pointerEvents = e > .5 ? 'none' : ''; var on = id0 === S.izFocus; r.classList.toggle('focus', on && e > .3); r.classList.toggle('dim', !on && e > .3); });
       rng.value = toR(k); lv.textContent = u2 > .5 ? 'Exactly what goes out, and who reviews it' : u1 > .5 ? 'Every touch, day by day' : e > .5 ? (camps.some(function (c) { return c.getAttribute('data-iz-of') === S.izFocus; }) ? 'Campaigns inside ' : 'Each team’s work on ') + (initiative(S.izFocus) || {}).name : 'Every initiative, and what each team is doing';
       peekEl.hidden = true; view();
     };
@@ -3855,6 +3856,7 @@
       if (e.target.closest('a')) return;
       var bar = e.target.closest('[data-iz-bar]'), g = e.target.closest('[data-iz-go]'), stp = e.target.closest('[data-iz-step]'), tk = e.target.closest('.vsz-tk');
       if (e.target.closest('[data-iz-home]')) { fly(kFit); return; }
+      var tog = e.target.closest('[data-iz-open]'); if (tog) { var oid = tog.getAttribute('data-iz-open'); S.izOpen[oid] = S.izOpen[oid] ? 0 : 1; save(); paint(); return; }
       if (dragged) return;
       if (bar) { S.izFocus = bar.getAttribute('data-iz-bar'); save(); var nk = Math.max(k * 2.2, kFit * 4); fly(Math.min(nk, 40), Math.max(TODAY, Math.min(+bar.getAttribute('data-b'), TODAY + 10 * TZ_DAY))); return; }
       if (g) { if (k < 150) fly(k < 50 ? 110 : 380, +g.getAttribute('data-iz-go') + TZ_DAY / 2); return; }

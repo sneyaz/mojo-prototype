@@ -6339,3 +6339,16 @@ html body.vision-body .vmd>.vmd-call.done{grid-row:1/3!important;align-self:star
 .viz-ws .vg-bar{margin-top:0}
 .viz ~ .vtz-key,.viz .vtz-key{flex-wrap:wrap;row-gap:8px}
 .viz .vtz-key span{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+
+.viz-ini .viz-l{padding-left:8px;gap:8px}
+.viz-tog{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:none;color:#9a93a6;cursor:pointer}
+.viz-tog:hover{background:#f3effa;color:var(--v-accent)}
+.viz-tog svg{width:14px;height:14px;transform:rotate(-90deg);transition:transform .18s}
+.viz-tog.on svg{transform:none}
+.viz-ws .viz-l{padding-left:38px}
+.viz-wsl{flex:1 0 auto}
+.viz-ws .vg-st{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.viz-tog svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.viz-ws .viz-l{padding:0 12px 0 30px;gap:7px}
+.viz-wsl{flex:1 1 auto;min-width:0}
+.viz-ws .vg-st{flex:none;overflow:visible}
