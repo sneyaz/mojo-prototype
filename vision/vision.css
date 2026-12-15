@@ -5520,3 +5520,24 @@ a.vnb-next .v-av,a.vnb-next [class*=av]{flex:none}
 .vbs-go{margin:16px 0 0}.vbs-go a{font:500 13px Inter,sans-serif;color:var(--v-accent);text-decoration:none}.vbs-go a:hover{text-decoration:underline}
 .vbs .vbs-go a{display:inline;padding:0;margin:0;grid-template-columns:none}.vbs .vbs-go a:hover{background:none}
 .vbs .vbs-go a{display:inline;padding:0;margin:0;grid-template-columns:none}.vbs .vbs-go a:hover{background:none}
+/* ===== Zoom bar: the one way in and out ===== */
+.v-zoom{display:flex;align-items:center;gap:8px;min-width:0;font:400 15px Inter,sans-serif}
+.v-zo{display:grid;place-items:center;width:30px;height:30px;border:1px solid #e3dde8;border-radius:9px;color:#6b6574;flex:none;text-decoration:none}
+.v-zo svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+a.v-zo:hover{border-color:#cfc3e6;color:var(--v-accent);background:#f6f3fb}
+.v-zo.off{opacity:.45}
+.v-zl{color:#6b6574;text-decoration:none;white-space:nowrap}
+.v-zl:hover{color:var(--v-accent)}
+.v-zs{color:#c3bccc}
+.v-zc{display:inline-flex;align-items:baseline;gap:8px;min-width:0;font-weight:600;color:var(--v-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-zc em{font:500 11.5px Inter,sans-serif;font-style:normal;color:#9a93a6;padding:2px 8px;border-radius:999px;background:#f3f0f6}
+.vision-body.v-notabs #v-tabs{display:none}
+.v-iview{display:flex;align-items:stretch;gap:6px;margin:18px 0 24px;padding:5px;border:1px solid #ebe5ee;border-radius:14px;background:#fbfafd;width:max-content;max-width:100%}
+.v-iview a{display:flex;flex-direction:column;gap:1px;padding:8px 16px;border-radius:10px;color:inherit;text-decoration:none}
+.v-iview a b{font:500 13.5px Inter,sans-serif;color:#4c4656}
+.v-iview a small{font:400 11.5px Inter,sans-serif;color:#9a93a6}
+.v-iview a:hover{background:#f3effb}
+.v-iview a.on{background:#fff;box-shadow:0 1px 3px rgba(41,31,53,.08);border:1px solid #e6dff0}
+.v-iview a.on b{color:var(--v-accent)}
+.v-iv-note{padding:8px 12px;font:400 13px Inter,sans-serif;color:#4c4656}
+.v-iv-back{padding:8px 12px;font:500 13px Inter,sans-serif;color:var(--v-accent);text-decoration:none}
