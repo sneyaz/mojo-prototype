@@ -5617,3 +5617,9 @@ a.v-zo:hover{border-color:#cfc3e6;color:var(--v-accent);background:#f6f3fb}
 .vc-adh small{display:block;margin-top:3px;font:400 13px Inter,sans-serif;color:#8a8494}
 .vc-adh a{flex:none;font:500 13px Inter,sans-serif;color:var(--v-accent);text-decoration:none}
 .vc-adh a:hover{text-decoration:underline}
+.vcs-bp{margin-right:14px;font:500 13px Inter,sans-serif;color:#6b6574;text-decoration:none}
+.vcs-bp:hover{color:var(--v-accent)}
+.vbrief p a{color:var(--v-accent);text-decoration:none}
+button.vcs-bp{border:0;background:none;cursor:pointer;padding:0 6px;height:32px}
+.vcs-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.vcs-right .mojo-create-cta{margin-left:0!important}
