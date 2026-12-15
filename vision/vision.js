@@ -2364,7 +2364,7 @@
   function frStart() { S.fr = { stage: 0, roles: [] }; S.needsSetup = false; save(); if (location.hash === '#plan') render(); else location.hash = '#plan'; }
   function wireFr(root) {
     if (!S.fr) return;
-    $$('[data-fr-role]', root).forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-fr-role'), rs = S.fr.roles = S.fr.roles || [], at = rs.indexOf(k); if (at > -1) rs.splice(at, 1); else rs.push(k); if (rs.length) S.lens = rs[0]; save(); renderNav(); renderPlan(); }); });
+    $$('[data-fr-role]', root).forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-fr-role'), rs = S.fr.roles = S.fr.roles || [], at = rs.indexOf(k); if (at > -1) rs.splice(at, 1); else rs.push(k); if (rs.length) { S.lens = rs[0]; if (me().seats.indexOf(rs[0]) < 0) { var wh0 = people().filter(function (p) { return p.seats.indexOf(rs[0]) > -1; })[0]; S.person = wh0 ? wh0.id : lead().id; } } save(); renderNav(); renderPlan(); }); });
     var nx = $('[data-fr-next]', root); if (nx) nx.addEventListener('click', function () { S.fr.stage = 1; save(); renderNav(); renderPlan(); });
     var sk = $('[data-fr-skip]', root); if (sk) sk.addEventListener('click', function () { S.fr = null; save(); renderNav(); renderPlan(); });
     $$('[data-fr-tool]', root).forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-fr-tool'); S.fr.skip = S.fr.skip || {}; if (S.fr.skip[k]) delete S.fr.skip[k]; else S.fr.skip[k] = 1; save(); renderPlan(); }); });
@@ -2834,9 +2834,11 @@
   };
   var PINS = { ops: ['pipeline', 'audiences', 'campaigns'], cmo: ['pipeline', 'media', 'campaigns'], demand: ['campaigns', 'media', 'audiences', 'content'], paid: ['media', 'campaigns', 'content'], content: ['content', 'campaigns', 'aeo'], web: ['aeo', 'content', 'campaigns'] };
   var LENS_IC = { ops: 'plan', cmo: 'plan', demand: 'campaigns', paid: 'paid', content: 'content', web: 'aeo' };
-  function lens() { return (S.lens && LENSES[S.lens]) ? S.lens : me().seats[0]; }
+  /* A view always belongs to the person looking: their own seat, or a seat nobody holds if they lead (Mojo covers it, they oversee it) */
+  function lensOk(k, p) { if (!LENSES[k]) return false; if (p.seats.indexOf(k) > -1) return true; return !holderFor(k) && p.id === lead().id; }
+  function lens() { var p = me(); return (S.lens && lensOk(S.lens, p)) ? S.lens : (p.seats.filter(function (k) { return LENSES[k]; })[0] || 'cmo'); }
   /* Picking a role makes you that seat's person: their greeting, feed and nudges. One person can hold several seats (a 2-person team). */
-  function setLens(k) { if (me().seats.indexOf(k) < 0) { var who = people().filter(function (p) { return p.seats.indexOf(k) > -1; })[0]; if (who) S.person = who.id; } S.lens = k; S.mine = ['paid', 'content', 'web'].indexOf(k) > -1; S.layout = 'timeline'; save(); render(); }
+  function setLens(k) { if (me().seats.indexOf(k) < 0) { var who = people().filter(function (p) { return p.seats.indexOf(k) > -1; })[0]; S.person = who ? who.id : lead().id; } S.lens = k; S.mine = ['paid', 'content', 'web'].indexOf(k) > -1; S.layout = 'timeline'; save(); render(); }
   function lensPop(anchor) {
     var cur = lens();
     openPop(anchor, '<div class="vn-popl"><b>Show the plan for</b><p>Same plan and decisions. Each role gets the front page it needs.</p>' + Object.keys(LENSES).map(function (k) {
