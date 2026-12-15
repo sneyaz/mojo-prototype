@@ -5487,3 +5487,16 @@ a.vnb-next .v-av,a.vnb-next [class*=av]{flex:none}
 .vcl-o{display:inline-flex;align-items:center;gap:6px;color:#4c4656;font-size:12.5px}
 .vcl-list .vie-empty{padding:18px}
 .vcl-r{grid-template-columns:46px minmax(0,1.6fr) minmax(0,1fr) 96px 100px}.vcl-r>:first-child{max-width:46px;max-height:32px;overflow:hidden;border-radius:5px;display:flex;align-items:center;justify-content:center}.vcl-r>:first-child img{width:46px;height:32px;object-fit:cover}
+/* ===== Initiative: focus + context. The area you're in opens full size; the rest stays as a slim column ===== */
+.vc-fc{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:18px;align-items:start}
+.vc-fc>.vc-detail{grid-column:1;grid-row:1;margin-top:0}
+.vc-fc>.vc-strip{grid-column:2;grid-row:1;position:sticky;top:16px;flex-direction:column;padding:6px;gap:2px}
+.vc-fc .vc-join{display:none}
+.vc-fc .vc-seg{flex:none;grid-template-rows:auto auto auto;gap:2px;padding:10px 12px;border-radius:11px}
+.vc-fc .vc-seg .vc-num{font-size:20px;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc-fc .vc-seg.on{background:#f3effb;border-color:#ddd2f0}
+.vc-fc .vc-seg:not(.on){opacity:.92}
+.vc-fc .vc-seg:not(.on):hover{opacity:1;background:#faf8fd}
+.vc-fc .vc-seg>*:nth-child(n+5){display:none}
+@media (max-width:1180px){.vc-fc{grid-template-columns:1fr}.vc-fc>.vc-strip{grid-column:1;grid-row:1;position:static;flex-direction:row;overflow-x:auto}.vc-fc>.vc-detail{grid-row:2}}
+.vc-fc .vc-dh{flex-wrap:wrap;gap:12px 20px}.vc-fc .vc-dh>div:first-child{flex:1 1 340px;min-width:0}.vc-fc .vc-dh h3 small{white-space:normal}
