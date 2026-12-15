@@ -1030,7 +1030,7 @@
   /* cause → what Mojo changed → pipeline: the picked cause's line opens into its changes, in place */
   function drvMid(d) {
     var rows = [];
-    d.learn.forEach(function (lid) { var L = LEARN.filter(function (x) { return x.id === lid; })[0]; if (!L) return; var st = lnState(L); if (st === 'off') return; L.changes.forEach(function (c) { rows.push([c[0], c[1], L.ini, 'Last night', st === 'ask' ? 'ask' : 'live']); }); });
+    d.learn.forEach(function (lid) { var L = LEARN.filter(function (x) { return x.id === lid; })[0]; if (!L) return; var st = lnState(L); if (st === 'off') return; L.changes.forEach(function (c) { rows.push([c[0], c[1], L.ini, 'This week', st === 'ask' ? 'ask' : 'live']); }); });
     d.extra.forEach(function (x) { rows.push([x[0], x[1], x[2], x[3], 'live']); });
     var t = d.test && TESTS.filter(function (x) { return x.id === d.test; })[0];
     var big = d.st === 'unknown' ? '?' : (d.st === 'early' ? '~' : '+') + '$' + d.eff + 'M', bsub = d.st === 'proven' ? 'pipeline it adds this quarter' : d.st === 'early' ? 'so far, still testing' : d.st === 'weak' ? 'buyers were coming anyway' : 'not proven yet';
@@ -1073,7 +1073,7 @@
   }
   function drvPanel(d) {
     var stp = DRV_ST[d.st], rows = [];
-    d.learn.forEach(function (lid) { var L = LEARN.filter(function (x) { return x.id === lid; })[0]; if (!L) return; var st = lnState(L); if (st === 'off') return; L.changes.forEach(function (c) { rows.push([c[0], c[1], L.ini, 'Last night', st === 'ask' ? 'ask' : 'live']); }); });
+    d.learn.forEach(function (lid) { var L = LEARN.filter(function (x) { return x.id === lid; })[0]; if (!L) return; var st = lnState(L); if (st === 'off') return; L.changes.forEach(function (c) { rows.push([c[0], c[1], L.ini, 'This week', st === 'ask' ? 'ask' : 'live']); }); });
     d.extra.forEach(function (x) { rows.push([x[0], x[1], x[2], x[3], 'live']); });
     var adds = d.st === 'proven' ? '<b>Adds about $' + d.eff + 'M</b> of pipeline this quarter, compared with accounts Mojo held back.' : d.st === 'early' ? '<b>Looks like about $' + d.eff + 'M</b> so far. Mojo is testing it before it counts it.' : d.st === 'weak' ? '<b>Adds only about $' + d.eff + 'M.</b> Most of these buyers were coming anyway, so Mojo moved money away from it.' : '<b>Mojo can’t tell yet,</b> so it designed a test instead of guessing.';
     var h = '<section class="vwk-p"><header><h3>' + esc(d.name) + '</h3><span class="vlr-pill ' + stp[0] + '">' + stp[1] + '</span></header><p class="vlr-proof ' + (d.st === 'proven' ? 'proven' : 'early') + '"><i></i>' + esc(d.proof) + '</p><p class="vwk-adds">' + adds + '</p>';
@@ -1108,7 +1108,7 @@
     if (sub === 'drivers') {
       var sel = { id: q.d || S.drv || DRV[0].id };
       h += wsHead('What’s driving pipeline', 'What actually adds pipeline, measured against accounts Mojo held back. Open a row to see the proof and what Mojo changed.');
-      h += mojoBrief('<b>Fast follow-up on pricing-page visits</b> adds the most. Broad search adds little, so Mojo moved money away from it. Mojo re-checks every night.', '<a href="' + HOME + '#learn/tests">See the tests →</a>');
+      h += mojoBrief('<b>Fast follow-up on pricing-page visits</b> adds the most. Broad search adds little, so Mojo moved money away from it. Mojo re-checks every week.', '<a href="' + HOME + '#learn/tests">See the tests →</a>');
       h += drvMap(sel.id);
     } else if (sub === 'tests') {
       var ask = TESTS.filter(function (t) { return tstState(t) === 'ask'; }).length, run = TESTS.filter(function (t) { return tstState(t) === 'run'; }).length;
@@ -2115,7 +2115,7 @@
     ['Kim Alvarez', 'Controller · Ridgeway', 'Email reply', 'Not a fit right now, maybe Q3', 'auto', 'Thanked them, paused all ads and emails to Kim until July, and set a reminder for Lee.', '3 hours ago']
   ];
   var AGENTS = [
-    ['plan', 'Budget planner', 'Turns each initiative’s goal into a plan by channel, and re-plans every night on what turned into pipeline.', 'Moves up to $5k a week between channels on its own; bigger moves go to Priya, over $25k to Maya', ['Moved $2k from display to LinkedIn', 'Re-planned Tier 1 win-back after 3 deals closed'], '$18k moved to better channels this month', '#w/media'],
+    ['plan', 'Budget planner', 'Turns each initiative’s goal into a plan by channel, and re-plans every Monday on what turned into pipeline.', 'Moves up to $5k a week between channels on its own; bigger moves go to Priya, over $25k to Maya', ['Moved $2k from display to LinkedIn', 'Re-planned Tier 1 win-back after 3 deals closed'], '$18k moved to better channels this month', '#w/media'],
     ['compet', 'Competitor watch', 'Watches rivals’ pricing pages, ads, G2 reviews, job posts and AI answers, and drafts your response the same day.', 'Drafts only; you approve anything that goes out', ['Spotted ClaimPath’s price cut Tuesday', 'Found Veritas ads in 41 of your accounts'], '4 changes caught this week', '#w/competitors'],
     ['ads', 'Ad writer', 'Writes ads in your buyers’ words, one version per buying-group role, in your brand voice.', 'Drafts only; brand and legal review new claims', ['3 new denials ads, one per role', 'Retired 2 tired headlines'], '14 ads drafted this month', '#w/content'],
     ['launch', 'Launcher', 'Takes one approved plan live everywhere: LinkedIn, Demandbase, Google, email and your website.', 'Launches only what you approved; shows every change before it happens', ['“New denials ads” scheduled for Dec 15'], '6 launches, 0 rollbacks', '#w/campaigns'],
@@ -2713,29 +2713,29 @@
     var root = $('[data-om]'); if (!root || root._om) return; root._om = 1;
     var vp = $('[data-om-vp]', root), cv = $('[data-om-c]', root), pctEl = $('[data-om-pct]', root), lv = $('[data-om-lv]', root), ln = $('[data-om-ln]', root);
     var ss = function (a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-    var st = S.omV2 || null, raf = null, ZMIN = .5, ZMAX = 1.15;
+    var st = S.omV2 || null, raf = null, ZMIN = .3, ZMAX = 1.15;
     var off = function (el) { var x = 0, y = 0; while (el && el !== cv) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; };
     var lines = function () {
       var gl = $('[data-om-goal]', root), gp = off(gl), gx = gp[0] + gl.offsetWidth / 2, gy = gp[1] + gl.offsetHeight, p = '';
       ln.setAttribute('width', cv.scrollWidth); ln.setAttribute('height', cv.scrollHeight);
-      $$('.vom2-col', root).forEach(function (col) { var ini = $('.vom2-ini', col), o = off(ini), x = o[0] + 24, y = o[1], w = 2 + 10 * +getComputedStyle(col).getPropertyValue('--w'); p += '<path d="M' + gx + ' ' + gy + ' C' + gx + ' ' + (gy + 40) + ' ' + x + ' ' + (y - 40) + ' ' + x + ' ' + y + '" stroke="' + getComputedStyle(col).getPropertyValue('--c') + '" stroke-width="' + w + '"/>'; });
+      $$('.vom2-col', root).forEach(function (col) { var ini = $('.vom2-ini', col), o = off(ini), x = o[0] + 1.5, y = o[1] - 2, w = 2 + 10 * +getComputedStyle(col).getPropertyValue('--w'); p += '<path d="M' + gx + ' ' + gy + ' C' + gx + ' ' + (gy + 40) + ' ' + x + ' ' + (y - 40) + ' ' + x + ' ' + y + '" stroke="' + getComputedStyle(col).getPropertyValue('--c') + '" stroke-width="' + w + '"/>'; });
       ln.innerHTML = p;
     };
     var apply = function () {
       st.z = Math.max(ZMIN, Math.min(ZMAX, st.z));
-      var u1 = ss(.6, .78, st.z), u2 = ss(.92, 1.06, st.z), s = root.style;
-      s.setProperty('--u1', u1); s.setProperty('--u2', u2); s.setProperty('--zs', Math.max(.62, Math.min(1, st.z)));
+      var u1 = ss(.36, .46, st.z), u2 = ss(.92, 1.06, st.z), s = root.style;
+      s.setProperty('--u1', u1); s.setProperty('--u2', u2); s.setProperty('--zs', Math.max(.55, Math.min(1, st.z)));
       cv.style.transform = 'translate(' + st.x + 'px,' + st.y + 'px) scale(' + st.z + ')';
       pctEl.textContent = Math.round(st.z * 100) + '%';
-      lv.textContent = u2 > .5 ? 'Each campaign in detail' : u1 > .5 ? 'Campaigns under each initiative' : 'The quarter at a glance';
+      lv.textContent = u2 > .5 ? 'Each campaign in detail' : u1 > .5 ? 'Every initiative and its campaigns' : 'The quarter at a glance';
       root.classList.toggle('z-far', u1 < .5); root.classList.toggle('z-near', u2 > .5);
     };
-    var keep = function () { S.omV2 = { x: st.x, y: st.y, z: st.z }; save(); };
+    var keep = function () { S.omV2 = { x: st.x, y: st.y, z: st.z, v: 3 }; save(); };
     var glide = function (to) { if (raf) cancelAnimationFrame(raf); var fr = { x: st.x, y: st.y, z: st.z }, t0 = null, D_ = 520; var step = function (ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / D_), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; st.x = fr.x + (to.x - fr.x) * e; st.y = fr.y + (to.y - fr.y) * e; st.z = fr.z + (to.z - fr.z) * e; apply(); if (p < 1) raf = requestAnimationFrame(step); else { raf = null; keep(); } }; raf = requestAnimationFrame(step); };
     var frame = function (el, z) { var o = off(el), W = vp.clientWidth; z = Math.max(ZMIN, Math.min(ZMAX, z)); return { z: z, x: W / 2 - (o[0] + el.offsetWidth / 2) * z, y: 40 - o[1] * z }; };
-    var fitT = function () { var W = vp.clientWidth, H = vp.clientHeight, w = cv.scrollWidth, hh = cv.scrollHeight, z = Math.max(ZMIN, Math.min(1, (W - 40) / w, (H - 30) / hh)); return { z: z, x: (W - w * z) / 2, y: 18 }; };
+    var fitT = function () { var W = vp.clientWidth, H = vp.clientHeight, w = cv.scrollWidth, hh = cv.scrollHeight, z = Math.max(ZMIN, Math.min(.8, (W - 30) / w)); return { z: z, x: (W - w * z) / 2, y: 14 }; };
     var zoomAt = function (f, px, py, anim) { var nz = Math.max(ZMIN, Math.min(ZMAX, st.z * f)), to = { z: nz, x: px - (px - st.x) * nz / st.z, y: py - (py - st.y) * nz / st.z }; if (anim) glide(to); else { st.x = to.x; st.y = to.y; st.z = to.z; apply(); keep(); } };
-    st = st || { x: 0, y: 0, z: .6 }; apply(); lines(); if (!S.omV2) { var ft = fitT(); st.x = ft.x; st.y = ft.y; st.z = ft.z; apply(); }
+    st = st || { x: 0, y: 0, z: .6 }; apply(); lines(); if (!S.omV2 || S.omV2.v !== 3) { var ft = fitT(); st.x = ft.x; st.y = ft.y; st.z = ft.z; apply(); }
     var moved = false, drag = null;
     root.addEventListener('click', function (e) {
       if (moved) return;
@@ -2745,7 +2745,7 @@
       var z = e.target.closest('[data-om-z]'); if (z) { zoomAt(+z.getAttribute('data-om-z') > 0 ? 1.2 : 1 / 1.2, vp.clientWidth / 2, vp.clientHeight / 2, true); return; }
       if (e.target.closest('[data-om-fit]')) { glide(fitT()); return; }
       var it = e.target.closest('[data-om-it]'); if (it) { if (st.z < 1.05) glide(frame(it, 1.1)); return; }
-      var ini = e.target.closest('[data-om-ini]'); if (ini) { glide(frame(ini.parentNode, st.z < .8 ? .85 : 1.1)); }
+      var ini = e.target.closest('[data-om-ini]'); if (ini) { glide(frame(ini.parentNode, st.z < .9 ? 1 : .7)); }
     });
     vp.addEventListener('wheel', function (e) { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); if (raf) { cancelAnimationFrame(raf); raf = null; } var r = vp.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * .01), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
     vp.addEventListener('dblclick', function (e) { if (e.target.closest('a,button')) return; var r = vp.getBoundingClientRect(); zoomAt(e.shiftKey ? 1 / 1.35 : 1.35, e.clientX - r.left, e.clientY - r.top, true); });
@@ -4136,7 +4136,7 @@
   function learnCard(L) {
     var i = initiative(L.ini); if (!i) return '';
     var st = lnState(L), who = lnWho(L), mine = who && who.id === me().id;
-    var pill = st === 'ask' ? '<span class="vlr-pill ask">' + (mine ? 'Needs you' : 'Waiting on ' + esc(first(who.name))) + '</span>' : st === 'off' ? '<span class="vlr-pill off">Undone</span>' : L.proof[0] === 'early' ? '<span class="vlr-pill test">Live · still testing</span>' : ((S.learn || {})[L.id] === 'ok' ? '<span class="vlr-pill live">Live · you approved it</span>' : '<span class="vlr-pill live">Live since last night</span>');
+    var pill = st === 'ask' ? '<span class="vlr-pill ask">' + (mine ? 'Needs you' : 'Waiting on ' + esc(first(who.name))) + '</span>' : st === 'off' ? '<span class="vlr-pill off">Undone</span>' : L.proof[0] === 'early' ? '<span class="vlr-pill test">Live · still testing</span>' : ((S.learn || {})[L.id] === 'ok' ? '<span class="vlr-pill live">Live · you approved it</span>' : '<span class="vlr-pill live">Live since Monday</span>');
     var h = '<article class="vlr-c s-' + st + '"><header><a href="' + HOME + '#i/' + i.id + '"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span>' + esc(i.name) + '</a>' + pill + '</header>';
     var areas = L.changes.map(function (c) { return LN_AREA[c[0]]; }), alist = areas.length > 1 ? areas.slice(0, -1).join(', ') + ' and ' + areas[areas.length - 1] : areas[0];
     h += '<h4>' + esc(L.title) + '</h4><p class="vlr-proof ' + L.proof[0] + '"><i></i>' + esc(L.proof[1]) + '</p>';
@@ -4147,19 +4147,32 @@
     else h += '<a href="#" class="q" data-ln="off" data-ln-id="' + L.id + '">Undo</a>';
     return h + '</span></footer></article>';
   }
+  /* weekly re-plan: one summary row; open it for a list; open a row for proof and the changes */
+  function learnRow(L) {
+    var i = initiative(L.ini); if (!i) return '';
+    var st = lnState(L), who = lnWho(L), mine = who && who.id === me().id, ap = (S.learn || {})[L.id] === 'ok';
+    var tag = st === 'ask' ? ['ask', mine ? 'Needs you' : 'Waiting on ' + first(who.name)] : st === 'off' ? ['off', 'Undone'] : L.proof[0] === 'early' ? ['test', 'Live · testing'] : ['live', ap ? 'Live · you approved' : 'Live'];
+    var h = '<div class="vlr2-r s-' + st + '"><button type="button" class="vlr2-rh" data-lr2-r aria-expanded="false"><span class="v-nav-dot" style="background:' + hue(i.id) + '" title="' + esc(i.name) + '"></span><span class="t">' + esc(L.title) + '</span><span class="w">' + esc(L.worth) + '</span><span class="vlr-pill ' + tag[0] + '">' + esc(tag[1]) + '</span><span class="chev">' + I.chev + '</span></button><div class="vlr2-x">';
+    h += '<p class="vrk-proof ' + (L.proof[0] === 'proven' ? 'ok' : '') + '"><i></i>' + esc(L.proof[1]) + ' · ' + esc(i.name) + '</p><p class="vrk-k">' + (st === 'ask' ? 'Mojo wants to change' : st === 'off' ? 'Mojo put these back' : 'Mojo changed') + '</p><ul>' + L.changes.map(function (c) { return '<li><span class="vlr-ic">' + (I[c[0]] || '') + '</span><span><em>' + LN_AREA[c[0]] + '</em>' + esc(c[1]) + '</span></li>'; }).join('') + '</ul><p class="vlr2-act">';
+    if (st === 'ask') h += mine ? '<a href="#" data-ln="ok" data-ln-id="' + L.id + '">Approve the changes →</a><a href="#" class="q" data-ln="off" data-ln-id="' + L.id + '">Not now</a>' : '<a href="#" class="q" data-ln-nudge="' + L.id + '">Nudge ' + esc(first(who.name)) + '</a>';
+    else if (st === 'off') h += '<a href="#" data-ln="redo" data-ln-id="' + L.id + '">Bring it back</a>';
+    else h += '<a href="#" class="q" data-ln="off" data-ln-id="' + L.id + '">Undo</a>';
+    return h + '</p></div></div>';
+  }
   function learnHome() {
     var L = LEARN.filter(function (x) { return initiative(x.ini); }), ask = L.filter(function (x) { return lnState(x) === 'ask'; }), live = L.filter(function (x) { return lnState(x) === 'live'; });
-    var nCh = live.reduce(function (t, x) { return t + x.changes.length; }, 0);
-    var mineAsk = ask.filter(function (x) { var w = lnWho(x); return w && w.id === me().id; }).length;
-    var order = L.slice().sort(function (a, b) { var r = { ask: 0, live: 1, off: 2 }; return r[lnState(a)] - r[lnState(b)]; }).slice(0, 3);
-    return '<section class="vlr"><div class="vlr-h"><div><h3>Mojo re-planned overnight</h3><p>It learned ' + L.length + ' things from your results and made <b>' + nCh + ' changes</b> to your plan.' + (ask.length ? ' <b>' + ask.length + (ask.length === 1 ? ' needs ' : ' need ') + (mineAsk ? 'you' : 'a sign-off') + '.</b>' : '') + '</p></div><span class="vlr-links"><a href="' + HOME + '#learn">What’s driving pipeline →</a></span></div><div class="vlr-g">' + order.map(learnCard).join('') + '</div>' + (L.length > 3 ? '<p class="vlr-more">' + (L.length - 3) + ' more on the initiative pages.</p>' : '') + '</section>';
+    var nCh = live.reduce(function (t, x) { return t + x.changes.length; }, 0), mineAsk = ask.filter(function (x) { var w = lnWho(x); return w && w.id === me().id; }).length, open = !!S.lr2Open;
+    var order = L.slice().sort(function (a, b) { var r = { ask: 0, live: 1, off: 2 }; return r[lnState(a)] - r[lnState(b)]; });
+    return '<section class="vlr2' + (open ? ' open' : '') + '"><button type="button" class="vlr2-sum" data-lr2-t aria-expanded="' + open + '"><span class="vops-mojo">M</span><span class="t"><b>Mojo re-planned this week</b><small>Learned ' + L.length + ' things from last week’s results · made ' + nCh + ' changes' + (ask.length ? ' · <em>' + ask.length + (mineAsk ? ' needs you' : ' waits on a sign-off') + '</em>' : '') + '</small></span><span class="more">' + (open ? 'Hide' : 'See what changed') + I.chev + '</span></button><div class="vlr2-body">' + order.map(learnRow).join('') + '<p class="vlr2-foot">Mojo re-plans every Monday, after a full week of results. Bids and audiences still adjust daily inside your limits. <a href="' + HOME + '#learn">What’s driving pipeline →</a></p></div></section>';
   }
   function learnFor(i) {
     var L = LEARN.filter(function (x) { return x.ini === i.id; });
-    if (!L.length) return '<div class="v-learnbar"><span class="v-loop-ic" aria-hidden="true">↺</span><b>Every campaign makes the next one smarter</b><em>What Mojo learns shows up here, with what it changed in your plan.</em></div>';
-    return '<section class="vlr vlr-in"><div class="vlr-h"><div><h3>What Mojo learned, and what it changed</h3><p>Every result feeds the next plan. Changes inside your limits go live; the rest wait for a sign-off.</p></div></div><div class="vlr-g">' + L.map(learnCard).join('') + '</div></section>';
+    if (!L.length) return '<div class="v-learnbar"><span class="v-loop-ic" aria-hidden="true">↺</span><b>Every campaign makes the next one smarter</b><em>What Mojo learns each week shows up here, with what it changed in your plan.</em></div>';
+    return '<section class="vlr2 open vlr2-in"><h3 class="vlr2-h">What Mojo learned this week, and what it changed</h3><div class="vlr2-body">' + L.map(learnRow).join('') + '</div></section>';
   }
   document.addEventListener('click', function (e) {
+    var lt = e.target.closest('[data-lr2-t]'); if (lt) { S.lr2Open = !S.lr2Open; save(); var sec = lt.closest('.vlr2'); sec.classList.toggle('open', S.lr2Open); lt.setAttribute('aria-expanded', S.lr2Open); $('.more', lt).innerHTML = (S.lr2Open ? 'Hide' : 'See what changed') + I.chev; return; }
+    var lr = e.target.closest('[data-lr2-r]'); if (lr) { var row = lr.parentNode, on = !row.classList.contains('open'); row.classList.toggle('open', on); lr.setAttribute('aria-expanded', on); return; }
     var x = e.target.closest('[data-ln-x]'); if (x) { var c = x.closest('.vlr-c'), on = !c.classList.contains('open'); c.classList.toggle('open', on); x.setAttribute('aria-expanded', on); return; }
     var b = e.target.closest('[data-ln]'), nb = e.target.closest('[data-ln-nudge]');
     if (nb) { e.preventDefault(); var Ln = LEARN.filter(function (x) { return x.id === nb.getAttribute('data-ln-nudge'); })[0], w = lnWho(Ln); nb.textContent = 'Nudged'; vToast('Nudged <b>' + esc(first(w.name)) + '</b> in Slack with the change and its proof.'); return; }

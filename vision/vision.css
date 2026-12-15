@@ -7034,3 +7034,54 @@ a.vps-r:hover{background:#fbfafc}
 .v-ns.vwk{max-width:900px!important}
 .vrk-s{padding:0;background:none!important}
 .vision-body #v-root.aud-content>.v-ns.vwk{max-width:900px!important}
+
+/* ---------- Weekly re-plan: summary row, then a list ---------- */
+.vlr2{margin:6px 0 28px;border:1px solid var(--v-line,#ebe5ee);border-radius:16px;background:#fff;overflow:hidden}
+.vlr2-sum{display:flex;align-items:center;gap:14px;width:100%;padding:16px 20px;border:0;background:none;text-align:left;cursor:pointer}
+.vlr2-sum:hover{background:#fcfbfe}
+.vlr2-sum .vops-mojo{flex:none}
+.vlr2-sum .t{flex:1;min-width:0}
+.vlr2-sum b{display:block;font:500 15px Inter,sans-serif;color:var(--v-ink)}
+.vlr2-sum small{display:block;margin-top:2px;font:400 13px Inter,sans-serif;color:#6b6574}
+.vlr2-sum small em{font-style:normal;font-weight:600;color:#b4532a}
+.vlr2-sum .more{display:inline-flex;align-items:center;gap:6px;font:500 13px Inter,sans-serif;color:#4e3590;white-space:nowrap}
+.vlr2 .more svg,.vlr2-rh .chev svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .15s}
+.vlr2-rh .chev svg{stroke:#a29ba8;transform:rotate(-90deg)}
+.vlr2.open .vlr2-sum .more svg{transform:rotate(180deg)}
+.vlr2-body{display:none;border-top:1px solid #f1edf4;padding:4px 20px 14px}
+.vlr2.open .vlr2-body{display:block}
+.vlr2-r{border-bottom:1px solid #f4f1f6}
+.vlr2-r:last-of-type{border-bottom:0}
+.vlr2-rh{display:grid;grid-template-columns:10px minmax(0,1fr) minmax(0,200px) auto 14px;gap:14px;align-items:center;width:100%;padding:13px 0;border:0;background:none;text-align:left;cursor:pointer}
+.vlr2-rh .t{font:500 13.5px/1.4 Inter,sans-serif;color:var(--v-ink)}
+.vlr2-rh .w{font:400 12.5px/1.4 Inter,sans-serif;color:#2f7a52}
+.vlr2-r.s-off .vlr2-rh .t,.vlr2-r.s-off .vlr2-rh .w{color:#a29ba8;text-decoration:line-through}
+.vlr2-r.open .vlr2-rh .chev svg{transform:none}
+.vlr2-r.open .vlr2-rh .t{color:#4b2f9e}
+.vlr2-x{display:none;margin:0 0 14px 24px;padding:2px 0 2px 16px;border-left:2px solid #ece6f7;max-width:620px}
+.vlr2-r.open .vlr2-x{display:block}
+.vlr2-x ul{list-style:none;margin:0 0 8px;padding:0}
+.vlr2-x li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;padding:6px 0;font:400 13px/1.45 Inter,sans-serif;color:#4b4552}
+.vlr2-x li em{display:block;font:500 11px Inter,sans-serif;font-style:normal;color:#8a8494}
+.vlr2-act{display:flex;gap:16px;margin:6px 0 0}
+.vlr2-act a{font:500 13px Inter,sans-serif;color:#4e3590;text-decoration:none}.vlr2-act a.q{color:#8a8494}.vlr2-act a:hover{text-decoration:underline}
+.vlr2-foot{margin:12px 0 0;font:400 12.5px Inter,sans-serif;color:#8a8494}
+.vlr2-foot a{margin-left:6px;font-weight:500;color:#4e3590;text-decoration:none}
+.vlr2-in{margin-top:28px}
+.vlr2-h{margin:0;padding:16px 20px 6px;font:500 15px Inter,sans-serif;color:var(--v-ink)}
+.vlr2-in .vlr2-body{border-top:0}
+@media (max-width:760px){.vlr2-rh{grid-template-columns:10px minmax(0,1fr) auto 14px}.vlr2-rh .w{display:none}}
+/* chips are the default view: text counter-scales so it stays readable zoomed out */
+.vom2-it{height:calc(12px + var(--u1) * (32px / var(--zs)) + var(--u2) * 104px)}
+.vom2-m{width:calc(12px + var(--u1) * 273px)}
+.vom2-t b{font-size:calc(13px / var(--zs))}
+.vom2-t small{font-size:calc(11.5px / var(--zs))}
+.vom2-t{grid-template-columns:calc(26px / var(--zs)) minmax(0,1fr)}
+.vom2-ic{width:calc(26px / var(--zs));height:calc(26px / var(--zs))}
+.vom2-ic svg{width:calc(15px / var(--zs));height:calc(15px / var(--zs))}
+.vom2-list{gap:calc(6px + var(--u1) * (6px / var(--zs)))}
+.vom2-goal p{font-size:calc(13px / var(--zs))}
+.vom2-m{width:calc(12px + var(--u1) * min(273px / var(--zs), 330px))}
+.vom2-cols{grid-template-columns:repeat(3,330px)}
+.vom2-cols{grid-template-columns:repeat(3,300px)}
+.vom2-m{left:calc(var(--u1) * -15px);width:calc(12px + var(--u1) * min(273px / var(--zs), 300px))}
