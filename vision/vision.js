@@ -1040,45 +1040,32 @@
     h += '</div>' + (d.pb ? '<p class="vwk-links"><a href="' + HOME + '#learn/playbook?p=' + d.pb + '">See it in the playbook →</a></p>' : '') + '</div>';
     return h;
   }
-  /* cause map, Mojo style: the Q1 pipeline as one bar, each proven cause a slice of it, annotated */
-  var DRV_COL = { pricing: '#4b2f9e', groups: '#6a4fc4', exec: '#9581dc', faq: '#b9a8e8', search: '#cfc8d6', webinar: '#cfc8d6' };
+  /* cause map, digestible: one pipeline bar, then a ranking of causes; open one for proof and what Mojo changed */
+  var DRV_SHORT = { pricing: 'Fast follow-up on pricing-page visits', groups: 'Ads to the whole buying group', exec: 'New executive in a stalled deal', faq: 'FAQ on product pages', search: 'Broad search ads', webinar: 'Webinars with CFOs' };
+  var DRV_COL = { pricing: '#6d4fe0', groups: '#8b72ea', exec: '#a996f0', faq: '#c6b8f5', search: '#cfc8d6', webinar: '#cfc8d6' };
   function drvX(d) {
     var rows = [];
-    d.learn.forEach(function (lid) { var L = LEARN.filter(function (x) { return x.id === lid; })[0]; if (!L) return; var st = lnState(L); if (st === 'off') return; L.changes.forEach(function (c) { rows.push([c[0], c[1], L.ini, 'Last night', st === 'ask' ? 'ask' : 'live']); }); });
-    d.extra.forEach(function (x) { rows.push([x[0], x[1], x[2], x[3], 'live']); });
+    d.learn.forEach(function (lid) { var L = LEARN.filter(function (x) { return x.id === lid; })[0]; if (!L) return; var st = lnState(L); if (st === 'off') return; L.changes.forEach(function (c) { rows.push([c[0], c[1], L.ini, st === 'ask' ? 'ask' : 'live']); }); });
+    d.extra.forEach(function (x) { rows.push([x[0], x[1], x[2], 'live']); });
     var t = d.test && TESTS.filter(function (x) { return x.id === d.test; })[0];
-    var h = '<div class="vwk-x"><p class="vwk-xk">' + (rows.length ? 'Because of this, Mojo changed' : 'So Mojo proposed a test') + '</p><ul>';
-    rows.forEach(function (r) { var i = initiative(r[2]); h += '<li><span class="vlr-ic">' + (I[r[0]] || '') + '</span><span><em>' + LN_AREA[r[0]] + ' · ' + esc(i ? i.name : '') + '</em>' + esc(r[1]) + '</span><i class="vwk-st ' + r[4] + '" title="' + (r[4] === 'ask' ? 'Needs a sign-off' : 'Live since ' + esc(r[3])) + '"></i></li>'; });
-    if (t) h += '<li class="test"><span class="vlr-ic">' + SV('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>') + '</span><span><em>Test · know by ' + esc(t.by) + '</em>' + esc(t.short || t.plan) + '</span><i class="vwk-st test"></i></li>';
-    h += '</ul><p class="vwk-xl">' + (d.pb ? '<a href="' + HOME + '#learn/playbook?p=' + d.pb + '">See it in the playbook →</a>' : '') + (d.test ? '<a href="' + HOME + '#learn/tests">See the test →</a>' : '') + '</p></div>';
-    return h;
+    var h = '<div class="vrk-x"><p class="vrk-proof ' + (d.st === 'proven' ? 'ok' : '') + '"><i></i>' + esc(d.proof) + '</p>';
+    if (rows.length) h += '<p class="vrk-k">What Mojo changed</p><ul>' + rows.map(function (r) { return '<li><span class="vlr-ic">' + (I[r[0]] || '') + '</span><span>' + esc(r[1]) + '</span><i class="vwk-st ' + r[3] + '" title="' + (r[3] === 'ask' ? 'Needs a sign-off' : 'Live') + '"></i></li>'; }).join('') + '</ul>';
+    if (t) h += '<p class="vrk-k">What Mojo proposed</p><ul><li class="test"><span class="vlr-ic">' + SV('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>') + '</span><span>' + esc(t.short || t.plan) + ' · know by ' + esc(t.by) + '</span><i class="vwk-st test"></i></li></ul>';
+    return h + '<p class="vrk-l">' + (d.pb ? '<a href="' + HOME + '#learn/playbook?p=' + d.pb + '">In the playbook →</a>' : '') + (d.test ? '<a href="' + HOME + '#learn/tests">See the test →</a>' : '') + '</p></div>';
   }
   function drvMap(sel) {
-    var g = D.goal || { now: 7.4, target: 12, pace: 98 }, H = 460, px = function (v) { return v / g.target * H; }, d0 = DRV.filter(function (d) { return d.id === sel; })[0] || DRV[0];
-    var traced = DRV.reduce(function (t, d) { return t + d.eff; }, 0), base = Math.max(0, g.now - traced), proj = g.target * (g.pace || 100) / 100;
-    var order = ['search', 'faq', 'exec', 'groups', 'pricing'], y = 0, segs = '';
-    segs += '<i class="vwk-seg base" style="bottom:0;height:' + px(base) + 'px"></i>'; y = base;
-    order.forEach(function (id) { var d = DRV.filter(function (x) { return x.id === id; })[0]; segs += '<i class="vwk-seg ' + d.st + (d.id === d0.id ? ' on' : '') + '" data-seg="' + id + '" style="bottom:' + px(y) + 'px;height:' + Math.max(3, px(d.eff)) + 'px;--c:' + DRV_COL[id] + '"></i>'; y += d.eff; });
-    segs += '<i class="vwk-seg q" data-seg="webinar" style="bottom:' + px(g.now) + 'px;height:' + px(g.target - g.now) + 'px"></i><i class="vwk-proj" style="bottom:' + px(proj) + 'px"><b>On pace for $' + proj.toFixed(1) + 'M</b></i>';
-    var h = '<div class="vwk-sm" data-drvmap><div class="vwk-sh"><small>' + esc(g.label || 'Q1 pipeline') + '</small><b>$' + g.now + 'M <span>of $' + g.target + 'M</span></b></div><svg class="vwk-ln" aria-hidden="true"></svg>';
-    h += '<div class="vwk-body"><div class="vwk-stk" style="height:' + H + 'px">' + segs + '<span class="vwk-bl" style="bottom:' + (px(base) / 2 - 8) + 'px">$' + base.toFixed(1) + 'M would have come anyway</span></div><div class="vwk-rows2">';
-    ['webinar', 'pricing', 'groups', 'exec', 'faq', 'search'].forEach(function (id) {
-      var d = DRV.filter(function (x) { return x.id === id; })[0], on = d.id === d0.id, amt = d.st === 'unknown' ? '?' : (d.st === 'early' ? '~' : '+') + '$' + d.eff + 'M';
-      h += '<div class="vwk-row2 ' + d.st + (on ? ' on' : '') + '" style="--c:' + DRV_COL[id] + '"><button type="button" data-drv="' + id + '" aria-expanded="' + on + '"><span class="amt">' + amt + '</span><span class="nm">' + esc(d.name) + '</span><small>' + esc(d.proof) + '</small></button>' + (on ? drvX(d) : '') + '</div>';
-    });
-    return h + '</div></div></div>';
+    var g = D.goal || { now: 7.4, target: 12, pace: 98 }, d0 = DRV.filter(function (d) { return d.id === sel; })[0] || DRV[0];
+    var traced = DRV.reduce(function (t, d) { return t + d.eff; }, 0), base = Math.max(0, g.now - traced), togo = Math.max(0, g.target - g.now), mx = Math.max.apply(null, DRV.map(function (d) { return d.eff; }));
+    var w = function (v) { return (v / g.target * 100) + '%'; };
+    var h = '<div class="vrk" data-drvmap><div class="vrk-top"><div class="vrk-tt"><small>Q1 pipeline</small><b>$' + g.now + 'M <span>of $' + g.target + 'M</span></b></div><div class="vrk-bar">' + DRV.filter(function (d) { return d.eff; }).map(function (d) { return '<i class="' + (d.id === d0.id ? 'on' : '') + '" data-seg="' + d.id + '" style="width:' + w(d.eff) + ';background:' + DRV_COL[d.id] + '" title="' + esc(DRV_SHORT[d.id]) + '"></i>'; }).join('') + '<i class="base" style="width:' + w(base) + '"></i><i class="togo" style="width:' + w(togo) + '"></i></div>';
+    h += '<p class="vrk-legend"><span><i class="c"></i><b>$' + traced.toFixed(1) + 'M</b> traced to a cause</span><span><i class="b"></i><b>$' + base.toFixed(1) + 'M</b> would have come anyway</span><span><i class="t"></i><b>$' + togo.toFixed(1) + 'M</b> to go</span></p></div><div class="vrk-list">';
+    h += DRV.map(function (d) {
+      var on = d.id === d0.id, amt = d.st === 'unknown' ? '?' : (d.st === 'early' ? '~' : '+') + '$' + d.eff + 'M', tag = { proven: 'Proven', early: 'Testing', weak: 'Adds little', unknown: 'Not proven' }[d.st];
+      return '<div class="vrk-r ' + d.st + (on ? ' on' : '') + '"><button type="button" data-drv="' + d.id + '" aria-expanded="' + on + '"><span class="nm">' + esc(DRV_SHORT[d.id]) + '</span><span class="tr">' + (d.eff ? '<i style="width:' + (d.eff / mx * 100) + '%;background:' + DRV_COL[d.id] + '"></i>' : '<i class="q"></i>') + '</span><b>' + amt + '</b><em>' + tag + '</em><span class="chev">' + I.chev + '</span></button>' + (on ? drvX(d) : '') + '</div>';
+    }).join('');
+    return h + '</div></div>';
   }
-  function drvDraw() {
-    var m = $('[data-drvmap]'); if (!m) return; var svg = $('.vwk-ln', m), R = m.getBoundingClientRect(), stk = $('.vwk-stk', m).getBoundingClientRect(), sx = stk.right - R.left + 6;
-    svg.setAttribute('viewBox', '0 0 ' + R.width + ' ' + R.height); svg.setAttribute('width', R.width); svg.setAttribute('height', R.height);
-    var p = '';
-    $$('.vwk-row2', m).forEach(function (row) {
-      var b = $('[data-drv]', row), id = b.getAttribute('data-drv'), seg = $('[data-seg="' + id + '"]', m); if (!seg) return;
-      var sr = seg.getBoundingClientRect(), br = $('.amt', b).getBoundingClientRect(), y1 = id === 'webinar' ? sr.top - R.top + 22 : sr.top - R.top + sr.height / 2, x2 = br.left - R.left - 10, y2 = br.top - R.top + br.height / 2, mx = sx + 26;
-      p += '<circle cx="' + (sx - 6) + '" cy="' + y1 + '" r="2.5" class="' + (row.classList.contains('on') ? 'on' : '') + '"/><path class="' + (row.classList.contains('on') ? 'on' : '') + (id === 'webinar' ? ' q' : '') + '" d="M' + (sx - 4) + ' ' + y1 + ' H' + mx + ' C' + (mx + 22) + ' ' + y1 + ' ' + (mx + 10) + ' ' + y2 + ' ' + (mx + 34) + ' ' + y2 + ' H' + x2 + '"/>';
-    });
-    svg.innerHTML = p;
-  }
+  function drvDraw() {}
   function drvPick(id) {
     var m = $('[data-drvmap]'); S.drv = id; save(); if (!m) return renderLearn('drivers', {});
     var tmp = document.createElement('div'); tmp.innerHTML = drvMap(id); m.parentNode.replaceChild(tmp.firstChild, m); drvDraw();
@@ -1119,8 +1106,8 @@
     var h = '<div class="v-ns vwk">';
     if (sub === 'drivers') {
       var sel = DRV.filter(function (d) { return d.id === (q.d || S.drv); })[0] || DRV[0];
-      h += wsHead('What’s driving pipeline', 'What actually causes pipeline, measured against accounts Mojo held back. Thicker lines mean a bigger proven effect. Pick a cause to see what Mojo changed because of it.');
-      h += mojoBrief('Mojo re-measures this every night. <b>3 causes are proven</b>, 1 is an early signal, and broad search adds little. For webinars it can’t tell yet, so it proposed a test.', '<a href="' + HOME + '#learn/tests">See the tests →</a>');
+      h += wsHead('What’s driving pipeline', 'What actually adds pipeline, measured against accounts Mojo held back. Open a row to see the proof and what Mojo changed.');
+      h += mojoBrief('<b>Fast follow-up on pricing-page visits</b> adds the most. Broad search adds little, so Mojo moved money away from it. Mojo re-checks every night.', '<a href="' + HOME + '#learn/tests">See the tests →</a>');
       h += drvMap(sel.id);
     } else if (sub === 'tests') {
       var ask = TESTS.filter(function (t) { return tstState(t) === 'ask'; }).length, run = TESTS.filter(function (t) { return tstState(t) === 'run'; }).length;
