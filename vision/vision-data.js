@@ -163,7 +163,7 @@
       viz: { type: 'versus', title: 'Cost per opportunity', max: 7100, rows: [['LinkedIn', 2950, '$2,950', 'base'], ['Google', 7100, '$7,100', 'warn']] },
       why: 'Four weeks of data, not a spike. Over Mojo’s $5k limit, so it’s Pam’s call; under $25k, so no CMO sign-off needed.', source: 'LinkedIn Ads · Google Ads · Salesforce',
       handoff: { seat: 'cmo', text: 'FYI: $18k moved to LinkedIn' }, bar: 'active' },
-    { id: 'd_journey', kind: 'do', mins: 5, seat: 'demand', initiative: 'healthcare', ws: 'campaigns', type: 'Journey',
+    { id: 'd_journey', kind: 'do', mins: 5, seat: 'demand', initiative: 'healthcare', ws: 'campaigns', type: 'Campaign',
       title: '11 accounts started surging overnight.',
       body: 'Add them to the surging account play. Their AEs are already set in Salesforce.',
       options: ['Add all 11', 'Add 9, ask AEs about 2 in open deals', 'Wait a week'],
@@ -229,7 +229,7 @@
 
   var receipts = [
     { seat: 'demand',  initiative: 'healthcare', ws: 'audiences', type: 'Audience',   title: 'Added 9 surging accounts, dropped 4 that went cold.' },
-    { seat: 'demand',  initiative: 'healthcare', ws: 'campaigns', type: 'Journey',    title: 'Paused emails for 6 people who booked meetings.' },
+    { seat: 'demand',  initiative: 'healthcare', ws: 'campaigns', type: 'Campaign',    title: 'Paused emails for 6 people who booked meetings.' },
     { seat: 'paid',    initiative: 'healthcare', ws: 'paid',      type: 'Spend',      title: 'Paused 2 Google ad groups. Saved $3.1k.' },
     { seat: 'paid',    initiative: 'healthcare', ws: 'paid',      type: 'Tracking',   title: 'Fixed UTMs on 14 LinkedIn ads before launch.' },
     { seat: 'content', initiative: 'healthcare', ws: 'content',   type: 'Brand check', title: 'Fixed 2 of 22 new assets (logo spacing, footnote).' },

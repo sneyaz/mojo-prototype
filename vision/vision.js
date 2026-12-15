@@ -533,7 +533,7 @@
     var lead = me().seats.indexOf('cmo') > -1 || me().id === org().lead;
     var tabs = [['you', 'For you', items.length], ['waiting', 'Waiting on others', waitReq.length + (lead ? waitDec.length : 0)]].concat(lead && people().length > 2 ? [['team', 'Team', 0]] : []).concat([['done', 'Done', 0]]);
     var h = '<div class="mojo-feed-rail"><nav class="aud-feed-tabs" aria-label="Inbox sections">' + tabs.map(function (t) { return '<a href="' + base + '/' + t[0] + qs(filt) + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[2] ? ' <span class="v-count">' + t[2] + '</span>' : '') + '</a>'; }).join('') + '</nav></div>';
-    var title = tab === 'waiting' ? 'Waiting on others' : tab === 'team' ? 'What’s on each person’s plate' : tab === 'done' ? 'Done' : 'Your feed';
+    var title = tab === 'waiting' ? 'Waiting on others' : tab === 'team' ? 'What’s on each person’s plate' : tab === 'done' ? 'Done' : 'Your inbox';
     var sub = tab === 'waiting' ? 'What you asked for, and decisions sitting with teammates. Nudge anyone holding you up.' : tab === 'team' ? 'How much is on each person’s plate, and anything overdue.' : tab === 'done' ? 'What you finished, and what Mojo did on its own.' : (sum.text || '');
     h += '<div class="aud-section-head aud-feed-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub) + '</p></div>' + (tab !== 'team' ? feedFilters(tab, filt) : '') + '</div><div class="aud-feed v-queue">';
     if (tab === 'you') {
@@ -1986,7 +1986,7 @@
         read: '<b>92%</b> of sales-ready accounts got a call within 4 hours, up from 88%. The 3 misses were healthcare accounts that surged overnight and waited 6 hours for an SDR.',
         kpis: [['Followed up within 4 hours', 92, 88, '%', 1], ['Median time to first call', 2.6, 3.9, 'h', -1], ['Missed the window', 3, 7, 'n', -1]],
         chart: { type: 'bars', title: 'On time, by handoff', note: 'Share handed off inside the window your rules set', unit: '%', nowL: 'Last 30 days', prevL: 'The 30 before', rows: [['Mojo → SDR', 92, 88], ['SDR → AE', 100, 96], ['AE → Mojo', 100, 100], ['Mojo → AE', 100, 94]] },
-        src: [['Handoff rules', '#w/rules'], ['Your feed', '#feed']] },
+        src: [['Handoff rules', '#w/rules'], ['Your inbox', '#feed']] },
       { id: 'channels', name: 'Channel spend and pacing', area: 'media', roles: ['paid', 'cmo'], owner: 'paid', q: 'Which channels are worth the money this month?', period: 'Dec 1–10 vs Nov 1–10', sched: { cad: 'weekly', to: '#paid-media' }, sent: ['Dec 4', 'Nov 27', 'Nov 20'], act: 'd_shift',
         read: 'LinkedIn holds at <b>$2,950</b> per opportunity. Google got more expensive at $7,100 for the same accounts. Moving $18k from Google to LinkedIn is waiting on a call.',
         kpis: [['Spent this month', 16.1, 14.2, '$k', 0], ['LinkedIn cost per opp', 1900, 2950, '$', -1], ['Google cost per opp', 7100, 6400, '$', -1]],
@@ -2651,7 +2651,7 @@
       h += '<div class="fx-build"><div class="fx-prev"><div class="fx-prev-bar"><span></span><span></span><span></span><b>Plan · ' + esc(first(me().name)) + '’s week</b></div><div class="fx-prev-in">';
       h += '<div class="fx-p fx-p-num" data-p="0"><small>' + esc(n0.label) + '</small><b>' + esc(n0.val) + '</b><span>' + esc(n0.of) + '</span>' + (n0.pct != null ? '<i><s style="width:' + Math.min(100, n0.pct * 100) + '%"></s></i>' : '') + bspark(n0.spark, n0.down) + '</div>';
       h += '<div class="fx-p fx-p-big" data-p="2"><small>The big thing this week</small><b>' + esc(bL.head || '') + '</b></div>';
-      h += '<div class="fx-p fx-p-feed" data-p="1"><small>Your feed · ' + queueItems().length + ' things</small>' + q0.map(function (x) { var t = x.d ? x.d.title : x.r.title; return '<div><em>' + esc((QKINDS[x.kind] || QKINDS.decide)[0]) + '</em>' + esc(t.replace(/\.$/, '')) + '</div>'; }).join('') + '</div>';
+      h += '<div class="fx-p fx-p-feed" data-p="1"><small>Your inbox · ' + queueItems().length + ' things</small>' + q0.map(function (x) { var t = x.d ? x.d.title : x.r.title; return '<div><em>' + esc((QKINDS[x.kind] || QKINDS.decide)[0]) + '</em>' + esc(t.replace(/\.$/, '')) + '</div>'; }).join('') + '</div>';
       h += '<div class="fx-p fx-p-ini" data-p="3"><small>Initiatives</small>' + initiatives().map(function (i) { return '<div><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.charAt(0)) + '</span>' + esc(i.name) + '<em class="' + paceCls(i.metric.pace) + '">' + esc(paceText(i.metric.pace)) + '</em></div>'; }).join('') + '</div>';
       h += '</div></div>' + log + '</div><div class="fx-end" hidden><button type="button" class="vt-btn primary fx-final" data-fx-finish>Open your plan →</button><button type="button" class="fx-back" data-fx-invite>Invite your team</button></div></div>';
     }
@@ -3106,7 +3106,7 @@
     var q = queueItems(), sum = queueSummary(q), wait = requests(function (r) { return rqFrom(r).id === me().id; }).length;
     var row = function (x) { var t = x.d ? x.d.title : x.r.title, k = QKINDS[x.kind][0], ini = initiative(x.d ? x.d.initiative : x.r.initiative), sub = x.d ? (ini ? ini.name : '') + (x.d.type ? ' · ' + x.d.type : '') : 'From ' + first(rqFrom(x.r).name) + ' · ' + dueText(rqDue(x.r)); return (x.d ? '<button type="button" class="v-qrow v-qrow2" data-v-dec="' + x.d.id + '">' : '<a class="v-qrow v-qrow2" href="' + HOME + '#feed">') + '<span class="v-qdot" style="background:' + (ini ? hue(ini.id) : '#a58ce8') + '"></span><span class="v-qmain"><span class="v-qt">' + esc(t.replace(/\.$/, '')) + '</span><small>' + esc(sub) + '</small></span><span class="v-qm">' + mins(x.mins) + '</span><span class="v-qgo">' + k + ' →</span>' + (x.d ? '</button>' : '</a>'); };
     var total = q.reduce(function (a, x) { return a + (x.mins || 0); }, 0);
-    return '<section class="v-tile vt-quiet"><div class="vt-head"><span class="v-tile-k">Your feed</span>' + (q.length ? '<span class="vt-meta">' + q.length + (q.length === 1 ? ' item' : ' items') + (total ? ' · about ' + mins(total) : '') + '</span>' : '') + '</div>' + (q.length ? '<div class="v-qrows">' + q.slice(0, 4).map(row).join('') + '</div>' : '<p class="v-calm">You’re clear.' + (nextDue() ? ' Next: ' + esc(nextDue()) + '.' : '') + '</p>') + '<p class="v-tile-foot"><a class="v-tile-link" href="' + HOME + '#feed">Open your Inbox →</a>' + (wait ? '<a class="v-tile-link quiet" href="' + HOME + '#feed/waiting">' + wait + ' waiting on others</a>' : '') + '</p></section>';
+    return '<section class="v-tile vt-quiet"><div class="vt-head"><span class="v-tile-k">Your inbox</span>' + (q.length ? '<span class="vt-meta">' + q.length + (q.length === 1 ? ' item' : ' items') + (total ? ' · about ' + mins(total) : '') + '</span>' : '') + '</div>' + (q.length ? '<div class="v-qrows">' + q.slice(0, 4).map(row).join('') + '</div>' : '<p class="v-calm">You’re clear.' + (nextDue() ? ' Next: ' + esc(nextDue()) + '.' : '') + '</p>') + '<p class="v-tile-foot"><a class="v-tile-link" href="' + HOME + '#feed">Open your Inbox →</a>' + (wait ? '<a class="v-tile-link quiet" href="' + HOME + '#feed/waiting">' + wait + ' waiting on others</a>' : '') + '</p></section>';
   }
   function dueTile() {
     var list = requests(function (r) { return rqTo(r).id === me().id; }).sort(function (a, b) { return day(rqDue(a)) - day(rqDue(b)); });
@@ -3143,7 +3143,7 @@
     engines: { label: 'AI answers by engine', note: 'ChatGPT, Perplexity, Gemini', lens: 'web', html: function () { return webTiles()[0].split(SEPX)[1]; } },
     questions: { label: 'Buyer questions to win', note: 'Every tracked question', size: 'full', lens: 'web', html: function () { return webTiles()[1]; } },
     plan: { label: 'Initiatives', note: 'Overview, timeline or grid', size: 'full', html: function () { return gantt(null); } },
-    queue: { label: 'Your feed', note: 'Decide, do and review, with time', html: function () { return queueTile(); } },
+    queue: { label: 'Your inbox', note: 'Decide, do and review, with time', html: function () { return queueTile(); } },
     due: { label: 'Due from you', note: 'Requests from teammates, by date', html: function () { return dueTile(); } },
     fund: { label: 'What to fund next', note: 'Mojo’s funding calls', lens: 'cmo', html: function () { return fundTile(); } },
     cwork: { label: 'What’s working', note: 'Content verdicts and what to fix', lens: 'content', html: function () { return cworkTile(); } },
@@ -6858,13 +6858,13 @@
     if (/at risk/.test(t)) return 'Two things: <b>win-back</b> is at 82% of pace, and 60% of the media budget is spent with only 25% of the quarter gone.' + see('Risks on your plan', '#plan');
     if (/overloaded/.test(t)) return '<b>Sam</b> has about 3 hours of requests and decisions, the most on the team. Jordan has 5 things to do. Everyone else is light.' + see('Team feeds', '#feed/team');
     if (/goes out this week/.test(t)) return '<b>' + weekTouches(TODAY, TODAY + 4 * 864e5) + ' touches</b> reach buyers through Saturday, across healthcare, win-back and the launch.' + see('Campaigns overview', '#w/campaigns');
-    if (/handoffs? slipped/.test(t)) return '3 sales-ready healthcare accounts waited over 6 hours for an SDR. Everything else was on time.' + see('Your feed', '#feed');
+    if (/handoffs? slipped/.test(t)) return '3 sales-ready healthcare accounts waited over 6 hours for an SDR. Everything else was on time.' + see('Your inbox', '#feed');
     if (/next dollar/.test(t)) return 'LinkedIn: <b>$2,950</b> per opportunity for healthcare, against $7,100 on Google. I’d move $18k.' + see('What to fund next', '#w/pipeline/improve');
     if (/ads? (are )?tired|tired ads/.test(t)) return '<b>“Every buyer. One flow.”</b> is shown 7.2 times per person and clicks fell 60%. “Keep momentum” is slipping too.' + see('Media, Improve', '#w/media/improve');
-    if (/due from me/.test(t)) { var mine2 = requests(function (r2) { return rqTo(r2).id === me().id; }); return (mine2.length ? mine2.map(function (r2) { return '· ' + esc(r2.title) + ', ' + esc(dueText(rqDue(r2))); }).join('<br>') : 'Nothing is due from you.') + see('Your feed', '#feed'); }
+    if (/due from me/.test(t)) { var mine2 = requests(function (r2) { return rqTo(r2).id === me().id; }); return (mine2.length ? mine2.map(function (r2) { return '· ' + esc(r2.title) + ', ' + esc(dueText(rqDue(r2))); }).join('<br>') : 'Nothing is due from you.') + see('Your inbox', '#feed'); }
     if (/can.t buyers find|gaps?/.test(t)) return 'The <b>CIO</b> has nothing live at the decide stage, and <b>Procurement</b> has nothing before it. Both show up late in deals.' + see('Content, Improve', '#w/content/improve');
     if (/costing us ai|pages.*ai answers/.test(t)) return 'The <b>pricing page</b>: engines quote last year’s prices in 3 of 4 answers. HIPAA scope is next.' + see('Content, Improve', '#w/content/improve');
-    if (/waiting on me/.test(t)) { var wm = requests(function (r2) { return rqTo(r2).id === me().id; }); return (wm.length ? wm.map(function (r2) { return '· ' + esc(first(rqFrom(r2).name)) + ': ' + esc(r2.title); }).join('<br>') : 'No one is waiting on you.') + see('Your feed', '#feed'); }
+    if (/waiting on me/.test(t)) { var wm = requests(function (r2) { return rqTo(r2).id === me().id; }); return (wm.length ? wm.map(function (r2) { return '· ' + esc(first(rqFrom(r2).name)) + ': ' + esc(r2.title); }).join('<br>') : 'No one is waiting on you.') + see('Your inbox', '#feed'); }
     if (/block|waiting|whom|status/.test(t)) {
       var o = openDecisions(function (d) { return !i || d.initiative === i.id; });
       if (!o.length) return 'Nothing is blocked. Everything else is running.';
