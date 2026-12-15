@@ -720,7 +720,7 @@
     }
     if (tabs && !tabSrc && !(id === 'campaigns' && !cur[0])) {
       document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace');
-      root.innerHTML = (adN || cpN || audN || ciN || aqN || (id === 'pipeline' && cur[0] === 'path') ? '' : wsScope(id, fromI)) + subNav + (!cur[0] ? opsChecks(id) : '') + nativeTab(id, adN ? 'ad' : cpN ? 'c' : ciN ? 'item' : aqN ? 'q' : cur[0], q); if (adN) { crumb3(adN[1], '#w/media/list', 'Ad campaigns', adN[0]); wireAds(root); } wireFacets(root); if (cpN) crumb3(cpN.i.id, '#w/campaigns', 'Campaigns', cpN.p.name); if (ciN) crumb3(ciN.i.id, '#w/content', 'Content', ciN.it.name); if (aqN) crumb3(aqN.i.id, '#w/aeo', 'AEO', aqN.q[0]); if (id === 'media' && !adN) wireAds(root); if (audN && cur[0] !== 'list') $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences">Audiences</a><span class="v-crumb-sep">/</span><a class="v-crumb" href="' + HOME + '#w/audiences/list?n=' + q.n + '">' + esc(audN[1][0]) + '</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(cur[1]) + '</span>'; wireScope(root); if (cur[0] === "optimize" || (cur[0] === "improve" && (id === "audiences" || id === "aeo"))) wireCards(root); wireAccounts(root); wireNativeTabs(root, q);
+      root.innerHTML = (adN || cpN || audN || ciN || aqN || (id === 'pipeline' && cur[0] === 'path') ? '' : wsScope(id, fromI)) + subNav + (!cur[0] ? opsChecks(id) : '') + nativeTab(id, adN ? 'ad' : cpN ? 'c' : ciN ? 'item' : aqN ? 'q' : cur[0], q); if (adN) { crumb3(adN[1], '#w/media/list', 'Ad campaigns', adN[0]); wireAds(root); } wireFacets(root); wireAudZoom(root); if (cpN) crumb3(cpN.i.id, '#w/campaigns', 'Campaigns', cpN.p.name); if (ciN) crumb3(ciN.i.id, '#w/content', 'Content', ciN.it.name); if (aqN) crumb3(aqN.i.id, '#w/aeo', 'AEO', aqN.q[0]); if (id === 'media' && !adN) wireAds(root); if (audN && cur[0] !== 'list') $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences">Audiences</a><span class="v-crumb-sep">/</span><a class="v-crumb" href="' + HOME + '#w/audiences/list?n=' + q.n + '">' + esc(audN[1][0]) + '</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(cur[1]) + '</span>'; wireScope(root); if (cur[0] === "optimize" || (cur[0] === "improve" && (id === "audiences" || id === "aeo"))) wireCards(root); wireAccounts(root); wireNativeTabs(root, q);
       if (id === 'content') { wireContent(); if (q.go && /^a-/.test(q.go)) { try { history.replaceState(null, '', location.href.replace(/([?&])go=[^&]*&?/, '$1').replace(/[?&]$/, '')); } catch (e) {} } if (q.go && /^a-/.test(q.go)) setTimeout(function () { openAsset(q.go); var r0 = $('.vcp-tr[data-asset="' + q.go + '"]'); if (r0) r0.scrollIntoView({ block: 'center' }); }, 40); }
       wireLift(root);
       $$('[data-v-dec]', root).forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
@@ -4507,16 +4507,66 @@
       nm.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); nm.blur(); } if (e.key === 'Escape') { nm.textContent = nm.getAttribute('data-ad-name'); nm.blur(); } });
       nm.addEventListener('blur', function () { var old = nm.getAttribute('data-ad-name'), v = nm.textContent.trim(); if (!v || v === old) { nm.textContent = old; return; } S.audRen = S.audRen || {}; S.audRen[old] = v; (S.newAud || []).forEach(function (x) { if (x.l[0] === old) x.l[0] = v; }); save(); location.replace(HOME + '#w/audiences/list?n=' + slugify(v)); vToast('Renamed to “' + esc(v) + '”. Campaigns using it keep working.', function () { delete S.audRen[old]; (S.newAud || []).forEach(function (x) { if (x.l[0] === v) x.l[0] = old; }); save(); location.replace(HOME + '#w/audiences/list?n=' + slugify(old)); }); });
     } $$('[data-ad-find]', root).forEach(function (b) { b.addEventListener('click', function () { var ro = b.getAttribute('data-ad-find'); b.outerHTML = '<span class="vad-pend">Mojo found 23 ' + esc(ro) + ' contacts. They’re waiting for your OK in the <a href="' + HOME + '#feed">Feed</a>.</span>'; }); }); }
+
+  /* ---------- Audiences: semantic zoom. Segments → the accounts in one → the buying group at one account. ---------- */
+  function segAccts(row) {
+    var i = row[0], l = row[1];
+    if (l[8]) return l[8].map(acctBy).filter(Boolean);
+    var accs = acctAll().filter(function (a) { return a.inis.indexOf(i.id) > -1; });
+    if (/Intent|Surging/.test(l[1] + l[0])) accs = accs.filter(function (a) { return a.surging; }).concat(accs.filter(function (a) { return !a.surging; }));
+    return accs.slice().sort(function (a, b) { return b.score - a.score; }).slice(0, 9);
+  }
+  var AZ_LVL = { hot: 'Active this week', warm: 'Engaged', cold: 'Not engaged yet' };
+  function audZoom() {
+    var st = S.az = S.az || { z: 0 }, rows = audRows();
+    var row = st.z >= 1 ? audByslug(st.seg) || rows[0] : null, acc = st.z >= 2 ? acctBy(st.acct) : null;
+    if (st.z >= 2 && !acc) st.z = 1;
+    var LV = [['All audiences', 0], [row ? row[1][0] : 'An audience', 1], [acc ? acc.name : 'An account', 2]];
+    var h = '<div class="vtz-zoom vaz-zoom"><span>Zoom</span>' + LV.map(function (l, k) { return (k ? '<i>›</i>' : '') + '<button type="button" data-az-z="' + l[1] + '" class="' + (st.z === l[1] ? 'on' : '') + (l[1] > st.z ? ' ahead' : '') + '"' + (l[1] > st.z ? ' disabled' : '') + '>' + esc(l[0]) + '</button>'; }).join('') + '<small>' + ['Click an audience to see the accounts in it.', 'Click an account to see its buying group.', 'Who Mojo is reaching here, who’s missing, and what happens next.'][st.z] + '</small></div>';
+    if (st.z === 0) {
+      var by = {}; rows.forEach(function (r) { (by[r[0].id] = by[r[0].id] || []).push(r); });
+      h += '<div class="vaz vaz-0">' + Object.keys(by).map(function (iid) { var i = initiative(iid); return '<div class="vaz-grp"><span class="vaz-gh"><span class="v-nav-dot" style="background:' + hue(iid) + '"></span>' + esc(i.name) + '</span><div class="vaz-segs">' + by[iid].map(function (r) {
+        var l = r[1], ac = segAccts(r), cv = AUD_COV[l[0]], hot = ac.filter(function (a) { return a.surging; }).length;
+        return '<button type="button" class="vaz-seg" data-az-seg="' + slugify(l[0]) + '"><b>' + esc(l[0]) + '</b><small>' + esc((l[1] || '').split(' · ')[0]) + '</small><span class="vaz-n">' + (+l[2] || ac.length).toLocaleString() + '<em>accounts</em></span><span class="vaz-dots">' + ac.slice(0, 9).map(function (a) { return '<i class="s-' + slugify(a.stage) + '" title="' + esc(a.name + ' · ' + a.stage) + '"></i>'; }).join('') + '</span><span class="vaz-meta">' + (hot ? '<span class="surge">●</span> ' + hot + ' surging · ' : '') + (cv ? cv[0] + ' of ' + cv[1] + ' buying-group roles active' : esc(l[7] || '')) + '</span></button>';
+      }).join('') + '</div></div>'; }).join('') + '</div>';
+      return h;
+    }
+    if (st.z === 1) {
+      var ac1 = segAccts(row), l1 = row[1];
+      h += '<div class="vaz vaz-1"><div class="vaz-head"><div><b>' + esc(l1[0]) + '</b><small>' + esc(l1[6] || AUD_RULE[(l1[1] || '').split(' · ')[0]] || '') + '</small></div><a href="' + audHref(l1[0]) + '">Open the audience →</a></div><div class="vaz-accts">' + ac1.map(function (a) {
+        return '<button type="button" class="vaz-acc" data-az-acct="' + a.slug + '">' + acctLogo(a) + '<span class="vaz-an"><b>' + esc(a.name) + '</b>' + stagePill(a.stage) + '</span><span class="vaz-bg">' + a.people.map(function (p) { return '<i class="l-' + p.lvl + '" title="' + esc(p.role + ': ' + AZ_LVL[p.lvl]) + '"></i>'; }).join('') + '<small>' + esc(a.engaged) + ' in the buying group active</small></span><span class="vaz-why">' + esc(a.why) + '</span></button>';
+      }).join('') + '</div><p class="vtz-key"><span><i class="vaz-k l-hot"></i>Active this week</span><span><i class="vaz-k l-warm"></i>Engaged</span><span><i class="vaz-k l-cold"></i>Not engaged yet</span></p></div>';
+      return h;
+    }
+    var miss = a2miss(acc), st2 = handState(acc);
+    h += '<div class="vaz vaz-2"><div class="vaz-head"><div class="vaz-ah">' + acctLogo(acc) + '<div><b>' + esc(acc.name) + '</b><small>' + stagePill(acc.stage) + ' Score ' + acc.score + ' · AE ' + esc(acc.ae) + '</small></div></div><a href="' + HOME + '#acct/' + acc.slug + '">Open the account →</a></div>';
+    h += '<div class="vaz-people">' + acc.people.map(function (p) { return '<div class="vaz-p l-' + p.lvl + '"><span class="vaz-pi">' + esc(p.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><div><b>' + esc(p.name) + '</b><small>' + esc(p.role) + '</small><em>' + AZ_LVL[p.lvl] + (p.saw && p.saw.length ? ' · saw ' + esc(p.saw.map(function (x) { return x[1] || x; }).join(', ')) : '') + '</em><p><span>Next from Mojo</span>' + esc(p.step[0]) + ': ' + esc(p.step[1]) + '</p></div></div>'; }).join('') + (miss ? '<div class="vaz-p miss"><span class="vaz-pi">?</span><div><b>No ' + esc(miss) + ' yet</b><small>Missing from the buying group</small><p><span>Next from Mojo</span>Find the ' + esc(miss) + ' in Demandbase and add them, with your OK.</p></div></div>' : '') + '</div>';
+    var nx = acc.stage === 'Sales-ready' && st2 === 'waiting' ? 'It’s ready for sales. Send it to ' + esc(first(acc.ae)) + ' with this buying group and the talking points.' : acc.stage === 'Opportunity' ? esc(first(acc.ae)) + ' has it as an open opportunity. Mojo keeps the rest of the buying group warm.' : 'Mojo keeps warming the people who aren’t active yet, and tells ' + esc(first(acc.ae)) + ' when the account is ready.';
+    h += mojoBrief(nx, acc.stage === 'Sales-ready' && st2 === 'waiting' ? '<a href="' + HOME + '#w/ops/routing">Send it from Lead routing →</a>' : '<a href="' + HOME + '#acct/' + acc.slug + '">See its full history →</a>') + '</div>';
+    return h;
+  }
+  function a2miss(a) { var have = a.people.map(function (p) { return p.role; }).join(' '); return ['CFO', 'CIO', 'Procurement'].filter(function (r) { return have.indexOf(r) < 0; })[0] || ''; }
+  function wireAudZoom(root) {
+    var box = $('[data-az-root]', root); if (!box) return;
+    var go = function (dir) { save(); box.innerHTML = audZoom(); var v = $('.vaz', box); if (v) v.classList.add(dir > 0 ? 'vtz-in' : 'vtz-out'); };
+    box.addEventListener('click', function (e) {
+      var st = S.az, b;
+      if ((b = e.target.closest('[data-az-seg]'))) { st.seg = b.getAttribute('data-az-seg'); st.z = 1; return go(1); }
+      if ((b = e.target.closest('[data-az-acct]'))) { st.acct = b.getAttribute('data-az-acct'); st.z = 2; return go(1); }
+      if ((b = e.target.closest('[data-az-z]'))) { var z = +b.getAttribute('data-az-z'); if (z < st.z) { st.z = z; go(-1); } }
+    });
+  }
   function audienceOverview() {
     var rows = audRows(), tot = 0, surg = 0;
     rows.forEach(function (r) { if (/Base list|Named/.test(r[1][1])) tot += +r[1][2] || 0; if (/Intent/.test(r[1][1])) surg += +r[1][2] || 0; });
     var h = '<div class="v-ns vna">' + wsHead('Audiences', 'Every list your campaigns use, who’s in it, and whether the right people are there.');
     h += '<div class="vna-kpis">' + [[tot.toLocaleString(), 'target accounts'], [surg, 'surging this week'], ['1,900', 'buying-group contacts'], ['78%', 'match on LinkedIn']].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
     h += nextUp('audiences');
-    h += '<section class="vpp-card"><h3 class="v-sub-h">Your audiences <small>Grouped by initiative</small><a href="' + HOME + '#w/audiences/build">Build one →</a></h3><div class="vna-t"><div class="vna-r vna-h"><span>Audience</span><span>Accounts</span><span>Buying group</span><span>Used by</span><span>Freshness</span><span>So far</span></div>' + rows.map(function (r) {
+    h += '<div data-az-root>' + audZoom() + '</div>';
+    h += '<details class="vaz-all"><summary>Every audience as a table</summary>' + '<section class="vpp-card"><h3 class="v-sub-h">Your audiences <small>Grouped by initiative</small><a href="' + HOME + '#w/audiences/build">Build one →</a></h3><div class="vna-t"><div class="vna-r vna-h"><span>Audience</span><span>Accounts</span><span>Buying group</span><span>Used by</span><span>Freshness</span><span>So far</span></div>' + rows.map(function (r) {
       var i = r[0], l = r[1], cv = AUD_COV[l[0]];
       return '<a class="vna-r vna-go" href="' + audHref(l[0]) + '"><span class="vna-n"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><span><b>' + esc(l[0]) + '</b><small>' + esc(l[1]) + ' · ' + esc(i.name) + '</small></span></span><span class="vna-num">' + Number(l[2]).toLocaleString() + '<small>' + esc(l[3]) + '</small></span><span class="vna-cov">' + (cv ? '<span class="vna-dots">' + Array.apply(null, Array(cv[1])).map(function (x, k) { return '<i class="' + (k < cv[0] ? 'on' : '') + '"></i>'; }).join('') + '</span><small>' + cv[0] + ' of ' + cv[1] + ' roles active' + (cv[0] < cv[1] ? ', no ' + esc(cv[2]) : '') + '</small>' : '<small>—</small>') + '</span><span class="vna-use">' + esc(l[4]) + '</span><span class="vna-fr">' + esc(l[5]) + '</span><span class="vna-res">' + esc(l[7] || '') + '</span></a>';
-    }).join('') + '</div></section>';
+    }).join('') + '</div></section>' + '</details>';
     return h + pointer([['Every target account:', '#w/audiences/accounts', 'Accounts'], ['What each audience produced:', '#w/audiences/results', 'Results']]) + '</div>';
   }
   var AB = { base: [['icp', 'match your healthcare ICP'], ['t1', 'are on the Tier 1 list'], ['all', 'are in your CRM']], size: [['mm', '200–2,000 employees'], ['ent', '2,000+ employees'], ['any', 'any size']], sig: [['den', 'researching claim denials'], ['price', 'on your pricing page'], ['comp', 'comparing you with a competitor'], ['quiet', 'going quiet']], when: [['14', '14 days'], ['30', '30 days'], ['90', '90 days']], who: [['rc', 'CFO and VP Revenue Cycle'], ['all', 'whole buying group'], ['ex', 'executives only']] };
