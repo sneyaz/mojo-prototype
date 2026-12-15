@@ -1044,11 +1044,25 @@
   }
   function wireFacets(root) {
     var bar = $('[data-fx]', root); if (!bar) return; var sel = {}, rows = $$('[data-fx-row]', root);
+    /* Compact: each filter group becomes one dropdown that keeps its live counts */
+    bar.classList.add('vfx-compact');
+    $$('.vfx-g', bar).forEach(function (g) {
+      if (g.classList.contains('vfx-dd')) return; var lab = $('.vpz-fk', g), opts = $$('.vpz-f', g); if (!lab || !opts.length) return;
+      g.classList.add('vfx-dd'); var tr = document.createElement('button'); tr.type = 'button'; tr.className = 'vfx-tr'; tr.setAttribute('aria-haspopup', 'true'); tr.setAttribute('aria-expanded', 'false');
+      tr.innerHTML = '<span class="vfx-tk">' + esc(lab.textContent) + '</span><b class="vfx-tv"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      var menu = document.createElement('div'); menu.className = 'vfx-menu'; menu.hidden = true; menu.setAttribute('role', 'menu');
+      opts.forEach(function (o) { o.setAttribute('role', 'menuitemradio'); menu.appendChild(o); }); g.innerHTML = ''; g.appendChild(tr); g.appendChild(menu);
+    });
+    var closeAll = function (except) { $$('.vfx-menu', bar).forEach(function (m) { if (m !== except) { m.hidden = true; m.previousSibling.setAttribute('aria-expanded', 'false'); } }); };
+    bar.addEventListener('click', function (e) { var t = e.target.closest('.vfx-tr'); if (t) { var m = t.nextSibling; closeAll(m); m.hidden = !m.hidden; t.setAttribute('aria-expanded', String(!m.hidden)); return; } if (e.target.closest('.vfx-menu .vpz-f')) setTimeout(function () { closeAll(); }, 0); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.vfx-dd')) closeAll(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
     $$('.vpz-f.on', bar).forEach(function (b) { sel[b.getAttribute('data-fk')] = b.getAttribute('data-fv'); });
     var match = function (r, s) { return Object.keys(s).every(function (k) { return !s[k] || (' ' + (r.getAttribute('data-f-' + k) || '') + ' ').indexOf(' ' + s[k] + ' ') > -1; }); };
     var apply = function () {
       rows.forEach(function (r) { r.hidden = !match(r, sel); });
       $$('.vpz-f', bar).forEach(function (b) { var s2 = {}; Object.keys(sel).forEach(function (k) { s2[k] = sel[k]; }); s2[b.getAttribute('data-fk')] = b.getAttribute('data-fv'); var n = rows.filter(function (r) { return match(r, s2); }).length; b.querySelector('span').textContent = n; b.classList.toggle('on', (sel[b.getAttribute('data-fk')] || '') === b.getAttribute('data-fv')); b.classList.toggle('none', !n); });
+      $$('.vfx-dd', bar).forEach(function (g) { var on = $('.vpz-f.on', g), v = on ? on.getAttribute('data-fv') : ''; var t = $('.vfx-tv', g); t.textContent = v ? (on.childNodes[0].textContent || '').trim() : 'All'; g.classList.toggle('set', !!v); });
       var shown = rows.filter(function (r) { return !r.hidden; });
       $('[data-fx-n]', bar).textContent = 'Showing ' + shown.length + ' of ' + rows.length; $('[data-fx-clear]', bar).hidden = !Object.keys(sel).some(function (k) { return sel[k]; });
       var sum = function (k) { return shown.reduce(function (a, r) { return a + (+r.getAttribute('data-v-' + k) || 0); }, 0); };
