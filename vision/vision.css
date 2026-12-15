@@ -6061,3 +6061,43 @@ html body.vision-body .vmd>.vmd-call.done{grid-row:1/3!important;align-self:star
 .vsp-fb b{font-weight:600;color:#3d3746}
 .vho-rej{display:flex;flex-direction:column;gap:3px;text-align:right;max-width:280px}
 .vho-rej small{font:400 11.5px/1.4 Inter,sans-serif;color:#6b6574}
+/* ===== Phone: the page first, a bottom bar for Home, Feed, Chat, Search and you; chat opens full screen ===== */
+@media (max-width:640px){
+  html body.vision-body .app{flex-direction:column}
+  html body.vision-body .rail{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:60;width:100%!important;min-width:0!important;height:62px!important;flex-direction:row!important;align-items:center!important;justify-content:space-around!important;padding:4px 8px calc(4px + env(safe-area-inset-bottom))!important;border-top:1px solid #e9e4ef;border-right:0!important;background:rgba(255,255,255,.97)!important;backdrop-filter:blur(10px);overflow:visible!important}
+  html body.vision-body .rail>*{display:none!important}
+  html body.vision-body .rail>a.v-searchnav,html body.vision-body .rail>a.v-chatnav,html body.vision-body .rail>a:nth-of-type(3),html body.vision-body .rail>a:nth-of-type(4){display:grid!important;place-items:center;position:relative;width:52px!important;height:46px!important;margin:0!important}
+  html body.vision-body .rail>.mojo-pinned-apps{display:flex!important;flex-direction:row!important;height:auto!important;width:auto!important;gap:0!important;margin:0!important;padding:0!important;overflow:visible!important}
+  html body.vision-body .rail>.mojo-pinned-apps>*{display:none!important}
+  html body.vision-body .rail>.mojo-pinned-apps>.v-me-wrap{display:block!important;position:relative}
+  html body.vision-body .rail .v-me{width:46px!important;height:46px!important;padding:0!important;justify-content:center!important}
+  html body.vision-body .rail .v-me .mojo-nav-label{display:none!important}
+  html body.vision-body .rail .v-nav-count{position:absolute;top:2px;right:6px}
+  html body.vision-body .rail .v-me-menu{position:fixed!important;left:12px!important;right:12px!important;bottom:72px!important;top:auto!important;width:auto!important;max-height:70vh;overflow:auto}
+  html body.vision-body .work{width:100%!important;min-width:0!important;padding-bottom:62px}
+  html body.vision-body .topbar{padding:0 12px!important}
+  html body.vision-body #v-tabs{overflow-x:auto;scrollbar-width:none;padding:0 6px!important}
+  html body.vision-body #v-tabs .v-custom,html body.vision-body #v-tabs .mojo-create-cta,html body.vision-body #v-tabs .vcs-right,html body.vision-body #aud-share{display:none!important}
+  html body.vision-body .chatpane{width:100%!important;max-width:none!important;flex:1 1 auto!important}
+  html body.vision-body #chatOn:checked~.app .canvaspane{display:none!important}
+  html body.vision-body #chatOn:not(:checked)~.app .canvaspane{display:block!important;width:100%!important}
+  html body.vision-body .canvaspane{padding:0!important}
+  html body.vision-body #v-root{padding:18px 16px 30px!important;min-width:0!important;width:100%!important;box-sizing:border-box}
+  html body.vision-body .mojo-companion{bottom:74px!important;right:10px!important;transform:scale(.8);transform-origin:bottom right}
+  html body.vision-body .vp-kick h1{font-size:30px!important}
+  html body.vision-body .vmd,html body.vision-body .vp-grid,html body.vision-body .v-home-grid,html body.vision-body .vfl2-g,html body.vision-body .vrt-grid,html body.vision-body .vjb-cg,html body.vision-body .vjb-two{grid-template-columns:1fr!important}
+  html body.vision-body .vmd>*{grid-column:1!important;grid-row:auto!important}
+  html body.vision-body .aud-feed-item{padding:16px!important}
+  html body.vision-body .v-dq>div{grid-template-columns:90px minmax(0,1fr)!important}
+  html body.vision-body .vcs-r{grid-template-columns:36px minmax(0,1fr)!important}
+  html body.vision-body .vcs-r .vcs-go{grid-column:2;align-items:flex-start}
+  html body.vision-body .vfr-roles,html body.vision-body .vfr-grid,html body.vision-body [class*="vfr-role"]{grid-template-columns:1fr!important;max-width:100%!important}
+  html body.vision-body .vbrief{flex-direction:column;align-items:flex-start}
+  html body.vision-body .vbrief-next{border-left:0;padding-left:0;max-width:none}
+}
+@media (max-width:640px){
+  html body.vision-body .vmd>.vmd-call,html body.vision-body .vmd>.vmd-day,html body.vision-body .vmd>.vmd-num,html body.vision-body .vmd>.vmd-call.done{grid-column:1!important;grid-row:auto!important}
+  html body.vision-body .vp-top{display:flex!important;flex-direction:column}
+  html body.vision-body .vp-kick{flex-wrap:wrap}
+  html body.vision-body .vp-top .v-period,html body.vision-body .vp-top [data-v-period]{position:static!important;align-self:flex-start;margin:0 0 10px}
+}

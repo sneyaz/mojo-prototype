@@ -5959,7 +5959,9 @@
   function boot() {
     var navC = false; try { navC = localStorage.getItem('mojo-vision-navclosed') === '1'; } catch (e) {} document.body.classList.toggle('mojo-nav-expanded', !navC);
     var box = $('#chatOn');
-    try { var c = localStorage.getItem('mojo-vision-chat'); if (c === null || c === '1') { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); } } catch (e) {}
+    var phone = window.matchMedia && window.matchMedia('(max-width: 640px)').matches; if (phone) document.body.classList.add('v-phone');
+    /* On a phone the page comes first; chat opens full screen from the bottom bar */
+    try { var c = localStorage.getItem('mojo-vision-chat'); if (!phone && (c === null || c === '1')) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); } } catch (e) {}
     box.addEventListener('change', function () { setTimeout(fitCanvas, 320); try { localStorage.setItem('mojo-vision-chat', box.checked ? '1' : '0'); } catch (e) {} });
     render();
     lastKey = route().page + (route().a || '');
