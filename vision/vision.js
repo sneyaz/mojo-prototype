@@ -11,6 +11,7 @@
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = Object.assign(S, saved); } catch (e) {}
   if (!saved) S.needsSetup = true;
   if (S.lv !== 3) { S.layout = 'timeline'; S.home = {}; S.lv = 3; }
+  if (S.layoutV !== 2) { S.layout = 'timeline'; S.layoutV = 2; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   /* ---------- Helpers ---------- */
@@ -247,7 +248,7 @@
     var mb = $('[data-v-me]', rail), panel = $('.v-me-panel', rail);
     mb.addEventListener('click', function (e) { e.stopPropagation(); panel.hidden = !panel.hidden; mb.setAttribute('aria-expanded', !panel.hidden); });
     $$('[data-v-org]', panel).forEach(function (b) { b.addEventListener('click', function () { S.org = b.getAttribute('data-v-org'); S.person = D.orgs[S.org].first; save(); render(); }); });
-    $$('[data-v-as]', panel).forEach(function (b) { b.addEventListener('click', function () { S.person = b.getAttribute('data-v-as'); S.lens = null; var sk = me().seats[0]; S.mine = ['paid', 'content', 'web'].indexOf(sk) > -1; S.layout = sk === 'cmo' ? 'overview' : 'timeline'; save(); render(); }); });
+    $$('[data-v-as]', panel).forEach(function (b) { b.addEventListener('click', function () { S.person = b.getAttribute('data-v-as'); S.lens = null; var sk = me().seats[0]; S.mine = ['paid', 'content', 'web'].indexOf(sk) > -1; S.layout = 'timeline'; save(); render(); }); });
     $$('[data-v-lensk]', panel).forEach(function (b) { b.addEventListener('click', function () { if (route().page !== 'plan') location.hash = '#plan'; setLens(b.getAttribute('data-v-lensk')); }); });
     $('[data-v-headless]', panel).addEventListener('click', function () { panel.hidden = true; openHeadless(); });
     $('[data-v-setup]', panel).addEventListener('click', function () { panel.hidden = true; S.setup = null; S.needsSetup = false; save(); location.hash = '#start'; });
