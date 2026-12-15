@@ -46,23 +46,25 @@
     demand:  { name: 'Demand Gen' },
     paid:    { name: 'Paid Media' },
     content: { name: 'Content' },
-    web:     { name: 'Web & AEO' }
+    web:     { name: 'Web & AEO' },
+    ops:     { name: 'Marketing Ops' }
   };
   var seatOrder = ['cmo', 'demand', 'paid', 'content', 'web'];
 
   var orgs = {
     small: { id: 'small', label: '2 people', size: 2, lead: 'dana', first: 'dana',
       people: [
-        { id: 'dana', name: 'Dana Kim', title: 'Head of Marketing', seats: ['cmo', 'demand', 'paid'] },
+        { id: 'dana', name: 'Dana Kim', title: 'Head of Marketing', seats: ['cmo', 'demand', 'paid', 'ops'] },
         { id: 'leo',  name: 'Leo Park', title: 'Marketing Manager', seats: ['content'] }
       ] },
-    team: { id: 'team', label: '5 people', size: 5, lead: 'maya', first: 'jordan',
+    team: { id: 'team', label: '6 people', size: 6, lead: 'maya', first: 'jordan',
       people: [
         { id: 'maya',   name: 'Maya Chen',     title: 'CMO',             seats: ['cmo'] },
         { id: 'jordan', name: 'Jordan Reyes',  title: 'Demand Gen',      seats: ['demand'] },
         { id: 'priya',  name: 'Priya Nair',    title: 'Paid Media',      seats: ['paid'] },
         { id: 'sam',    name: 'Sam Okafor',    title: 'Content',         seats: ['content'] },
-        { id: 'ava',    name: 'Ava Lindqvist', title: 'Web & AEO',       seats: ['web'] }
+        { id: 'ava',    name: 'Ava Lindqvist', title: 'Web & AEO',       seats: ['web'] },
+        { id: 'omar',   name: 'Omar Haddad',   title: 'Marketing Ops',   seats: ['ops'] }
       ] },
     large: { id: 'large', label: '30 people', size: 30, lead: 'maya', first: 'jordan',
       people: [
@@ -72,7 +74,8 @@
         { id: 'sam',    name: 'Sam Okafor',    title: 'Content · Healthcare',         seats: ['content'], pod: 'Healthcare' },
         { id: 'marcus', name: 'Marcus Bell',   title: 'Demand Gen · Enterprise',      seats: ['demand', 'paid'], pod: 'Enterprise' },
         { id: 'nina',   name: 'Nina Patel',    title: 'Customer Marketing',           seats: ['content', 'demand'], pod: 'Customers' },
-        { id: 'ava',    name: 'Ava Lindqvist', title: 'Web & AEO · Brand',            seats: ['web'], pod: 'Brand' }
+        { id: 'ava',    name: 'Ava Lindqvist', title: 'Web & AEO · Brand',            seats: ['web'], pod: 'Brand' },
+        { id: 'omar',   name: 'Omar Haddad',   title: 'Marketing Ops',                seats: ['ops'] }
       ],
       pods: [
         { name: 'Healthcare', initiatives: ['healthcare'] },
@@ -129,7 +132,7 @@
 
   /* Decisions: written like the Campaigns feed cards. Short. */
   var decisions = [
-    { id: 'd_track', kind: 'do', mins: 10, seat: 'demand', initiative: 'healthcare', ws: 'campaigns', type: 'Alert · 6 grouped',
+    { id: 'd_track', kind: 'do', mins: 10, seat: 'ops', initiative: 'healthcare', ws: 'campaigns', type: 'Alert · 6 grouped',
       title: '6 campaigns stopped recording conversions.',
       body: 'Since the Nov 3 landing page update, the tag isn’t firing on 4 healthcare and 2 win-back campaigns. Spend continues, so results look worse than they are.',
       options: ['Pause spend until the tag is fixed', 'Keep running and ask Ava to fix the tag', 'Keep running, backfill from Salesforce'],

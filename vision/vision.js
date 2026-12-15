@@ -2183,7 +2183,7 @@
       var k = b.getAttribute('data-fx-role'), rs = (st.roles && st.roles.length ? st.roles : (st.rolePicked ? [] : [lens()])).slice(), at = rs.indexOf(k);
       if (!st.rolePicked) rs = [];
       if (at > -1) rs.splice(at, 1); else rs.push(k);
-      st.roles = rs; st.rolePicked = 1; if (rs.length) S.lens = rs[0]; save(); renderNav(); renderSetup(); }); });
+      st.roles = rs; st.rolePicked = 1; if (rs.length) { S.lens = rs[0]; if (me().seats.indexOf(rs[0]) < 0) { var wh = people().filter(function (p) { return p.seats.indexOf(rs[0]) > -1; })[0]; if (wh) S.person = wh.id; } } save(); renderNav(); renderSetup(); }); });
     $$('[data-fx-q]', root).forEach(function (b) { b.addEventListener('click', function () { st.q = +b.getAttribute('data-fx-q'); if (st.q === 1) st.rolePicked = 1; save(); renderSetup(); var cp = $('.canvaspane'); if (cp) cp.scrollTop = 0; }); });
     if (st.step === 0 && $('.fx-say.hop', root)) setTimeout(function () { if (fxKoi) fxKoi.set({ state: 'idle' }); }, 1600);
     $$('[data-fx-org]', root).forEach(function (b) { b.addEventListener('click', function () { S.org = b.getAttribute('data-fx-org'); st.size = b.getAttribute('data-fx-size'); st.teamPicked = 1; delete S.person; me(); save(); renderNav(); renderSetup(); }); });
@@ -2263,7 +2263,8 @@
   var PINS = { ops: ['pipeline', 'audiences', 'campaigns'], cmo: ['pipeline', 'media', 'campaigns'], demand: ['campaigns', 'media', 'audiences', 'content'], paid: ['media', 'campaigns', 'content'], content: ['content', 'campaigns', 'aeo'], web: ['aeo', 'content', 'campaigns'] };
   var LENS_IC = { ops: 'plan', cmo: 'plan', demand: 'campaigns', paid: 'paid', content: 'content', web: 'aeo' };
   function lens() { return (S.lens && LENSES[S.lens]) ? S.lens : me().seats[0]; }
-  function setLens(k) { S.lens = k; S.mine = ['paid', 'content', 'web'].indexOf(k) > -1; S.layout = 'timeline'; save(); render(); }
+  /* Picking a role makes you that seat's person: their greeting, feed and nudges. One person can hold several seats (a 2-person team). */
+  function setLens(k) { if (me().seats.indexOf(k) < 0) { var who = people().filter(function (p) { return p.seats.indexOf(k) > -1; })[0]; if (who) S.person = who.id; } S.lens = k; S.mine = ['paid', 'content', 'web'].indexOf(k) > -1; S.layout = 'timeline'; save(); render(); }
   function lensPop(anchor) {
     var cur = lens();
     openPop(anchor, '<div class="vn-popl"><b>Show the plan for</b><p>Same plan and decisions. Each role gets the front page it needs.</p>' + Object.keys(LENSES).map(function (k) {
