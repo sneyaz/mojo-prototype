@@ -3753,53 +3753,66 @@
   function tzCol(tp) { return ((PT[tp] || PT['Sales play'])[1]); }
   function tzState(i) { S.tz = S.tz || {}; return S.tz[i.id] = S.tz[i.id] || { z: 0, wk: tzMon(TODAY), d: TODAY }; }
   function timeZoom(i) {
-    var st = tzState(i), all = tzTouches(i), lanes = lanesFor(i);
+    var all = tzTouches(i), lanes = lanesFor(i);
     if (!all.length) return '<p class="vie-empty">Nothing is scheduled yet. Touches show up here as campaigns are planned.</p>';
-    var LV = [['Quarter', 0], ['Week of ' + tzLong(st.wk, { month: 'short', day: 'numeric' }), 1], [tzLong(st.d), 2]];
-    var h = '<div class="vtz-zoom"><span>Zoom</span>' + LV.map(function (l, k) { return (k ? '<i>›</i>' : '') + '<button type="button" data-tz-z="' + l[1] + '" class="' + (st.z === l[1] ? 'on' : '') + (l[1] > st.z ? ' ahead' : '') + '"' + (l[1] > st.z ? ' disabled' : '') + '>' + esc(l[0]) + '</button>'; }).join('') + '<small>' + ['Click a week to see every touch in it.', 'Click a day to see exactly what goes out.', 'Everything that goes out this day, and who it reaches.'][st.z] + '</small></div>';
+    var t0 = Math.min(all[0].t, TODAY) - 4 * TZ_DAY, t1 = Math.max(all[all.length - 1].t, TODAY + 21 * TZ_DAY) + 5 * TZ_DAY, nd = Math.round((t1 - t0) / TZ_DAY);
     var next2 = all.filter(function (x) { return x.t >= TODAY && x.t < TODAY + 14 * TZ_DAY; }), hand = next2.filter(function (x) { return x.flag === 'handoff'; });
-    if (st.z === 0) {
-      var w0 = tzMon(Math.min(all[0].t, TODAY)), w1 = tzMon(Math.max(all[all.length - 1].t, TODAY + 21 * TZ_DAY)), weeks = []; for (var t = w0; t <= w1; t += 7 * TZ_DAY) weeks.push(t);
-      h = mojoBrief('Mojo has <b>' + next2.length + ' touches</b> going out in the next two weeks across ' + lanes.length + ' campaigns' + (hand.length ? ', including <b>' + hand.length + ' handoff' + (hand.length === 1 ? '' : 's') + ' to sales</b>' : '') + '. It drafts each one for review a week before it goes out.', next2.length ? '<a href="#" data-tz-wk="' + tzMon(next2[0].t) + '">See the week of ' + tzLong(tzMon(next2[0].t), { month: 'short', day: 'numeric' }) + ' →</a>' : '') + h;
-      var tx = (TODAY - w0) / ((w1 + 7 * TZ_DAY) - w0) * 100;
-      h += '<div class="vtz vtz-q" style="--n:' + weeks.length + '"><div class="vtz-qh"><span></span>' + weeks.map(function (w) { var c = all.filter(function (x) { return tzMon(x.t) === w; }).length, mo = tzLong(w, { month: 'short' }), first = new Date(w).getUTCDate() <= 7; return '<button type="button" class="vtz-wkh' + (w === tzMon(TODAY) ? ' now' : '') + '" data-tz-wk="' + w + '"><small>' + (first ? mo : '&nbsp;') + '</small><b>' + new Date(w + 12 * 36e5).getUTCDate() + '</b><i style="height:' + Math.min(18, c * 4) + 'px"></i></button>'; }).join('') + '</div>';
-      h += '<div class="vtz-body"><span class="vtz-now" style="left:calc(var(--lw) + (100% - var(--lw)) * ' + (tx / 100) + ')"><em>Today</em></span>' + lanes.map(function (l, li) {
-        var its = all.filter(function (x) { return x.li === li; }); if (!its.length) return '';
-        var a = (its[0].t - w0) / ((w1 + 7 * TZ_DAY) - w0), b = (its[its.length - 1].t + TZ_DAY - w0) / ((w1 + 7 * TZ_DAY) - w0), done = its.filter(function (x) { return x.t < TODAY; }).length;
-        return '<div class="vtz-ln"><span class="vtz-lbl"><span class="vtz-ic" style="color:' + tzCol(l.type) + '">' + tzIc(l.type) + '</span><span><b>' + esc(l.program) + '</b><small>' + its.length + ' touches · ' + done + ' sent</small></span></span><span class="vtz-tr"><span class="vtz-span" style="left:' + a * 100 + '%;width:' + (b - a) * 100 + '%;--c:' + tzCol(l.type) + '"></span>' + its.map(function (x) { var p = (x.t - w0 + TZ_DAY / 2) / ((w1 + 7 * TZ_DAY) - w0) * 100; return '<button type="button" class="vtz-dot' + (x.t < TODAY ? ' done' : '') + (x.flag === 'handoff' ? ' hand' : '') + '" style="left:' + p + '%;--c:' + tzCol(l.type) + '" data-tz-wk="' + tzMon(x.t) + '" title="' + esc(tzLong(x.t, { month: 'short', day: 'numeric' }) + ' · ' + x.title) + '"></button>'; }).join('') + '</span></div>';
-      }).join('') + '</div><p class="vtz-key"><span><i class="vtz-dot done"></i>Sent</span><span><i class="vtz-dot"></i>Planned</span><span><i class="vtz-dot hand"></i>Handoff to sales</span></p></div>';
-      return h;
-    }
-    if (st.z === 1) {
-      var days = []; for (var k = 0; k < 7; k++) days.push(st.wk + k * TZ_DAY);
-      var inWk = all.filter(function (x) { return x.t >= st.wk && x.t < st.wk + 7 * TZ_DAY; });
-      h += '<div class="vtz vtz-w"><div class="vtz-nav"><button type="button" data-tz-step="-7" aria-label="Previous week">‹</button><b>' + tzLong(st.wk, { month: 'long', day: 'numeric' }) + ' – ' + tzLong(st.wk + 6 * TZ_DAY, { month: 'short', day: 'numeric' }) + '</b><span>' + inWk.length + ' touches</span><button type="button" data-tz-step="7" aria-label="Next week">›</button></div>';
-      h += '<div class="vtz-days">' + days.map(function (d) { var its = inWk.filter(function (x) { return x.t >= d && x.t < d + TZ_DAY; }), we = new Date(d).getUTCDay() % 6 === 0; return '<div class="vtz-day' + (d === TODAY ? ' now' : '') + (we ? ' we' : '') + '"><button type="button" class="vtz-dh" data-tz-d="' + d + '"' + (its.length ? '' : ' disabled') + '><small>' + tzLong(d, { weekday: 'short' }) + '</small><b>' + new Date(d + 12 * 36e5).getUTCDate() + '</b></button>' + its.map(function (x) { return '<button type="button" class="vtz-chip' + (x.t < TODAY ? ' done' : '') + (x.flag === 'handoff' ? ' hand' : '') + '" data-tz-d="' + d + '" style="--c:' + tzCol(x.type) + '"><span class="vtz-ic">' + tzIc(x.type) + '</span><b>' + esc(x.title) + '</b><small>' + esc(x.prog) + '</small><em>' + (x.n != null ? Number(x.n).toLocaleString() + ' ' + esc(x.lab) : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned') + '</em></button>'; }).join('') + '</div>'; }).join('') + '</div>';
-      if (!inWk.length) h += '<p class="vie-empty">Nothing goes out this week. Use the arrows to move a week, or zoom out.</p>';
-      return h + '</div>';
-    }
-    var its = all.filter(function (x) { return x.t >= st.d && x.t < st.d + TZ_DAY; });
-    h += '<div class="vtz vtz-d"><div class="vtz-nav"><button type="button" data-tz-dstep="-1" aria-label="Previous day with something going out">‹</button><b>' + tzLong(st.d, { weekday: 'long', month: 'long', day: 'numeric' }) + '</b><span>' + (st.d < TODAY ? 'Already went out' : st.d === TODAY ? 'Today' : 'Coming up') + '</span><button type="button" data-tz-dstep="1" aria-label="Next day with something going out">›</button></div>';
-    h += its.map(function (x) {
-      var past = x.t < TODAY, seat = x.type === 'Paid' ? 'paid' : /Email|Website/.test(x.type) ? 'content' : 'demand', who = holderFor(seat, i.id), when = x.t - 7 * TZ_DAY;
-      var rec = past ? (x.n != null ? 'Result so far: <b>' + Number(x.n).toLocaleString() + ' ' + esc(x.lab) + '</b>.' : 'Went out as planned.') + (x.flag === 'handoff' ? ' Sent to their AEs in Slack and Salesforce.' : '') : x.flag === 'handoff' ? 'Mojo sends the engaged accounts to their AE in Slack and Salesforce, with the buying group and talking points.' : 'Mojo drafts it ' + (when > TODAY ? 'on ' + tzLong(when, { month: 'short', day: 'numeric' }) : 'now') + ' and holds it for ' + (who ? esc(first(who.name)) + '’s' : 'your') + ' review before it goes out.';
-      return '<article class="vtz-item' + (past ? ' done' : '') + '" style="--c:' + tzCol(x.type) + '"><span class="vtz-ic">' + tzIc(x.type) + '</span><div><small>' + esc(x.prog) + ' · ' + esc(x.type) + '</small><h4>' + esc(x.title) + '</h4><p>' + rec + '</p></div><div class="vtz-go">' + (who ? av(who, 'xs') + '<span>' + esc(first(who.name)) + '</span>' : '') + '<a href="' + campHref(i.id, x.prog) + '&s=steps">Open in the campaign →</a></div></article>';
-    }).join('') + (its.length ? '' : '<p class="vie-empty">Nothing goes out this day.</p>');
-    return h + '</div>';
+    var h = mojoBrief('Mojo has <b>' + next2.length + ' touches</b> going out in the next two weeks across ' + lanes.length + ' campaigns' + (hand.length ? ', including <b>' + hand.length + ' handoff' + (hand.length === 1 ? '' : 's') + ' to sales</b>' : '') + '. It drafts each one for review a week before it goes out.', next2.length ? '<a href="#" data-sz-go="' + next2[0].t + '">Zoom into what’s next →</a>' : '');
+    h += '<div class="vsz" data-sz data-t0="' + t0 + '" data-nd="' + nd + '"><div class="vsz-bar"><div class="vsz-ctl"><button type="button" data-sz-step="-1" aria-label="Zoom out">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/>') + '</button><input type="range" min="0" max="100" value="0" data-sz-range aria-label="Zoom"><button type="button" data-sz-step="1" aria-label="Zoom in">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/>') + '</button><span class="vsz-lv" data-sz-lv>The quarter</span></div><small>Click anything to zoom into it · pinch or Ctrl + scroll to zoom · drag to move</small></div>';
+    h += '<div class="vsz-body"><div class="vsz-lanes"><div class="vsz-ah"></div>' + lanes.map(function (l, li) { var its = all.filter(function (x) { return x.li === li; }); if (!its.length) return ''; return '<div class="vsz-ln" data-sz-ln="' + li + '"><span class="vtz-ic" style="color:' + tzCol(l.type) + '">' + tzIc(l.type) + '</span><span><b>' + esc(l.program) + '</b><small>' + its.length + ' touches · ' + its.filter(function (x) { return x.t < TODAY; }).length + ' sent</small></span></div>'; }).join('') + '</div>';
+    h += '<div class="vsz-vp" data-sz-vp><div class="vsz-track" data-sz-track><div class="vsz-axis">';
+    for (var d = 0; d < nd; d++) { var t = t0 + d * TZ_DAY, dt = new Date(t + 12 * 36e5), wd = dt.getUTCDay(); h += '<span class="vsz-tk' + (wd === 1 ? ' mon' : '') + (dt.getUTCDate() === 1 || d === 0 ? ' m1' : '') + (wd % 6 === 0 ? ' we' : '') + (t === TODAY ? ' now' : '') + '" data-d="' + d + '" data-t="' + t + '"><em>' + tzLong(t, { month: 'short' }) + '</em><b>' + dt.getUTCDate() + '</b><i>' + tzLong(t, { weekday: 'short' }) + '</i></span>'; }
+    h += '</div><span class="vsz-now" data-sz-now><em>Today</em></span>';
+    h += lanes.map(function (l, li) {
+      var its = all.filter(function (x) { return x.li === li; }); if (!its.length) return '';
+      return '<div class="vsz-row" data-sz-row="' + li + '"><span class="vsz-span" data-a="' + its[0].t + '" data-b="' + its[its.length - 1].t + '" style="--c:' + tzCol(l.type) + '"></span>' + its.map(function (x) {
+        var past = x.t < TODAY, seat = x.type === 'Paid' ? 'paid' : /Email|Website/.test(x.type) ? 'content' : 'demand', who = holderFor(seat, i.id), when = x.t - 7 * TZ_DAY;
+        var res = x.n != null ? Number(x.n).toLocaleString() + ' ' + x.lab : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned';
+        var rec = past ? (x.n != null ? 'Result so far: <b>' + Number(x.n).toLocaleString() + ' ' + esc(x.lab) + '</b>.' : 'Went out as planned.') + (x.flag === 'handoff' ? ' Sent to their AEs in Slack and Salesforce.' : '') : x.flag === 'handoff' ? 'Mojo sends the engaged accounts to their AE with the buying group and talking points.' : 'Mojo drafts it ' + (when > TODAY ? 'on ' + tzLong(when, { month: 'short', day: 'numeric' }) : 'now') + ' for ' + (who ? esc(first(who.name)) + '’s' : 'your') + ' review.';
+        return '<div class="vsz-it' + (past ? ' done' : '') + (x.flag === 'handoff' ? ' hand' : '') + '" data-t="' + x.t + '" style="--c:' + tzCol(x.type) + '"><button type="button" class="vsz-dot" data-sz-go="' + x.t + '" title="' + esc(tzLong(x.t, { month: 'short', day: 'numeric' }) + ' · ' + x.title) + '"></button><button type="button" class="vsz-chip" data-sz-go="' + x.t + '" data-sz-deep><b>' + esc(x.title) + '</b><small>' + esc(res) + '</small></button><div class="vsz-card"><small>' + esc(tzLong(x.t)) + ' · ' + esc(x.type) + '</small><b>' + esc(x.title) + '</b><p>' + rec + '</p><span class="vsz-cf">' + (who ? av(who, 'xs') + esc(first(who.name)) : '') + '<a href="' + campHref(i.id, x.prog) + '&s=steps">Open →</a></span></div></div>';
+      }).join('') + '</div>';
+    }).join('');
+    h += '</div></div></div><p class="vtz-key"><span><i class="vtz-dot done"></i>Sent</span><span><i class="vtz-dot"></i>Planned</span><span><i class="vtz-dot hand"></i>Handoff to sales</span></p></div>';
+    return h;
   }
   function wireTimeZoom(i) {
-    var root = $('[data-tz-root]'); if (!root || root._tz) return; root._tz = 1;
-    var all = tzTouches(i);
-    var go = function (dir) { save(); root.innerHTML = timeZoom(i); var v = $('.vtz', root); if (v) { v.classList.add(dir > 0 ? 'vtz-in' : 'vtz-out'); } };
+    var root = $('[data-sz]'); if (!root || root._sz) return; root._sz = 1;
+    var vp = $('[data-sz-vp]', root), tr = $('[data-sz-track]', root), rng = $('[data-sz-range]', root), lv = $('[data-sz-lv]', root);
+    var t0 = +root.getAttribute('data-t0'), nd = +root.getAttribute('data-nd'), kFit = 8, kMax = 520, k = 8, anim = null;
+    var its = $$('.vsz-it', root), spans = $$('.vsz-span', root), tks = $$('.vsz-tk', root), now = $('[data-sz-now]', root), rows = $$('.vsz-row', root), lns = $$('.vsz-ln', root);
+    var xOf = function (t) { return (t - t0) / TZ_DAY * k; };
+    var toR = function (kk) { return Math.round(Math.log(kk / kFit) / Math.log(kMax / kFit) * 100); }, fromR = function (r) { return kFit * Math.pow(kMax / kFit, r / 100); };
+    var layout = function () {
+      var lvl = k < 34 ? 0 : k < 150 ? 1 : 2; root.setAttribute('data-lvl', lvl);
+      tr.style.width = Math.max(vp.clientWidth, nd * k) + 'px';
+      var rh = [62, 78, 168][lvl]; rows.forEach(function (r, n) { r.style.height = rh + 'px'; if (lns[n]) lns[n].style.height = rh + 'px'; });
+      tks.forEach(function (e) { e.style.left = (+e.getAttribute('data-d')) * k + 'px'; e.style.width = k + 'px'; });
+      its.forEach(function (e) { var t = +e.getAttribute('data-t'); e.style.left = (xOf(t) + k / 2) + 'px'; var c = $('.vsz-card', e); c.style.width = Math.max(160, Math.min(k - 16, 340)) + 'px'; $('.vsz-chip', e).style.maxWidth = Math.max(70, Math.min(k * 1.6, 220)) + 'px'; });
+      spans.forEach(function (e) { var a = xOf(+e.getAttribute('data-a')) + k / 2, b = xOf(+e.getAttribute('data-b')) + k / 2; e.style.left = a + 'px'; e.style.width = Math.max(0, b - a) + 'px'; });
+      now.style.left = (xOf(TODAY) + k / 2) + 'px';
+      rng.value = toR(k); lv.textContent = ['The quarter, week by week', 'Every touch, day by day', 'Exactly what goes out, and who reviews it'][lvl];
+    };
+    var setK = function (nk, at) { nk = Math.max(kFit, Math.min(kMax, nk)); var ax = at == null ? vp.clientWidth / 2 : at, tAt = t0 + (vp.scrollLeft + ax) / k * TZ_DAY; k = nk; layout(); vp.scrollLeft = (tAt - t0) / TZ_DAY * k - ax; };
+    var tween = function (nk, tCenter) { if (anim) cancelAnimationFrame(anim); var k0 = k, c0 = t0 + (vp.scrollLeft + vp.clientWidth / 2) / k * TZ_DAY, c1 = tCenter == null ? c0 : tCenter, st = null; var step = function (ts) { if (!st) st = ts; var p = Math.min(1, (ts - st) / 420), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; k = k0 * Math.pow(nk / k0, e); layout(); var c = c0 + (c1 - c0) * e; vp.scrollLeft = (c - t0) / TZ_DAY * k - vp.clientWidth / 2; if (p < 1) anim = requestAnimationFrame(step); else { S.tzk = S.tzk || {}; S.tzk[i.id] = [k, c1]; save(); } }; anim = requestAnimationFrame(step); };
+    kFit = Math.max(4, vp.clientWidth / nd); k = kFit;
+    var saved = (S.tzk || {})[i.id]; layout();
+    if (saved) { k = Math.max(kFit, Math.min(kMax, saved[0])); layout(); vp.scrollLeft = (saved[1] - t0) / TZ_DAY * k - vp.clientWidth / 2; }
     root.addEventListener('click', function (e) {
-      var st = tzState(i), b;
-      if ((b = e.target.closest('[data-tz-wk]'))) { e.preventDefault(); st.wk = +b.getAttribute('data-tz-wk'); st.z = 1; return go(1); }
-      if ((b = e.target.closest('[data-tz-d]'))) { st.d = +b.getAttribute('data-tz-d'); st.wk = tzMon(st.d); st.z = 2; return go(1); }
-      if ((b = e.target.closest('[data-tz-z]'))) { var z = +b.getAttribute('data-tz-z'); if (z < st.z) { st.z = z; go(-1); } return; }
-      if ((b = e.target.closest('[data-tz-step]'))) { st.wk += +b.getAttribute('data-tz-step') * TZ_DAY; return go(0); }
-      if ((b = e.target.closest('[data-tz-dstep]'))) { var dir = +b.getAttribute('data-tz-dstep'), ds = all.map(function (x) { return x.t - x.t % TZ_DAY; }).filter(function (t, k, a) { return a.indexOf(t) === k; }), nx = dir > 0 ? ds.filter(function (t) { return t > st.d; })[0] : ds.filter(function (t) { return t < st.d; }).pop(); if (nx != null) { st.d = nx; st.wk = tzMon(nx); go(0); } return; }
+      var g = e.target.closest('[data-sz-go]'), st = e.target.closest('[data-sz-step]'), tk = e.target.closest('.vsz-tk');
+      if (g) { e.preventDefault(); var lvl = +root.getAttribute('data-lvl'); tween(lvl === 0 && !g.hasAttribute('data-sz-deep') ? 110 : 380, +g.getAttribute('data-sz-go') + TZ_DAY / 2); return; }
+      if (st) { var d = +st.getAttribute('data-sz-step'), lv0 = +root.getAttribute('data-lvl'), targ = d > 0 ? [110, 380, kMax][lv0] : [kFit, kFit, 110][lv0]; tween(targ); return; }
+      if (tk && !dragged) { tween(+root.getAttribute('data-lvl') === 0 ? 110 : 380, +tk.getAttribute('data-t') + TZ_DAY / 2); }
     });
+    var bl = document.querySelector('.vbrief [data-sz-go]'); if (bl) bl.addEventListener('click', function (e) { e.preventDefault(); root.scrollIntoView({ behavior: 'smooth', block: 'start' }); tween(110, +bl.getAttribute('data-sz-go') + 3 * TZ_DAY); });
+    rng.addEventListener('input', function () { setK(fromR(+rng.value)); });
+    vp.addEventListener('wheel', function (e) { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); var r = vp.getBoundingClientRect(); setK(k * Math.exp(-e.deltaY * 0.006), e.clientX - r.left); }, { passive: false });
+    var drag = null, dragged = false;
+    vp.addEventListener('pointerdown', function (e) { if (e.target.closest('a,button.vsz-chip')) return; drag = [e.clientX, vp.scrollLeft]; dragged = false; });
+    window.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag[0]; if (Math.abs(dx) > 4) { dragged = true; vp.classList.add('drag'); } vp.scrollLeft = drag[1] - dx; });
+    window.addEventListener('pointerup', function () { drag = null; vp.classList.remove('drag'); setTimeout(function () { dragged = false; }, 0); if (S.tzk) {} });
+    if (window.ResizeObserver) new ResizeObserver(function () { var nf = Math.max(4, vp.clientWidth / nd); if (Math.abs(nf - kFit) > .5) { var atFit = k <= kFit + .01; kFit = nf; if (atFit || k < kFit) k = kFit; layout(); } }).observe(vp);
   }
+
   /* ---------- Flow: where accounts come from, where they drop, what they produce ---------- */
   var FLOW_SRC = {
     healthcare: [['LinkedIn', 'linkedin.png', .43, 1.10, 52], ['Demandbase', 'demandbase.png', .22, .92, 24], ['Email nurture', null, .18, 1.0, 0], ['AI answers & search', 'aeo-chatgpt.svg', .10, 1.18, 0], ['Webinar', null, .07, 1.25, 0]],
