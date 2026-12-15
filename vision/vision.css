@@ -5278,3 +5278,4 @@ a.vpl-c .vpl-when{color:var(--v-accent);font-weight:500}
 .vfr-sk i:last-child{margin-bottom:2px}
 .vfr-sk-path{display:flex;gap:10px}
 .vfr-sk-path u{flex:1;height:30px;border-radius:8px;background:#f0ecf5}
+a.vb-go{display:inline-block;text-decoration:none}a.vb-go:hover{text-decoration:underline}
