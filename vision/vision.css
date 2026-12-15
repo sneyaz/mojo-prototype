@@ -5603,3 +5603,10 @@ a.v-zo:hover{border-color:#cfc3e6;color:var(--v-accent);background:#f6f3fb}
 .vpz-f.vcs-st{grid-template-columns:auto 1fr;grid-template-rows:auto;padding:12px 14px}
 .vcs-st span{grid-row:1;font-size:22px}
 .vcs-st b{align-self:center;line-height:1.25}
+/* Initiative areas: the picker sits directly above the detail, as attached tabs (click above, see below) */
+.vc-fc{display:block}
+.vc-fc>.vc-strip{position:relative;z-index:1;flex-direction:row;gap:4px;padding:6px 6px 0;border-radius:18px 18px 0 0;border-bottom:0;background:#f8f6fa;box-shadow:none;overflow-x:auto}
+.vc-fc .vc-seg{flex:1 1 0;min-width:112px;border:1px solid transparent;border-bottom:0;border-radius:12px 12px 0 0;padding:11px 14px 12px;background:none;opacity:1!important}
+.vc-fc .vc-seg:not(.on):hover{background:#f1edf6}
+.vc-fc .vc-seg.on{background:#fff;border-color:#ebe5ee;margin-bottom:-1px;padding-bottom:13px}
+.vc-fc>.vc-detail{margin-top:0;border-radius:0 0 18px 18px;position:relative}
