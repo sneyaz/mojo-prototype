@@ -2688,7 +2688,7 @@
     h += '<div class="vom2-cols">' + list.map(function (i) {
       var m = i.metric || {}, pl = omPill(m.pace), P = omProgs(i), A = assetsFor(i.id), j = A.journey || {}, from = day(i.from || '2026-11-01'), to = day(i.to), f = Math.max(0.05, Math.min(1, (TODAY - from) / (to - from))), t = metricText(m), k0 = t.indexOf(' of ');
       var c = '<div class="vom2-col" data-om-col="' + i.id + '" style="--c:' + hue(i.id) + ';--w:' + ((i.share || 1) / tot) + '"><div class="vom2-ini" data-om-ini="' + i.id + '" role="button" tabindex="0"><small><i></i>' + esc(i.name) + '</small><b class="zs">' + (k0 > 0 ? esc(t.slice(0, k0)) + ' <span>' + esc(t.slice(k0 + 1)) + '</span>' : esc(t)) + '</b><span class="vom2-pb ' + pl[0] + '"><s style="width:' + pct(m) + '%"></s></span><p class="vom2-pace ' + pl[0] + '">' + esc(izProj(i)) + '</p>';
-      c += '<div class="vom2-near">' + trendSvg({ w: 260, h: 70, t0: from, t1: to, y0: 0, y1: m.target * 1.08, start: 0, now: m.now, target: m.target, proj: m.pace == null ? m.now : m.now / f }) + (j.stages ? '<div class="v-ov-fun">' + j.stages.slice(0, 4).map(function (s, k) { return '<span style="--w:' + Math.max(18, 100 - k * 18) + '%"><b>' + Number(s[1]).toLocaleString() + '</b>' + esc(s[0]) + '</span>'; }).join('') + '</div>' : '') + '<a class="vom2-open" href="' + HOME + '#i/' + i.id + '">Open the initiative →</a></div></div>';
+      c += '<div class="vom2-near">' + trendSvg({ w: 260, h: 70, t0: from, t1: to, y0: 0, y1: m.target * 1.08, start: 0, now: m.now, target: m.target, proj: m.pace == null ? m.now : m.now / f }) + '<a class="vom2-open" href="' + HOME + '#i/' + i.id + '">Open the initiative →</a></div></div>';
       c += '<div class="vom2-list">' + P.list.map(function (p) {
         return '<div class="vom2-it st-' + p.st + '" data-om-it title="' + esc(p.name + ' · ' + OM_ST[p.st]) + '"><div class="vom2-m"><span class="vom2-f"></span><div class="vom2-t"><b>' + esc(p.name) + '</b><small>' + esc(p.type) + ' · ' + esc(p.when) + '</small></div><div class="vom2-d"><span class="vom-st ' + p.st + '">' + OM_ST[p.st] + '</span>' + (p.size ? '<span><i>Reach</i>' + esc(p.size) + '</span>' : '') + (p.metric ? '<span><i>So far</i>' + esc(p.metric) + '</span>' : '') + (p.next ? '<span><i>Next</i>' + esc(p.next) + '</span>' : '') + '<a href="' + p.href + '">Open the campaign →</a></div></div></div>';
       }).join('') + P.sug.map(function (p) {
@@ -2703,7 +2703,7 @@
     var root = $('[data-om]'); if (!root || root._om) return; root._om = 1;
     var vp = $('[data-om-vp]', root), cv = $('[data-om-c]', root), pctEl = $('[data-om-pct]', root), lv = $('[data-om-lv]', root), ln = $('[data-om-ln]', root);
     var ss = function (a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-    var st = S.omV2 || null, raf = null, ZMIN = .5, ZMAX = 1.8;
+    var st = S.omV2 || null, raf = null, ZMIN = .5, ZMAX = 1.15;
     var off = function (el) { var x = 0, y = 0; while (el && el !== cv) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; };
     var lines = function () {
       var gl = $('[data-om-goal]', root), gp = off(gl), gx = gp[0] + gl.offsetWidth / 2, gy = gp[1] + gl.offsetHeight, p = '';
@@ -2713,7 +2713,7 @@
     };
     var apply = function () {
       st.z = Math.max(ZMIN, Math.min(ZMAX, st.z));
-      var u1 = ss(.7, .95, st.z), u2 = ss(1.22, 1.5, st.z), s = root.style;
+      var u1 = ss(.6, .78, st.z), u2 = ss(.92, 1.06, st.z), s = root.style;
       s.setProperty('--u1', u1); s.setProperty('--u2', u2); s.setProperty('--zs', Math.max(.62, Math.min(1, st.z)));
       cv.style.transform = 'translate(' + st.x + 'px,' + st.y + 'px) scale(' + st.z + ')';
       pctEl.textContent = Math.round(st.z * 100) + '%';
@@ -2732,13 +2732,13 @@
       var sg = e.target.closest('[data-om-sug]'), sk = e.target.closest('[data-om-skip]');
       if (sg || sk) { var key = (sg || sk).getAttribute(sg ? 'data-om-sug' : 'data-om-skip').split(':'); if (key[0] === 'learn') { S.learn = S.learn || {}; S.learn[key[1]] = sg ? 'ok' : 'off'; } else { S.tests = S.tests || {}; S.tests[key[1]] = sg ? 'run' : 'off'; } save(); render(); vToast(sg ? '<b>Added.</b> ' + (key[0] === 'learn' ? 'Mojo put it on the plan and drafted what needs review.' : 'Mojo set up the held-back group and started the test.') : 'Okay, Mojo won’t add it.'); return; }
       if (e.target.closest('a')) return;
-      var z = e.target.closest('[data-om-z]'); if (z) { zoomAt(+z.getAttribute('data-om-z') > 0 ? 1.3 : 1 / 1.3, vp.clientWidth / 2, vp.clientHeight / 2, true); return; }
+      var z = e.target.closest('[data-om-z]'); if (z) { zoomAt(+z.getAttribute('data-om-z') > 0 ? 1.2 : 1 / 1.2, vp.clientWidth / 2, vp.clientHeight / 2, true); return; }
       if (e.target.closest('[data-om-fit]')) { glide(fitT()); return; }
-      var it = e.target.closest('[data-om-it]'); if (it) { if (st.z < 1.4) glide(frame(it, 1.55)); return; }
-      var ini = e.target.closest('[data-om-ini]'); if (ini) { glide(frame(ini.parentNode, st.z < .95 ? 1.02 : 1.55)); }
+      var it = e.target.closest('[data-om-it]'); if (it) { if (st.z < 1.05) glide(frame(it, 1.1)); return; }
+      var ini = e.target.closest('[data-om-ini]'); if (ini) { glide(frame(ini.parentNode, st.z < .8 ? .85 : 1.1)); }
     });
     vp.addEventListener('wheel', function (e) { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); if (raf) { cancelAnimationFrame(raf); raf = null; } var r = vp.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * .01), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-    vp.addEventListener('dblclick', function (e) { if (e.target.closest('a,button')) return; var r = vp.getBoundingClientRect(); zoomAt(e.shiftKey ? 1 / 1.6 : 1.6, e.clientX - r.left, e.clientY - r.top, true); });
+    vp.addEventListener('dblclick', function (e) { if (e.target.closest('a,button')) return; var r = vp.getBoundingClientRect(); zoomAt(e.shiftKey ? 1 / 1.35 : 1.35, e.clientX - r.left, e.clientY - r.top, true); });
     vp.addEventListener('pointerdown', function (e) { moved = false; if (e.target.closest('a,button')) return; if (raf) { cancelAnimationFrame(raf); raf = null; } drag = [e.clientX, e.clientY, st.x, st.y]; });
     window.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; vp.classList.add('drag'); } if (moved) { st.x = drag[2] + dx; st.y = drag[3] + dy; apply(); } });
     window.addEventListener('pointerup', function () { if (drag && moved) keep(); drag = null; vp.classList.remove('drag'); setTimeout(function () { moved = false; }, 0); });
