@@ -5610,3 +5610,10 @@ a.v-zo:hover{border-color:#cfc3e6;color:var(--v-accent);background:#f6f3fb}
 .vc-fc .vc-seg:not(.on):hover{background:#f1edf6}
 .vc-fc .vc-seg.on{background:#fff;border-color:#ebe5ee;margin-bottom:-1px;padding-bottom:13px}
 .vc-fc>.vc-detail{margin-top:0;border-radius:0 0 18px 18px;position:relative}
+.vc-adsub{margin-top:28px;padding-top:24px;border-top:1px solid #f1edf4}
+.vc-adsub>h4{margin:0 0 6px}
+.vc-adh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.vc-adh b{display:block;font:600 15px Inter,sans-serif;color:var(--v-ink)}
+.vc-adh small{display:block;margin-top:3px;font:400 13px Inter,sans-serif;color:#8a8494}
+.vc-adh a{flex:none;font:500 13px Inter,sans-serif;color:var(--v-accent);text-decoration:none}
+.vc-adh a:hover{text-decoration:underline}

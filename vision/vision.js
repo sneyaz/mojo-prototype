@@ -3303,7 +3303,7 @@
     openPop(anchor, h, 380);
   }
   /* ---------- Initiative workspace: canvas ---------- */
-  var NODES = [
+  var NODES_ALL = [
     { id: 'audiences', key: 'audiences', label: 'Audiences', sub: 'Target accounts, buying groups and intent', icon: 'audiences' },
     { id: 'content', key: 'content', label: 'Content', sub: 'Messaging, creative and assets', icon: 'content' },
     { id: 'campaigns', key: 'journey', label: 'Campaigns', sub: 'Campaigns and journeys across channels', icon: 'campaigns' },
@@ -3311,6 +3311,7 @@
     { id: 'aeo', key: 'aeo', label: 'AEO', sub: 'Visibility in search and AI answers', icon: 'aeo' },
     { id: 'pipeline', key: 'results', label: 'Pipeline', sub: 'Engagement to revenue', icon: 'pipeline' }
   ];
+  var NODES = NODES_ALL;
   function nodeStatus(i, id) {
     var bars = i.bars.filter(function (b) { return b[0] === id; });
     if (!bars.length) return 'idle';
@@ -3472,12 +3473,17 @@
   var SEG_SUB = { audiences: 'Target accounts, buying groups and intent', content: 'Messaging, creative and assets', campaigns: 'Campaigns and journeys across channels', paid: 'Paid spend and what it buys', aeo: 'Visibility in search and AI answers', pipeline: 'Pipeline, revenue and lift' };
   function focusCanvas(i, A) {
     S.seg = S.seg || {};
-    var open = function (id) { return openDecisions(function (d) { return d.initiative === i.id && d.ws === id; }); };
-    var sel = S.seg[i.id];
+    /* Ad campaigns are a kind of campaign: one Campaigns area holds programs and ads together */
+    var NODES = NODES_ALL.filter(function (n) { return n.id !== 'paid'; });
+    var wsOf = function (id) { return id === 'campaigns' ? ['campaigns', 'paid', 'media'] : [id]; };
+    var open = function (id) { return openDecisions(function (d) { return d.initiative === i.id && wsOf(id).indexOf(d.ws) > -1; }); };
+    var adsI = ADS.filter(function (a) { return a[1] === i.id; }), progsI = ((A.journey || {}).programs || []), adSp = adsI.reduce(function (t, a) { return t + a[3]; }, 0), adBu = adsI.reduce(function (t, a) { return t + a[4]; }, 0);
+    var partsOf = function (id, data) { var p0 = safeParts(id, data, i); if (id !== 'campaigns' || !(progsI.length + adsI.length)) return p0; var o = {}; Object.keys(p0).forEach(function (k) { o[k] = p0[k]; }); o.hero = String(progsI.length + adsI.length); o.unit = progsI.length + adsI.length === 1 ? 'campaign' : 'campaigns'; o.sub = progsI.length + (progsI.length === 1 ? ' program · ' : ' programs · ') + adsI.length + (adsI.length === 1 ? ' ad campaign' : ' ad campaigns') + (function () { var pp = safeParts('paid', A.media, i); return pp.hero && pp.hero !== '—' ? ', ' + pp.hero + ' ' + (pp.unit || '') + ' spent' : ''; })(); return o; };
+    var sel = S.seg[i.id] === 'paid' ? 'campaigns' : S.seg[i.id];
     if (!sel) { var firstMine = NODES.filter(function (n) { return open(n.id).some(mine); })[0]; sel = firstMine ? firstMine.id : 'audiences'; }
     var h = '<div class="vc-fc"><div class="vc-strip" role="tablist" aria-label="The rest of the initiative">';
     NODES.forEach(function (n, k) {
-      var data = A[n.key], p = safeParts(n.id, data, i), ds = open(n.id), bars = i.bars.filter(function (b) { return b[0] === n.id; }), who = bars.length ? holderFor(bars[0][5], i.id) : null;
+      var data = A[n.key], p = partsOf(n.id, data), ds = open(n.id), bars = i.bars.filter(function (b) { return b[0] === n.id; }), who = bars.length ? holderFor(bars[0][5], i.id) : null;
       var st = nodeStatus(i, n.id), dp = ds.length ? routeTo(ds[0].seat, i.id) : null;
       if (k) h += '<span class="vc-join" aria-hidden="true">' + (k === 4 ? '+' : '') + '</span>';
       h += '<button type="button" role="tab" aria-selected="' + (sel === n.id) + '" class="vc-seg' + (sel === n.id ? ' on' : '') + '" data-seg="' + n.id + '"><span class="vc-top">' + I[n.icon] + '<span>' + esc(n.label) + '</span></span><b class="vc-num' + (p.quote ? ' q' : '') + '">' + (p.quote ? p.hero : p.hero) + '</b><small class="vc-unit">' + (p.quote ? '' : esc(p.unit || '')) + '</small><span class="vc-who">' + av(who, 'xs') + (dp ? '<em class="vc-dec">' + esc(dp.id === me().id ? 'You decide' : first(dp.name) + ' to decide') + '</em>' : '<span class="vc-st s-' + st + '">' + esc(barWordFor(st).replace(/^./, function (c) { return c.toUpperCase(); })) + '</span>') + '</span></button>';
@@ -3490,11 +3496,11 @@
       if (n.id === 'audiences') body = audienceArea(data);
       if (n.id === 'content') body = contentArea(data);
       try { if (n.id === 'campaigns' && data.programs && data.programs.length) body = journeyArea(data); } catch (e) { body = ''; }
-      if (n.id === 'paid') body = mediaArea(data);
+      if (n.id === 'campaigns' && A.media) { try { body += '<div class="vc-adsub"><div class="vc-adh"><div><b>Ad campaigns</b><small>Where the ad budget goes, what each opportunity costs, and the next step on each</small></div><a href="' + HOME + '#w/campaigns?type=ad&ini=' + i.id + '">All ' + adsI.length + ' in Campaigns →</a></div>' + mediaArea(A.media) + '</div>'; } catch (e2) {} }
       if (n.id === 'aeo') body = aeoArea(data);
       if (n.id === 'pipeline') body = resultsArea(data, i);
     }
-    var p = safeParts(n.id, data, i);
+    var p = partsOf(n.id, data);
     h += '<section class="vc-detail"><header class="vc-dh"><div><span class="vc-dk">' + I[n.icon] + esc(n.label) + '</span><h3>' + (p.quote ? p.hero : p.hero + ' <small>' + esc(p.unit || '') + '</small>') + '</h3><p>' + (p.sub || esc(SEG_SUB[n.id])) + '</p></div><div class="vc-dmeta">' + (bars.length ? ownBtn(i.id, bars[0][5], n.label.toLowerCase(), who ? av(who, 'xs') + '<span>' + esc(who.name) + ' owns this</span>' : av(null, 'xs') + '<span>Mojo covers this</span>') : '') + '<a href="' + w.href + '?from=' + i.id + '">Open in ' + esc(w.label) + ' →</a></div></header>';
     if (ds.length) h += '<div class="vc-decs2">' + ds.map(function (d) { var p2 = routeTo(d.seat, d.initiative); return '<div class="vc-drow"><span class="vc-dec-dot"></span>' + av(p2, 'xs') + '<span class="vc-dec-who">' + esc(p2.id === me().id ? 'You decide' : first(p2.name) + ' to decide') + '</span><span class="vc-dec-t">' + esc(d.title) + '</span><button type="button" class="vc-dec-go" data-v-dec="' + d.id + '">' + (p2.id === me().id ? 'Decide' : 'View') + '</button></div>'; }).join('') + '</div>';
     h += '<div class="vc-body">' + (body || '<p class="v-none">Not part of this initiative yet.</p>') + '</div></section>';
