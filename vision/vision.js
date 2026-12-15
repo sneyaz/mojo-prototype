@@ -3769,9 +3769,10 @@
     var st = lnState(L), who = lnWho(L), mine = who && who.id === me().id;
     var pill = st === 'ask' ? '<span class="vlr-pill ask">' + (mine ? 'Needs you' : 'Waiting on ' + esc(first(who.name))) + '</span>' : st === 'off' ? '<span class="vlr-pill off">Undone</span>' : L.proof[0] === 'early' ? '<span class="vlr-pill test">Live · still testing</span>' : ((S.learn || {})[L.id] === 'ok' ? '<span class="vlr-pill live">Live · you approved it</span>' : '<span class="vlr-pill live">Live since last night</span>');
     var h = '<article class="vlr-c s-' + st + '"><header><a href="' + HOME + '#i/' + i.id + '"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span>' + esc(i.name) + '</a>' + pill + '</header>';
-    h += '<p class="vlr-k">Mojo learned</p><h4>' + esc(L.title) + '</h4><p class="vlr-proof ' + L.proof[0] + '"><i></i>' + esc(L.proof[1]) + '</p>';
-    h += '<p class="vlr-k">' + (st === 'ask' ? 'So Mojo wants to change' : st === 'off' ? 'Mojo put these back' : 'So Mojo changed') + '</p><ul class="vlr-ch">' + L.changes.map(function (c) { return '<li><span class="vlr-ic">' + (I[c[0]] || '') + '</span><span><b>' + LN_AREA[c[0]] + '</b>' + esc(c[1]) + '</span></li>'; }).join('') + '</ul>';
-    h += '<footer><span class="vlr-worth">' + esc(L.worth) + '</span><span class="vlr-act">';
+    var areas = L.changes.map(function (c) { return LN_AREA[c[0]]; }), alist = areas.length > 1 ? areas.slice(0, -1).join(', ') + ' and ' + areas[areas.length - 1] : areas[0];
+    h += '<h4>' + esc(L.title) + '</h4><p class="vlr-proof ' + L.proof[0] + '"><i></i>' + esc(L.proof[1]) + '</p>';
+    h += '<div class="vlr-sum"><button type="button" class="vlr-x" data-ln-x aria-expanded="false"><span class="vlr-ics">' + L.changes.map(function (c) { return '<span class="vlr-ic">' + (I[c[0]] || '') + '</span>'; }).join('') + '</span><span>' + (st === 'ask' ? 'Wants to change ' : st === 'off' ? 'Put back ' : 'Changed ') + esc(alist) + '</span><b>Details</b></button><ul class="vlr-ch">' + L.changes.map(function (c) { return '<li><span class="vlr-ic">' + (I[c[0]] || '') + '</span><span><b>' + LN_AREA[c[0]] + '</b>' + esc(c[1]) + '</span></li>'; }).join('') + '</ul>';
+    h += '</div><footer><span class="vlr-worth">' + esc(L.worth) + '</span><span class="vlr-act">';
     if (st === 'ask') h += mine ? '<a href="#" data-ln="ok" data-ln-id="' + L.id + '">Approve the changes →</a><a href="#" class="q" data-ln="off" data-ln-id="' + L.id + '">Not now</a>' : '<a href="#" class="q" data-ln-nudge="' + L.id + '">Nudge ' + esc(first(who.name)) + '</a>';
     else if (st === 'off') h += '<a href="#" data-ln="redo" data-ln-id="' + L.id + '">Bring it back</a>';
     else h += '<a href="#" class="q" data-ln="off" data-ln-id="' + L.id + '">Undo</a>';
@@ -3782,7 +3783,7 @@
     var nCh = live.reduce(function (t, x) { return t + x.changes.length; }, 0);
     var mineAsk = ask.filter(function (x) { var w = lnWho(x); return w && w.id === me().id; }).length;
     var order = L.slice().sort(function (a, b) { var r = { ask: 0, live: 1, off: 2 }; return r[lnState(a)] - r[lnState(b)]; }).slice(0, 3);
-    return '<section class="vlr"><div class="vlr-h"><div><h3>Mojo re-planned overnight</h3><p>It found ' + L.length + ' things in your results that change what works, and made <b>' + nCh + ' changes</b> to your plan inside your limits.' + (ask.length ? ' <b>' + ask.length + (ask.length === 1 ? ' more needs ' : ' more need ') + (mineAsk ? 'you' : 'a sign-off') + '.</b>' : '') + ' Each one shows how Mojo knows.</p></div><span class="vlr-links"><a href="' + HOME + '#w/campaigns/report?s=lift">What’s really driving pipeline →</a></span></div><div class="vlr-g">' + order.map(learnCard).join('') + '</div>' + (L.length > 3 ? '<p class="vlr-more">' + (L.length - 3) + ' more on the initiative pages.</p>' : '') + '</section>';
+    return '<section class="vlr"><div class="vlr-h"><div><h3>Mojo re-planned overnight</h3><p>It learned ' + L.length + ' things from your results and made <b>' + nCh + ' changes</b> to your plan.' + (ask.length ? ' <b>' + ask.length + (ask.length === 1 ? ' needs ' : ' need ') + (mineAsk ? 'you' : 'a sign-off') + '.</b>' : '') + '</p></div><span class="vlr-links"><a href="' + HOME + '#w/campaigns/report?s=lift">What’s really driving pipeline →</a></span></div><div class="vlr-g">' + order.map(learnCard).join('') + '</div>' + (L.length > 3 ? '<p class="vlr-more">' + (L.length - 3) + ' more on the initiative pages.</p>' : '') + '</section>';
   }
   function learnFor(i) {
     var L = LEARN.filter(function (x) { return x.ini === i.id; });
@@ -3790,6 +3791,7 @@
     return '<section class="vlr vlr-in"><div class="vlr-h"><div><h3>What Mojo learned, and what it changed</h3><p>Every result feeds the next plan. Changes inside your limits go live; the rest wait for a sign-off.</p></div></div><div class="vlr-g">' + L.map(learnCard).join('') + '</div></section>';
   }
   document.addEventListener('click', function (e) {
+    var x = e.target.closest('[data-ln-x]'); if (x) { var c = x.closest('.vlr-c'), on = !c.classList.contains('open'); c.classList.toggle('open', on); x.setAttribute('aria-expanded', on); return; }
     var b = e.target.closest('[data-ln]'), nb = e.target.closest('[data-ln-nudge]');
     if (nb) { e.preventDefault(); var Ln = LEARN.filter(function (x) { return x.id === nb.getAttribute('data-ln-nudge'); })[0], w = lnWho(Ln); nb.textContent = 'Nudged'; vToast('Nudged <b>' + esc(first(w.name)) + '</b> in Slack with the change and its proof.'); return; }
     if (!b) return; e.preventDefault();
@@ -3887,10 +3889,14 @@
       spans.forEach(function (el) { var a = xOf(+el.getAttribute('data-a')) + k / 2, z = xOf(+el.getAttribute('data-b')) + k / 2; el.style.left = a + 'px'; el.style.width = Math.max(0, z - a) + 'px'; });
       /* bars in one row never run into each other: a bar whose label would hit the next one drops to its own line */
       wsr.forEach(function (r) {
-        var lanesE = [], bs = r._bs || (r._bs = $$('.viz-wb', r));
-        bs.map(function (b) { var a = Math.max(0, xOf(+b.getAttribute('data-a'))), z = Math.min(nd * k, xOf(+b.getAttribute('data-b')) + k), w = Math.max(24, z - a), lw = b._lw || (b._lw = $('.lbl', b).scrollWidth + 34), sh = w < lw; return { b: b, a: a, w: w, sh: sh, end: a + (sh ? w + 8 + lw : w) + 10 }; }).sort(function (p1, p2) { return p1.a - p2.a; }).forEach(function (o) {
-          var ln = 0; while (ln < lanesE.length && lanesE[ln] > o.a) ln++; lanesE[ln] = o.end;
-          var fl = o.sh && o.end > nd * k - 10; o.b.style.left = o.a + 'px'; o.b.style.width = o.w + 'px'; o.b.style.top = (9 + ln * 32) + 'px'; o.b.classList.toggle('short', o.sh); o.b.classList.toggle('flip', fl);
+        var lanesE = [1], bs = r._bs || (r._bs = $$('.viz-wb', r));
+        var os = bs.map(function (b) { var a = Math.max(0, xOf(+b.getAttribute('data-a'))), z = Math.min(nd * k, xOf(+b.getAttribute('data-b')) + k), w = Math.max(24, z - a), lw = b._lw || (b._lw = $('.lbl', b).scrollWidth + 34); return { b: b, a: a, w: w, lw: lw }; }).sort(function (p1, p2) { return p1.a - p2.a; });
+        /* one line per row: a label only gets the room before the next bar starts, then trims */
+        os.forEach(function (o, n) {
+          var nx = os[n + 1] ? os[n + 1].a : nd * k, room = nx - o.a, sh = o.w < o.lw && o.w < room - 40, lbl = $('.lbl', o.b);
+          o.b.style.left = o.a + 'px'; o.b.style.width = (sh ? o.w : Math.min(o.w, Math.max(24, room - 6))) + 'px'; o.b.style.top = '9px'; o.b.style.zIndex = n + 1;
+          o.b.classList.toggle('short', sh); o.b.classList.remove('flip');
+          var max = sh ? room - o.w - 18 : Math.min(o.w, room - 6) - 40; lbl.style.maxWidth = Math.max(0, max) + 'px'; o.b.classList.toggle('nolbl', max < 36);
         });
         var of = r.getAttribute('data-iz-ws'), keepOpen = of === S.izFocus && !camps.some(function (c) { return c.getAttribute('data-iz-of') === of; }), hh = (Math.max(1, lanesE.length) * 32 + 10) * (keepOpen ? 1 : S.izOpen[of] ? 1 - e : 0); r.style.height = hh + 'px'; r.classList.toggle('shut', hh < 6);
       });

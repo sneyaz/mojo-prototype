@@ -6403,3 +6403,26 @@ html body.vision-body .vmd>.vmd-call.done{grid-row:1/3!important;align-self:star
 .vsz2 .vsz-it.ghost .vsz-m{width:12px;height:12px;border:1.5px dashed #c9bfe0;background:transparent;box-shadow:none;cursor:default;opacity:.9}
 .vsz2 .vsz-it.ghost .vsz-m{outline:0}
 .vsz2 .vsz-it.ghost .vsz-fill{display:none}
+
+/* compact learning cards: one look, details on demand; sections line up across cards */
+.vlr-g{grid-auto-rows:auto}
+.vlr-c{display:grid;grid-template-rows:subgrid;grid-row:span 5;row-gap:0}
+.vlr-c header{margin-bottom:12px}
+.vlr-c h4{margin:0 0 8px}
+.vlr-proof{margin:0 0 14px}
+.vlr-sum{margin-bottom:14px}
+.vlr-x{display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border:1px solid #efebf3;border-radius:10px;background:#fbfafc;cursor:pointer;text-align:left;font:400 12.5px/1.4 Inter,sans-serif;color:#4b4552}
+.vlr-x:hover{border-color:#ddd3f0;background:#f8f5fd}
+.vlr-x>span:nth-child(2){flex:1;min-width:0}
+.vlr-x b{flex:none;font:500 12px Inter,sans-serif;color:#4e3590}
+.vlr-x b::after{content:' ↓';font-weight:400}
+.vlr-c.open .vlr-x b::after{content:' ↑'}
+.vlr-ics{display:inline-flex;gap:4px;flex:none}
+.vlr-ics .vlr-ic{margin:0}
+.vlr-sum .vlr-ch{display:none;margin:12px 2px 0}
+.vlr-c.open .vlr-ch{display:flex}
+.vlr-c.s-off .vlr-x>span:nth-child(2){text-decoration:line-through;text-decoration-color:#cfc9d4}
+.vlr-c footer{align-self:end}
+.viz-ws .vg-bar.nolbl .lbl{display:none}
+.viz-ws .vg-bar .lbl{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.viz-ws .vg-bar.short .lbl{overflow:hidden}
