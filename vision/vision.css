@@ -5238,3 +5238,12 @@ a.vpl-c .vpl-when{color:var(--v-accent);font-weight:500}
 .vcp1-uses a b{flex:none;max-width:45%}
 .vcp1-uses a span{text-align:right}
 .vci-top{margin-top:18px}
+/* one AI-answers question */
+.vaq-eng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 6px}
+.vaq-e{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border:1px solid #ebe5ee;border-radius:14px;background:#fff}
+.vaq-e img{width:20px;height:20px;object-fit:contain}
+.vaq-e b{font:500 14px Inter,sans-serif;color:var(--v-ink)}
+.vaq-e .v-ans{align-self:flex-start}
+.vaq-e small{font:400 12.5px/1.45 Inter,sans-serif;color:var(--v-muted)}
+.vaq-e.a-competitor,.vaq-e.a-missing{border-color:#f2dccb;background:#fffbf8}
+.vaq .vcp1-h h2{font-size:24px}

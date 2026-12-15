@@ -667,18 +667,19 @@
       pipeline: [['', 'Overview', null], ['handoffs', 'Sales handoffs', null], ['improve', 'Optimize', null], ['results', 'Results', null]]
     }, tabs = TABS[id], cur = null, tabSrc = null, subNav = '', curSub = null;
     var audN = id === 'audiences' && q.n ? audByslug(q.n) : null;
-    var adN = id === 'media' && (sub === 'ad') && q.c ? adBy(q.c) : null, cpN = id === 'campaigns' && sub === 'c' && q.c ? campBy(q.c) : null, ciN = id === 'content' && sub === 'item' && q.a ? assetBy(q.a) : null;
+    var adN = id === 'media' && (sub === 'ad') && q.c ? adBy(q.c) : null, cpN = id === 'campaigns' && sub === 'c' && q.c ? campBy(q.c) : null, ciN = id === 'content' && sub === 'item' && q.a ? assetBy(q.a) : null, aqN = id === 'aeo' && sub === 'q' && q.q ? aeoQBy(q.q) : null;
+    if (aqN) { tabs = [['q', 'Overview', null], ['q?s=sales', 'Sales handoff', null]]; }
     if (ciN) { tabs = [['item', 'Overview', null], ['item?s=sales', 'Sales handoff', null]]; }
     if (cpN) { tabs = [['c', 'Overview', null], ['c?s=steps', 'Steps', null], ['c?s=sales', 'Sales handoff', null]]; }
     if (adN) { tabs = [['ad', 'Overview', null], ['ad?s=creatives', 'Creatives', null], ['ad?s=results', 'Results', null], ['ad?s=optimize', 'Optimize', null]]; }
     if (audN) { tabs = [['list', 'Overview', null], ['accounts', 'Accounts', null], ['build', 'Build', null], ['results', 'Results', null]]; if (!sub) sub = 'list'; }
     if (tabs) {
-      cur = tabs.filter(function (t) { return t[0] === (adN || cpN || ciN ? (adN ? 'ad' : cpN ? 'c' : 'item') + (q.s ? '?s=' + q.s : '') : (sub || '')); })[0] || tabs[0];
+      cur = tabs.filter(function (t) { return t[0] === (adN || cpN || ciN || aqN ? (adN ? 'ad' : cpN ? 'c' : ciN ? 'item' : 'q') + (q.s ? '?s=' + q.s : '') : (sub || '')); })[0] || tabs[0];
       var CTA = { audiences: ['Create new audience', '#w/audiences/build'], content: ['Add content', '#w/content/build'], campaigns: ['Create new campaign', '#w/campaigns/build?create=1'] }[id];
       var cta = CTA ? '<button type="button" class="mojo-create-cta aud-create-cta" onclick="location.hash=\'' + CTA[1] + '\'">' + I.plus + CTA[0] + '</button>' : '';
       document.body.classList.add('v-hastabs');
       var fq = audN ? '?n=' + q.n : q.from ? '?from=' + q.from : '';
-      setTabs(tabs.map(function (t) { return [HOME + '#w/' + id + (t[0] ? '/' + t[0] : '') + (adN || cpN ? (t[0].indexOf('?') > -1 ? '&' : '?') + 'c=' + q.c : ciN ? (t[0].indexOf('?') > -1 ? '&' : '?') + 'a=' + q.a : fq), t[0] || 'main', t[1]]; }), cur[0] || 'main', cta);
+      setTabs(tabs.map(function (t) { return [HOME + '#w/' + id + (t[0] ? '/' + t[0] : '') + (adN || cpN ? (t[0].indexOf('?') > -1 ? '&' : '?') + 'c=' + q.c : ciN ? (t[0].indexOf('?') > -1 ? '&' : '?') + 'a=' + q.a : aqN ? (t[0].indexOf('?') > -1 ? '&' : '?') + 'q=' + q.q : fq), t[0] || 'main', t[1]]; }), cur[0] || 'main', cta);
       if (cur[3]) {
         curSub = cur[3].filter(function (x) { return x[0] === (q.s || ''); })[0] || cur[3][0];
         subNav = '<nav class="v-subnav" aria-label="' + esc(cur[1]) + ' views">' + cur[3].map(function (x) { return '<a href="' + HOME + '#w/' + id + '/' + cur[0] + (x[0] ? '?s=' + x[0] + (q.from ? '&from=' + q.from : '') : fq) + '"' + (x === curSub ? ' aria-current="page"' : '') + '>' + esc(x[1]) + '</a>'; }).join('') + '</nav>';
@@ -688,7 +689,7 @@
     }
     if (tabs && !tabSrc && !(id === 'campaigns' && !cur[0])) {
       document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace');
-      root.innerHTML = (adN || cpN || audN || ciN ? '' : wsScope(id, fromI)) + subNav + (!cur[0] ? opsChecks(id) : '') + nativeTab(id, adN ? 'ad' : cpN ? 'c' : ciN ? 'item' : cur[0], q); if (adN) { crumb3(adN[1], '#w/media/list', 'Ad campaigns', adN[0]); wireAds(root); } if (cpN) crumb3(cpN.i.id, '#w/campaigns', 'Campaigns', cpN.p.name); if (ciN) crumb3(ciN.i.id, '#w/content', 'Content', ciN.it.name); if (id === 'media' && !adN) wireAds(root); if (audN && cur[0] !== 'list') $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences">Audiences</a><span class="v-crumb-sep">/</span><a class="v-crumb" href="' + HOME + '#w/audiences/list?n=' + q.n + '">' + esc(audN[1][0]) + '</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(cur[1]) + '</span>'; wireScope(root); if (cur[0] === "optimize" || (cur[0] === "improve" && (id === "audiences" || id === "aeo"))) wireCards(root); wireAccounts(root); wireNativeTabs(root, q);
+      root.innerHTML = (adN || cpN || audN || ciN || aqN ? '' : wsScope(id, fromI)) + subNav + (!cur[0] ? opsChecks(id) : '') + nativeTab(id, adN ? 'ad' : cpN ? 'c' : ciN ? 'item' : aqN ? 'q' : cur[0], q); if (adN) { crumb3(adN[1], '#w/media/list', 'Ad campaigns', adN[0]); wireAds(root); } if (cpN) crumb3(cpN.i.id, '#w/campaigns', 'Campaigns', cpN.p.name); if (ciN) crumb3(ciN.i.id, '#w/content', 'Content', ciN.it.name); if (aqN) crumb3(aqN.i.id, '#w/aeo', 'AEO', aqN.q[0]); if (id === 'media' && !adN) wireAds(root); if (audN && cur[0] !== 'list') $('.wtitle').innerHTML = '<a class="v-crumb" href="' + HOME + '#w/audiences">Audiences</a><span class="v-crumb-sep">/</span><a class="v-crumb" href="' + HOME + '#w/audiences/list?n=' + q.n + '">' + esc(audN[1][0]) + '</a><span class="v-crumb-sep">/</span><span class="v-cur">' + esc(cur[1]) + '</span>'; wireScope(root); if (cur[0] === "optimize" || (cur[0] === "improve" && (id === "audiences" || id === "aeo"))) wireCards(root); wireAccounts(root); wireNativeTabs(root, q);
       if (id === 'content') { wireContent(); if (q.go && /^a-/.test(q.go)) { try { history.replaceState(null, '', location.href.replace(/([?&])go=[^&]*&?/, '$1').replace(/[?&]$/, '')); } catch (e) {} } if (q.go && /^a-/.test(q.go)) setTimeout(function () { openAsset(q.go); var r0 = $('.vcp-tr[data-asset="' + q.go + '"]'); if (r0) r0.scrollIntoView({ block: 'center' }); }, 40); }
       wireLift(root);
       $$('[data-v-dec]', root).forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
@@ -960,6 +961,7 @@
   /* ---------- Native tabs for the four-tab workspaces ---------- */
   function nativeTab(id, key, q) {
     if (id === 'content' && key === 'item') return contentItemPage(q);
+    if (id === 'aeo' && key === 'q') return aeoQPage(q);
     if (id === 'content' && key === 'build') return q.f ? formEditor() : contentBuild();
     if (id === 'content') return key ? nativeContent(q, key) : contentOverview();
     if (id === 'audiences' && key === 'accounts') return accountsList(q);
@@ -4492,9 +4494,32 @@
   }
   var ENG = { chatgpt: ['aeo-chatgpt.svg', 'ChatGPT'], perplexity: ['aeo-perplexity.ico', 'Perplexity'], gemini: ['aeo-gemini.png', 'Gemini'] };
   var AEO_L = { cited: 'Cited', mentioned: 'Mentioned', competitor: 'Competitor first', missing: 'Missing' };
+  /* ---------- One buyer question in AI answers: who gets cited, what to do, what it led to ---------- */
+  function aeoQBy(c) { var k = String(c || '').split('~'), i = initiative(k[0]); if (!i) return null; var d = assetsFor(i.id).aeo; var x = d && (d.questions || []).filter(function (q) { return slugify(q[0]) === k[1]; })[0]; return x ? { i: i, q: x, d: d } : null; }
+  function aeoQHref(iid, text) { return HOME + '#w/aeo/q?q=' + iid + '~' + slugify(text); }
+  var AEO_SAY = { cited: 'Cites your page as a source', mentioned: 'Names you, but cites someone else', competitor: 'Recommends Waverly first', missing: 'Doesn’t mention you' };
+  function aeoQPage(q) {
+    var r = aeoQBy(q.q); if (!r) return '<div class="v-ns"><p class="v-none">That question isn’t tracked anymore. <a href="' + HOME + '#w/aeo">See every question →</a></p></div>';
+    var i = r.i, x = r.q, st = x[1], s = q.s || '', ks = Object.keys(ENG), n = function (v) { return ks.filter(function (k) { return st[k] === v; }).length; };
+    var worst = n('missing') ? 'missing' : n('competitor') ? 'competitor' : n('mentioned') ? 'mentioned' : 'cited';
+    var accts = acctsFor(i.id, x[0]), seed = hsh(x[0]), R = 18 + seed % 30, counts = pathCounts(R, worst === 'cited' ? 3 + seed % 3 : 1 + seed % 2, Math.round(R * .5));
+    var h = '<div class="v-ns vaq"><header class="vcp1-h"><span class="vcp1-ic vci-ic">' + I.aeo + '</span><div><span class="vcp1-k">Buyer question · ' + esc(i.name) + '</span><h2>“' + esc(x[0]) + '”</h2></div></header>';
+    if (!s) {
+      h += '<p class="vcp1-lead">When a buyer asks an AI tool this, here’s what it says about you today. Checked every morning.</p><div class="vaq-eng">' + ks.map(function (k) { return '<div class="vaq-e a-' + st[k] + '"><img src="assets/' + ENG[k][0] + '" alt=""><b>' + ENG[k][1] + '</b><span class="v-ans a-' + st[k] + '">' + AEO_L[st[k]] + '</span><small>' + AEO_SAY[st[k]] + '</small></div>'; }).join('') + '</div>';
+      var nx = worst === 'missing' ? ['None of the AI tools mention you here. Publish a page that answers it directly so they have something to cite.', '#w/content/build', 'Draft the page']
+        : worst === 'competitor' ? ['Waverly is recommended first on ' + n('competitor') + ' of 3. A side-by-side comparison page is what AI tools cite for questions like this.', '#w/campaigns/plan', 'See the comparison idea']
+        : worst === 'mentioned' ? ['You’re named but not cited. Add a short, quotable answer and a source link to your existing page.', '#w/aeo/improve?from=' + i.id, 'Review the change']
+        : ['You’re cited on all three. Keep the page fresh: Mojo re-checks it monthly.', '#w/aeo/results', 'See what it brings in'];
+      h += nextBox(esc(nx[0]), nx[1], nx[2]);
+      h += salesPath(accts, { iid: i.id, counts: counts }) + '<p class="vsp-link"><a href="' + aeoQHref(i.id, x[0]) + '&s=sales">See the accounts that came from AI answers →</a></p>';
+    } else {
+      h += '<p class="vcp1-lead">Accounts whose first visit came from an AI answer to this question, then went to sales. AI tools rarely pass a click ID, so Mojo matches on the visit’s timing and the account.</p>' + salesPath(accts, { iid: i.id, rows: 12, counts: counts });
+    }
+    return h + pointer([['The initiative this belongs to:', '#i/' + i.id, i.name], ['Every question you track:', '#w/aeo', 'AEO']]) + '</div>';
+  }
   function aeoArea(d) {
     return '<div class="v-budget"><span>Share of AI answers</span><div class="v-goalbar"><i style="width:' + (d.share / d.target * 100) + '%"></i></div><b>' + d.share + '% · target ' + d.target + '%</b></div><table class="v-aeo"><thead><tr><th>Buyer question</th>' + Object.keys(ENG).map(function (k) { return '<th><img src="assets/' + ENG[k][0] + '" alt=""> ' + ENG[k][1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      d.questions.map(function (q) { return '<tr class="v-go"' + goAt('aeo', aeoGo(q[0]), 'Open “' + q[0] + '” in AEO') + '><td>' + esc(q[0]) + '</td>' + Object.keys(ENG).map(function (k) { var s = q[1][k]; return '<td><span class="v-ans a-' + s + '">' + AEO_L[s] + '</span></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+      d.questions.map(function (q) { return '<tr class="v-go" data-go-href="' + aeoQHref(GO.from, q[0]) + '" tabindex="0" role="link" title="See “' + esc(q[0]) + '”"><td>' + esc(q[0]) + '</td>' + Object.keys(ENG).map(function (k) { var s = q[1][k]; return '<td><span class="v-ans a-' + s + '">' + AEO_L[s] + '</span></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
   }
   function resultsArea(r, i) {
     var h = '<div class="v-kpis v-go"' + goAt('pipeline', 'kpis', 'Open Pipeline') + '><div><b>' + esc(r.pipeline) + '</b><span>Pipeline</span></div><div><b>' + esc(r.roi) + '</b><span>' + esc(r.roiNote) + '</span></div><div><b>' + esc(r.lift) + '</b><span>' + esc(r.liftNote) + '</span></div></div>';
