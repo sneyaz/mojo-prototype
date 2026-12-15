@@ -5247,3 +5247,21 @@ a.vpl-c .vpl-when{color:var(--v-accent);font-weight:500}
 .vaq-e small{font:400 12.5px/1.45 Inter,sans-serif;color:var(--v-muted)}
 .vaq-e.a-competitor,.vaq-e.a-missing{border-color:#f2dccb;background:#fffbf8}
 .vaq .vcp1-h h2{font-size:24px}
+/* first run: an empty product, not a blurred full one */
+.vision-body.v-fr .rail a{opacity:1;filter:none}
+.vision-body.v-fr .rail .v-frhide{display:none!important}
+.vision-body.v-fr .rail a.v-lit:not([href$="#plan"]){animation:vfrIn .5s ease both}
+@keyframes vfrIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.v-fr-hint{display:block;margin:4px 12px 10px;font:400 12.5px/1.4 Inter,sans-serif;color:#9a93a6}
+.vision-body.v-railcollapsed .v-fr-hint{display:none}
+.vfr-pre{margin:36px 0 0}
+.vfr-pre .v-sub-h{margin:0 0 14px}
+.vfr-pre-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.vfr-pre-i{padding:18px 20px;border:1px dashed #e0d8ea;border-radius:14px;background:#fcfbfe}
+.vfr-pre-i span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#f2eef9;color:var(--v-accent)}
+.vfr-pre-i span svg{width:16px;height:16px}
+.vfr-pre-i b{display:block;margin:10px 0 4px;font:500 14.5px Inter,sans-serif;color:var(--v-ink)}
+.vfr-pre-i p{margin:0;font:400 13px/1.5 Inter,sans-serif;color:var(--v-muted)}
+/* first run: no tabs, no chat full of data that doesn't exist yet */
+.vision-body.v-fr #v-tabs,.vision-body.v-fr .chatpane,.vision-body.v-fr .chat-resize{display:none!important}
+.vfr-pre-i span svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

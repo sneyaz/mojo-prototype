@@ -220,7 +220,7 @@
     if (iniRest.length) h += '<button type="button" class="mojo-pinned-app v-nav-more v-nav-inimore" data-v-inimore data-tip="' + (iniOpen ? 'Show fewer' : iniRest.length + ' more initiatives') + '" aria-expanded="' + iniOpen + '">' + I.chev + '<span class="v-more-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mojo-nav-label">' + (iniOpen ? 'Show fewer' : iniRest.length + ' more') + '</span></button>';
     /* New initiative lives on the section header and on Plan */
     var WSL = { audiences: ['Audiences', I.audiences], content: ['Content', I.content], campaigns: ['Campaigns', I.campaigns], media: ['Ad campaigns', I.paid], aeo: ['AEO', I.aeo], pipeline: ['Pipeline', I.pipeline] };
-    WSL.canvases = ['Canvases', I.canvases]; WSL.team = ['Apps', I.team]; WSL.competitors = ['Competitors', I.compet]; WSL.inbound = ['Inbound', I.inbound]; var pins = ['canvases', 'team'].concat(PINS[lens()] || Object.keys(WSL).filter(function (k) { return k !== 'canvases'; })), rest = Object.keys(WSL).filter(function (k) { return pins.indexOf(k) < 0; });
+    WSL.canvases = ['Canvases', I.canvases]; WSL.team = ['Apps', I.team]; WSL.competitors = ['Competitors', I.compet]; WSL.inbound = ['Inbound', I.inbound]; /* Same order for every role, so the nav never reshuffles. Roles change what a page opens on, not the nav. */ var pins = ['canvases', 'team', 'campaigns', 'media', 'audiences', 'content', 'aeo', 'pipeline', 'competitors', 'inbound'].filter(function (k) { return WSL[k]; }); pins = pins.concat(Object.keys(WSL).filter(function (k) { return pins.indexOf(k) < 0; })); var rest = [];
     var wsA = function (k) { return '<a class="mojo-pinned-app' + ((r.page === 'w' && r.a === k) || (k === 'signals' && r.page === 'signals') ? ' mojo-nav-active' : '') + '" href="' + HOME + (k === 'signals' ? '#signals' : '#w/' + k) + '" data-tip="' + WSL[k][0] + '" title="' + esc(((D.spaces || {})[k] || {}).sub || '') + '">' + WSL[k][1] + '<span class="mojo-nav-label">' + WSL[k][0] + '</span></a>'; };
     var moreOpen = !!S.navMore;
     h += '<span class="mojo-nav-divider"></span><span class="v-nav-sec">Your workspaces</span><div class="mojo-pinned-apps">' + pins.map(wsA).join('') +
@@ -407,10 +407,13 @@
     head.appendChild(x);
   }
   function render() {
+    try { if (route().page !== 'plan' && frLight.chat) { frLight.chat = 0; var cb0 = $('#chatOn'); if (cb0) { cb0.checked = true; cb0.dispatchEvent(new Event('change', { bubbles: true })); } } } catch (e) {}
     try { if (route().page !== 'plan') { document.body.classList.remove('v-fr'); $$('.rail .v-lit').forEach(function (a) { a.classList.remove('v-lit'); }); } } catch (e) {}
     setTimeout(chatCloseBtn, 0); setTimeout(chatCloseBtn, 600);
     wireOwn(); wireGo(); document.body.classList.remove('v-hastabs');
     document.body.classList.remove("v-wide");
+    /* Workspace-only page states must not leak onto Plan, initiatives or reports (they hide the tab bar) */
+    if (route().page !== 'w') document.body.classList.remove('v-nativespace', 'v-spacepage');
     clearInterval(ghostTimer);
     dirty = false;
     var r = route();
@@ -1629,10 +1632,25 @@
     var todo = [['Place 3 campaigns I wasn’t sure about', 'Pick the initiative each belongs to', 'sort'], ['Invite your team', 'I found 5 people in Slack', 'team'], ['Check your Q1 goal', 'I read $12M of pipeline from Salesforce', 'goal'], ['Get your brief every Monday', 'In Slack or email', 'brief']];
     return '<section class="vfr done"><div class="vfr-h"><span class="vops-mojo vfr-m">M</span><div><h2>You’re set up. I found 3 initiatives and 5 things that need a person.</h2><p>Finish these whenever you like. They’ll wait here and in your feed.</p></div><button type="button" class="vie-x" data-fr-close aria-label="Dismiss">×</button></div><div class="vfr-todo">' + todo.map(function (t) { var dn = (f.todo || {})[t[2]]; return (/^#/.test(t[2]) ? '<a href="' + HOME + t[2] + '" ' : '<button type="button" ') + 'class="vfr-t' + (dn ? ' ok' : '') + '" data-fr-todo="' + t[2] + '"><i>' + (dn ? I.check : '') + '</i><span><b>' + esc(t[0]) + '</b><small>' + esc(t[1]) + '</small></span>' + (/^#/.test(t[2]) ? '</a>' : '</button>'); }).join('') + '</div></section>';
   }
+  function frPreview() {
+    if (S.fr.stage === 1 && (S.fr.busy || (S.fr.done || []).length)) return '';
+    return '<section class="vfr-pre"><h3 class="v-sub-h">What this page shows once your tools are connected</h3><div class="vfr-pre-g">' + [
+      [I.pipeline, 'Your goal and pace', 'This quarter’s pipeline goal from Salesforce, and whether you’re ahead or behind.'],
+      [I.plan, 'Initiatives', 'The big efforts your campaigns roll up to. Mojo suggests them from what’s already running; you confirm.'],
+      [I.feed, 'What needs you', 'A short list each week: what changed, what’s at risk and what to decide.'],
+      [I.campaigns, 'Path to sales', 'Which accounts went to sales, who picked them up and what became pipeline.']
+    ].map(function (x) { return '<div class="vfr-pre-i"><span>' + x[0] + '</span><b>' + x[1] + '</b><p>' + x[2] + '</p></div>'; }).join('') + '</div></section>';
+  }
   function frLight() {
-    var on = !!S.fr && S.fr.stage < 2 && route().page === 'plan'; document.body.classList.toggle('v-fr', on); if (!on) { $$('.rail .v-lit').forEach(function (a) { a.classList.remove('v-lit'); }); return; }
+    var on = !!S.fr && S.fr.stage < 2 && route().page === 'plan'; document.body.classList.toggle('v-fr', on);
+    var cbx = $('#chatOn'); if (cbx) { if (on && cbx.checked) { cbx.checked = false; cbx.dispatchEvent(new Event('change', { bubbles: true })); frLight.chat = 1; } else if (!on && frLight.chat) { frLight.chat = 0; cbx.checked = true; cbx.dispatchEvent(new Event('change', { bubbles: true })); } }
+    if (!on) { $$('.rail .v-lit').forEach(function (a) { a.classList.remove('v-lit'); }); $$('.rail .v-frhide').forEach(function (a) { a.classList.remove('v-frhide'); }); $$('.rail .v-fr-hint').forEach(function (x) { x.remove(); }); return; }
     var lit = {}; (S.fr.done || []).forEach(function (k) { var c = CONNECT.filter(function (x) { return x[0] === k; })[0]; if (c) c[6].forEach(function (w) { lit[w] = 1; }); });
     $$('.rail a').forEach(function (a) { var href = a.getAttribute('href') || '', m = href.match(/#w\/([a-z]+)/); a.classList.toggle('v-lit', /#plan$/.test(href) || !!(m && lit[m[1]]) || (S.fr.done || []).length >= (S.fr.total || FR_TOOLS.length)); });
+    /* First run: only show what exists yet. Workspaces appear as each tool connects; initiatives come after. */
+    var anyWs = false;
+    $$('.rail a, .rail .v-nav-more').forEach(function (a) { var href = a.getAttribute('href') || '', m = href.match(/#w\/([a-z]+)/), hide = (m && !a.classList.contains('v-lit')) || /#i\/|#new$|#feed|#signals|#reports/.test(href) || a.classList.contains('v-nav-more') || a.classList.contains('v-nav-restitem'); if (m && !hide) anyWs = true; a.classList.toggle('v-frhide', !!hide); });
+    $$('.rail .v-nav-sec').forEach(function (sec) { var t = sec.textContent || ''; if (/Initiatives/.test(t) && !sec.nextElementSibling.classList.contains('v-fr-hint')) sec.insertAdjacentHTML('afterend', '<span class="v-fr-hint">Mojo finds these in your tools</span>'); if (/workspaces/i.test(t)) sec.classList.toggle('v-frhide', !anyWs); });
   }
   function frDone(k, msg) { S.fr.todo = S.fr.todo || {}; S.fr.todo[k] = 1; save(); closeDrawer(); renderPlan(); vToast(msg); }
   function frTeamDrawer() {
@@ -2428,7 +2446,7 @@
       flush(); h += '</div>';
     });
     if (!homeList().length) h += '<div class="aud-feed-empty"><strong>Your homepage is empty.</strong><p>Use Customize homepage to add sections.</p></div>';
-    if (S.fr) h = frStrip() + '<div class="v-fr-body s' + S.fr.stage + ' n' + ((S.fr.done || []).length) + '">' + h + '</div>';
+    if (S.fr) h = frStrip() + (S.fr.stage < 2 ? frPreview() : '<div class="v-fr-body s' + S.fr.stage + ' n' + ((S.fr.done || []).length) + '">' + h + '</div>');
     $('#v-root').innerHTML = h; wirePeriod($('#v-root')); wireFr($('#v-root')); frLight(); frCount($('#v-root'));
     $$('[data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
     var cb = $('[data-v-custom]'); if (cb) cb.addEventListener('click', function (e) { customizePop(e.currentTarget); });
