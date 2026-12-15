@@ -2584,7 +2584,7 @@
     document.title = 'Home · Mojo';
     setTabs([[HOME + '#plan', 'plan', 'This week'], [HOME + '#system', 'system', 'Big picture']], 'plan', '<button type="button" class="v-custom" data-v-custom>' + I.layout + 'Customize homepage</button><button type="button" class="mojo-create-cta aud-create-cta" onclick="location.hash=\'#new\'">' + I.plus + 'New initiative</button>');
     var L = lens(), info = LENSES[L];
-    var h = briefBlock();
+    var h = briefBlock() + learnHome();
     var grid = [], list = homeList();
     var flush = function () { if (grid.length) { h += '<div class="v-home-grid">' + grid.join('') + '</div>'; grid = []; } };
     LEVELS.forEach(function (lv) {
@@ -3676,7 +3676,7 @@
     h += '<div class="v-turn" aria-hidden="true"><svg viewBox="0 0 100 24" preserveAspectRatio="none"><path d="M83.3 0 V8 Q83.3 12 79.3 12 H20.7 Q16.7 12 16.7 16 V24" fill="none" stroke="#d4c8ea" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span>reaches buyers through</span></div>';
     h += '<span class="v-row-k">Where it reaches them, and what it produces</span>';
     h += '<div class="v-row">' + node(3) + plus + node(4) + arrow + node(5) + '</div></div>';
-    h += '<div class="v-learnbar"><span class="v-loop-ic" aria-hidden="true">↺</span><b>Every campaign makes the next one smarter</b>' + ((i.learned || []).length ? '<em>' + esc(i.learned[0]) + '</em>' : '<em>Learnings show up here as results come in.</em>') + '</div>';
+    h += learnFor(i);
     return h;
   }
   function fitCanvas() {
@@ -3731,7 +3731,7 @@
     h += '<section class="vc-detail"><header class="vc-dh"><div><span class="vc-dk">' + I[n.icon] + esc(n.label) + '</span><h3>' + (p.quote ? p.hero : p.hero + ' <small>' + esc(p.unit || '') + '</small>') + '</h3><p>' + (p.sub || esc(SEG_SUB[n.id])) + '</p></div><div class="vc-dmeta">' + (bars.length ? ownBtn(i.id, bars[0][5], n.label.toLowerCase(), who ? av(who, 'xs') + '<span>' + esc(who.name) + ' owns this</span>' : av(null, 'xs') + '<span>Mojo covers this</span>') : '') + '<a href="' + w.href + '?from=' + i.id + '">Open in ' + esc(w.label) + ' →</a></div></header>';
     if (ds.length) h += '<div class="vc-decs2">' + ds.map(function (d) { var p2 = routeTo(d.seat, d.initiative); return '<div class="vc-drow"><span class="vc-dec-dot"></span>' + av(p2, 'xs') + '<span class="vc-dec-who">' + esc(p2.id === me().id ? 'You decide' : first(p2.name) + ' to decide') + '</span><span class="vc-dec-t">' + esc(d.title) + '</span><button type="button" class="vc-dec-go" data-v-dec="' + d.id + '">' + (p2.id === me().id ? 'Decide' : 'View') + '</button></div>'; }).join('') + '</div>';
     h += '<div class="vc-body">' + (body || '<p class="v-none">Not part of this initiative yet.</p>') + '</div></section>';
-    h += '<div class="v-learnbar"><span class="v-loop-ic" aria-hidden="true">↺</span><b>Every campaign makes the next one smarter</b>' + ((i.learned || []).length ? '<em>' + esc(i.learned[0]) + '</em>' : '<em>Learnings show up here as results come in.</em>') + '</div>';
+    h += learnFor(i);
     return h + '</div>';
   }
   function safeParts(id, data, i) { try { return data ? nodeParts(id, data, i) : { hero: '—', unit: 'not used yet' }; } catch (e) { return { hero: '—', unit: 'not used yet' }; } }
@@ -3746,8 +3746,68 @@
   function tzMon(t) { var d = new Date(t), g = (d.getUTCDay() + 6) % 7; return t - g * TZ_DAY; }
   function tzIso(t) { return new Date(t).toISOString().slice(0, 10); }
   function tzLong(t, o) { return new Date(t + 12 * 36e5).toLocaleDateString('en-US', o || { weekday: 'short', month: 'short', day: 'numeric' }); }
+  /* ---------- Learn → re-plan: what Mojo found in your results, how it knows, and what it changed in the plan ---------- */
+  var LEARN = [
+    { id: 'price', ini: 'healthcare', auto: 1, title: 'Accounts that visit the pricing page twice a week open opportunities 3× more often', proof: ['proven', 'Proven against a 10% holdout, 6 weeks'],
+      changes: [['audiences', '38 accounts moved up to Tier 1'], ['paid', '$2k a week shifted to pricing-page ads on LinkedIn'], ['campaigns', 'AE follow-up moved up to Dec 14 for these accounts']],
+      worth: 'About $420k more pipeline this quarter', touch: { kind: 'move', prog: 'Surging account play', title: 'AE follow-up', to: '2026-12-14' } },
+    { id: 'exec', ini: 'winback', seat: 'demand', title: 'Stalled deals restart twice as often when a new executive joins the buying group', proof: ['proven', 'Proven on 40 stalled deals, 6 held back'],
+      changes: [['audiences', '9 new executives added to buying groups'], ['content', 'A short intro email from the AE, drafted for Sam'], ['campaigns', 'New step on Dec 17 in Personal recap']],
+      worth: 'About 4 more deals back in pipeline', touch: { kind: 'add', prog: 'Personal recap', title: 'Intro to the new exec', date: '2026-12-17' } },
+    { id: 'faq', ini: 'answers', auto: 1, title: 'Pages with a plain FAQ get cited 3× more often in AI answers', proof: ['early', 'Early signal from 12 pages. Testing on 4 more'],
+      changes: [['content', 'FAQ sections added to the 4 product page fixes. Sam reviews before they publish'], ['aeo', 'Tracking the 6 buyer questions they answer']],
+      worth: 'Should add 3 to 5 points of AI answer share' },
+    { id: 'doc', ini: 'healthcare', auto: 1, title: 'Document ads beat single-image ads 3 to 1 with finance buyers', proof: ['proven', 'Proven in a split test, 9,400 views each'],
+      changes: [['content', '3 single-image ads paused, document versions live'], ['paid', 'New denials ads go out as documents']],
+      worth: 'About 15% lower cost per opportunity on LinkedIn' }
+  ];
+  var LN_AREA = { audiences: 'Audiences', content: 'Content', campaigns: 'Campaigns', paid: 'Ad campaigns', aeo: 'AEO', pipeline: 'Pipeline' };
+  function lnState(L) { var v = (S.learn || {})[L.id]; return v === 'ok' ? 'live' : v === 'off' ? 'off' : L.auto ? 'live' : 'ask'; }
+  function lnWho(L) { return L.seat ? holderFor(L.seat, L.ini) : null; }
+  function learnCard(L) {
+    var i = initiative(L.ini); if (!i) return '';
+    var st = lnState(L), who = lnWho(L), mine = who && who.id === me().id;
+    var pill = st === 'ask' ? '<span class="vlr-pill ask">' + (mine ? 'Needs you' : 'Waiting on ' + esc(first(who.name))) + '</span>' : st === 'off' ? '<span class="vlr-pill off">Undone</span>' : L.proof[0] === 'early' ? '<span class="vlr-pill test">Live · still testing</span>' : ((S.learn || {})[L.id] === 'ok' ? '<span class="vlr-pill live">Live · you approved it</span>' : '<span class="vlr-pill live">Live since last night</span>');
+    var h = '<article class="vlr-c s-' + st + '"><header><a href="' + HOME + '#i/' + i.id + '"><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span>' + esc(i.name) + '</a>' + pill + '</header>';
+    h += '<p class="vlr-k">Mojo learned</p><h4>' + esc(L.title) + '</h4><p class="vlr-proof ' + L.proof[0] + '"><i></i>' + esc(L.proof[1]) + '</p>';
+    h += '<p class="vlr-k">' + (st === 'ask' ? 'So Mojo wants to change' : st === 'off' ? 'Mojo put these back' : 'So Mojo changed') + '</p><ul class="vlr-ch">' + L.changes.map(function (c) { return '<li><span class="vlr-ic">' + (I[c[0]] || '') + '</span><span><b>' + LN_AREA[c[0]] + '</b>' + esc(c[1]) + '</span></li>'; }).join('') + '</ul>';
+    h += '<footer><span class="vlr-worth">' + esc(L.worth) + '</span><span class="vlr-act">';
+    if (st === 'ask') h += mine ? '<a href="#" data-ln="ok" data-ln-id="' + L.id + '">Approve the changes →</a><a href="#" class="q" data-ln="off" data-ln-id="' + L.id + '">Not now</a>' : '<a href="#" class="q" data-ln-nudge="' + L.id + '">Nudge ' + esc(first(who.name)) + '</a>';
+    else if (st === 'off') h += '<a href="#" data-ln="redo" data-ln-id="' + L.id + '">Bring it back</a>';
+    else h += '<a href="#" class="q" data-ln="off" data-ln-id="' + L.id + '">Undo</a>';
+    return h + '</span></footer></article>';
+  }
+  function learnHome() {
+    var L = LEARN.filter(function (x) { return initiative(x.ini); }), ask = L.filter(function (x) { return lnState(x) === 'ask'; }), live = L.filter(function (x) { return lnState(x) === 'live'; });
+    var nCh = live.reduce(function (t, x) { return t + x.changes.length; }, 0);
+    var mineAsk = ask.filter(function (x) { var w = lnWho(x); return w && w.id === me().id; }).length;
+    var order = L.slice().sort(function (a, b) { var r = { ask: 0, live: 1, off: 2 }; return r[lnState(a)] - r[lnState(b)]; }).slice(0, 3);
+    return '<section class="vlr"><div class="vlr-h"><div><h3>Mojo re-planned overnight</h3><p>It found ' + L.length + ' things in your results that change what works, and made <b>' + nCh + ' changes</b> to your plan inside your limits.' + (ask.length ? ' <b>' + ask.length + (ask.length === 1 ? ' more needs ' : ' more need ') + (mineAsk ? 'you' : 'a sign-off') + '.</b>' : '') + ' Each one shows how Mojo knows.</p></div><span class="vlr-links"><a href="' + HOME + '#w/campaigns/report?s=lift">What’s really driving pipeline →</a></span></div><div class="vlr-g">' + order.map(learnCard).join('') + '</div>' + (L.length > 3 ? '<p class="vlr-more">' + (L.length - 3) + ' more on the initiative pages.</p>' : '') + '</section>';
+  }
+  function learnFor(i) {
+    var L = LEARN.filter(function (x) { return x.ini === i.id; });
+    if (!L.length) return '<div class="v-learnbar"><span class="v-loop-ic" aria-hidden="true">↺</span><b>Every campaign makes the next one smarter</b><em>What Mojo learns shows up here, with what it changed in your plan.</em></div>';
+    return '<section class="vlr vlr-in"><div class="vlr-h"><div><h3>What Mojo learned, and what it changed</h3><p>Every result feeds the next plan. Changes inside your limits go live; the rest wait for a sign-off.</p></div></div><div class="vlr-g">' + L.map(learnCard).join('') + '</div></section>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ln]'), nb = e.target.closest('[data-ln-nudge]');
+    if (nb) { e.preventDefault(); var Ln = LEARN.filter(function (x) { return x.id === nb.getAttribute('data-ln-nudge'); })[0], w = lnWho(Ln); nb.textContent = 'Nudged'; vToast('Nudged <b>' + esc(first(w.name)) + '</b> in Slack with the change and its proof.'); return; }
+    if (!b) return; e.preventDefault();
+    var L = LEARN.filter(function (x) { return x.id === b.getAttribute('data-ln-id'); })[0]; if (!L) return;
+    var k = b.getAttribute('data-ln'); S.learn = S.learn || {};
+    S.learn[L.id] = k === 'ok' ? 'ok' : k === 'off' ? 'off' : (L.auto ? null : 'ok'); save(); render();
+    vToast(k === 'off' ? 'Undone. Mojo put the plan back and won’t make this change unless you bring it back.' : '<b>Approved.</b> Mojo made ' + L.changes.length + ' changes. <a href="' + HOME + '#w/ops/activity">See them in Activity →</a>');
+  });
+  function lnRec(x) { return (x.prop ? 'Mojo proposes this' : x.from ? 'Mojo moved this up from ' + esc(tzLong(x.from, { month: 'short', day: 'numeric' })) : 'Mojo added this') + ' because ' + esc(x.why.charAt(0).toLowerCase() + x.why.slice(1)) + '.'; }
+  function lnGhost(x) { return '<div class="vsz-it ghost" data-t="' + x.from + '" style="--c:' + tzCol(x.type) + '" title="Was ' + esc(tzLong(x.from, { month: 'short', day: 'numeric' })) + '. Mojo moved it."><div class="vsz-m"><span class="vsz-fill"></span></div></div>'; }
   function tzTouches(i) {
-    var out = []; lanesFor(i).forEach(function (l, li) { l.items.forEach(function (it) { out.push({ t: day(it[0]), d: it[0], title: it[1], n: it[3], lab: it[4], flag: it[5], prog: l.program, type: l.type, li: li, paused: it.paused, isNew: it.isNew }); }); });
+    var lanes = lanesFor(i), out = []; lanes.forEach(function (l, li) { l.items.forEach(function (it) { out.push({ t: day(it[0]), d: it[0], title: it[1], n: it[3], lab: it[4], flag: it[5], prog: l.program, type: l.type, li: li, paused: it.paused, isNew: it.isNew }); }); });
+    LEARN.forEach(function (L) {
+      if (L.ini !== i.id || !L.touch) return; var st = lnState(L); if (st === 'off') return;
+      var tc = L.touch, li = -1; lanes.forEach(function (l, n) { if (l.program === tc.prog) li = n; }); if (li < 0) return;
+      if (tc.kind === 'move') { out.forEach(function (x) { if (x.li === li && x.title === tc.title && x.n == null) { x.from = x.t; x.t = day(tc.to); x.d = tc.to; x.why = L.title; x.prop = st === 'ask'; x.chg = 1; } }); }
+      else out.push({ t: day(tc.date), d: tc.date, title: tc.title, prog: tc.prog, type: lanes[li].type, li: li, why: L.title, prop: st === 'ask', chg: 1, added: 1 });
+    });
     return out.sort(function (a, b) { return a.t - b.t; });
   }
   function tzIc(tp) { return ((PT[tp] || PT['Sales play'])[2]); }
@@ -3784,11 +3844,11 @@
       lanes.forEach(function (l, li) {
         var its = all.filter(function (x) { return x.li === li; }); if (!its.length) return;
         h += '<div class="viz-r viz-camp" data-iz-of="' + i.id + '"><div class="viz-l"><span class="vtz-ic" style="color:' + tzCol(l.type) + '">' + tzIc(l.type) + '</span><span class="viz-lt"><a href="' + campHref(i.id, l.program) + '"><b>' + esc(l.program) + '</b></a><small>' + its.length + ' touches · ' + its.filter(function (x) { return x.t < TODAY; }).length + ' sent</small></span></div><div class="viz-t vsz-row"><span class="vsz-span" data-a="' + its[0].t + '" data-b="' + its[its.length - 1].t + '" style="--c:' + tzCol(l.type) + '"></span>' + its.map(function (x) {
-          var past = x.t < TODAY, seat = x.type === 'Paid' ? 'paid' : /Email|Website/.test(x.type) ? 'content' : 'demand', who = holderFor(seat, i.id), nd2 = tzNeeds(i, x);
-          var res = nd2 ? 'Needs your review' : x.n != null ? Number(x.n).toLocaleString() + ' ' + x.lab : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned';
-          var rec = past ? (x.n != null ? 'Result so far: <b>' + Number(x.n).toLocaleString() + ' ' + esc(x.lab) + '</b>.' : 'Went out as planned.') : nd2 ? 'Mojo’s draft is ready for your review.' : x.flag === 'handoff' ? 'Mojo sends the engaged accounts to their AE.' : 'Mojo drafts it a week ahead for ' + (who ? esc(first(who.name)) + '’s' : 'your') + ' review.';
-          var peek = esc(tzLong(x.t)) + '|' + esc(x.title) + '|' + esc(i.name + ' · ' + x.prog) + '|' + esc(who ? first(who.name) : 'Mojo') + '|' + esc(past ? 'Sent' : nd2 ? 'Needs your review' : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned');
-          return '<div class="vsz-it' + (past ? ' done' : '') + (x.flag === 'handoff' ? ' hand' : '') + (nd2 ? ' need' : '') + '" data-t="' + x.t + '" style="--c:' + tzCol(x.type) + '"><div class="vsz-m" role="button" tabindex="0" data-iz-go="' + x.t + '" data-peek="' + peek + '"><span class="vsz-fill"></span><div class="vsz-mc"><b>' + esc(x.title) + '</b><small>' + esc(res) + '</small></div><div class="vsz-md"><small>' + esc(tzLong(x.t)) + ' · ' + esc(x.type) + '</small><p>' + rec + '</p><span class="vsz-cf">' + (who ? av(who, 'xs') + esc(first(who.name)) : '') + '<a href="' + campHref(i.id, x.prog) + '&s=steps">' + (nd2 ? 'Review →' : 'Open →') + '</a></span></div></div></div>';
+          var past = x.t < TODAY, seat = x.type === 'Paid' ? 'paid' : /Email|Website/.test(x.type) ? 'content' : 'demand', who = holderFor(seat, i.id), nd2 = !x.chg && tzNeeds(i, x);
+          var res = x.prop ? 'Proposed by Mojo' : x.chg && !past ? (x.from ? 'Moved up by Mojo' : 'Added by Mojo') : nd2 ? 'Needs your review' : x.n != null ? Number(x.n).toLocaleString() + ' ' + x.lab : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned';
+          var rec = x.chg ? lnRec(x) : past ? (x.n != null ? 'Result so far: <b>' + Number(x.n).toLocaleString() + ' ' + esc(x.lab) + '</b>.' : 'Went out as planned.') : nd2 ? 'Mojo’s draft is ready for your review.' : x.flag === 'handoff' ? 'Mojo sends the engaged accounts to their AE.' : 'Mojo drafts it a week ahead for ' + (who ? esc(first(who.name)) + '’s' : 'your') + ' review.';
+          var peek = esc(tzLong(x.t)) + '|' + esc(x.title) + '|' + esc(i.name + ' · ' + x.prog) + '|' + esc(who ? first(who.name) : 'Mojo') + '|' + esc(x.prop ? 'Proposed by Mojo' : x.chg ? 'Re-planned by Mojo' : past ? 'Sent' : nd2 ? 'Needs your review' : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned');
+          return (x.from ? lnGhost(x) : '') + '<div class="vsz-it' + (x.prop ? ' prop' : '') + (x.chg ? ' chg' : '') + (past ? ' done' : '') + (x.flag === 'handoff' ? ' hand' : '') + (nd2 ? ' need' : '') + '" data-t="' + x.t + '" style="--c:' + tzCol(x.type) + '"><div class="vsz-m" role="button" tabindex="0" data-iz-go="' + x.t + '" data-peek="' + peek + '"><span class="vsz-fill"></span><div class="vsz-mc"><b>' + esc(x.title) + '</b><small>' + esc(res) + '</small></div><div class="vsz-md"><small>' + esc(tzLong(x.t)) + ' · ' + esc(x.type) + '</small><p>' + rec + '</p><span class="vsz-cf">' + (who ? av(who, 'xs') + esc(first(who.name)) : '') + (x.chg ? '<a href="' + HOME + '#i/' + i.id + '">' + (x.prop ? 'Review the change →' : 'See why →') : '<a href="' + campHref(i.id, x.prog) + '&s=steps">' + (nd2 ? 'Review →' : 'Open →')) + '</a></span></div></div></div>';
         }).join('') + '</div></div>';
       });
     });
@@ -3887,7 +3947,7 @@
     h += '<div class="vsz vsz2" data-sz data-t0="' + t0 + '" data-nd="' + nd + '" data-lvl="0"><div class="vsz-bar"><div class="vsz-ctl"><button type="button" data-sz-step="-1" aria-label="Zoom out">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/>') + '</button><input type="range" min="0" max="100" value="0" data-sz-range aria-label="Zoom"><button type="button" data-sz-step="1" aria-label="Zoom in">' + SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/>') + '</button><span class="vsz-lv" data-sz-lv>The quarter</span><button type="button" class="vsz-back" data-sz-home hidden>Back to the quarter</button></div><small>Pinch or Ctrl + scroll to zoom where you point · double-click to zoom in · drag to move · Esc to zoom out</small></div>';
     /* the whole quarter, always: drag the window to move */
     h += '<div class="vsz-mini" data-sz-mini aria-label="The whole quarter. Drag the box to move."><div class="vsz-mrows">' + lanes.map(function (l, li) { var its = all.filter(function (x) { return x.li === li; }); if (!its.length) return ''; return '<div class="vsz-mr">' + its.map(function (x) { return '<i class="' + (x.t < TODAY ? 'done' : '') + (tzNeeds(i, x) ? ' need' : '') + '" style="left:' + pct(x.t) + ';--c:' + tzCol(x.type) + '"></i>'; }).join('') + '</div>'; }).join('') + '</div>';
-    var ms = []; for (var mt = t0; mt < t1; mt += TZ_DAY) { var md = new Date(mt + 12 * 36e5); if (md.getUTCDate() === 1 || mt === t0) ms.push('<span style="left:' + pct(mt) + '">' + tzLong(mt, { month: 'short' }) + '</span>'); }
+    var ms = []; for (var mt = t0; mt < t1; mt += TZ_DAY) { var md = new Date(mt + 12 * 36e5); if (md.getUTCDate() === 1 || (mt === t0 && md.getUTCDate() < 26)) ms.push('<span style="left:' + pct(mt) + '">' + tzLong(mt, { month: 'short' }) + '</span>'); }
     h += '<div class="vsz-mm">' + ms.join('') + '</div><span class="vsz-mnow" style="left:' + pct(TODAY) + '"></span><span class="vsz-win" data-sz-win></span></div>';
     h += '<div class="vsz-body"><div class="vsz-lanes"><div class="vsz-ah"><span class="vsz-where" data-sz-where>The whole quarter</span></div>' + lanes.map(function (l, li) { var its = all.filter(function (x) { return x.li === li; }); if (!its.length) return ''; return '<div class="vsz-ln" data-sz-ln="' + li + '"><span class="vtz-ic" style="color:' + tzCol(l.type) + '">' + tzIc(l.type) + '</span><span class="vsz-lt"><b>' + esc(l.program) + '</b><small>' + its.length + ' touches · ' + its.filter(function (x) { return x.t < TODAY; }).length + ' sent</small><button type="button" class="vsz-lnext" data-sz-lnext hidden></button></span></div>'; }).join('') + '</div>';
     h += '<div class="vsz-vpw"><span class="vsz-scale" data-sz-scale><i></i><b></b></span><button type="button" class="vsz-edge l" data-sz-edge="-1" hidden></button><button type="button" class="vsz-edge r" data-sz-edge="1" hidden></button><div class="vsz-peek" data-sz-peek hidden></div><div class="vsz-vp" data-sz-vp><div class="vsz-track" data-sz-track><div class="vsz-axis">';
@@ -3896,11 +3956,11 @@
     h += lanes.map(function (l, li) {
       var its = all.filter(function (x) { return x.li === li; }); if (!its.length) return '';
       return '<div class="vsz-row" data-sz-row="' + li + '"><span class="vsz-span" data-a="' + its[0].t + '" data-b="' + its[its.length - 1].t + '" style="--c:' + tzCol(l.type) + '"></span>' + its.map(function (x) {
-        var past = x.t < TODAY, seat = x.type === 'Paid' ? 'paid' : /Email|Website/.test(x.type) ? 'content' : 'demand', who = holderFor(seat, i.id), when = x.t - 7 * TZ_DAY, need = tzNeeds(i, x);
-        var res = need ? 'Needs your review' : x.n != null ? Number(x.n).toLocaleString() + ' ' + x.lab : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned';
-        var rec = past ? (x.n != null ? 'Result so far: <b>' + Number(x.n).toLocaleString() + ' ' + esc(x.lab) + '</b>.' : 'Went out as planned.') + (x.flag === 'handoff' ? ' Sent to their AEs in Slack and Salesforce.' : '') : x.flag === 'handoff' ? 'Mojo sends the engaged accounts to their AE with the buying group and talking points.' : need ? 'Mojo’s draft is ready. Review it ' + (x.t - 2 * TZ_DAY <= TODAY ? 'today' : 'by ' + tzLong(x.t - 2 * TZ_DAY, { month: 'short', day: 'numeric' })) + ' so it goes out on time.' : 'Mojo drafts it ' + (when > TODAY ? 'on ' + tzLong(when, { month: 'short', day: 'numeric' }) : 'now') + ' for ' + (who ? esc(first(who.name)) + '’s' : 'your') + ' review.';
-        var peek = esc(tzLong(x.t)) + '|' + esc(x.title) + '|' + esc(x.prog) + '|' + esc(who ? first(who.name) : 'Mojo') + '|' + esc(past ? 'Sent' : need ? 'Needs your review' : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned');
-        return '<div class="vsz-it' + (past ? ' done' : '') + (x.flag === 'handoff' ? ' hand' : '') + (need ? ' need' : '') + '" data-t="' + x.t + '" style="--c:' + tzCol(x.type) + '"><div class="vsz-m" role="button" tabindex="0" data-sz-go="' + x.t + '" data-peek="' + peek + '" aria-label="' + esc(x.title + ', ' + tzLong(x.t)) + '"><span class="vsz-fill"></span><div class="vsz-mc"><b>' + esc(x.title) + '</b><small>' + esc(res) + '</small></div><div class="vsz-md"><small>' + esc(tzLong(x.t)) + ' · ' + esc(x.type) + '</small><p>' + rec + '</p><span class="vsz-cf">' + (who ? av(who, 'xs') + esc(first(who.name)) : '') + '<a href="' + campHref(i.id, x.prog) + '&s=steps">' + (need ? 'Review the draft →' : 'Open →') + '</a></span></div></div></div>';
+        var past = x.t < TODAY, seat = x.type === 'Paid' ? 'paid' : /Email|Website/.test(x.type) ? 'content' : 'demand', who = holderFor(seat, i.id), when = x.t - 7 * TZ_DAY, need = !x.chg && tzNeeds(i, x);
+        var res = x.prop ? 'Proposed by Mojo' : x.chg && !past ? (x.from ? 'Moved up by Mojo' : 'Added by Mojo') : need ? 'Needs your review' : x.n != null ? Number(x.n).toLocaleString() + ' ' + x.lab : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned';
+        var rec = x.chg ? lnRec(x) : past ? (x.n != null ? 'Result so far: <b>' + Number(x.n).toLocaleString() + ' ' + esc(x.lab) + '</b>.' : 'Went out as planned.') + (x.flag === 'handoff' ? ' Sent to their AEs in Slack and Salesforce.' : '') : x.flag === 'handoff' ? 'Mojo sends the engaged accounts to their AE with the buying group and talking points.' : need ? 'Mojo’s draft is ready. Review it ' + (x.t - 2 * TZ_DAY <= TODAY ? 'today' : 'by ' + tzLong(x.t - 2 * TZ_DAY, { month: 'short', day: 'numeric' })) + ' so it goes out on time.' : 'Mojo drafts it ' + (when > TODAY ? 'on ' + tzLong(when, { month: 'short', day: 'numeric' }) : 'now') + ' for ' + (who ? esc(first(who.name)) + '’s' : 'your') + ' review.';
+        var peek = esc(tzLong(x.t)) + '|' + esc(x.title) + '|' + esc(x.prog) + '|' + esc(who ? first(who.name) : 'Mojo') + '|' + esc(x.prop ? 'Proposed by Mojo' : x.chg ? 'Re-planned by Mojo' : past ? 'Sent' : need ? 'Needs your review' : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned');
+        return (x.from ? lnGhost(x) : '') + '<div class="vsz-it' + (x.prop ? ' prop' : '') + (x.chg ? ' chg' : '') + (past ? ' done' : '') + (x.flag === 'handoff' ? ' hand' : '') + (need ? ' need' : '') + '" data-t="' + x.t + '" style="--c:' + tzCol(x.type) + '"><div class="vsz-m" role="button" tabindex="0" data-sz-go="' + x.t + '" data-peek="' + peek + '" aria-label="' + esc(x.title + ', ' + tzLong(x.t)) + '"><span class="vsz-fill"></span><div class="vsz-mc"><b>' + esc(x.title) + '</b><small>' + esc(res) + '</small></div><div class="vsz-md"><small>' + esc(tzLong(x.t)) + ' · ' + esc(x.type) + '</small><p>' + rec + '</p><span class="vsz-cf">' + (who ? av(who, 'xs') + esc(first(who.name)) : '') + (x.chg ? '<a href="' + HOME + '#i/' + i.id + '">' + (x.prop ? 'Review the change →' : 'See why →') : '<a href="' + campHref(i.id, x.prog) + '&s=steps">' + (need ? 'Review the draft →' : 'Open →')) + '</a></span></div></div></div>';
       }).join('') + '</div>';
     }).join('');
     h += '</div></div></div></div><p class="vtz-key"><span><i class="vtz-dot done"></i>Sent</span><span><i class="vtz-dot"></i>Planned</span><span><i class="vtz-dot need"></i>Needs your review</span><span><i class="vtz-dot hand"></i>Handoff to sales</span></p></div>';
@@ -3912,7 +3972,7 @@
     var eL = $('[data-sz-edge="-1"]', root), eR = $('[data-sz-edge="1"]', root);
     var t0 = +root.getAttribute('data-t0'), nd = +root.getAttribute('data-nd'), span = nd * TZ_DAY, kFit = 8, kMax = 520, k = 8, lvl = 0, raf = null;
     var its = $$('.vsz-it', root), spans = $$('.vsz-span', root), tks = $$('.vsz-tk', root), now = $('[data-sz-now]', root), rows = $$('.vsz-row', root), lns = $$('.vsz-ln', root);
-    var times = its.map(function (e) { return +e.getAttribute('data-t'); }).sort(function (a, b) { return a - b; });
+    var times = its.filter(function (e) { return !e.classList.contains('ghost'); }).map(function (e) { return +e.getAttribute('data-t'); }).sort(function (a, b) { return a - b; });
     var ss = function (a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, lerp = function (a, b, t) { return a + (b - a) * t; };
     var xOf = function (t) { return (t - t0) / TZ_DAY * k; };
     var toR = function (kk) { return Math.round(Math.log(kk / kFit) / Math.log(kMax / kFit) * 100); }, fromR = function (r) { return kFit * Math.pow(kMax / kFit, r / 100); };

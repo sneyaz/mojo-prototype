@@ -6352,3 +6352,54 @@ html body.vision-body .vmd>.vmd-call.done{grid-row:1/3!important;align-self:star
 .viz-ws .viz-l{padding:0 12px 0 30px;gap:7px}
 .viz-wsl{flex:1 1 auto;min-width:0}
 .viz-ws .vg-st{flex:none;overflow:visible}
+
+/* ---------- Learn → re-plan ---------- */
+.vlr{margin:6px 0 30px}
+.vlr-h{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:16px}
+.vlr-h h3{margin:0 0 6px;font:500 20px/1.25 'Source Serif 4',Georgia,serif;color:var(--v-ink)}
+.vlr-h p{margin:0;max-width:640px;font:400 13.5px/1.55 Inter,sans-serif;color:#6b6574}
+.vlr-h p b{font-weight:600;color:var(--v-ink)}
+.vlr-links a{font:500 13px Inter,sans-serif;color:#4e3590;text-decoration:none;white-space:nowrap}
+.vlr-links a:hover{text-decoration:underline}
+.vlr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.vlr-c{display:flex;flex-direction:column;padding:18px 20px 16px;background:#fff;border:1px solid var(--v-line,#ebe5ee);border-radius:16px;min-width:0}
+.vlr-c.s-ask{border-color:#efc9a8;box-shadow:0 0 0 3px #fdf1e6}
+.vlr-c.s-off{opacity:.7}
+.vlr-c header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.vlr-c header a{display:inline-flex;align-items:center;gap:7px;min-width:0;font:500 12px Inter,sans-serif;color:#6b6574;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vlr-c header a:hover{color:var(--v-accent)}
+.vlr-pill{flex:none;padding:3px 9px;border-radius:999px;font:500 11px Inter,sans-serif;white-space:nowrap}
+.vlr-pill.live{background:#eef7f1;color:#2f7a52}
+.vlr-pill.test{background:#f3effa;color:#6147ad}
+.vlr-pill.ask{background:#fff1e5;color:#b4532a}
+.vlr-pill.off{background:#f2f0f4;color:#8a8494}
+.vlr-k{margin:0 0 5px;font:600 10.5px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#a29ba8}
+.vlr-c h4{margin:0 0 8px;font:500 14.5px/1.4 Inter,sans-serif;color:var(--v-ink)}
+.vlr-proof{display:flex;align-items:center;gap:7px;margin:0 0 16px;font:400 12px Inter,sans-serif;color:#6b6574}
+.vlr-proof i{flex:none;width:8px;height:8px;border-radius:50%;background:#3f9a67}
+.vlr-proof.early i{background:#fff;border:1.5px solid #8a6fd0;width:6px;height:6px}
+.vlr-ch{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:9px}
+.vlr-ch li{display:flex;gap:10px;align-items:flex-start;font:400 12.5px/1.45 Inter,sans-serif;color:#4b4552}
+.vlr-ch li b{display:block;font:500 11.5px Inter,sans-serif;color:#8a8494;margin-bottom:1px}
+.vlr-ic{flex:none;display:inline-flex;margin-top:2px;color:var(--v-accent)}
+.vlr-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vlr-c.s-off .vlr-ch li{text-decoration:line-through;text-decoration-color:#cfc9d4}
+.vlr-c footer{margin-top:auto;padding-top:12px;border-top:1px solid #f2eef4;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vlr-worth{font:500 12.5px Inter,sans-serif;color:#2f7a52}
+.vlr-c.s-off .vlr-worth{color:#a29ba8}
+.vlr-act{display:inline-flex;gap:14px}
+.vlr-act a{font:500 12.5px Inter,sans-serif;color:#4e3590;text-decoration:none;white-space:nowrap}
+.vlr-act a.q{color:#8a8494}
+.vlr-act a:hover{text-decoration:underline}
+.vlr-more{margin:12px 0 0;font:400 12.5px Inter,sans-serif;color:#9a93a6}
+.vlr-in{margin-top:28px}
+.vlr-in .vlr-h h3{font-size:17px}
+/* on the timeline: proposed = dashed, re-planned = small M tag, ghost = where it used to be */
+.vsz2 .vsz-it.prop .vsz-m{border-style:dashed;border-color:#7a5cd0;background:#fbf9ff}
+.vsz2 .vsz-it.prop .vsz-mc small{color:#6147ad}
+.vsz2 .vsz-it.chg:not(.prop) .vsz-mc small{color:#6147ad}
+.vsz2 .vsz-it.chg:not(.prop):not(.ghost) .vsz-m{outline:2px solid #ddd3f5;outline-offset:2px}
+.vsz2 .vsz-it.ghost{pointer-events:none}
+.vsz2 .vsz-it.ghost .vsz-m{width:12px;height:12px;border:1.5px dashed #c9bfe0;background:transparent;box-shadow:none;cursor:default;opacity:.9}
+.vsz2 .vsz-it.ghost .vsz-m{outline:0}
+.vsz2 .vsz-it.ghost .vsz-fill{display:none}
