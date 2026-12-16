@@ -4517,22 +4517,23 @@
   var WS_TAB = { audiences: 'audiences', content: 'content', campaigns: 'campaigns', paid: 'campaigns', media: 'campaigns', aeo: 'aeo', pipeline: 'flow' };
   var WS_LBL = { audiences: 'Audiences', content: 'Content', campaigns: 'Campaigns', aeo: 'AEO', flow: 'Results' };
   function needsYou(i) {
-    var ds = openDecisions(function (d) { return d.initiative === i.id; }), by = {}, ord = [], m = i.metric;
-    ds.forEach(function (d) { var p = routeTo(d.seat, i.id); if (!by[p.id]) { by[p.id] = { p: p, ds: [] }; ord.push(p.id); } by[p.id].ds.push(d); });
-    ord.sort(function (a, b) { return (b === me().id) - (a === me().id) || by[b].ds.length - by[a].ds.length; });
-    var L = LOOP[i.id] || LOOP._, proj = m && m.pace ? Math.round(m.target * m.pace / 100 * 10) / 10 : null, unit = m ? m.unit : '';
+    var ds = openDecisions(function (d) { return d.initiative === i.id; }), m = i.metric;
+    var L0 = LOOP[i.id] || LOOP._, proj = m && m.pace ? Math.round(m.target * m.pace / 100 * 10) / 10 : null, unit = m ? m.unit : '';
     var fmt = function (v) { return unit === '$M' ? '$' + v + 'M' : v + (unit === '%' ? '%' : ' ' + unit); };
-    var wk = (proj != null ? 'At this rate you finish near <b>' + fmt(proj) + '</b>, ' + (proj >= m.target ? 'above goal' : 'short of goal') + '. ' : '') + esc(L.changed.slice(0, 2).join('. ')) + '.';
-    var h = '<section class="vpp-card vny"><div class="vny-wk"><span class="vdd-k">This week</span><p>' + wk + '</p></div>';
-    h += '<h3 class="v-sub-h">Needs a person <small>' + (ds.length ? ds.length + (ds.length === 1 ? ' decision' : ' decisions') + ' · Mojo handles the rest inside your rules' : 'Nothing right now. Mojo is running it inside your rules.') + '</small></h3>';
-    h += ord.map(function (pid) {
-      var g = by[pid], p = g.p, isMe = p.id === me().id;
-      return '<div class="vny-g"><div class="vny-who">' + av(p, 'sm') + '<span><b>' + (isMe ? 'You' : esc(p.name)) + '</b><small>' + esc(isMe ? p.name : (p.title || '')) + '</small></span><em>' + g.ds.length + '</em></div><div class="vny-ds">' + g.ds.map(function (d) {
-        var tb = WS_TAB[d.ws], wl = WS_LBL[tb] || (D.spaces[d.ws] || {}).label || d.ws;
-        return '<div class="vny-d">' + (tb ? '<a href="#" class="vny-area" data-ny-tab="' + tb + '">' + esc(wl) + '</a>' : '<span class="vny-area">' + esc(wl) + '</span>') + '<span class="vny-t">' + esc(d.title) + '</span><button type="button" class="vc-dec-go" data-v-dec="' + d.id + '">' + (isMe ? 'Decide' : 'View') + '</button></div>';
-      }).join('') + '</div></div>';
-    }).join('') + '</section>';
-    return h;
+    var wk = (proj != null ? 'On pace to finish near <b>' + fmt(proj) + '</b>, ' + (proj >= m.target ? 'above goal' : 'short of goal') + '. ' : '') + esc(L0.changed.slice(0, 2).join('. ')) + '.';
+    var area = function (d) { var tb = WS_TAB[d.ws]; return WS_LBL[tb] || (D.spaces[d.ws] || {}).label || d.ws; };
+    var mineD = ds.filter(function (d) { return routeTo(d.seat, i.id).id === me().id; }), team = ds.filter(function (d) { return mineD.indexOf(d) < 0; });
+    var h = '<section class="vpp-card vny2"><p class="vny2-wk"><span class="vdd-k">This week</span>' + wk + '</p>';
+    if (mineD.length) h += '<div class="vny2-me"><span class="vny2-h">For you <em>' + mineD.length + '</em></span>' + mineD.map(function (d) {
+      return '<div class="vny2-d"><span class="vny2-t">' + esc(d.title) + '<small>' + esc(area(d)) + '</small></span><button type="button" class="vc-dec-go vny2-go" data-v-dec="' + d.id + '">Decide</button></div>'; }).join('') + '</div>';
+    else h += '<p class="vny2-none">' + I.check + 'Nothing needs you right now. Mojo is running it inside your rules.</p>';
+    if (team.length) {
+      var who = []; team.forEach(function (d) { var p = routeTo(d.seat, i.id); if (who.indexOf(p) < 0) who.push(p); });
+      h += '<details class="vny2-team"' + (S.nyOpen ? ' open' : '') + '><summary><span class="vny2-avs">' + who.slice(0, 5).map(function (p) { return av(p, 'xs'); }).join('') + '</span><span><b>' + team.length + ' waiting on your team</b><small>' + who.map(function (p) { return first(p.name); }).join(', ') + '</small></span><span class="vny2-sh">Show</span></summary><div class="vny2-tl">' + team.map(function (d) {
+        var p = routeTo(d.seat, i.id);
+        return '<div class="vny2-r">' + av(p, 'xs') + '<span class="vny2-t">' + esc(d.title) + '<small>' + esc(first(p.name)) + ' · ' + esc(area(d)) + '</small></span><button type="button" class="vny2-v" data-v-dec="' + d.id + '">View</button></div>'; }).join('') + '</div></details>';
+    }
+    return h + '</section>';
   }
   /* ---------- Preview: inside an initiative, items open in a side panel; "Open full page" goes to its workspace ---------- */
   function pvTarget(href) {
@@ -4598,7 +4599,8 @@
       if (b.closest('.vc-m-inline')) { S.seg = S.seg || {}; S.seg[i.id] = sg; save(); var c = $('.canvaspane'), sc = c ? c.scrollTop : 0; renderWorkspace(i.id, 'canvas'); if (c) c.scrollTop = sc; return; }
       location.hash = '#i/' + i.id + '/' + (sg === 'pipeline' ? 'flow' : sg); }); });
     $$('[data-ny-tab]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); location.hash = '#i/' + i.id + '/' + b.getAttribute('data-ny-tab'); }); });
-    $$('.vny [data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
+    var nyd = $('.vny2-team'); if (nyd) nyd.addEventListener('toggle', function () { S.nyOpen = nyd.open; save(); });
+    $$('.vny2 [data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
     $$('.vc-decs2 [data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
   }
 

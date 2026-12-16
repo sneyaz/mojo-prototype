@@ -7989,3 +7989,32 @@ a.vny-area:hover{background:#e6dcfa}
 .vc-fc.vc-m-inline{display:block}
 .vc-fc.vc-m-inline>.vc-strip{position:relative;flex-direction:row}
 .vc-fc.vc-m-inline>.vc-detail{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+
+/* This week: yours first, the team's folded into one line */
+.vny2{margin-top:22px;padding:18px 22px!important}
+.vny2-wk{margin:0;font:400 15px/1.55 Lora,Georgia,serif;color:var(--v-ink)}
+.vny2-wk .vdd-k{display:block;margin-bottom:4px}
+.vny2-me{margin-top:16px;padding-top:14px;border-top:1px solid #f1edf4}
+.vny2-h{display:flex;align-items:center;gap:8px;font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a8494;margin-bottom:6px}
+.vny2-h em{font-style:normal;min-width:18px;height:18px;border-radius:99px;background:#fdf0e3;color:#a2531a;font:600 11px/18px Inter,sans-serif;text-align:center;letter-spacing:0}
+.vny2-d{display:flex;align-items:center;gap:16px;padding:10px 14px;margin:0 -14px;border-radius:10px;background:#fbf7f1}
+.vny2-d + .vny2-d{margin-top:6px}
+.vny2-t{flex:1;min-width:0;font:500 14px/1.4 Inter,sans-serif;color:var(--v-ink)}
+.vny2-t small{display:block;font:400 12px Inter,sans-serif;color:#8a8494;margin-top:1px}
+.vny2-none{display:flex;align-items:center;gap:8px;margin:14px 0 0;padding-top:14px;border-top:1px solid #f1edf4;font:400 13.5px Inter,sans-serif;color:#2f7a52}
+.vny2-none svg{width:16px;height:16px}
+.vny2-team{margin-top:14px;padding-top:12px;border-top:1px solid #f1edf4}
+.vny2-team > summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.vny2-team > summary::-webkit-details-marker{display:none}
+.vny2-team > summary > span:nth-child(2){flex:1;display:flex;flex-direction:column}
+.vny2-team > summary b{font:500 13.5px Inter,sans-serif;color:var(--v-ink)}
+.vny2-team > summary small{font:400 12px Inter,sans-serif;color:#8a8494}
+.vny2-avs{display:flex}.vny2-avs > *{margin-left:-6px;box-shadow:0 0 0 2px #fff;border-radius:50%}.vny2-avs > *:first-child{margin-left:0}
+.vny2-sh{font:500 13px Inter,sans-serif;color:#5b3fa0}
+.vny2-sh::after{content:' ▾'}
+.vny2-team[open] .vny2-sh{font-size:0}.vny2-team[open] .vny2-sh::after{content:'Hide ▴';font-size:13px}
+.vny2-tl{margin-top:8px}
+.vny2-r{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px dashed #efeaf2}
+.vny2-r:first-child{border-top:0}
+.vny2-v{border:0;background:none;padding:4px 6px;font:500 13px Inter,sans-serif;color:#5b3fa0;cursor:pointer}
+.vny2-v:hover{text-decoration:underline}
