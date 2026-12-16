@@ -7733,3 +7733,5 @@ header.v-hfacts{margin-bottom:26px!important}
 .vcs-grp .vcs-r{padding:12px 20px}
 .vcs-grp .vcs-r.st-live .vcs-n p{display:none}
 html.v-dark .vcp-in a{background:#1b1822;border-color:#2e2a38}
+.vin-bar2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 12px}
+.vin-bar2 .v-sub-h{margin:0}
