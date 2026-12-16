@@ -239,6 +239,7 @@
     h += '<a href="#" role="button" class="v-chatnav' + (chatOn ? ' mojo-nav-active' : '') + '" data-v-chatnav data-tip="Chat" aria-label="Chat" aria-pressed="' + chatOn + '">' + I.chatnav + '<span class="mojo-nav-label">Chat</span></a>';
     h += item(HOME + '#plan', 'Home', I.plan, r.page === 'plan' || r.page === 'system');
     h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
+    h += item(HOME + '#brain', 'Brain', I.brain, r.page === 'brain' || r.page === 'learn');
  h += '<span class="v-nav-sec"><a class="v-nav-seclink' + (r.page === 'inits' ? ' on' : '') + '" href="' + HOME + '#inits" data-tip="All initiatives">Initiatives</a><a class="v-nav-secadd" href="' + HOME + '#new" aria-label="New initiative" data-tip="New initiative">' + I.plus + '</a></span><div class="mojo-pinned-apps">';
     var inis = initiatives().filter(function (i) { return iniPinned(i.id) || (r.page === 'i' && r.a === i.id); }), iniTop = inis.slice(0, 3), iniRest = inis.slice(3);
     if (r.page === 'i' && iniRest.some(function (i) { return i.id === r.a; })) { iniTop.push(iniRest.filter(function (i) { return i.id === r.a; })[0]); iniRest = iniRest.filter(function (i) { return i.id !== r.a; }); }
@@ -254,7 +255,7 @@
     var wsOn = function (k) { return r.page === 'w' && (r.a === k || (k === 'campaigns' && r.a === 'media') || (k === 'aeo' && r.a === 'competitors') || (k === 'pipeline' && r.a === 'inbound')); };
     var wsA = function (k) { return '<a class="mojo-pinned-app' + (wsOn(k) ? ' mojo-nav-active' : '') + '" href="' + HOME + (k === 'campaigns' && lens() === 'paid' ? '#w/media/list' : '#w/' + k) + '" data-tip="' + WSL[k][0] + '" title="' + esc(((D.spaces || {})[k] || {}).sub || '') + '">' + WSL[k][1] + '<span class="mojo-nav-label">' + WSL[k][0] + '</span></a>'; };
     /* Campaigns and AEO are where the work runs; Audiences and Content are the shared library every campaign draws on. Pipeline lives in Results. */
-    h += '<span class="mojo-nav-divider"></span><span class="v-nav-sec">Workspaces</span><div class="mojo-pinned-apps">' + ['campaigns', 'audiences', 'content'].map(wsA).join('') + '<a class="mojo-pinned-app' + (r.page === 'reports' || r.page === 'learn' || wsOn('pipeline') ? ' mojo-nav-active' : '') + '" href="' + HOME + '#reports" data-tip="Results">' + I.reports + '<span class="mojo-nav-label">Results</span></a></div>';
+    h += '<span class="mojo-nav-divider"></span><span class="v-nav-sec">Workspaces</span><div class="mojo-pinned-apps">' + ['campaigns', 'audiences', 'content'].map(wsA).join('') + '<a class="mojo-pinned-app' + (r.page === 'reports' || r.page === 'handoff' || wsOn('pipeline') ? ' mojo-nav-active' : '') + '" href="' + HOME + '#reports" data-tip="Results">' + I.reports + '<span class="mojo-nav-label">Results</span></a></div>';
     var moreOn = (r.page === 'w' && ['canvases', 'ops', 'aeo', 'competitors'].indexOf(r.a) > -1) || r.page === 'signals';
     h += '<span class="mojo-nav-divider"></span><a href="#" role="button" class="' + (moreOn ? 'mojo-nav-active ' : '') + 'v-nav-morebtn" data-v-more aria-haspopup="menu" aria-label="More">' + SV('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>') + '<span class="mojo-nav-label">More</span></a>' + item(HOME + '#w/team', 'Settings', I.company, r.page === 'w' && SETTINGS_IDS.indexOf(r.a) > -1);
     h += '<span class="mojo-nav-spacer" aria-hidden="true"></span><div class="v-me-wrap"><button type="button" class="v-me" data-v-me data-tip="' + esc(me().name) + ', ' + esc(LENSES[lens()].label) + ' view" aria-expanded="false">' + av(me()) + '<span class="mojo-nav-label"><b>' + esc(me().name) + '</b><small>' + esc(LENSES[lens()].label) + ' view · switch</small></span></button>' + meMenu() + '</div>';
@@ -304,7 +305,7 @@
   var SRCH_L = { ini: 'Initiative', prog: 'Campaign', content: 'Content', aud: 'Audience', acct: 'Account', person: 'Person', dec: 'Decision', report: 'Report', page: 'Page' };
   function srchIndex() {
     var out = [], add = function (t, name, meta, go, extra) { out.push({ t: t, name: name, meta: meta || '', go: go, x: extra || [] }); };
-    [['Home', '#plan', 'Your week and what needs you'], ['Initiatives', '#inits', 'The quarter’s goal, every initiative and what’s working toward it'], ['Feed', '#feed', 'What needs you'], ['Agents', '#w/team', 'Settings: Mojo’s agents and what each may do'], ['Learnings', '#learn', 'Results: what drives pipeline, tests and the playbook'], ['What’s driving pipeline', '#learn', 'Results: what actually adds pipeline'], ['Tests', '#learn/tests', 'Results: what Mojo is testing next'], ['Playbook', '#learn/playbook', 'Results: everything Mojo has proven about your buyers'], ['Results', '#reports', 'Pipeline, reports and learnings'], ['Routines', '#w/ops/rules', 'Ops: what runs on a signal or a schedule'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Settings', '#w/team', 'Agents, rules, activity, company and connected tools'], ['Rules', '#w/rules', 'Settings: what Mojo may do on its own'], ['Data health', '#w/ops', 'Ops: sync, stages, scoring, email health, consent'], ['Activity', '#w/audit', 'Settings: every change Mojo or your team made'], ['Bring campaigns in', '#w/import', 'Settings: move campaigns, lists and forms into Mojo'], ['Connected tools', '#w/connections', 'Settings: every tool Mojo reads']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Ad campaigns', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
+    [['Home', '#plan', 'Your week and what needs you'], ['Initiatives', '#inits', 'The quarter’s goal, every initiative and what’s working toward it'], ['Feed', '#feed', 'What needs you'], ['Agents', '#w/team', 'Settings: Mojo’s agents and what each may do'], ['Brain', '#brain', 'What Mojo knows, what’s proven, tests and the playbook'], ['What’s driving pipeline', '#brain/proven', 'Brain: what actually adds pipeline'], ['Tests', '#brain/tests', 'Brain: what Mojo is testing next'], ['Playbook', '#brain/playbook', 'Brain: everything Mojo has proven about your buyers'], ['Results', '#reports', 'Pipeline and reports'], ['Routines', '#w/ops/rules', 'Ops: what runs on a signal or a schedule'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Settings', '#w/team', 'Agents, rules, activity, company and connected tools'], ['Rules', '#w/rules', 'Settings: what Mojo may do on its own'], ['Data health', '#w/ops', 'Ops: sync, stages, scoring, email health, consent'], ['Activity', '#w/audit', 'Settings: every change Mojo or your team made'], ['Bring campaigns in', '#w/import', 'Settings: move campaigns, lists and forms into Mojo'], ['Connected tools', '#w/connections', 'Settings: every tool Mojo reads']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Ad campaigns', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
     initiatives().forEach(function (i) {
       var A = assetsFor(i.id), own = holderFor(i.owner, i.id);
       add('ini', i.name, metricText(i.metric) + ' · ' + paceText(i.metric.pace), '#i/' + i.id, [['Owner', own ? own.name : 'Mojo'], ['Due', fmtDate(i.to)], ['Open decisions', String(openDecisions(function (d) { return d.initiative === i.id; }).length)]]);
@@ -472,7 +473,9 @@
     else if (r.page === 'w' && D.spaces[r.a]) renderSpace(r.a, r.b);
     else if (r.page === 'new') renderNew();
     else if (r.page === 'system') { try { history.replaceState(null, '', HOME + '#plan'); } catch (e) {} renderPlan(); }
-    else if (r.page === 'learn') renderLearn(r.a, r.q);
+    else if (r.page === 'learn') { location.replace(HOME + '#brain/' + (r.a === 'tests' || r.a === 'playbook' ? r.a : 'proven') + (location.hash.split('?')[1] ? '?' + location.hash.split('?')[1] : '')); return; }
+    else if (r.page === 'brain') renderBrain(r.a, r.q);
+    else if (r.page === 'handoff') renderHandoff(r.a);
     else if (r.page === 'inits') renderInits(r.a, r.q);
     else if (r.page === 'goals') { location.replace(HOME + '#inits'); return; }
     else if (r.page === 'reports') renderReports(r.a);
@@ -564,7 +567,7 @@
     if (rb) { e.preventDefault(); var r = requests().filter(function (x) { return x.id === rb.getAttribute('data-v-rwhy'); })[0]; if (r && window.MojoSeeWhy) { var f = rqFrom(r), to = rqTo(r), i = initiative(r.initiative); window.MojoSeeWhy.open({ title: r.title, reason: r.body, source: 'Asked by ' + f.name + ' for ' + (i ? i.name : 'this initiative') + ', ' + dueText(rqDue(r)), triggerType: 'Mojo Brain', triggerReason: first(f.name) + ' asked ' + (to.id === me().id ? 'you' : first(to.name)) + ' for this', nextStep: to.id === me().id ? 'Accept it, suggest another date, or decline' : 'Nudge ' + first(to.name) + ' if it’s holding things up' }, rb); } }
     var b = e.target.closest && e.target.closest('.mojo-see-why');
     if (!b) return;
-    setTimeout(function () { var card = b.closest('[data-mins]'), ans = b.parentElement && b.parentElement.nextElementSibling; var host = b.closest('article,.aud-feed-item'), sm = ans && ans.classList.contains('mojo-why-answer') && $('.mojo-why-summary', ans); if (host && sm) { var norm = function (t) { return (t || '').replace(/\s+/g, ' ').trim().toLowerCase(); }, st = norm(sm.textContent); if (st && [].some.call(host.querySelectorAll('p,h3'), function (q) { return !ans.contains(q) && norm(q.textContent).indexOf(st.slice(0, 60)) > -1; })) sm.remove(); } if (!card || !ans || !ans.classList.contains('mojo-why-answer') || $('.v-why-time', ans)) return; var dl = $('dl', ans); if (dl) dl.insertAdjacentHTML('beforeend', '<dt class="v-why-time">Your time</dt><dd>About ' + mins(+card.getAttribute('data-mins')) + '</dd>'); }, 30);
+    setTimeout(function () { var card = b.closest('[data-mins]'), ans = b.parentElement && b.parentElement.nextElementSibling; var host = b.closest('article,.aud-feed-item'), sm = ans && ans.classList.contains('mojo-why-answer') && $('.mojo-why-summary', ans); if (host && sm) { var norm = function (t) { return (t || '').replace(/\s+/g, ' ').trim().toLowerCase(); }, st = norm(sm.textContent); if (st && [].some.call(host.querySelectorAll('p,h3'), function (q) { return !ans.contains(q) && norm(q.textContent).indexOf(st.slice(0, 60)) > -1; })) sm.remove(); } if (ans && ans.classList.contains('mojo-why-answer') && !$('.v-used', ans)) { var dId = host && host.getAttribute('data-v-decision'), dd = dId && D.decisions.filter(function (x) { return x.id === dId; })[0], rq = b.getAttribute('data-v-rwhy') && requests().filter(function (x) { return x.id === b.getAttribute('data-v-rwhy'); })[0], src = dd || rq || {}, rr = route(), ini0 = src.initiative || (rr.page === 'i' ? rr.a : (rr.q || {}).from || ''), ws0 = src.ws || (rr.page === 'w' ? rr.a : ''); ans.insertAdjacentHTML('beforeend', brUsedHtml(ini0, ws0)); var ub = $('.v-used', ans); if (ub) { ub.setAttribute('data-ini', ini0 || ''); ub.setAttribute('data-ws', ws0 || ''); } } if (!card || !ans || !ans.classList.contains('mojo-why-answer') || $('.v-why-time', ans)) return; var dl = $('dl', ans); if (dl) dl.insertAdjacentHTML('beforeend', '<dt class="v-why-time">Your time</dt><dd>About ' + mins(+card.getAttribute('data-mins')) + '</dd>'); }, 30);
   }, false);
   function queuePage(tab, filt) {
     filt = filt || {};
@@ -1148,12 +1151,12 @@
     var inis = initiatives(), proven = PB.filter(function (x) { return !x.early; }), gaps = 0, runs = 0;
     PB.forEach(function (x) { var on = pbOnIn(x); runs += x.used; if (!x.early) gaps += pbFits(x).filter(function (i) { return on.indexOf(i.id) < 0; }).length; });
     var h = '<p class="vlm-lead">Mojo has proven <b>' + proven.length + ' plays</b> for your buyers and follows them in <b>' + runs + ' campaigns</b>. ' + (gaps ? '<b>' + gaps + '</b> places could use a proven play and don’t yet.' : 'Every initiative is using every proven play.') + '</p>';
-    h += '<ol class="vpb-how"><li><b>Mojo proves it</b><small>A test holds some accounts back, so a play only lands here when it caused the result. <a href="' + HOME + '#learn">See what’s driving pipeline →</a></small></li><li><b>It becomes a rule</b><small>When this happens, do that. Mojo follows it on its own in every campaign where it’s on.</small></li><li><b>You switch it on where it’s missing</b><small>Add a play to any initiative below. New initiatives start with all of them.</small></li></ol>';
+    h += '<ol class="vpb-how"><li><b>Mojo proves it</b><small>A test holds some accounts back, so a play only lands here when it caused the result. <a href="' + HOME + '#brain/proven">See what’s driving pipeline →</a></small></li><li><b>It becomes a rule</b><small>When this happens, do that. Mojo follows it on its own in every campaign where it’s on.</small></li><li><b>You switch it on where it’s missing</b><small>Add a play to any initiative below. New initiatives start with all of them.</small></li></ol>';
     h += '<div class="vpb-g">' + PB.map(function (x) {
       var r = PB_RULE[x.id] || [x.t, ''], on = pbOnIn(x), add = (S.pbOn || {})[x.id] || [];
       var chips = pbFits(x).map(function (i) { var isOn = on.indexOf(i.id) > -1, mine = add.indexOf(i.id) > -1; return isOn ? '<button type="button" class="vpb-i on" data-pb-off="' + x.id + '|' + i.id + '"' + (mine ? '' : ' disabled') + ' title="' + (mine ? 'You added this. Click to remove.' : 'On since ' + esc(x.since)) + '"><i style="background:' + hue(i.id) + '"></i>' + esc(i.name) + '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></button>' : '<button type="button" class="vpb-i" data-pb-on="' + x.id + '|' + i.id + '"><span>+</span>' + esc(i.name) + '</button>'; }).join('');
       return '<article class="vpb-c' + (x.early ? ' early' : '') + (x.id === q.p ? ' hl' : '') + '" id="pb-' + x.id + '"><div class="vpb-rule"><span class="vpb-k">When</span><p>' + esc(r[0]) + '</p><span class="vpb-k">Do</span><p class="do">' + esc(r[1]) + '</p></div>' +
-        '<div class="vpb-why"><b class="' + (x.early ? 'early' : '') + '">' + esc(x.add) + '</b><small>' + esc(x.proof) + ' · since ' + esc(x.since) + '</small>' + (x.early ? '<a href="' + HOME + '#learn/tests">See the test →</a>' : '') + '</div>' +
+        '<div class="vpb-why"><b class="' + (x.early ? 'early' : '') + '">' + esc(x.add) + '</b><small>' + esc(x.proof) + ' · since ' + esc(x.since) + '</small>' + (x.early ? '<a href="' + HOME + '#brain/tests">See the test →</a>' : '') + '</div>' +
         '<div class="vpb-on"><span class="vpb-k">' + (x.early ? 'Testing in' : 'On in') + '</span><div>' + chips + '</div></div></article>';
     }).join('') + '</div>';
     h += '<div class="vpb-tpl"><h3 class="v-sub-h">Or start a campaign from a play</h3><p class="vpb-tp">Each template is a campaign with a proven play already built in. Fill in a few details and Mojo builds the rest.</p>' + templatesSection().replace(/<div class="vrt-h">[\s\S]*?<\/div><\/div>/, '') + '</div>';
@@ -1196,8 +1199,8 @@
     var h = '<div class="vwk-mid"><p class="vwk-big ' + d.st + '"><b>' + big + '</b><span>' + bsub + '</span></p><p class="vlr-proof ' + (d.st === 'proven' ? 'proven' : 'early') + '"><i></i>' + esc(d.proof) + '</p>';
     h += '<p class="vlr-k">' + (rows.length ? 'So Mojo changed' : 'So Mojo proposed') + '</p><div class="vwk-chs">';
     rows.forEach(function (r, n) { var i = initiative(r[2]); h += '<a class="vwk-ch" data-ch href="' + HOME + '#i/' + r[2] + '" style="--d:' + (n * 60) + 'ms"><span class="vlr-ic">' + (I[r[0]] || '') + '</span><span class="vwk-cht"><small>' + LN_AREA[r[0]] + '<span class="v-nav-dot" style="background:' + hue(r[2]) + '" title="' + esc(i ? i.name : '') + '"></span></small>' + esc(r[1]) + '</span><i class="vwk-st ' + r[4] + '" title="' + (r[4] === 'ask' ? 'Needs a sign-off' : 'Live since ' + esc(r[3])) + '"></i></a>'; });
-    if (t) h += '<a class="vwk-ch test" data-ch href="' + HOME + '#learn/tests" style="--d:' + (rows.length * 60) + 'ms"><span class="vlr-ic">' + SV('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>') + '</span><span class="vwk-cht"><small>Test · know by ' + esc(t.by) + '</small>' + esc(t.short || t.plan) + '</span><i class="vwk-st test" title="Test"></i></a>';
-    h += '</div>' + (d.pb ? '<p class="vwk-links"><a href="' + HOME + '#learn/playbook?p=' + d.pb + '">See it in the playbook →</a></p>' : '') + '</div>';
+    if (t) h += '<a class="vwk-ch test" data-ch href="' + HOME + '#brain/tests" style="--d:' + (rows.length * 60) + 'ms"><span class="vlr-ic">' + SV('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>') + '</span><span class="vwk-cht"><small>Test · know by ' + esc(t.by) + '</small>' + esc(t.short || t.plan) + '</span><i class="vwk-st test" title="Test"></i></a>';
+    h += '</div>' + (d.pb ? '<p class="vwk-links"><a href="' + HOME + '#brain/playbook?p=' + d.pb + '">See it in the playbook →</a></p>' : '') + '</div>';
     return h;
   }
   /* cause map, digestible: one pipeline bar, then a ranking of causes; open one for proof and what Mojo changed */
@@ -1211,7 +1214,7 @@
     var h = '<div class="vrk-x"><p class="vrk-proof ' + (d.st === 'proven' ? 'ok' : '') + '"><i></i>' + esc(d.proof) + '</p>';
     if (rows.length) h += '<p class="vrk-k">What Mojo changed</p><ul>' + rows.map(function (r) { return '<li><span class="vlr-ic">' + (I[r[0]] || '') + '</span><span>' + esc(r[1]) + '</span><em class="vrk-s ' + r[3] + '">' + (r[3] === 'ask' ? 'Needs a sign-off' : 'Live') + '</em></li>'; }).join('') + '</ul>';
     if (t) h += '<p class="vrk-k">What Mojo proposed</p><ul><li class="test"><span class="vlr-ic">' + SV('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>') + '</span><span>' + esc(t.short || t.plan) + '</span><em class="vrk-s test">Know by ' + esc(t.by) + '</em></li></ul>';
-    return h + '<p class="vrk-l">' + (d.pb ? '<a href="' + HOME + '#learn/playbook?p=' + d.pb + '">In the playbook →</a>' : '') + (d.test ? '<a href="' + HOME + '#learn/tests">See the test →</a>' : '') + '</p></div>';
+    return h + '<p class="vrk-l">' + (d.pb ? '<a href="' + HOME + '#brain/playbook?p=' + d.pb + '">In the playbook →</a>' : '') + (d.test ? '<a href="' + HOME + '#brain/tests">See the test →</a>' : '') + '</p></div>';
   }
   function drvMap(sel) {
     var g = D.goal || { now: 7.4, target: 12, pace: 98 }, d0 = DRV.filter(function (d) { return d.id === sel; })[0] || (sel === 'none' ? { id: 'none' } : DRV[0]);
@@ -1268,13 +1271,13 @@
     var adds = d.st === 'proven' ? '<b>Adds about $' + d.eff + 'M</b> of pipeline this quarter, compared with accounts Mojo held back.' : d.st === 'early' ? '<b>Looks like about $' + d.eff + 'M</b> so far. Mojo is testing it before it counts it.' : d.st === 'weak' ? '<b>Adds only about $' + d.eff + 'M.</b> Most of these buyers were coming anyway, so Mojo moved money away from it.' : '<b>Mojo can’t tell yet,</b> so it designed a test instead of guessing.';
     var h = '<section class="vwk-p"><header><h3>' + esc(d.name) + '</h3><span class="vlr-pill ' + stp[0] + '">' + stp[1] + '</span></header><p class="vlr-proof ' + (d.st === 'proven' ? 'proven' : 'early') + '"><i></i>' + esc(d.proof) + '</p><p class="vwk-adds">' + adds + '</p>';
     if (rows.length) h += '<p class="vlr-k">Because of this, Mojo changed</p><div class="vwk-rows">' + rows.map(function (r) { var i = initiative(r[2]); return '<div class="vwk-r"><span class="vlr-ic">' + (I[r[0]] || '') + '</span><span class="vwk-t"><small>' + LN_AREA[r[0]] + '</small>' + esc(r[1]) + '</span><a class="vwk-i" href="' + HOME + '#i/' + r[2] + '"><span class="v-nav-dot" style="background:' + hue(r[2]) + '"></span>' + esc(i ? i.name : '') + '</a><span class="vwk-s ' + r[4] + '">' + (r[4] === 'ask' ? 'Needs a sign-off' : 'Live · ' + esc(r[3])) + '</span></div>'; }).join('') + '</div>';
-    h += '<p class="vwk-links">' + (d.pb ? '<a href="' + HOME + '#learn/playbook?p=' + d.pb + '">See it in the playbook →</a>' : '') + (d.test ? '<a href="' + HOME + '#learn/tests">See the test →</a>' : '') + '</p></section>';
+    h += '<p class="vwk-links">' + (d.pb ? '<a href="' + HOME + '#brain/playbook?p=' + d.pb + '">See it in the playbook →</a>' : '') + (d.test ? '<a href="' + HOME + '#brain/tests">See the test →</a>' : '') + '</p></section>';
     return h;
   }
   function testCard(t) {
     var i = initiative(t.ini), st = tstState(t), who = t.seat ? holderFor(t.seat, t.ini) : null, mine = who && who.id === me().id;
     var pill = st === 'ask' ? '<span class="vlr-pill ask">' + (mine ? 'Needs you' : 'Waiting on ' + esc(first(who.name))) + '</span>' : st === 'run' ? '<span class="vlr-pill test">Running</span>' : st === 'done' ? '<span class="vlr-pill live">Done</span>' : '<span class="vlr-pill off">Not now</span>';
-    var h = '<article class="vlr-c vwk-tc s-' + (st === 'ask' ? 'ask' : st === 'off' ? 'off' : 'live') + '"><header><a href="' + HOME + '#i/' + t.ini + '"><span class="v-nav-dot" style="background:' + hue(t.ini) + '"></span>' + esc(i ? i.name : '') + '</a>' + pill + '</header><h4>' + esc(t.q) + '</h4>';
+    var h = '<article class="vlr-c vwk-tc s-' + (st === 'ask' ? 'ask' : st === 'off' ? 'off' : 'live') + '"><header><a href="' + HOME + '#i/' + t.ini + '"><span class="v-nav-dot" style="background:' + hue(t.ini) + '"></span>' + esc(i ? i.name : '') + '</a>' + pill + '</header><h4>' + esc(t.q) + '</h4>' + (TST_SUR[t.id] ? '<p class="vwk-sur">Measured on <b>' + esc(TST_SUR[t.id][0]) + '</b>, which stands in for ' + esc(TST_SUR[t.id][1]) + '</p>' : '');
     var dots = function (n, cls) { var k = Math.min(n, 30); return '<span class="vwk-dots ' + cls + (n <= 10 ? ' big' : '') + '">' + new Array(k + 1).join('<i></i>') + '</span>'; };
     if (st === 'run' || st === 'done') {
       var r = t.res || [0, 0, ''], mx = Math.max(r[0], r[1], 1), u = r[2].charAt(0) === '%' ? '%' : '', lab = u ? r[2].slice(1) : ' ' + r[2];
@@ -1285,7 +1288,7 @@
     h += '<footer><span></span><span class="vlr-act">';
     if (st === 'ask') h += mine ? '<a href="#" data-tst="run" data-tst-id="' + t.id + '">Start the test →</a><a href="#" class="q" data-tst="off" data-tst-id="' + t.id + '">Not now</a>' : '<a href="#" class="q" data-tst-nudge="' + t.id + '">Nudge ' + esc(first(who.name)) + '</a>';
     else if (st === 'run') h += '<a href="#" class="q" data-tst="off" data-tst-id="' + t.id + '">Stop the test</a>';
-    else if (st === 'done') h += '<a href="' + HOME + '#learn/playbook?p=' + t.pb + '">See it in the playbook →</a>';
+    else if (st === 'done') h += '<a href="' + HOME + '#brain/playbook?p=' + t.pb + '">See it in the playbook →</a>';
     else h += '<a href="#" data-tst="ask" data-tst-id="' + t.id + '">Bring it back</a>';
     return h + '</span></footer></article>';
   }
@@ -1293,12 +1296,251 @@
     var rel = DRV.filter(function (d) { return d.learn.some(function (lid) { var L = LEARN.filter(function (x) { return x.id === lid; })[0]; return L && L.ini === i.id; }) || d.extra.some(function (x) { return x[2] === i.id; }) || (d.test && TESTS.some(function (t) { return t.id === d.test && t.ini === i.id; })); });
     if (!rel.length) return '';
     var mx = Math.max.apply(null, DRV.map(function (d) { return d.eff; }));
-    return '<section class="vrk vrk-ini"><div class="vrk-ih"><div><h3>What’s driving this initiative</h3><p>Causes Mojo measured against held-back accounts, and what it changed here because of them.</p></div><a href="' + HOME + '#learn">All causes in Results →</a></div><div class="vrk-list">' + rel.map(function (d) {
+    return '<section class="vrk vrk-ini"><div class="vrk-ih"><div><h3>What’s driving this initiative</h3><p>Causes Mojo measured against held-back accounts, and what it changed here because of them.</p></div><a href="' + HOME + '#brain/proven">All causes in the Brain →</a></div><div class="vrk-list">' + rel.map(function (d) {
       var amt = d.st === 'unknown' ? '?' : (d.st === 'early' ? '~' : '+') + '$' + d.eff + 'M', tag = { proven: 'Proven', early: 'Testing', weak: 'Adds little', unknown: 'Not proven' }[d.st], ch = [];
       d.learn.forEach(function (lid) { var L = LEARN.filter(function (x) { return x.id === lid; })[0]; if (L && L.ini === i.id && lnState(L) !== 'off') L.changes.forEach(function (c) { ch.push([c[0], c[1]]); }); });
       d.extra.forEach(function (x) { if (x[2] === i.id) ch.push([x[0], x[1]]); });
       return '<div class="vrk-r ' + d.st + ' static"><div class="vrk-rs"><span class="nm">' + esc(DRV_SHORT[d.id]) + '</span><span class="tr">' + (d.eff ? '<i style="width:' + (d.eff / mx * 100) + '%;background:' + DRV_COL[d.id] + '"></i>' : '<i class="q"></i>') + '</span><b>' + amt + '</b><em>' + tag + '</em></div>' + (ch.length ? '<ul class="vrk-ich">' + ch.map(function (c) { return '<li><span class="vlr-ic">' + (I[c[0]] || '') + '</span>' + esc(c[1]) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
     }).join('') + '</div></section>';
+  }
+  /* ---------- Brain: what Mojo knows, what's proven, what it's testing, and the plays it follows.
+     Everything Mojo recommends draws on this, so every fact shows where it came from, who owns it and how often it's used. ---------- */
+  I.brain = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4A3 3 0 0 0 6.6 6.3 3 3 0 0 0 4.5 11a3 3 0 0 0 1.2 4.7A3 3 0 0 0 9.5 20c1.1 0 2-.9 2-2V6a2 2 0 0 0-2-2Z"/><path d="M14.5 4a3 3 0 0 1 2.9 2.3A3 3 0 0 1 19.5 11a3 3 0 0 1-1.2 4.7 3 3 0 0 1-3.8 4.3c-1.1 0-2-.9-2-2V6a2 2 0 0 1 2-2Z"/></svg>';
+  I.lock = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  I.agent = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/></svg>';
+  var BR_SRC = { sf: ['salesforce.png', 'Salesforce'], gong: ['gong.svg', 'Gong calls'], slack: ['slack.svg', 'Slack'], drive: ['', 'Google Drive', 'D', '#1a73e8'], snow: ['', 'Snowflake', 'S', '#29b5e8'], db: ['demandbase.png', 'Demandbase'], web: ['ga4-clean.svg', 'Website'], research: ['', 'Mojo research', 'R', '#7a64b0'], admin: ['', 'Admin rules', 'A', '#4a4453'], mojo: ['moj-mdot.svg', 'Mojo’s tests'], asana: ['asana-clean.svg', 'Asana'] };
+  function brSrc(k) { var s = BR_SRC[k] || BR_SRC.research; return s[0] ? '<img class="vbr-si" src="assets/' + s[0] + '" alt="">' : '<span class="vbr-si l" style="--c:' + s[3] + '">' + s[2] + '</span>'; }
+  var BR_FEED = [['sf', 'CRM', '214 fields mapped'], ['snow', 'Warehouse', 'Read in place, nothing copied'], ['gong', 'Sales calls', '412 calls'], ['slack', 'Slack', '6 channels'], ['drive', 'Docs', '38 plans and guides'], ['db', 'Intent and firmographics', '1,240 accounts'], ['web', 'Website', '18,400 visits'], ['mojo', 'Tests', '4 held-back tests']];
+  var BR_G = [
+    ['buyers', 'Your buyers', 'Personas product marketing keeps. Every email, ad and page reads these.', '4 personas', 'person'],
+    ['strategy', 'Strategy and goals', 'What the quarter is for, from your plans and what leaders said.', '12 decisions', 'plan'],
+    ['plays', 'Plays', 'What works here, proven by Mojo’s tests.', '6 plays', 'campaigns'],
+    ['policies', 'Rules and policies', 'Set by admins. Mojo follows them and can’t change them.', '23 rules', 'rules'],
+    ['data', 'Your data', 'How Mojo reads your CRM and warehouse.', '214 fields', 'pipeline'],
+    ['accounts', 'Accounts and competitors', 'Research Mojo did, with the source for every claim.', '1,240 accounts', 'company']
+  ];
+  var BR_F = [
+    { id: 'b_cfo', g: 'buyers', t: 'CFOs sign off on anything over $50k. They care about cost per denied claim, not features.', src: 'drive', srcT: 'Healthcare CFO persona', seat: 'content', upd: 'Dec 2', used: 14, lock: 1 },
+    { id: 'b_rc', g: 'buyers', t: 'The VP Revenue Cycle is usually the champion. They read the denials guide before they talk to sales.', src: 'gong', srcT: '31 won deals', seat: 'content', upd: 'Dec 11', used: 11, lock: 1 },
+    { id: 'b_it', g: 'buyers', t: 'IT joins late and asks about Epic integration on the first call.', src: 'gong', srcT: '18 calls', seat: 'content', upd: 'Dec 14', used: 6 },
+    { id: 'b_tone', g: 'buyers', t: 'Write plainly. No “revolutionize”, no “AI-powered”.', src: 'drive', srcT: 'Messaging guide', seat: 'content', upd: 'Nov 18', used: 23, lock: 1 },
+    { id: 's_hc', g: 'strategy', t: 'Healthcare is the priority this year: mid-size systems first, large networks next year.', src: 'drive', srcT: 'FY27 plan', seat: 'cmo', upd: 'Dec 1', used: 19, lock: 1 },
+    { id: 's_launch', g: 'strategy', t: 'Prior Auth Assist launches Feb 10. Demos booked is the launch number.', src: 'asana', srcT: 'Launch plan', seat: 'content', upd: 'Dec 12', used: 5 },
+    { id: 's_sales', g: 'strategy', t: 'Sales wants fewer, warmer handoffs: 2 people engaged before an account is sent.', src: 'slack', srcT: '#sales-marketing, Dec 9', seat: 'ops', upd: 'Dec 9', used: 12 },
+    { id: 'p_spend', g: 'policies', t: 'Any campaign over $5k a month needs the CMO’s approval.', src: 'admin', srcT: 'Spend rules', seat: 'cmo', upd: 'Oct 3', used: 7, lock: 1 },
+    { id: 'p_opt', g: 'policies', t: 'Never contact anyone who opted out, in any region.', src: 'admin', srcT: 'Privacy rules', seat: 'ops', upd: 'Sep 12', used: 40, lock: 1 },
+    { id: 'p_comp', g: 'policies', t: 'No competitor names in ads.', src: 'admin', srcT: 'Brand rules', seat: 'cmo', upd: 'Sep 12', used: 9, lock: 1 },
+    { id: 'p_hold', g: 'policies', t: 'Mojo may hold back up to 10% of accounts for a test, once someone approves it.', src: 'admin', srcT: 'Testing rules', seat: 'cmo', upd: 'Nov 2', used: 4, lock: 1 },
+    { id: 'd_pipe', g: 'data', t: 'Pipeline means opportunities at stage 2 or later in Salesforce.', src: 'sf', srcT: 'Opportunity stages', seat: 'ops', upd: 'Dec 15', used: 31 },
+    { id: 'd_zero', g: 'data', t: 'Product usage and billing are read in place from Snowflake. Nothing is copied.', src: 'snow', srcT: 'Zero copy', seat: 'ops', upd: 'Dec 15', used: 8 },
+    { id: 'a_nb', g: 'accounts', t: 'Northbeam Health is moving 3 billing systems onto one in 2027.', src: 'research', srcT: 'Annual report and 2 news stories', seat: 'demand', upd: 'Dec 13', used: 4 },
+    { id: 'a_rival', g: 'accounts', t: 'A rival cut healthcare prices about 20% in November.', src: 'research', srcT: 'Their pricing page and G2', seat: 'demand', upd: 'Dec 8', used: 6 },
+    { id: 'a_epic', g: 'accounts', t: '42% of your target accounts run Epic.', src: 'db', srcT: 'Technographics', seat: 'demand', upd: 'Dec 15', used: 9 }
+  ].concat(PB.map(function (p) { return { id: 'pl_' + p.id, g: 'plays', t: (PB_RULE[p.id] ? 'When ' + PB_RULE[p.id][0].charAt(0).toLowerCase() + PB_RULE[p.id][0].slice(1) + ': ' + PB_RULE[p.id][1].charAt(0).toLowerCase() + PB_RULE[p.id][1].slice(1) + '.' : p.t + '.').replace(/\blinkedin\b/i, 'LinkedIn').replace(/\bsdr\b/i, 'SDR'), src: 'mojo', srcT: p.proof, seat: 'demand', upd: p.since, used: p.used * 3, play: p.id }; }));
+  var BR_MAP = [['Opportunity.Source_Detail__c', 'The campaign that created the deal'], ['Account.Tier_Override__c', 'Account tier, set by sales'], ['Lead.Sub_Status__c', 'Why sales sent a lead back']];
+  var BR_NIGHT = [
+    { id: 'c1', src: 'gong', t: 'In 6 calls this week, CFOs asked about staffing costs before they asked about denials.', vs: 'b_cfo', opts: ['Ask {owner} to update the persona', 'Keep the persona as it is'] },
+    { id: 'c2', src: 'slack', t: '“Hold LinkedIn for Prior auth until launch day.” Posted in #launch, Dec 15.', vsT: 'The Prior auth plan starts LinkedIn ads on Jan 6.', seat: 'content', ini: 'priorauth', opts: ['Hold LinkedIn until Feb 10', 'Keep the plan'] },
+    { src: 'sf', t: '3 deals from the win-back list moved to stage 2' }, { src: 'gong', t: '“Epic integration” came up in 4 of 9 healthcare calls' }, { src: 'web', t: 'Pricing-page visits from healthcare rose 18%' },
+    { src: 'research', t: 'Harbor Point Health named a new CFO' }, { src: 'slack', t: 'Sales asked for a one-pager on prior auth' }, { src: 'drive', t: 'The FY27 plan was updated; the healthcare target didn’t change' },
+    { src: 'db', t: '11 accounts started researching denial management' }, { src: 'mojo', t: 'The FAQ test reached day 7: 3 new citations so far' }, { src: 'sf', t: '2 deals were lost to “built it themselves”' }, { src: 'snow', t: '4 customers doubled the claims they process' }
+  ];
+  var TST_SUR = { webinar: ['meetings booked within 4 weeks', 'pipeline (that takes about 90 days to show)'], ctv: ['buying-group engagement', 'pipeline'], faq: ['new AI citations', 'visits from AI answers'], subject: ['replies', 'meetings booked'] };
+  function brFact(id) { return BR_F.filter(function (f) { return f.id === id; })[0]; }
+  function brText(f) { return ((S.brainFix || {})[f.id]) || f.t; }
+  function brOwner(f) { return routeTo(f.seat, f.ini || 'healthcare'); }
+  function brLocked(f) { return (S.brainLock || {})[f.id] != null ? !!S.brainLock[f.id] : !!f.lock; }
+  /* What a recommendation drew on: a few facts picked by its area and initiative */
+  function brainFor(ini, ws) {
+    var byWs = { paid: ['p_spend', 'pl_doc', 'b_cfo'], media: ['p_spend', 'pl_groups', 'b_cfo'], campaigns: ['pl_pricing', 's_sales', 'b_rc'], content: ['b_tone', 'b_cfo', 'pl_subject'], aeo: ['pl_faq', 'a_rival', 'b_rc'], web: ['pl_faq', 'a_rival', 'b_rc'], audiences: ['a_epic', 'b_it', 'pl_groups'], pipeline: ['d_pipe', 's_sales', 'pl_pricing'], ops: ['d_pipe', 's_sales', 'p_opt'] };
+    var ids = (byWs[ws] || ['s_hc', 'b_cfo', 'pl_groups']).slice();
+    if (ini === 'priorauth') ids.unshift('s_launch'); else if (ini === 'winback') ids.unshift('pl_exec'); else if (ini === 'expansion') ids.unshift('d_zero');
+    return ids.filter(function (x, n) { return ids.indexOf(x) === n; }).slice(0, 3).map(brFact).filter(Boolean);
+  }
+  function brUsedHtml(ini, ws) {
+    var fs = brainFor(ini, ws); if (!fs.length) return '';
+    return '<div class="v-used"><span class="v-used-h">What Mojo used<a href="' + HOME + '#brain">See everything Mojo knows →</a></span><ul>' + fs.map(function (f) {
+      return '<li data-uf="' + f.id + '">' + brSrc(f.src) + '<span class="v-used-t"><b>' + esc(brText(f)) + '</b><small>' + esc(f.srcT) + ' · ' + (brLocked(f) ? 'locked by ' + esc(first(brOwner(f).name)) + ' · ' : '') + 'used in ' + f.used + ' recommendations' + ((S.brainFix || {})[f.id] ? ' · <em>corrected by you</em>' : '') + '</small></span><button type="button" class="v-used-fix" data-uf-fix="' + f.id + '">' + (brLocked(f) && brOwner(f).id !== me().id ? 'Suggest a fix' : 'Correct') + '</button></li>';
+    }).join('') + '</ul></div>';
+  }
+  /* Correcting a fact: one form wherever the fact shows up, the brain page or a See why panel */
+  function brEditForm(f) { return '<form class="vbr-ed" data-bf-form="' + f.id + '"><label>' + (brLocked(f) && brOwner(f).id !== me().id ? 'Suggest a change to ' + esc(first(brOwner(f).name)) : 'What should Mojo know instead?') + '</label><textarea rows="2">' + esc(brText(f)) + '</textarea><div><button type="submit" class="vt-btn">' + (brLocked(f) && brOwner(f).id !== me().id ? 'Send to ' + esc(first(brOwner(f).name)) : 'Save') + '</button><button type="button" class="vbr-cx" data-bf-cancel>Cancel</button><small>Mojo re-checks the ' + f.used + ' recommendations that use this.</small></div></form>'; }
+  function brSave(f, val, after) {
+    val = String(val || '').trim(); if (!val || val === brText(f)) { after(); return; }
+    var own = brOwner(f), ask = brLocked(f) && own.id !== me().id, moved = 2 + hsh(f.id) % 4;
+    if (ask) { S.brainSug = S.brainSug || {}; S.brainSug[f.id] = val; save(); after(); vToast('Sent to ' + esc(first(own.name)) + '. Mojo keeps using the current version until they approve it.'); return; }
+    var old = (S.brainFix || {})[f.id]; S.brainFix = S.brainFix || {}; S.brainFix[f.id] = val; save(); after();
+    vToast('<b>Saved to the brain.</b> This changes ' + moved + ' of the ' + f.used + ' recommendations that used it. Mojo updated them.', function () { if (old) S.brainFix[f.id] = old; else delete S.brainFix[f.id]; save(); after(); });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-uf-fix],[data-bf-fix],[data-bf-lock],[data-bf-cancel],[data-brg],[data-brc],[data-brm],[data-brm-alt],[data-ag-f],[data-ho-do],[data-ho-why]'); if (!t) return;
+    var id;
+    if ((id = t.getAttribute('data-uf-fix'))) { e.preventDefault(); var li = t.closest('li'), f = brFact(id); if (!li || !f) return; var keep = li.innerHTML; li.classList.add('ed'); li.innerHTML = brEditForm(f); li._keep = keep; $('textarea', li).focus(); return; }
+    if ((id = t.getAttribute('data-bf-fix'))) { e.preventDefault(); var row = t.closest('[data-bf]'), f2 = brFact(id); row.classList.add('ed'); row.insertAdjacentHTML('beforeend', brEditForm(f2)); t.disabled = true; $('textarea', row).focus(); return; }
+    if (t.hasAttribute('data-bf-cancel')) { e.preventDefault(); var fm = t.closest('form'), li2 = fm.closest('li[data-uf]'); if (li2) { li2.classList.remove('ed'); li2.innerHTML = li2._keep; } else { var r2 = fm.closest('[data-bf]'); r2.classList.remove('ed'); fm.remove(); var bb = $('[data-bf-fix]', r2); if (bb) bb.disabled = false; } return; }
+    if ((id = t.getAttribute('data-bf-lock'))) { e.preventDefault(); var f3 = brFact(id), on = !brLocked(f3); S.brainLock = S.brainLock || {}; S.brainLock[id] = on ? 1 : 0; save(); brRedraw(); vToast(on ? '<b>Locked.</b> Mojo won’t change this from what it learns. It asks you first.' : 'Unlocked. Mojo can update this when it learns something new, and tells you when it does.'); return; }
+    if ((id = t.getAttribute('data-brg'))) { e.preventDefault(); S.brG = S.brG === id ? '' : id; save(); brRedraw(); return; }
+    if ((id = t.getAttribute('data-brc'))) { e.preventDefault(); var p = id.split(':'); S.brainCf = S.brainCf || {}; S.brainCf[p[0]] = +p[1]; save(); var c = BR_NIGHT.filter(function (x) { return x.id === p[0]; })[0]; brRedrawNight(); vToast(esc(brCfDone(c))); return; }
+    if ((id = t.getAttribute('data-brm'))) { e.preventDefault(); S.brainMap = S.brainMap || {}; S.brainMap[id] = 1; save(); brRedraw(); return; }
+    if ((id = t.getAttribute('data-brm-alt'))) { e.preventDefault(); var mr = t.closest('.vbr-mr'); mr.innerHTML = '<form class="vbr-ed in" data-brm-form="' + id + '"><label>What does <code>' + esc(BR_MAP[+id][0]) + '</code> mean?</label><textarea rows="1"></textarea><div><button type="submit" class="vt-btn">Save</button><button type="button" class="vbr-cx" data-brm-x>Cancel</button></div></form>'; $('textarea', mr).focus(); return; }
+    if ((id = t.getAttribute('data-ag-f'))) { e.preventDefault(); S.agF = id; save(); var box = t.closest('.vag'); if (box) box.outerHTML = aeoSignals(); return; }
+    if ((id = t.getAttribute('data-ho-do'))) { e.preventDefault(); var sp = id.split(':'); S.hand = S.hand || {}; S.hoWhy = S.hoWhy || {}; if (sp[1] === 'back') { var bx = $('.vhf-back'); if (bx) bx.hidden = !bx.hidden; return; } S.hand[sp[0]] = 'accepted'; save(); renderHandoff(sp[0]); vToast('<b>Accepted.</b> Mojo logged it in Salesforce, keeps the buying group warm, and tells marketing.', function () { delete S.hand[sp[0]]; save(); renderHandoff(sp[0]); }); return; }
+    if ((id = t.getAttribute('data-ho-why'))) { e.preventDefault(); var q = id.split(':'); S.hand = S.hand || {}; S.hoWhy = S.hoWhy || {}; S.hand[q[0]] = 'nurture'; S.hoWhy[q[0]] = q[1]; save(); renderHandoff(q[0]); vToast('Sent back to marketing with your reason. Mojo uses it to tighten what counts as ready.', function () { delete S.hand[q[0]]; save(); renderHandoff(q[0]); }); return; }
+  });
+  document.addEventListener('submit', function (e) {
+    var fm = e.target.closest && e.target.closest('[data-bf-form],[data-brm-form]'); if (!fm) return; e.preventDefault();
+    var mk = fm.getAttribute('data-brm-form'); if (mk != null) { var v = $('textarea', fm).value.trim(); if (!v) return; S.brainMap = S.brainMap || {}; S.brainMap[mk] = v; save(); brRedraw(); vToast('Saved. Mojo reads <code>' + esc(BR_MAP[+mk][0]) + '</code> as “' + esc(v) + '” from now on.'); return; }
+    var f = brFact(fm.getAttribute('data-bf-form')), li = fm.closest('li[data-uf]'), val = $('textarea', fm).value;
+    brSave(f, val, function () {
+      if (li) { var box = li.closest('.v-used'), host = box && box.parentNode; if (box) { var tmp = document.createElement('div'); tmp.innerHTML = brUsedHtml(box.getAttribute('data-ini'), box.getAttribute('data-ws')); var nw = tmp.firstChild; nw.setAttribute('data-ini', box.getAttribute('data-ini') || ''); nw.setAttribute('data-ws', box.getAttribute('data-ws') || ''); host.replaceChild(nw, box); } }
+      else brRedraw();
+    });
+  });
+  function brCfDone(c) { var k = (S.brainCf || {})[c.id]; if (k == null) return ''; var own = c.vs ? brOwner(brFact(c.vs)) : routeTo(c.seat, c.ini); return k === 0 ? (c.vs ? 'Asked ' + first(own.name) + ' to update the persona. Mojo flags it in their feed.' : 'Done. LinkedIn for Prior auth now starts Feb 10.') : (c.vs ? 'Kept the persona. Mojo won’t flag this again unless it keeps coming up.' : 'Kept the plan. Mojo told ' + first(own.name) + ' in Slack.'); }
+  function brNight() {
+    var cf = BR_NIGHT.filter(function (x) { return x.opts; }), open = cf.filter(function (x) { return (S.brainCf || {})[x.id] == null; });
+    var h = '<section class="vbr-card vbr-night" data-br-night><header><span class="vbr-k">Learned last night</span><h3>' + BR_NIGHT.length + ' new things' + (open.length ? ', <em>' + open.length + ' disagree with what you told Mojo</em>' : '') + '</h3></header>';
+    h += cf.map(function (c) {
+      var own = c.vs ? brOwner(brFact(c.vs)) : routeTo(c.seat, c.ini), done = brCfDone(c);
+      return '<div class="vbr-cf' + (done ? ' done' : '') + '"><div class="vbr-cfn">' + brSrc(c.src) + '<div><small>New</small><p>' + esc(c.t) + '</p></div></div><div class="vbr-cfo">' + I.lock + '<div><small>' + (c.vs ? 'What you told Mojo, locked by ' + esc(first(own.name)) : 'Your plan') + '</small><p>' + esc(c.vs ? brText(brFact(c.vs)) : c.vsT) + '</p></div></div>' + (done ? '<p class="vbr-cfd">' + I.check + esc(done) + '</p>' : '<div class="vbr-cfa">' + c.opts.map(function (o, n) { return '<button type="button" class="' + (n ? 'vbr-q' : 'vt-btn') + '" data-brc="' + c.id + ':' + n + '">' + esc(o.replace('{owner}', first(own.name))) + '</button>'; }).join('') + '</div>') + '</div>';
+    }).join('');
+    h += '<details class="vbr-all"><summary>The other ' + (BR_NIGHT.length - cf.length) + ', nothing to do' + I.chev + '</summary><ul>' + BR_NIGHT.filter(function (x) { return !x.opts; }).map(function (x) { return '<li>' + brSrc(x.src) + esc(x.t) + '</li>'; }).join('') + '</ul></details>';
+    return h + '</section>';
+  }
+  function brRedrawNight() { var n = $('[data-br-night]'); if (n) n.outerHTML = brNight(); }
+  function brUnsure() {
+    var ts = TESTS.filter(function (t) { return tstState(t) === 'ask'; });
+    var h = '<section class="vbr-card vbr-uns"><header><span class="vbr-k">Not sure yet</span><h3>' + (ts.length ? ts.length + ' things Mojo can’t prove. It wants to test them.' : 'Nothing waiting. Every test is running.') + '</h3></header>';
+    h += ts.map(function (t) {
+      var su = TST_SUR[t.id];
+      return '<div class="vbr-u"><b>' + esc(t.q) + '</b><p>' + esc(t.plan) + '</p>' + (su ? '<p class="vbr-sur">Measured on <b>' + esc(su[0]) + '</b>, which stands in for ' + esc(su[1]) + '.</p>' : '') + '<div class="vbr-ua"><button type="button" class="vt-btn" data-tst="run" data-tst-id="' + t.id + '">Approve the test</button><span>' + t.weeks + ' weeks · ' + esc(t.cost) + '</span></div></div>';
+    }).join('');
+    return h + '<a class="vbr-more" href="' + HOME + '#brain/tests">All tests →</a></section>';
+  }
+  function brGroups() {
+    var sel = S.brG == null ? 'buyers' : S.brG;
+    var h = '<div class="vbr-gw" data-br-groups><div class="vbr-g">' + BR_G.map(function (g) {
+      var fs = BR_F.filter(function (f) { return f.g === g[0]; }), used = fs.reduce(function (s, f) { return s + f.used; }, 0), lk = fs.filter(brLocked).length, fx = fs.filter(function (f) { return (S.brainFix || {})[f.id]; }).length, un = g[0] === 'data' ? BR_MAP.filter(function (m, n) { return !(S.brainMap || {})[n]; }).length : 0;
+      return '<button type="button" class="vbr-t' + (sel === g[0] ? ' on' : '') + '" data-brg="' + g[0] + '" aria-expanded="' + (sel === g[0]) + '"><span class="vbr-ti">' + (I[g[4]] || '') + '</span><b>' + g[1] + '</b><small>' + g[3] + '</small><span class="vbr-tu"><i style="width:' + Math.min(100, used / 1.2) + '%"></i></span><em>Used ' + used + ' times this week</em>' + (un ? '<span class="vbr-tn">' + un + ' to confirm</span>' : fx ? '<span class="vbr-tn ok">' + fx + ' corrected</span>' : '') + '</button>';
+    }).join('') + '</div>';
+    var g = BR_G.filter(function (x) { return x[0] === sel; })[0];
+    if (g) {
+      h += '<section class="vbr-p"><header><div><h3>' + g[1] + '</h3><p>' + g[2] + ' The ones Mojo leans on most.</p></div></header>';
+      if (g[0] === 'data') {
+        var left = BR_MAP.filter(function (m, n) { return !(S.brainMap || {})[n]; }).length;
+        h += '<div class="vbr-map"><p>' + brSrc('sf') + '<span>Mojo mapped <b>214 Salesforce fields</b> overnight.' + (left ? ' It isn’t sure about <b>' + left + '</b>. Confirm or correct them so reports read them right.' : ' All confirmed.') + '</span></p>' + BR_MAP.map(function (m, n) { var ok = (S.brainMap || {})[n]; return '<div class="vbr-mr' + (ok ? ' ok' : '') + '"><code>' + esc(m[0]) + '</code><span class="vbr-ar">→</span><span>' + esc(ok && ok !== 1 ? ok : m[1]) + (ok ? '' : '<small>Mojo’s guess</small>') + '</span>' + (ok ? '<em>' + I.check + 'Confirmed</em>' : '<span class="vbr-ma"><button type="button" class="vt-btn" data-brm="' + n + '">Confirm</button><button type="button" class="vbr-q" data-brm-alt="' + n + '">It means something else</button></span>') + '</div>'; }).join('') + '</div>';
+      }
+      h += BR_F.filter(function (f) { return f.g === g[0]; }).map(function (f) {
+        var own = brOwner(f), lk = brLocked(f), fix = (S.brainFix || {})[f.id], sug = (S.brainSug || {})[f.id], canLock = own.id === me().id || lens() === 'cmo' || !f.lock;
+        return '<div class="vbr-f' + (lk ? ' lk' : '') + (fix ? ' fx' : '') + '" data-bf="' + f.id + '"><div class="vbr-ft"><p>' + (lk ? '<span class="vbr-lk" title="Locked">' + I.lock + '</span>' : '') + esc(brText(f)) + '</p><small>' + brSrc(f.src) + esc(f.srcT) + ' · ' + av(own, 'xs') + esc(first(own.name)) + ' · ' + esc(f.upd) + (fix ? ' · <em>corrected by you</em>' : '') + (sug ? ' · <em>your change is with ' + esc(first(own.name)) + '</em>' : '') + (f.play ? ' · <a href="' + HOME + '#brain/playbook?p=' + f.play + '">In the playbook →</a>' : '') + '</small></div><span class="vbr-use"><b>' + f.used + '</b><small>recommendations used it</small></span><span class="vbr-fa"><button type="button" class="vbr-q" data-bf-fix="' + f.id + '">' + (lk && own.id !== me().id ? 'Suggest a fix' : 'Correct') + '</button>' + (canLock ? '<button type="button" class="vbr-q" data-bf-lock="' + f.id + '">' + (lk ? 'Unlock' : 'Lock') + '</button>' : '') + '</span></div>';
+      }).join('') + '</section>';
+    }
+    return h + '</div>';
+  }
+  function brRedraw() { var g = $('[data-br-groups]'); if (g) g.outerHTML = brGroups(); }
+  function brainKnows() {
+    var h = '<div class="vbr">';
+    h += '<section class="vbr-feed"><div class="vbr-fl"><span class="vbr-k">Where Mojo learns from</span><p>Mojo reads these every night and keeps what it learns here. Every recommendation shows what it used, so you can check it and correct it.</p></div><div class="vbr-src">' + BR_FEED.map(function (s) { return '<span class="vbr-s">' + brSrc(s[0]) + '<span><b>' + esc(s[1]) + '</b><small>' + esc(s[2]) + '</small></span></span>'; }).join('') + '</div><span class="vbr-last">' + I.check + 'Last read today, 2:10am</span></section>';
+    h += '<div class="vbr-duo">' + brNight() + brUnsure() + '</div>';
+    h += '<h3 class="v-sub-h vbr-h">What Mojo knows <small>Open an area to check it. Correct anything, or lock what shouldn’t change.</small></h3>' + brGroups();
+    return h + '</div>';
+  }
+  function renderBrain(sub, q) {
+    sub = sub === 'tests' || sub === 'playbook' || sub === 'proven' ? sub : 'knows'; q = q || {};
+    $('.wtitle').innerHTML = zoomBar([['Brain', null, 'What Mojo knows and how it knows it']]);
+    document.title = 'Brain · Mojo';
+    setTabs([[HOME + '#brain', 'knows', 'What Mojo knows'], [HOME + '#brain/proven', 'proven', 'What’s proven'], [HOME + '#brain/tests', 'tests', 'Tests'], [HOME + '#brain/playbook', 'playbook', 'Playbook']], sub);
+    var h = '<div class="v-ns vwk">';
+    if (sub === 'knows') {
+      h += wsHead('Brain', '') + brainKnows();
+    } else if (sub === 'proven') {
+      var sel = { id: q.d || S.drv || 'none' };
+      h += wsHead('What’s proven', 'What actually caused pipeline, measured against accounts Mojo held back. Not who touched a deal last.');
+      h += drvMagic(sel.id);
+    } else if (sub === 'tests') {
+      var ask = TESTS.filter(function (t) { return tstState(t) === 'ask'; }).length, run = TESTS.filter(function (t) { return tstState(t) === 'run'; }).length;
+      h += wsHead('Tests', 'When Mojo can’t prove something yet, it designs a test with accounts held back, so the answer shows cause, not coincidence.');
+      h += mojoBrief('Mojo has <b>' + run + (run === 1 ? ' test' : ' tests') + ' running</b>' + (ask ? ' and <b>' + ask + ' waiting for approval</b>' : '') + '. Pipeline takes months to show, so each test is measured on an early number that predicts it. What it learns goes into the playbook and the next plan.', '');
+      h += '<div class="vlr-g vwk-tg">' + TESTS.map(testCard).join('') + '</div>';
+    } else {
+      h += wsHead('Playbook', '', '<a class="vwk-new" href="' + HOME + '#new">Start an initiative from it →</a>') + playbookPage(q);
+    }
+    h += '</div>';
+    $('#v-root').innerHTML = h;
+    var hl = $('.vwk-pr.hl, .vpb-c.hl'); if (hl) hl.scrollIntoView({ block: 'center' });
+    if ($('[data-drvmap]')) { drvDraw(); if (window.ResizeObserver && !renderBrain._ro) { renderBrain._ro = new ResizeObserver(function () { drvDraw(); }); } if (renderBrain._ro) { renderBrain._ro.disconnect(); renderBrain._ro.observe($('#v-root')); } }
+  }
+
+  /* ---------- CMO home: the work Mojo took on, next to the pipeline it proved it added. Efficiency alone won't convince a board. ---------- */
+  function capProof() {
+    var cat = [['Building and launching campaigns', 410, '#6b5bd6'], ['Watching spend and fixing ads', 310, '#d9822b'], ['Finding and scoring accounts', 300, '#16a3a3'], ['Reports and board prep', 220, '#c0507a']], tot = cat.reduce(function (s, c) { return s + c[1]; }, 0);
+    var pv = DRV.filter(function (d) { return d.st === 'proven'; }), sum = Math.round(pv.reduce(function (s, d) { return s + d.eff; }, 0) * 10) / 10, mx = Math.max.apply(null, pv.map(function (d) { return d.eff; })), early = DRV.filter(function (d) { return d.st === 'early'; }).reduce(function (s, d) { return s + d.eff; }, 0);
+    var h = '<section class="vcap"><header><span class="vcap-k">What Mojo added this quarter</span><a href="' + HOME + '#reports/board">Put it in the board update →</a></header><div class="vcap-g">';
+    h += '<div class="vcap-h"><span class="vcap-l">Time it gave the team back</span><div class="vcap-big"><b>' + tot.toLocaleString() + '</b><span>hours of work<br><small>about 2½ more people, with the same team</small></span></div><div class="vcap-bar">' + cat.map(function (c) { return '<i style="flex:' + c[1] + ';background:' + c[2] + '" title="' + esc(c[0]) + ': ' + c[1] + ' hours"></i>'; }).join('') + '</div><ul class="vcap-lg">' + cat.map(function (c) { return '<li><i style="background:' + c[2] + '"></i>' + esc(c[0]) + '<b>' + c[1] + 'h</b></li>'; }).join('') + '</ul></div>';
+    h += '<span class="vcap-plus" aria-hidden="true">+</span>';
+    h += '<a class="vcap-h vcap-p" href="' + HOME + '#brain/proven"><span class="vcap-l">Pipeline it proved it added</span><div class="vcap-big"><b>$' + sum + 'M</b><span>extra pipeline<br><small>against accounts Mojo held back</small></span></div><div class="vcap-dr">' + pv.map(function (d) { return '<div><span>' + esc(({ pricing: 'Pricing follow-up', groups: 'Whole buying group', exec: 'New exec in a stalled deal' })[d.id] || d.name) + '</span><i><s style="width:' + (d.eff / mx * 100) + '%;background:' + (DRV_COL[d.id] || '#1d7a4c') + '"></s></i><b>+$' + d.eff + 'M</b></div>'; }).join('') + '</div><p class="vcap-f"><b>$4.20</b> back for every $1 spent<em>See the proof →</em></p>' + (early ? '<small class="vcap-n">$' + early + 'M more is still being tested and isn’t counted.</small>' : '') + '</a>';
+    return h + '</div></section>';
+  }
+
+  /* ---------- AEO: what AI traffic triggered. People who came from an AI answer, and AI agents researching for a buyer, are counted apart. ---------- */
+  var AG_SIG = [
+    { k: 'people', eng: 'aeo-chatgpt.svg', t: 'Today 9:12', sig: '3 people from Northbeam Health clicked a ChatGPT answer through to /pricing', did: ['Added Northbeam to the surging play', 'Alerted {ae} in Slack with what they read'], acct: 'Northbeam Health' },
+    { k: 'agent', eng: 'aeo-chatgpt.svg', t: 'Today 7:40', sig: 'An AI agent read /pricing, /security and /compare 14 times for Calder Health System', why: 'Comparing vendors', did: ['Counted as research by an agent, not as people', 'Sent the security pack to Calder’s IT lead'], acct: 'Calder Health System' },
+    { k: 'answer', eng: 'aeo-perplexity.ico', t: 'Yesterday', sig: 'Perplexity started citing your denials guide for “how to reduce claim denials”', did: ['Moved $2k from broad search to promoting the guide'] },
+    { k: 'agent', eng: 'aeo-claude.ico', t: 'Yesterday', sig: 'Claude pulled your pricing and case studies for a buyer at Ridgeway Medical', why: 'Building a shortlist', did: ['Moved Ridgeway to “Considering”', 'Drafted talking points for {ae}'], acct: 'Ridgeway Medical' },
+    { k: 'answer', eng: 'aeo-gemini.png', t: 'Mon', sig: 'Gemini dropped you from “best denial management software”', did: ['Drafted a fix for the comparison page', 'Asked the web team to review it'], go: '#w/aeo/build' },
+    { k: 'people', eng: 'aeo-perplexity.ico', t: 'Mon', sig: '2 people from Summit Valley Care came from a Perplexity answer and booked a demo', did: ['Sent it straight to {ae}', 'Credited the FAQ page in the test'], acct: 'Summit Valley Care' }
+  ];
+  function aeoSignals() {
+    var f = S.agF || 'all', list = AG_SIG.filter(function (x) { return f === 'all' || x.k === f; }), ppl = 1840, ag = 2960;
+    var h = '<section class="vpp-card vag"><h3 class="v-sub-h">What AI traffic set off <small>Each signal, and what Mojo did about it. Nothing here waits on you.</small></h3>';
+    h += '<div class="vag-split"><div><span><b>' + ppl + '</b> people arrived from an AI answer</span><span class="vag-a"><b>' + ag.toLocaleString() + '</b> visits were AI agents researching for a buyer</span></div><div class="vag-bar"><i style="flex:' + ppl + '"></i><s style="flex:' + ag + '"></s></div><p>Agents are counted apart from people. In account scores, an agent’s research counts about a third as much as a person’s visit, and only when it’s tied to an account.</p></div>';
+    h += '<nav class="vag-f">' + [['all', 'All', AG_SIG.length], ['people', 'People from AI answers'], ['agent', 'AI agents'], ['answer', 'Answer changes']].map(function (x) { var n = x[2] != null ? x[2] : AG_SIG.filter(function (s) { return s.k === x[0]; }).length; return '<button type="button" data-ag-f="' + x[0] + '"' + (f === x[0] ? ' aria-pressed="true"' : '') + '>' + x[1] + ' <span>' + n + '</span></button>'; }).join('') + '</nav>';
+    h += '<div class="vag-l">' + list.map(function (x) {
+      var a = x.acct ? acctBy(slugify(x.acct)) : null, ae = a ? first(a.ae) : 'the AE';
+      return '<div class="vag-r k-' + x.k + '"><span class="vag-ic"><img src="assets/' + x.eng + '" alt="">' + (x.k === 'agent' ? '<i>' + I.agent + '</i>' : '') + '</span><div class="vag-s"><small>' + esc(x.t) + ' · ' + (x.k === 'agent' ? 'AI agent' + (x.why ? ', ' + esc(x.why.toLowerCase()) : '') : x.k === 'people' ? 'People' : 'Answer changed') + '</small><b>' + esc(x.sig) + '</b></div><span class="vag-to">→</span><ul class="vag-d">' + x.did.map(function (d) { return '<li>' + I.check + esc(d.replace('{ae}', ae)) + '</li>'; }).join('') + '</ul>' + (a ? '<a class="vag-go" href="' + HOME + (x.k === 'agent' ? '#acct/' : '#handoff/') + a.slug + '">' + (x.k === 'agent' ? 'See the account →' : 'What ' + esc(ae) + ' sees →') + '</a>' : x.go ? '<a class="vag-go" href="' + HOME + x.go + '">Review the fix →</a>' : '<span></span>') + '</div>';
+    }).join('') + '</div></section>';
+    return h;
+  }
+  /* AI agents doing research on behalf of an account's buyers: part of the buying group, but never mixed in with people */
+  function acctAgents(a) {
+    var h0 = hsh(a.slug + 'ag'), n = a.surging ? 1 + h0 % 2 : (a.score > 60 ? 1 : 0); if (!n) return '';
+    var AG = [['aeo-chatgpt.svg', 'ChatGPT agent', 'Comparing vendors', ['/pricing', '/security', '/compare']], ['aeo-claude.ico', 'Claude', 'Building a shortlist', ['/pricing', '/customers']], ['aeo-perplexity.ico', 'Perplexity', 'Answering a buyer’s question', ['/guides/reduce-denials']]];
+    var list = [AG[h0 % 3], AG[(h0 + 1) % 3]].slice(0, n);
+    return '<section class="vpp-card vacg"><h3 class="v-sub-h">' + I.agent + 'AI agents researching for them <small>Not people. Counted apart, at about a third of a person in the score.</small></h3><div class="vacg-l">' + list.map(function (g, k) {
+      var reads = 4 + (h0 >>> (k * 3)) % 12, who = a.people[k % a.people.length];
+      return '<div class="vacg-r"><span class="vacg-ic"><img src="assets/' + g[0] + '" alt=""></span><span><b>' + esc(g[1]) + '</b><small>' + esc(g[2]) + '</small></span><span class="vacg-p">' + g[3].map(function (p) { return '<code>' + p + '</code>'; }).join('') + '<small>' + reads + ' reads this week</small></span><span class="vacg-w"><small>Likely for</small>' + esc(who.role) + '</span></div>';
+    }).join('') + '</div></section>';
+  }
+
+  /* ---------- What the AE gets: why the account is hot, who to call, what to say, what marketing already did ---------- */
+  function renderHandoff(slug) {
+    var a = acctBy(slug); if (!a) { location.replace(HOME + '#w/pipeline/handoffs'); return; }
+    S.hand = S.hand || {}; S.hoWhy = S.hoWhy || {};
+    $('.wtitle').innerHTML = zoomBar([['Handoffs', '#w/pipeline/handoffs'], [a.name, null, 'What ' + first(a.ae) + ' sees']]);
+    document.title = 'Handoff: ' + a.name + ' · Mojo'; $('#v-tabs').innerHTML = ''; document.body.classList.add('v-notabs');
+    var st = handState(a), ae1 = first(a.ae), h0 = hsh(a.slug), ag = acctAgents(a);
+    var order = a.people.slice().sort(function (x, y) { var r = { hot: 0, warm: 1, cold: 2 }; return r[x.lvl] - r[y.lvl]; });
+    var LVL = { hot: 'Very active', warm: 'Some activity', cold: 'Quiet' };
+    var hot = [[I.signal || I.check, a.why], [I.person, a.engaged + ' people in the buying group are active, ' + (a.trend === 'up' ? 'up from last week' : 'about the same as last week')]];
+    if (ag) hot.push([I.agent, 'An AI agent compared your pricing and security pages for them this week']);
+    var ready = a.stage === 'Sales-ready' || a.stage === 'Opportunity';
+    hot.push(ready ? [I.check, 'They look like your last 6 won deals at this point'] : [I.clock, 'Not sent yet. Mojo sends it when a second person from finance engages']);
+    var h = '<div class="v-ns vhf"><header class="vhf-h"><span class="vhf-lg">' + acctLogo(a) + '</span><div><span class="vhf-k">For ' + esc(a.ae) + ' · from marketing</span><h2>' + esc(a.name) + (ready ? ' is ready for a call' : ' is warming up') + '</h2></div><span class="vhf-sc"><b>' + a.score + '</b><small>Mojo score</small><i><s style="width:' + a.score + '%"></s></i></span></header>';
+    h += '<p class="vhf-src">' + brSrc('slack') + brSrc('sf') + 'This is what ' + esc(ae1) + ' got in Slack and Salesforce. It updates as the account does.</p>';
+    h += '<div class="vhf-g"><section class="vhf-c vhf-why"><h3><span>1</span>Why now</h3><ul>' + hot.map(function (x) { return '<li>' + x[0] + '<span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul></section>';
+    h += '<section class="vhf-c vhf-say"><h3><span>2</span>What to say</h3><ol><li>Open with what they read: <b>' + esc((order[0].saw[0] || { t: 'the denials guide' }).t) + '</b>.</li><li>Talk cost per denied claim, not features. ' + esc(order[0].role) + 's here sign off on the number.</li><li>Have the Epic integration answer ready. IT will ask on the first call.</li></ol><p class="vhf-avoid"><b>Avoid</b> naming competitors. They’re comparing vendors already.</p><small class="vhf-from">' + I.brain + 'From the brain: the CFO persona, 31 won-deal calls, the Epic research. <a href="' + HOME + '#brain">Check them →</a></small></section></div>';
+    h += '<section class="vhf-c vhf-who"><h3><span>3</span>Who to call, in this order</h3><div class="vhf-pl">' + order.map(function (p, n) {
+      var ch = p.lvl === 'hot' ? 'Call' : /CIO|IT/.test(p.role) ? 'Email, after the first call' : 'Email';
+      return '<div class="vhf-p' + (n === 0 ? ' first' : '') + '"><span class="vhf-n">' + (n + 1) + '</span><span class="vg-av sm" style="--avc:' + avColor(p.name) + '">' + esc(initials(p.name)) + '</span><div><b>' + esc(p.name) + '</b><small>' + esc(p.role) + ' · <em class="lvl-' + p.lvl + '">' + LVL[p.lvl] + '</em></small></div><div class="vhf-read"><small>Read</small>' + (p.saw.length ? p.saw.slice(0, 2).map(function (s) { return esc(s.t); }).join(', ') : 'Nothing yet') + '</div><span class="vhf-ch">' + ch + '</span></div>';
+    }).join('') + '</div>' + (ag ? '<p class="vhf-agn">' + I.agent + 'AI agents also researched for them. They’re not people to call, so they’re not on this list.</p>' : '') + '</section>';
+    var did = [];
+    a.people.forEach(function (p) { p.saw.forEach(function (s) { if (!did.some(function (d) { return d.t === s.t; })) did.push(s); }); });
+    did.sort(function (x, y) { return day(y.d) - day(x.d); });
+    h += '<section class="vhf-c vhf-did"><h3><span>4</span>What marketing already did</h3><div class="vhf-tl">' + did.slice(0, 6).map(function (s) { return '<div><span class="vhf-d">' + fmtDate(s.d) + '</span><i></i><span>' + esc(s.t) + (s.prog ? '<small>' + esc(s.prog) + '</small>' : '') + '</span></div>'; }).join('') + '</div><p class="vhf-keep">Mojo keeps the rest of the buying group warm while you work the champion. It stops if you ask.</p></section>';
+    var reasons = ['Not ready yet', 'Wrong person', 'Already working it', 'Not a fit'];
+    h += '<div class="vhf-bar">' + (st === 'accepted' ? '<span class="vhf-st ok">' + I.check + esc(ae1) + ' accepted this. Mojo logged it in Salesforce.</span>' : st === 'nurture' || st === 'rejected' ? '<span class="vhf-st">Sent back' + (S.hoWhy[a.slug] ? ': ' + esc(S.hoWhy[a.slug].toLowerCase()) : '') + '. Mojo uses the reason to tighten what counts as ready.</span>' : '<span class="vhf-st">' + (a.waitH ? 'Waiting ' + a.waitH + 'h · goal is under 4h' : 'New today') + '</span><span class="vhf-btns"><button type="button" class="vt-btn" data-ho-do="' + a.slug + ':ok">Accept</button><button type="button" class="vbr-q" data-ho-do="' + a.slug + ':back">Send back</button></span><div class="vhf-back" hidden><small>Why? Mojo learns from this.</small>' + reasons.map(function (r) { return '<button type="button" class="vbr-q" data-ho-why="' + a.slug + ':' + r + '">' + r + '</button>'; }).join('') + '</div>') + '<a href="' + HOME + '#acct/' + a.slug + '">Full account →</a></div>';
+    $('#v-root').innerHTML = h + '</div>';
   }
   function renderLearn(sub, q) {
     sub = sub === 'tests' || sub === 'playbook' ? sub : 'drivers'; q = q || {};
@@ -1737,7 +1979,7 @@
     var h = '<div class="v-ns vpr"><p class="vpr-crumb"><a href="' + HOME + '#w/campaigns/past">Past campaigns</a> / ' + x.year + '</p><header class="vpr-h"><div><h2>' + esc(x.name) + '</h2><p class="vpr-meta"><span>' + av(who, 'xs') + esc(who ? who.name : '') + '</span><span>' + esc(x.when) + '</span><span>' + esc(x.kind) + '</span>' + (x.src === 'Marketo' ? '<span>Brought in from Marketo</span>' : '') + '</p></div><span class="vpr-act">' + (rr ? '<a href="' + HOME + '#w/campaigns/plan">Rerun drafted in Plan →</a>' : '<button type="button" class="vpr-run" data-ps-run="' + x.id + '">Run it again →</button>') + '</span></header>';
     h += '<div class="vpr-top"><dl class="vpr-kv"><div><dt>Goal</dt><dd>' + esc(x.goal) + '</dd></div><div><dt>Initiative</dt><dd>' + esc(x.ini) + '</dd></div><div><dt>Type</dt><dd>' + esc(x.kind) + '</dd></div><div><dt>Salesforce</dt><dd><code>' + esc(x.sf) + '</code></dd></div></dl><div class="vpr-res"><small>Final result</small><b>' + esc(x.got.split(' ')[0]) + ' <span>' + esc(x.got.split(' ').slice(1).join(' ')) + ' · goal ' + esc(x.goal) + '</span></b><span class="vps-res big ' + v[0] + '"><i style="width:' + Math.min(100, x.hit / 1.4) + '%"></i><s style="left:' + (100 / 1.4) + '%"></s></span><em class="' + v[0] + '">' + v[1] + ' · ' + x.hit + '%</em></div></div>';
     h += '<div class="vna-kpis vpr-k">' + [[x.reach ? x.reach.toLocaleString() : '—', 'reached'], [x.eng ? x.eng.toLocaleString() : '—', 'engaged'], [x.meet, 'meetings'], [x.opps, 'opportunities'], [pk(x.pipe), 'pipeline'], [x.cpo, 'cost per opportunity']].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
-    if (x.learned.length || x.sales) h += '<div class="vpr-two">' + (x.learned.length ? '<section><h3 class="v-sub-h">What Mojo learned</h3>' + x.learned.map(function (l) { return '<p class="vpr-l"><span class="vops-mojo">M</span><span>' + esc(l[0]) + (l[1] ? ' <a href="' + HOME + '#learn/playbook?p=' + l[1] + '">In the playbook →</a>' : '') + '</span></p>'; }).join('') + '</section>' : '') + (x.sales ? '<section><h3 class="v-sub-h">What sales said</h3><blockquote class="vpr-q">“' + esc(x.sales) + '”<cite>' + esc(x.salesBy) + '</cite></blockquote></section>' : '') + '</div>';
+    if (x.learned.length || x.sales) h += '<div class="vpr-two">' + (x.learned.length ? '<section><h3 class="v-sub-h">What Mojo learned</h3>' + x.learned.map(function (l) { return '<p class="vpr-l"><span class="vops-mojo">M</span><span>' + esc(l[0]) + (l[1] ? ' <a href="' + HOME + '#brain/playbook?p=' + l[1] + '">In the playbook →</a>' : '') + '</span></p>'; }).join('') + '</section>' : '') + (x.sales ? '<section><h3 class="v-sub-h">What sales said</h3><blockquote class="vpr-q">“' + esc(x.sales) + '”<cite>' + esc(x.salesBy) + '</cite></blockquote></section>' : '') + '</div>';
     h += emailTable(x);
     h += '<section class="vpr-as"><h3 class="v-sub-h">Assets as they went out <small>' + x.assets.length + '</small></h3><div class="vas-cards">' + x.assets.map(function (a) { var o = { kind: a[0], name: a[1], sub: 'Went out ' + x.when.split(' – ')[0], n: parseInt(a[1].replace(/,/g, ''), 10) || '' }; return '<article class="vas-c">' + assetThumb(o) + '<div class="vas-cb"><small>' + (I[AK[a[0]][1]] || '') + AK[a[0]][2] + '</small><b>' + esc(a[1]) + '</b></div></article>'; }).join('') + '</div></section>';
     return h + '</div>';
@@ -2228,7 +2470,7 @@
         read: 'Pipeline is <b>' + rfmt(g.now, '$M') + '</b> of the ' + rfmt(g.target, '$M') + ' goal, ' + g.pace + '% of pace, and on track to finish near ' + rfmt(gm.proj, '$M') + '. Healthcare is the reason: <b>$2.6M</b>, up from $1.7M at this point last quarter. Win-back is the soft spot at 82% of pace. Cost per opportunity fell 17% as more budget moved to LinkedIn.',
         kpis: [['Pipeline', g.now, 6.1, '$M', 1], ['Sourced by marketing', mix.sourced, 2.6, '$M', 1], ['Cost per opportunity', 2.4, 2.9, '$k', -1], ['Win rate', 24, 22, '%', 1]],
         chart: { type: 'bars', title: 'Pipeline by initiative', note: 'Quarter to date, against the same point last quarter', unit: '$M', nowL: 'This quarter', prevL: 'Last quarter', rows: iniRows },
-        src: [['Pipeline overview', '#w/pipeline'], ['Results', '#learn']] },
+        src: [['Pipeline overview', '#w/pipeline'], ['Results', '#brain/proven']] },
       { id: 'mojo', name: 'What Mojo did this month', area: 'pipeline', roles: ['cmo', 'ops', 'demand'], owner: 'cmo', q: 'What did Mojo do for us, and what is it worth?', period: 'November, compared with October', sched: { cad: 'monthly', to: 'Maya (email)' }, sent: ['Dec 1', 'Nov 1'],
         read: 'Mojo took <b>412 actions</b> in November inside your rules, and your team approved 38 more it suggested. That saved about <b>64 hours</b>. Campaigns Mojo ran or changed influenced <b>$1.9M</b> of pipeline. Your team undid 6 actions; each one is in the audit log with the reason. 5 of the 14 campaigns from your marketing automation tool now run in Mojo, and 5 more run side by side.',
         kpis: [['Actions Mojo took', 412, 288, '', 1], ['Hours saved', 64, 41, 'h', 1], ['Pipeline influenced', 1.9, 1.2, '$M', 1], ['Undone by your team', 6, 9, '', -1]],
@@ -2358,8 +2600,8 @@
   /* Results has three tabs: Pipeline, Reports (with weekly wraps) and Learnings (drivers, tests, playbook) */
   var PIPE_SUB = [['path', 'Path to sales'], ['results', 'By channel'], ['inbound', 'Inbound'], ['improve', 'What to fund next']];
   function pipeSub(cur, fq) { return '<nav class="v-subnav" aria-label="Pipeline views">' + PIPE_SUB.map(function (t) { return '<a href="' + HOME + '#w/pipeline/' + t[0] + (fq || '') + '"' + (t[0] === cur ? ' aria-current="page"' : '') + '>' + t[1] + '</a>'; }).join('') + '</nav>'; }
-  function resultsTabs(active, right) { var top = { wraps: 'rep', drivers: 'learn', tests: 'learn', playbook: 'learn' }[active] || active; setTabs([[HOME + '#w/pipeline', 'pipe', 'Pipeline'], [HOME + '#reports', 'rep', 'Reports'], [HOME + '#learn', 'learn', 'Learnings']], top, right || ''); }
-  function learnSub(sub) { return '<nav class="v-subnav vr-sub" aria-label="Learnings">' + [['drivers', '#learn', 'What’s driving pipeline'], ['tests', '#learn/tests', 'Tests'], ['playbook', '#learn/playbook', 'Playbook']].map(function (x) { return '<a href="' + HOME + x[1] + '"' + (x[0] === sub ? ' aria-current="page"' : '') + '>' + x[2] + '</a>'; }).join('') + '</nav>'; }
+  function resultsTabs(active, right) { var top = { wraps: 'rep', drivers: 'learn', tests: 'learn', playbook: 'learn' }[active] || active; setTabs([[HOME + '#w/pipeline', 'pipe', 'Pipeline'], [HOME + '#reports', 'rep', 'Reports']], top, right || ''); }
+  function learnSub(sub) { return '<nav class="v-subnav vr-sub" aria-label="Learnings">' + [['drivers', '#brain/proven', 'What’s driving pipeline'], ['tests', '#brain/tests', 'Tests'], ['playbook', '#brain/playbook', 'Playbook']].map(function (x) { return '<a href="' + HOME + x[1] + '"' + (x[0] === sub ? ' aria-current="page"' : '') + '>' + x[2] + '</a>'; }).join('') + '</nav>'; }
   function renderReports(a) {
     var all = rptAll(), r = a && ['all', 'scheduled', 'wraps'].indexOf(a) < 0 ? rpt(a) : null;
     if (r) { renderReport(r); return; }
@@ -3009,7 +3251,7 @@
     var gm2 = $('[data-fx-gm]', root); if (gm2) gm2.addEventListener('change', function () { st.gm = gm2.value; var g = GOAL_M.filter(function (x) { return x[0] === st.gm; })[0]; st.goalRaw = g[3]; save(); renderSetup(); });
     $$('[data-fx-rule]', root).forEach(function (c) { c.addEventListener('change', function () { st.rules[c.getAttribute('data-fx-rule')] = c.checked; save(); }); });
     if (st.step === 4) {
-      var NAVK = ['#plan', '#feed', '#plan', '#learn', '#reports'];
+      var NAVK = ['#plan', '#feed', '#plan', '#brain/proven', '#reports'];
       $$('.fx-chip', root).forEach(function (c, k) { setTimeout(function () { c.classList.add('on'); var pv = $('.fx-p[data-p="' + k + '"]', root); if (pv) { pv.classList.add('on'); if (k === 0) fxCount($('.fx-p-num b', pv)); } $$('.rail a[href$="' + NAVK[k] + '"]').forEach(function (a) { a.classList.add('v-lit'); }); }, 500 + k * 650); });
       setTimeout(function () { st.step = 5; save(); renderNav(); setupLight(); var lh = $('.fx-log-h', root); if (lh) { lh.classList.add('done'); $('b', lh).textContent = 'All built'; } fxSay('We did it, ' + esc(first(me().name)) + '! <span>Your brief will be waiting every Monday. Drag me anywhere, or click me to chat.</span>', '', true); fxDock(); fxCelebrate(root); var t = $('.fx-done-h'), sb = $('.fx-done-s'), e = $('.fx-end'); if (t) t.textContent = 'You’re all set, ' + first(me().name) + '.'; if (sb) sb.textContent = 'This is your week. Mojo keeps it up to date, and nothing goes out without your OK.'; if (e) { e.hidden = false; var f = $('[data-fx-finish]'); if (f) f.focus(); } }, 500 + 5 * 650);
       var fin = $('[data-fx-finish]', root); if (fin) fin.addEventListener('click', function () { fxUndock(); setupChat(false); S.needsSetup = false; S.setupDone = 1; S.setup.step = 0; save(); location.hash = '#plan'; });
@@ -3180,7 +3422,7 @@
     if (!out.length) i.bars.forEach(function (b) { var st = barStatus(b); out.push({ ic: I[(NODES_ALL.filter(function (n) { return n.id === b[0]; })[0] || {}).icon] || I.campaigns, col: hue(i.id), name: b[1], type: ws(b[0]).label, st: st === 'decision' ? 'att' : st === 'active' ? 'run' : st === 'done' ? 'run' : 'new', when: fmtDate(b[2]) + ' – ' + fmtDate(b[3]), metric: '', size: '', next: '', href: HOME + '#i/' + i.id }); });
     var sug = [];
     LEARN.forEach(function (L) { if (L.ini === i.id && L.touch && L.touch.kind === 'add' && lnState(L) === 'ask') sug.push({ ic: SV('<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8z"/>'), key: 'learn:' + L.id, name: L.touch.title, why: 'Because ' + L.title.charAt(0).toLowerCase() + L.title.slice(1), href: HOME + '#i/' + i.id }); });
-    TESTS.forEach(function (t) { if (t.ini === i.id && tstState(t) === 'ask') sug.push({ ic: SV('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>'), key: 'test:' + t.id, name: 'Test: ' + t.q.replace(/\?$/, ''), why: t.weeks + ' weeks · know by ' + t.by, href: HOME + '#learn/tests', who: t.seat ? holderFor(t.seat, t.ini) : null }); });
+    TESTS.forEach(function (t) { if (t.ini === i.id && tstState(t) === 'ask') sug.push({ ic: SV('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>'), key: 'test:' + t.id, name: 'Test: ' + t.q.replace(/\?$/, ''), why: t.weeks + ' weeks · know by ' + t.by, href: HOME + '#brain/tests', who: t.seat ? holderFor(t.seat, t.ini) : null }); });
     return { list: out, sug: sug };
   }
   var OM_ST = { run: 'Running', sch: 'Scheduled', att: 'Needs attention', new: 'Not built yet' };
@@ -3333,7 +3575,7 @@
       ['Thu', 'Board update', 'The headline, chart and three bullets are drafted, with every number linked to its source.', '#reports/board', 'Review the draft']];
     h += '<section class="vmd-day"><span class="vp-l">Your day</span>' + day.map(function (x) { return '<div class="vmd-r"><span class="vmd-t">' + x[0] + '</span><div><b>' + esc(x[1]) + '</b><p>' + esc(x[2]) + '</p></div>' + (x[3] ? '<a href="' + HOME + x[3] + '">' + x[4] + ' →</a>' : '<button type="button" class="vmd-link" data-v-wrap>' + x[4] + ' →</button>') + '</div>'; }).join('') + '</section>';
     h += '<a class="vp-card vp-num vmd-num" href="' + HOME + n.href + '"><span class="vp-l">' + esc(n.label) + '</span><span class="vp-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + '<span class="vmd-note">' + esc(n.note || '') + '</span></a>';
-    return '<div class="vmd">' + h + '</div>' + salesLoopStrip();
+    return '<div class="vmd">' + h + '</div>' + capProof() + salesLoopStrip();
   }
   function WRAP_TO() { return lens() === 'cmo' ? 'the CEO and sales leadership' : 'the CMO and sales leadership'; }
   function wrapCard(team, L) { return S.wrapPosted ? joinCard(team, 'Friday wrap sent to ' + WRAP_TO() + '', whoLine(team, team.length === 1 ? 'has seen it' : 'have seen it') + ' Replies show up here.', '<button type="button" class="vjc-btn ghost" data-v-wrap>View it</button>', 'done') : joinCard(team, 'Send your Friday wrap to ' + WRAP_TO() + '', whoLine(team, team.length === 1 ? 'will see it' : 'will see it') + ' Mojo drafted it, leading with your win: ' + esc(WINS[L][0].replace(/^Your /, 'your ').replace(/^You /, 'you ')) + '.', '<span class="vjc-split"><button type="button" class="vjc-btn" data-v-wrap>Review and post</button><button type="button" class="vjc-btn vjc-caret" data-wrap-more aria-label="More ways to share"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button></span>'); }
@@ -3822,7 +4064,7 @@
     document.title = a.name + ' · Mojo'; $('#v-tabs').innerHTML = '';
     var hs = S.hand[a.slug], ready = a.stage === 'Sales-ready' || a.stage === 'Opportunity';
     var ae1 = first(a.ae), aeP = { name: a.ae };
-    var h = '<div class="v-ns vacp vitem"><header class="vcp1-h"><span class="vcp1-ic vacp-lg">' + acctLogo(a) + '</span><div><span class="vcp1-k">Account · ' + stagePill(a.stage) + '</span><h2>' + esc(a.name) + '</h2></div>' + (hs ? '<span class="vacp-handed">' + I.check + (hs === 'sent' ? 'Sent to ' + esc(ae1) : hs === 'accepted' ? 'Accepted by ' + esc(ae1) : 'Back in nurture') + '</span>' : '') + '</header>';
+    var h = '<div class="v-ns vacp vitem"><header class="vcp1-h"><span class="vcp1-ic vacp-lg">' + acctLogo(a) + '</span><div><span class="vcp1-k">Account · ' + stagePill(a.stage) + '</span><h2>' + esc(a.name) + '</h2></div>' + (hs ? '<span class="vacp-handed">' + I.check + (hs === 'sent' ? 'Sent to ' + esc(ae1) : hs === 'accepted' ? 'Accepted by ' + esc(ae1) : 'Back in nurture') + '</span>' : '') + (ready || hs ? '<a class="vacp-hof" href="' + HOME + '#handoff/' + a.slug + '">What ' + esc(ae1) + ' sees →</a>' : '') + '</header>';
     h += ddFacts([['stage', 'Mojo score <b>' + a.score + '</b> <em class="vacp-tr t-' + a.trend + '">' + (a.trend === 'up' ? '↑ rising' : a.trend === 'cooling' ? '↓ cooling' : 'steady') + '</em>'], ['who', a.engaged + ' in the buying group active'], ['money', a.opp ? '$' + a.opp + ' open opportunity' : (a.last ? 'Last touch: ' + esc(a.last.t) + ', ' + fmtDate(a.last.d) : '')], ['sf', 'AE ' + esc(a.ae)]].concat(a.inis.filter(function (iid) { return initiative(iid); }).map(function (iid) { return ['camp', '<a href="' + HOME + '#i/' + iid + '">' + esc(initiative(iid).name) + '</a>']; })));
     h += ddRead(ready ? 'ok' : a.trend === 'cooling' ? 'bad' : 'warn', '<b>' + esc(a.why) + '.</b>', ready ? 'They match your last 6 won deals at this point.' : a.trend === 'cooling' ? 'They’re cooling; try a different angle.' : 'Worth one more touch before sales.');
     h += hs ? ddMove({ calm: true, title: hs === 'sent' ? 'With ' + esc(ae1) + ' now. Mojo tells you when they accept or pass.' : hs === 'accepted' ? esc(ae1) + ' took it. Mojo keeps the buying group warm until the meeting.' : 'Back in nurture. Mojo picks it up again when they surge.' })
@@ -3838,6 +4080,7 @@
         '<span class="vacp-step"><em>' + esc(p.step[0]) + '</em>' + esc(p.step[1]) + '</span>' +
         '<span class="vacp-btns2">' + (sent ? '<span class="vacp-ok2">' + I.check + (p.step[0] === 'AE call' ? 'Brief sent to ' + esc(first(a.ae)) : 'Goes out tomorrow, 9am') + '</span>' : '<button type="button" class="vacp-ap" data-acct-send="' + p.id + '">Approve</button><button type="button" class="vacp-ed" data-acct-ask="' + esc(p.name + ' (' + p.role + ') at ' + a.name) + '">Change</button>') + '</span></div>';
     }).join('') + (a2miss(a) ? '<div class="vacp-r miss"><span class="vacp-who2"><span class="vg-av sm vacp-q">?</span><span><b>No ' + esc(a2miss(a)) + ' yet</b><small>Missing from the buying group</small></span></span><span class="vacp-last"><small>—</small></span><span class="vacp-step">Find the ' + esc(a2miss(a)) + ' in Demandbase and add them</span><span class="vacp-btns2"><button type="button" class="vacp-ed" data-acct-ask="' + esc('the missing ' + a2miss(a) + ' at ' + a.name) + '">Find them</button></span></div>' : '') + '</div></section>';
+    h += acctAgents(a);
     var fired = sigAll().filter(function (g) { return g.live && g.fired; }).filter(function (g, n) { return (hsh(a.slug + g.id) % 3) !== 0; }).slice(0, a.surging ? 3 : 1);
     h += '<section class="vpp-card vtl acz-card"><h3 class="v-sub-h">What’s happened with ' + esc(a.name) + ' <small>Zoom from the account to a stage, a person and one touch</small></h3><div data-acz-root>' + acctZoom(a) + '</div></section>';
     h += '<div class="vacp-duo">';
@@ -3882,7 +4125,7 @@
     var pool = acctsFor(i.id, cp.p.name);
     if (gk === 0) return pool.filter(function (a) { return a.stage === 'Aware'; }).map(function (a) { return [a, 'No opens or site visits yet', '<a href="' + campHref(i.id, cp.p.name) + '&s=steps">See the next touch →</a>']; });
     if (gk === 1) return pool.filter(function (a) { return a.stage === 'Engaged' || a.stage === 'Considering'; }).map(function (a) { var hot = parseInt(a.engaged, 10) || 0; return [a, hot < 2 ? 'Only ' + hot + ' person engaged. Sales gets it at 2.' : (a.surging ? hot + ' people engaged, no one from finance yet' : hot + ' people engaged, no buying intent yet'), '<a href="' + HOME + '#acct/' + a.slug + '">' + (hot < 2 ? 'See who’s missing →' : 'See what they read →') + '</a>']; });
-    if (gk === 2) return pool.filter(function (a) { return a.stage === 'Sales-ready' && handState(a) !== 'accepted'; }).map(function (a) { var st = handState(a); return [a, st === 'rejected' ? 'Rejected: ' + rejWhy(a) : st === 'nurture' ? 'Recycled to nurture' : 'Waiting on ' + a.ae + ' for ' + a.waitH + 'h' + (a.waitH > 4 ? ', past the 4h goal' : ''), st === 'waiting' ? '<a href="#" data-pz-nudge="' + esc(a.ae + '|' + a.name) + '">Nudge ' + esc(first(a.ae)) + ' →</a>' : st === 'rejected' ? '<a href="' + HOME + '#w/rules">Tighten the rule →</a>' : '<a href="' + HOME + '#acct/' + a.slug + '">Open →</a>']; });
+    if (gk === 2) return pool.filter(function (a) { return a.stage === 'Sales-ready' && handState(a) !== 'accepted'; }).map(function (a) { var st = handState(a); return [a, st === 'rejected' ? 'Rejected: ' + rejWhy(a) : st === 'nurture' ? 'Recycled to nurture' : 'Waiting on ' + a.ae + ' for ' + a.waitH + 'h' + (a.waitH > 4 ? ', past the 4h goal' : ''), st === 'waiting' ? '<a href="' + HOME + '#handoff/' + a.slug + '">What ' + esc(first(a.ae)) + ' sees</a> · <a href="#" data-pz-nudge="' + esc(a.ae + '|' + a.name) + '">Nudge →</a>' : st === 'rejected' ? '<a href="' + HOME + '#w/rules">Tighten the rule →</a>' : '<a href="' + HOME + '#acct/' + a.slug + '">Open →</a>']; });
     return pool.filter(function (a) { return a.stage === 'Sales-ready' && handState(a) === 'waiting'; }).map(function (a) { return [a, 'With ' + a.ae + ' for ' + (2 + hsh(a.slug) % 9) + ' days, no meeting booked', '<a href="#" data-pz-nudge="' + esc(a.ae + '|' + a.name) + '">Nudge ' + esc(first(a.ae)) + ' →</a>']; });
   }
   /* Facets: first touch and account tier. Each narrows every count on the page, and each option shows its count given the other facet. */
@@ -4121,7 +4364,7 @@
   };
   var DQ_L = ['Who', 'What', 'Where', 'Why', 'How it pays off'];
   var DQ_PB = { d_ads: 'groups', d_shift: 'groups', d_split: 'groups', d_budget: 'groups', d_journey: 'pricing', d_sla: 'pricing', d_answers: 'faq', d_pages: 'faq', d_aes: 'exec' };
-  function dqHtml(d) { var q = DQ[d.id]; if (!q) return ''; return '<dl class="v-dq" aria-label="Mojo’s read">' + q.map(function (v, k) { var pb = k === 3 && DQ_PB[d.id] && pbItem(DQ_PB[d.id]); return '<div class="v-dq-' + k + '"><dt>' + DQ_L[k] + '</dt><dd>' + esc(v) + (pb ? ' <a class="v-dq-pb" href="' + HOME + '#learn/playbook?p=' + pb.id + '">From your playbook →</a>' : '') + '</dd></div>'; }).join('') + '</dl>'; }
+  function dqHtml(d) { var q = DQ[d.id]; if (!q) return ''; return '<dl class="v-dq" aria-label="Mojo’s read">' + q.map(function (v, k) { var pb = k === 3 && DQ_PB[d.id] && pbItem(DQ_PB[d.id]); return '<div class="v-dq-' + k + '"><dt>' + DQ_L[k] + '</dt><dd>' + esc(v) + (pb ? ' <a class="v-dq-pb" href="' + HOME + '#brain/playbook?p=' + pb.id + '">From your playbook →</a>' : '') + '</dd></div>'; }).join('') + '</dl>'; }
 
   /* ---------- Sales feedback flows back into Mojo ---------- */
   var REJ_FIX = { 'Timing: budget isn’t set until Q3': 'Moved accounts with a Q3 budget into a light nurture. Mojo checks back in June instead of re-sending them.', 'Already in talks with a competitor': 'Mojo now looks for competitor-evaluation signals first, and sends a comparison kit with the handoff.', 'Too small for an AE': 'Accounts under 200 employees now go to the SDR team first, not an AE.', 'Wrong contact: needs the CFO': 'Healthcare accounts now wait for a finance leader to engage before they go to sales.' };
@@ -4264,7 +4507,7 @@
     h += '<div class="vho-sum"><div><b>' + waiting.length + '</b><span>waiting for an AE</span></div><div class="' + (late.length ? 'warn' : '') + '"><b>' + late.length + '</b><span>over 4 hours</span></div><div><b>92%</b><span>on time this quarter</span></div><div><b>52</b><span>meetings accepted</span></div></div>';
     h += '<div class="vac-t vho"><div class="vac-r vac-h"><span></span><span>Account</span><span>Why it’s ready</span><span>AE</span><span>Waiting</span><span></span></div>' + list.map(function (a) {
       var st = handState(a); if (st === 'waiting') st = '';
-      return '<div class="vac-r" data-ho-ae="' + esc(a.ae) + '" data-ho-slug="' + a.slug + '"><span></span><a class="vac-a" href="' + HOME + '#acct/' + a.slug + '">' + acctLogo(a) + '<span><b>' + esc(a.name) + '</b><small>' + stagePill(a.stage) + ' ' + a.engaged + ' active</small></span></a><span class="vac-why">' + esc(a.why) + '</span><span class="vho-ae">' + esc(a.ae) + '</span><span class="vho-w' + (!st && a.waitH > 4 ? ' late' : '') + '">' + (st ? '—' : a.waitH + 'h') + '</span><span class="vho-a">' + (st === 'accepted' ? '<em class="ok">' + I.check + 'Accepted</em>' : st === 'sent' ? '<em>' + I.check + 'Sent</em>' : st === 'nurture' ? '<em>Recycled to nurture</em>' : st === 'rejected' ? '<span class="vho-rej"><em class="rej">Rejected: ' + esc(rejWhy(a)) + '</em><small>Mojo changed: ' + esc(REJ_FIX[rejWhy(a)] || 'its readiness scoring') + '</small></span>' : '<button type="button" class="vt-btn primary" data-ho-send="' + a.slug + '">Send to ' + esc(a.ae.split(' ')[0]) + '</button><button type="button" class="vr-link" data-ho-back="' + a.slug + '">Not yet</button>') + '</span></div>';
+      return '<div class="vac-r" data-ho-ae="' + esc(a.ae) + '" data-ho-slug="' + a.slug + '"><span></span><a class="vac-a" href="' + HOME + '#handoff/' + a.slug + '" title="What the AE sees">' + acctLogo(a) + '<span><b>' + esc(a.name) + '</b><small>' + stagePill(a.stage) + ' ' + a.engaged + ' active</small></span></a><span class="vac-why">' + esc(a.why) + '</span><span class="vho-ae">' + esc(a.ae) + '</span><span class="vho-w' + (!st && a.waitH > 4 ? ' late' : '') + '">' + (st ? '—' : a.waitH + 'h') + '</span><span class="vho-a">' + (st === 'accepted' ? '<em class="ok">' + I.check + 'Accepted</em>' : st === 'sent' ? '<em>' + I.check + 'Sent</em>' : st === 'nurture' ? '<em>Recycled to nurture</em>' : st === 'rejected' ? '<span class="vho-rej"><em class="rej">Rejected: ' + esc(rejWhy(a)) + '</em><small>Mojo changed: ' + esc(REJ_FIX[rejWhy(a)] || 'its readiness scoring') + '</small></span>' : '<button type="button" class="vt-btn primary" data-ho-send="' + a.slug + '">Send to ' + esc(a.ae.split(' ')[0]) + '</button><button type="button" class="vr-link" data-ho-back="' + a.slug + '">Not yet</button>') + '</span></div>';
     }).join('') + '</div>' + sentLog() + '<p class="v-ns-pointer">Closed-lost deals come back to Mojo after 7 days and go into nurture. <a href="' + HOME + '#w/rules">See the rules →</a></p></div>';
     return h;
   }
@@ -4866,7 +5109,7 @@
     var L = LEARN.filter(function (x) { return initiative(x.ini); }), ask = L.filter(function (x) { return lnState(x) === 'ask'; }), live = L.filter(function (x) { return lnState(x) === 'live'; });
     var nCh = live.reduce(function (t, x) { return t + x.changes.length; }, 0), mineAsk = ask.filter(function (x) { var w = lnWho(x); return w && w.id === me().id; }).length, open = !!S.lr2Open;
     var order = L.slice().sort(function (a, b) { var r = { ask: 0, live: 1, off: 2 }; return r[lnState(a)] - r[lnState(b)]; });
-    return '<section class="vlr2' + (open ? ' open' : '') + '"><button type="button" class="vlr2-sum" data-lr2-t aria-expanded="' + open + '"><span class="vops-mojo">M</span><span class="t"><b>Mojo re-planned this week</b><small>Learned ' + L.length + ' things from last week’s results · made ' + nCh + ' changes' + (ask.length ? ' · <em>' + ask.length + (mineAsk ? ' needs you' : ' needs a sign-off') + '</em>' : '') + '</small></span><span class="more">' + (open ? 'Hide' : 'See what changed') + I.chev + '</span></button><div class="vlr2-body">' + order.map(learnRow).join('') + '<p class="vlr2-foot">Mojo re-plans every Monday, after a full week of results. Bids and audiences still adjust daily inside your limits. <a href="' + HOME + '#learn">What’s driving pipeline →</a></p></div></section>';
+    return '<section class="vlr2' + (open ? ' open' : '') + '"><button type="button" class="vlr2-sum" data-lr2-t aria-expanded="' + open + '"><span class="vops-mojo">M</span><span class="t"><b>Mojo re-planned this week</b><small>Learned ' + L.length + ' things from last week’s results · made ' + nCh + ' changes' + (ask.length ? ' · <em>' + ask.length + (mineAsk ? ' needs you' : ' needs a sign-off') + '</em>' : '') + '</small></span><span class="more">' + (open ? 'Hide' : 'See what changed') + I.chev + '</span></button><div class="vlr2-body">' + order.map(learnRow).join('') + '<p class="vlr2-foot">Mojo re-plans every Monday, after a full week of results. Bids and audiences still adjust daily inside your limits. <a href="' + HOME + '#brain/proven">What’s driving pipeline →</a></p></div></section>';
   }
   function learnFor(i) {
     var L = LEARN.filter(function (x) { return x.ini === i.id; });
@@ -6476,6 +6719,7 @@
       var miss = EN.filter(function (e) { return x[1][e] === 'competitor' || x[1][e] === 'missing'; });
       return '<a class="vnae-r vnae-go" href="' + aeoQHref(x[x.length - 1], x[0]) + '" data-fx-row data-f-gap="' + miss.join(' ') + '" data-f-st="' + (miss.length ? 'gap' : 'ok') + '"><b>' + esc(x[0]) + '</b>' + EN.map(function (e) { var s = AEO_ST[x[1][e]] || ['—', '']; return '<span class="vnae-s ' + s[1] + '">' + s[0] + '</span>'; }).join('') + '</a>';
     }).join('') + '<p class="vie-empty" data-fx-empty hidden>No questions match.</p></div></section>';
+    h += aeoSignals();
     return h + pointer([['Fixes ready to publish:', '#w/aeo/build', 'Build'], ['Share over time:', '#w/aeo/results', 'Results']]) + '</div>';
   }
   var AEO_FIX = [['faq', 'Healthcare ABM FAQ', '/healthcare', 'Adds 6 plain answers, drafted from 9 sales calls', 'Best denial management software'], ['price', 'Pricing page', '/pricing', 'Adds a “How pricing works” section in plain numbers', 'Denial management software pricing'], ['cmp', 'Comparison page', '/compare', 'A fair side-by-side, which AI answers quote often', 'Best denial management software'], ['intent', 'Denials guide', '/guides/reduce-denials', 'Updates 2023 denial-rate stats and adds a summary up top', 'How to reduce claim denials']];
