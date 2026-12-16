@@ -7746,3 +7746,34 @@ html.v-dark .vcp-in a{background:#1b1822;border-color:#2e2a38}
 .vaz-all.v-fold{margin-top:20px}
 html.dark .vna-gh{border-color:#2c2833}
 .vna-main .vna-h > span:first-child{padding-left:16px}
+/* Account page: buying group as one table, folded score, side-by-side footers */
+.vacp-score{margin:22px 0 0}
+.vacp-score .vpp-card{margin-top:10px}
+.vacp-bg2{margin-top:22px;padding:18px 22px 8px!important}
+.vacp-bg2 .v-sub-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.vacp-all{margin-left:auto;border:1px solid #6b4bc4;background:#6b4bc4;color:#fff;border-radius:8px;padding:6px 12px;font:500 12.5px Inter,sans-serif;cursor:pointer}
+.vacp-all:hover{background:#5b3fa0}
+.vacp-t{display:flex;flex-direction:column;margin-top:6px}
+.vacp-r{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.6fr) 150px;gap:18px;align-items:center;padding:14px 0;border-top:1px solid #f2eff4;font:400 13px Inter,sans-serif;color:#4a4453}
+.vacp-hd{border-top:0;padding:2px 0 8px;font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a8494}
+.vacp-who2{display:flex;gap:10px;align-items:center;min-width:0}
+.vacp-who2 > span:last-child{display:flex;flex-direction:column;min-width:0}
+.vacp-who2 b,.vacp-last b{font:600 13.5px Inter,sans-serif;color:var(--v-ink)}
+.vacp-last b{font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.vacp-who2 small,.vacp-last small{display:block;font:400 12px Inter,sans-serif;color:#8a8494}
+.vacp-who2 em{font-style:normal;font-weight:500}
+.vacp-who2 em.lvl-hot{color:#b4541c}.vacp-who2 em.lvl-warm{color:#5b3fa0}.vacp-who2 em.lvl-cold{color:#8a8494}
+.vacp-step{color:var(--v-ink);line-height:1.45}
+.vacp-step em{font-style:normal;display:inline-block;margin-right:7px;padding:1px 7px;border-radius:5px;background:#efe9fb;color:#5b3fa0;font:500 11.5px Inter,sans-serif;vertical-align:1px}
+.vacp-btns2{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.vacp-btns2 .vacp-ap{border:1px solid #d9cff3;background:#f7f4fd;color:#5b3fa0;border-radius:7px;padding:5px 11px;font:500 12.5px Inter,sans-serif;cursor:pointer}
+.vacp-btns2 .vacp-ap:hover{background:#6b4bc4;color:#fff;border-color:#6b4bc4}
+.vacp-btns2 .vacp-ed{border:1px solid transparent;background:none;color:#6b6574;border-radius:7px;padding:5px 9px;font:500 12.5px Inter,sans-serif;cursor:pointer}
+.vacp-btns2 .vacp-ed:hover{background:#f4f2f6}
+.vacp-ok2{display:inline-flex;gap:5px;align-items:center;color:#2f7a52;font:500 12px Inter,sans-serif}.vacp-ok2 svg{width:13px;height:13px}
+.vacp-r.sent .vacp-step{color:#8a8494}
+.vacp-r.miss{background:repeating-linear-gradient(135deg,transparent 0 8px,#fbfafc 8px 16px)}
+.vacp-q{--avc:#cfc8d8!important;background:#f1eef4!important;color:#8a8494!important;border:1px dashed #cfc8d8}
+.vacp-duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px;align-items:start}
+.vacp-duo .vpp-card{margin:0!important}
+@media (max-width:1100px){.vacp-r{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 140px}.vacp-r > :nth-child(2){display:none}.vacp-duo{grid-template-columns:1fr}}
