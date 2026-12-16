@@ -457,8 +457,8 @@
     readFirst();
   }
   /* Every page reads the same way: header, Mojo's read and the next move, then the numbers and the detail */
-  function readFirst() {
-    var root = $('#v-root'); if (!root) return;
+  function readFirst(r0) {
+    var root = r0 || $('#v-root'); if (!root) return;
     $$('.vdd-facts', root).forEach(function (f) { var hd = f.previousElementSibling; if (hd && hd.tagName === 'HEADER') { var box = hd.querySelector(':scope > div'); if (box) { box.appendChild(f); hd.classList.add('v-hfacts'); } } });
     $$('.vdd-read', root).forEach(function (rd) { var nx = rd.nextElementSibling; if (!nx || !nx.classList.contains('vdd-move') || rd.parentNode.classList.contains('vdd-duo')) return; var w = document.createElement('div'); w.className = 'vdd-duo'; rd.parentNode.insertBefore(w, rd); w.appendChild(rd); w.appendChild(nx); });
     $$('.vbr2, .vnx', root).forEach(function (b) {
@@ -3692,11 +3692,11 @@
   function pzAdj(c, fc) { if (fc.s === 1 && fc.f === 1) return c; var o = [Math.round(c[0] * fc.s)]; for (var k = 1; k < 5; k++) o.push(Math.min(o[k - 1], Math.round(c[k] * fc.s * Math.pow(fc.f, Math.min(k, 2) / 2)))); return o; }
   function pzModel(F) {
     F = F || {}; var t = [0, 0, 0, 0, 0];
-    var inis = initiatives().map(function (i) { var c0 = iniCounts(i.id); if (!c0) return null; var fc = pzFac(i.id, F), c = pzAdj(c0, fc); if (!c[0]) return null; c.forEach(function (v, k) { t[k] += v; }); var progs = ((assetsFor(i.id).journey || {}).programs || []).filter(function (p) { return p.status === 'live'; }).map(function (p) { return { p: p, c: pzAdj(campCounts(i.id, p, (D.programPerf || {})[p.name] || [0, 0, '—', 'new', '']), fc), slug: slugify(p.name) }; }).filter(function (x) { return x.c[0] > 0; }); return { i: i, c: c, progs: progs }; }).filter(Boolean);
+    var inis = initiatives().filter(function (i) { return !F.ini || i.id === F.ini; }).map(function (i) { var c0 = iniCounts(i.id); if (!c0) return null; var fc = pzFac(i.id, F), c = pzAdj(c0, fc); if (!c[0]) return null; c.forEach(function (v, k) { t[k] += v; }); var progs = ((assetsFor(i.id).journey || {}).programs || []).filter(function (p) { return p.status === 'live'; }).map(function (p) { return { p: p, c: pzAdj(campCounts(i.id, p, (D.programPerf || {})[p.name] || [0, 0, '—', 'new', '']), fc), slug: slugify(p.name) }; }).filter(function (x) { return x.c[0] > 0; }); return { i: i, c: c, progs: progs }; }).filter(Boolean);
     return { t: t, inis: inis };
   }
   function pzFacets(F) {
-    var opt = function (key, val, label) { var G = {}; G.src = F.src; G.tier = F.tier; G[key] = val; var n = pzModel(G).t[0], on = (F[key] || '') === (val || ''); return '<button type="button" class="vpz-f' + (on ? ' on' : '') + (n ? '' : ' none') + '" data-pz-f="' + key + '" data-v="' + (val || '') + '">' + esc(label) + ' <span>' + n + '</span></button>'; };
+    var opt = function (key, val, label) { var G = {}; G.src = F.src; G.tier = F.tier; G.ini = F.ini; G[key] = val; var n = pzModel(G).t[0], on = (F[key] || '') === (val || ''); return '<button type="button" class="vpz-f' + (on ? ' on' : '') + (n ? '' : ' none') + '" data-pz-f="' + key + '" data-v="' + (val || '') + '">' + esc(label) + ' <span>' + n + '</span></button>'; };
     return '<div class="vpz-facets"><div><span class="vpz-fk">First touch</span>' + opt('src', '', 'All') + PZ_SRC.map(function (x) { return opt('src', x[0], x[1]); }).join('') + '</div><div><span class="vpz-fk">Account tier</span>' + opt('tier', '', 'All') + PZ_TIER.map(function (x) { return opt('tier', x[0], x[1]); }).join('') + '</div></div>';
   }
   function pzPanel(st, M) {
@@ -3724,7 +3724,7 @@
   /* Path to sales as a staircase: five stages stacked by initiative, the weakest step called out, then the chosen step opens in place: initiatives → campaigns → the accounts stuck there. */
   function pathStages(q) {
     q = q || {};
-    var F = { src: q.src || '', tier: q.tier || '' }, M = pzModel(F), t = M.t, worst = pzWorst(t);
+    var F = { src: q.src || '', tier: q.tier || '', ini: q.from || q.ini || '' }, M = pzModel(F), t = M.t, worst = pzWorst(t);
     var g = q.g ? Math.max(0, PZ_G.map(function (x) { return x[0]; }).indexOf(q.g)) : (worst > -1 ? worst : 1);
     S.pzOpen = S.pzOpen || {};
     var mx = Math.max(t[0], 1), h = '<div class="v-ns vpz vpx2">' + wsHead('Path to sales', 'Every target account this quarter, from first touch to an opportunity. Pick a step to see where it leaks: by initiative, then campaign, then the accounts stuck there.') + pzFacets(F);
@@ -3760,9 +3760,9 @@
   }
   document.addEventListener('click', function (e) {
     var fb = e.target.closest && e.target.closest('.vpx2 [data-pz-f]');
-    if (fb) { var cq = route().q || {}, oq = {}; ['src', 'tier', 'g'].forEach(function (k) { if (cq[k]) oq[k] = cq[k]; }); oq[fb.getAttribute('data-pz-f')] = fb.getAttribute('data-v'); location.hash = '#w/pipeline/path?' + Object.keys(oq).filter(function (k) { return oq[k]; }).map(function (k) { return k + '=' + oq[k]; }).join('&'); return; }
+    if (fb) { var cq = route().q || {}, oq = {}; ['src', 'tier', 'g', 'from'].forEach(function (k) { if (cq[k]) oq[k] = cq[k]; }); oq[fb.getAttribute('data-pz-f')] = fb.getAttribute('data-v'); location.hash = '#w/pipeline/path?' + Object.keys(oq).filter(function (k) { return oq[k]; }).map(function (k) { return k + '=' + oq[k]; }).join('&'); return; }
     var s = e.target.closest && e.target.closest('[data-ps-g]');
-    if (s) { var cur = route().q || {}, o = []; ['src', 'tier'].forEach(function (k) { if (cur[k]) o.push(k + '=' + cur[k]); }); o.push('g=' + s.getAttribute('data-ps-g')); location.hash = '#w/pipeline/path?' + o.join('&'); return; }
+    if (s) { var cur = route().q || {}, o = []; ['src', 'tier', 'from'].forEach(function (k) { if (cur[k]) o.push(k + '=' + cur[k]); }); o.push('g=' + s.getAttribute('data-ps-g')); location.hash = '#w/pipeline/path?' + o.join('&'); return; }
     var op = e.target.closest && e.target.closest('[data-ps-open]');
     if (op && !op.disabled) { S.pzOpen = S.pzOpen || {}; var k = op.getAttribute('data-ps-open'); S.pzOpen[k] = !S.pzOpen[k]; save(); var sc = $('.canvaspane') ? $('.canvaspane').scrollTop : 0; render(); if ($('.canvaspane')) $('.canvaspane').scrollTop = sc; }
   });
@@ -3869,7 +3869,7 @@
     svg.addEventListener('mouseleave', function () { tip.hidden = true; });
     $('#pz-lv').addEventListener('click', function (e) { var b = e.target.closest('[data-pz-lv]'); if (b) { var k = +b.getAttribute('data-pz-lv'); go({ level: k, i: k < 2 ? null : st.i, c: null }); } if (e.target.closest('[data-pz-out]')) zoomOut(); });
     $('#pz-panel').addEventListener('click', function (e) { if (e.target.closest('[data-pz-next]')) { e.preventDefault(); zoomIn(null); } });
-    $$('[data-pz-f]').forEach(function (b) { b.addEventListener('click', function () { var cur = route().q || {}, o = {}; ['g', 'i', 'c', 'src', 'tier'].forEach(function (k) { if (cur[k]) o[k] = cur[k]; }); if (st.level >= 1) o.g = PZ_G[st.g][0]; else delete o.g; if (st.level >= 2) o.i = st.i; else delete o.i; if (st.level >= 3) o.c = st.c; else delete o.c; var key = b.getAttribute('data-pz-f'), v = b.getAttribute('data-v'); if (v) o[key] = v; else delete o[key]; var qs = Object.keys(o).map(function (k) { return k + '=' + o[k]; }); location.hash = '#w/pipeline/path?' + (qs.join('&') || 'top=1'); }); });
+    $$('[data-pz-f]').forEach(function (b) { b.addEventListener('click', function () { var cur = route().q || {}, o = {}; ['g', 'i', 'c', 'src', 'tier', 'from'].forEach(function (k) { if (cur[k]) o[k] = cur[k]; }); if (st.level >= 1) o.g = PZ_G[st.g][0]; else delete o.g; if (st.level >= 2) o.i = st.i; else delete o.i; if (st.level >= 3) o.c = st.c; else delete o.c; var key = b.getAttribute('data-pz-f'), v = b.getAttribute('data-v'); if (v) o[key] = v; else delete o[key]; var qs = Object.keys(o).map(function (k) { return k + '=' + o[k]; }); location.hash = '#w/pipeline/path?' + (qs.join('&') || 'top=1'); }); });
     var onRs = function () { if (!document.body.contains(svg)) { window.removeEventListener('resize', onRs); return; } fit(); draw(); }; window.addEventListener('resize', onRs);
     try { new ResizeObserver(function () { if (document.body.contains(svg)) { fit(); draw(); } }).observe(box); } catch (e) {}
     say(); draw();
@@ -4369,31 +4369,34 @@
     document.title = i.name + ' · Mojo';
     var dn = openDecisions(function (d) { return d.initiative === id; }).length;
     document.body.classList.add('v-hastabs');
-    setTabs([[HOME + '#i/' + id, 'canvas', 'Overview'], [HOME + '#i/' + id + '/campaigns', 'campaigns', 'Campaigns'], [HOME + '#i/' + id + '/plan', 'plan', 'Timeline'], [HOME + '#i/' + id + '/flow', 'flow', 'Results']], tab === 'plan' || tab === 'flow' || tab === 'campaigns' ? tab : tab === 'journey' ? '' : 'canvas', '');
+    var TABK = tab === 'plan' ? 'campaigns' : tab === 'pipeline' ? 'flow' : tab;
+    setTabs([[HOME + '#i/' + id, 'canvas', 'Overview'], [HOME + '#i/' + id + '/audiences', 'audiences', 'Audiences'], [HOME + '#i/' + id + '/content', 'content', 'Content'], [HOME + '#i/' + id + '/campaigns', 'campaigns', 'Campaigns'], [HOME + '#i/' + id + '/aeo', 'aeo', 'AEO'], [HOME + '#i/' + id + '/flow', 'flow', 'Results']], INI_AREA_TABS.indexOf(TABK) > -1 ? TABK : tab === 'journey' || tab === 'approve' ? '' : 'canvas', '');
     var m = i.metric, owner = routeTo(i.owner, id);
     var team = []; i.bars.forEach(function (b) { var p = holderFor(b[5], id); if (p && team.indexOf(p) < 0) team.push(p); });
     var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '<button type="button" class="v-iedit" data-v-iedit>' + SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>') + 'Edit</button><a class="v-iedit v-ilimits' + (tab === 'approve' ? ' on' : '') + '" href="' + HOME + '#i/' + id + '/approve">' + SV('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>') + 'Plan and limits</a></span><h2>' + esc(i.goal) + '</h2><p>' + ownBtn(id, i.owner, 'this initiative', av(owner, 'xs') + '<span>' + esc(first(owner.name)) + ' owns it</span>') + '<span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span>' + (dn ? '<span class="v-dotsep">·</span><a class="v-idec" href="' + HOME + '#feed/' + (openDecisions(function (d) { return d.initiative === id && mine(d); }).length ? 'you' : 'team') + '?i=' + id + '"><i></i>' + dn + (dn === 1 ? ' decision' : ' decisions') + ' in the Feed →</a>' : '') + ((S.custom || []).some(function (c) { return c.id === id; }) ? '<span class="v-dotsep">·</span><button type="button" class="v-idel" data-v-idel="' + id + '">Delete</button>' : '') + '</p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
     h += iniViews(id, tab);
-    if (!tab || tab === 'canvas') h += iniStory(i) + '<div class="vip-wrap">' + iniPulse(i) + iniLoop(i) + '</div>';
-    if (tab === 'plan') { var tlv = S.iniTlv === 'board' ? 'board' : 'timeline'; h += '<div class="vtl-views" role="tablist">' + [['timeline', 'Timeline'], ['board', 'Board']].map(function (v) { return '<button type="button" role="tab" aria-selected="' + (tlv === v[0]) + '" data-tlv="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>' + (tlv === 'board' ? canvas(i, A) : '<div class="vtz-wrap" data-tz-root>' + timeZoom(i) + '</div>'); }
+    var icv = tab === 'plan' ? (S.iniCv === 'board' ? 'board' : 'timeline') : tab === 'campaigns' ? (S.iniCv === 'board' || S.iniCv === 'timeline' ? 'list' : 'list') : '';
+    if (!tab || tab === 'canvas') h += iniStory(i) + needsYou(i) + focusCanvas(i, A, null, 'strip') + iniLoop(i) + learnFor(i);
+    else if (tab === 'plan' || tab === 'campaigns') h += focusCanvas(i, A, 'campaigns', 'tab', '<div class="vtl-views vicv" role="tablist">' + [['list', 'List'], ['timeline', 'Timeline'], ['board', 'Board']].map(function (v) { return '<button type="button" role="tab" aria-selected="' + (icv === v[0]) + '" data-icv="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>' + (icv === 'board' ? canvas(i, A) : icv === 'timeline' ? '<div class="vtz-wrap" data-tz-root>' + timeZoom(i) + '</div>' : iniCampaigns(i)));
+    else if (tab === 'audiences' || tab === 'content' || tab === 'aeo') h += focusCanvas(i, A, tab, 'tab');
     else if (tab === 'approve') h += planApprove(i);
-    else if (tab === 'campaigns') h += iniCampaigns(i);
     else if (tab === 'journey') h += journey(i);
-    else if (tab === 'flow') h += nextUp(i.id) + iniDrivers(i) + flow(i) + flowLinked(i);
+    else if (tab === 'flow' || tab === 'pipeline') h += focusCanvas(i, A, 'pipeline', 'tab') + iniDrivers(i) + flow(i) + flowLinked(i);
     else if (tab === 'decisions') { location.replace(HOME + '#feed/' + (sub || 'you') + '?i=' + id); return; }
     else h += focusCanvas(i, A);
     $('#v-root').innerHTML = h;
     wireWorkspace(i);
     $$('[data-tlv]').forEach(function (b) { b.addEventListener('click', function () { S.iniTlv = b.getAttribute('data-tlv'); save(); render(); }); });
+    $$('[data-icv]').forEach(function (b) { b.addEventListener('click', function () { var v = b.getAttribute('data-icv'), to = '#i/' + id + '/' + (v === 'list' ? 'campaigns' : 'plan'); S.iniCv = v; save(); if (location.hash === to) render(); else location.hash = to; }); });
     $$('[data-v-iedit]').forEach(function (b) { b.addEventListener('click', function () { IE = null; iniEditor(id); }); });
     var ld = $('.vlp-d'); if (ld) ld.addEventListener('toggle', function () { S.loopOpen = ld.open; save(); var t = $('[data-loop-t]', ld); var t2 = ld.querySelector('summary em'); if (t2) t2.textContent = ld.open ? 'Hide' : 'How Mojo runs this'; });
     $$('[data-v-addprog]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); IE = null; iniEditor(id, 'add'); }); });
     wireGantt($('#v-root')); wireIniZoom(); wireOvMap();
-    if (tab === 'flow') wireFlow();
-    if (tab === 'plan') wireTimeZoom(i);
+    if (tab === 'flow' || tab === 'pipeline') wireFlow();
+    if (tab === 'plan' && icv === 'timeline') wireTimeZoom(i);
     if (tab === 'approve') wirePlanApprove(i);
     if (tab === 'journey') wireJourney(id);
-    if (!tab || tab === 'canvas') wireFocus(i);
+    wireFocus(i);
   }
   function canvas(i, A, building) {
     var node = function (k) { return nodeHtml(i, NODES[k], A, building && building[NODES[k].id]); };
@@ -4426,16 +4429,18 @@
 
   /* ---------- Canvas: one calm strip, one part in focus ---------- */
   var SEG_SUB = { audiences: 'Target accounts, buying groups and intent', content: 'Messaging, creative and assets', campaigns: 'Campaigns and ads across channels', paid: 'Paid spend and what it buys', aeo: 'Visibility in search and AI answers', pipeline: 'Pipeline, revenue and lift' };
-  function focusCanvas(i, A) {
+  function focusCanvas(i, A, forced, mode, campBody) {
     S.seg = S.seg || {};
     /* Ad campaigns are a kind of campaign: one Campaigns area holds programs and ads together */
     var wsOf = function (id) { return id === 'campaigns' ? ['campaigns', 'paid', 'media'] : [id]; };
     var open = function (id) { return openDecisions(function (d) { return d.initiative === i.id && wsOf(id).indexOf(d.ws) > -1; }); };
     var adsI = ADS.filter(function (a) { return a[1] === i.id; }), progsI = ((A.journey || {}).programs || []), adSp = adsI.reduce(function (t, a) { return t + a[3]; }, 0), adBu = adsI.reduce(function (t, a) { return t + a[4]; }, 0);
     var partsOf = function (id, data) { var p0 = safeParts(id, data, i); if (id !== 'campaigns' || !(progsI.length + adsI.length)) return p0; var o = {}; Object.keys(p0).forEach(function (k) { o[k] = p0[k]; }); o.hero = String(progsI.length + adsI.length); o.unit = progsI.length + adsI.length === 1 ? 'campaign' : 'campaigns'; o.sub = progsI.length + (progsI.length === 1 ? ' program · ' : ' programs · ') + adsI.length + (adsI.length === 1 ? ' ad campaign' : ' ad campaigns') + (function () { var pp = safeParts('paid', A.media, i); return pp.hero && pp.hero !== '—' ? ', ' + pp.hero + ' ' + (pp.unit || '') + ' spent' : ''; })(); return o; };
-    var sel = S.seg[i.id] === 'paid' ? 'campaigns' : S.seg[i.id];
+    var partsOf0 = partsOf; partsOf = function (id, data) { var o = partsOf0(id, data); if (id === 'content' && o.quote) { var n0 = ((data || {}).items || []).length; if (n0) { var o2 = {}; Object.keys(o).forEach(function (k) { o2[k] = o[k]; }); o2.sub = 'Lead message ' + o.hero; o2.hero = String(n0); o2.unit = n0 === 1 ? 'asset' : 'assets'; o2.quote = false; return o2; } } return o; };
+    var sel = forced || (S.seg[i.id] === 'paid' ? 'campaigns' : S.seg[i.id]);
     if (!sel) { var firstMine = NODES.filter(function (n) { return open(n.id).some(mine); })[0]; sel = firstMine ? firstMine.id : 'audiences'; }
-    var h = '<div class="vc-fc"><div class="vc-strip" role="tablist" aria-label="The rest of the initiative">';
+    if (mode === 'strip') sel = '';
+    var h = '<div class="vc-fc' + (mode ? ' vc-m-' + mode : '') + '">' + (mode === 'strip' ? '<h3 class="v-sub-h vc-strip-h">The work <small>Each area, who owns it, and what’s waiting. Click one to open it.</small></h3>' : '') + '<div class="vc-strip" role="tablist" aria-label="The rest of the initiative"' + (mode === 'tab' ? ' hidden' : '') + '>';
     NODES.forEach(function (n, k) {
       var data = A[n.key], p = partsOf(n.id, data), ds = open(n.id), bars = i.bars.filter(function (b) { return b[0] === n.id; }), who = bars.length ? holderFor(bars[0][5], i.id) : null;
       var st = nodeStatus(i, n.id), dp = ds.length ? routeTo(ds[0].seat, i.id) : null;
@@ -4443,6 +4448,7 @@
       h += '<button type="button" role="tab" aria-selected="' + (sel === n.id) + '" class="vc-seg' + (sel === n.id ? ' on' : '') + '" data-seg="' + n.id + '"><span class="vc-top">' + I[n.icon] + '<span>' + esc(n.label) + '</span></span><b class="vc-num' + (p.quote ? ' q' : '') + '">' + (p.quote ? p.hero : p.hero) + '</b><small class="vc-unit">' + (p.quote ? '' : esc(p.unit || '')) + '</small><span class="vc-who">' + av(who, 'xs') + (dp ? '<em class="vc-dec">' + esc(dp.id === me().id ? 'You decide' : first(dp.name) + ' to decide') + '</em>' : '<span class="vc-st s-' + st + '">' + esc(barWordFor(st).replace(/^./, function (c) { return c.toUpperCase(); })) + '</span>') + '</span></button>';
     });
     h += '</div>';
+    if (mode === 'strip') return h + '</div>';
     var n = NODES.filter(function (x) { return x.id === sel; })[0], data = A[n.key], ds = open(sel), w = ws(n.id), bars = i.bars.filter(function (b) { return b[0] === n.id; }), who = bars.length ? holderFor(bars[0][5], i.id) : null;
     var body = '';
     if (data) {
@@ -4454,16 +4460,96 @@
       if (n.id === 'aeo') body = aeoArea(data);
       if (n.id === 'pipeline') body = resultsArea(data, i);
     }
+    if (campBody != null) body = campBody;
     var p = partsOf(n.id, data);
     h += '<section class="vc-detail"><header class="vc-dh"><div><span class="vc-dk">' + I[n.icon] + esc(n.label) + '</span><h3>' + (p.quote ? p.hero : p.hero + ' <small>' + esc(p.unit || '') + '</small>') + '</h3><p>' + (p.sub || esc(SEG_SUB[n.id])) + '</p></div><div class="vc-dmeta">' + (bars.length ? ownBtn(i.id, bars[0][5], n.label.toLowerCase(), who ? av(who, 'xs') + '<span>' + esc(who.name) + ' owns this</span>' : av(null, 'xs') + '<span>Mojo covers this</span>') : '') + '<a href="' + w.href + '?from=' + i.id + '">Open in ' + esc(w.label) + ' →</a></div></header>';
     if (ds.length) h += '<div class="vc-decs2">' + ds.map(function (d) { var p2 = routeTo(d.seat, d.initiative); return '<div class="vc-drow"><span class="vc-dec-dot"></span>' + av(p2, 'xs') + '<span class="vc-dec-who">' + esc(p2.id === me().id ? 'You decide' : first(p2.name) + ' to decide') + '</span><span class="vc-dec-t">' + esc(d.title) + '</span><button type="button" class="vc-dec-go" data-v-dec="' + d.id + '">' + (p2.id === me().id ? 'Decide' : 'View') + '</button></div>'; }).join('') + '</div>';
     h += '<div class="vc-body">' + (body || '<p class="v-none">Not part of this initiative yet.</p>') + '</div></section>';
-    h += learnFor(i);
+    if (!mode) h += learnFor(i);
     return h + '</div>';
   }
+  var INI_AREA_TABS = ['audiences', 'content', 'campaigns', 'aeo', 'flow'];
+  var WS_TAB = { audiences: 'audiences', content: 'content', campaigns: 'campaigns', paid: 'campaigns', media: 'campaigns', aeo: 'aeo', pipeline: 'flow' };
+  var WS_LBL = { audiences: 'Audiences', content: 'Content', campaigns: 'Campaigns', aeo: 'AEO', flow: 'Results' };
+  function needsYou(i) {
+    var ds = openDecisions(function (d) { return d.initiative === i.id; }), by = {}, ord = [], m = i.metric;
+    ds.forEach(function (d) { var p = routeTo(d.seat, i.id); if (!by[p.id]) { by[p.id] = { p: p, ds: [] }; ord.push(p.id); } by[p.id].ds.push(d); });
+    ord.sort(function (a, b) { return (b === me().id) - (a === me().id) || by[b].ds.length - by[a].ds.length; });
+    var L = LOOP[i.id] || LOOP._, proj = m && m.pace ? Math.round(m.target * m.pace / 100 * 10) / 10 : null, unit = m ? m.unit : '';
+    var fmt = function (v) { return unit === '$M' ? '$' + v + 'M' : v + (unit === '%' ? '%' : ' ' + unit); };
+    var wk = (proj != null ? 'At this rate you finish near <b>' + fmt(proj) + '</b>, ' + (proj >= m.target ? 'above goal' : 'short of goal') + '. ' : '') + esc(L.changed.slice(0, 2).join('. ')) + '.';
+    var h = '<section class="vpp-card vny"><div class="vny-wk"><span class="vdd-k">This week</span><p>' + wk + '</p></div>';
+    h += '<h3 class="v-sub-h">Needs a person <small>' + (ds.length ? ds.length + (ds.length === 1 ? ' decision' : ' decisions') + ' · Mojo handles the rest inside your rules' : 'Nothing right now. Mojo is running it inside your rules.') + '</small></h3>';
+    h += ord.map(function (pid) {
+      var g = by[pid], p = g.p, isMe = p.id === me().id;
+      return '<div class="vny-g"><div class="vny-who">' + av(p, 'sm') + '<span><b>' + (isMe ? 'You' : esc(p.name)) + '</b><small>' + esc(isMe ? p.name : (p.title || '')) + '</small></span><em>' + g.ds.length + '</em></div><div class="vny-ds">' + g.ds.map(function (d) {
+        var tb = WS_TAB[d.ws], wl = WS_LBL[tb] || (D.spaces[d.ws] || {}).label || d.ws;
+        return '<div class="vny-d">' + (tb ? '<a href="#" class="vny-area" data-ny-tab="' + tb + '">' + esc(wl) + '</a>' : '<span class="vny-area">' + esc(wl) + '</span>') + '<span class="vny-t">' + esc(d.title) + '</span><button type="button" class="vc-dec-go" data-v-dec="' + d.id + '">' + (isMe ? 'Decide' : 'View') + '</button></div>';
+      }).join('') + '</div></div>';
+    }).join('') + '</section>';
+    return h;
+  }
+  /* ---------- Preview: inside an initiative, items open in a side panel; "Open full page" goes to its workspace ---------- */
+  function pvTarget(href) {
+    if (!href) return null; var h = href.slice(href.indexOf('#') + 1), q = {}, m;
+    var qs = h.split('?')[1] || ''; qs.split('&').forEach(function (kv) { var x = kv.split('='); if (x[0]) q[x[0]] = decodeURIComponent(x[1] || ''); });
+    var path = h.split('?')[0];
+    if (path === 'w/audiences/list' && q.n) return { k: 'aud', key: q.n, href: HOME + '#' + h, kind: 'Audience' };
+    if (path === 'w/content/item' && q.a) return { k: 'asset', key: q.a, href: HOME + '#' + h, kind: 'Content' };
+    if (path === 'w/aeo/q' && q.q) return { k: 'q', key: q.q, href: HOME + '#' + h, kind: 'Buyer question' };
+    if ((m = path.match(/^i\/([^\/]+)\/c\/([^\/]+)$/))) return { k: 'camp', key: m[1] + '~' + m[2], href: HOME + '#' + h, kind: 'Campaign' };
+    if ((m = path.match(/^i\/([^\/]+)\/ad\/([^\/]+)$/))) return { k: 'ad', key: m[2], href: HOME + '#' + h, kind: 'Ad campaign' };
+    if ((m = path.match(/^acct\/([^\/]+)$/))) return { k: 'acct', key: m[1], href: HOME + '#' + h, kind: 'Account' };
+    return null;
+  }
+  function pvAcct(slug) {
+    var a = acctBy(slug); if (!a) return '';
+    var LVL = { hot: 'Very active', warm: 'Some activity', cold: 'Quiet' };
+    var h = '<div class="v-ns vpv-acct"><header class="vcp1-h"><span class="vpv-logo">' + acctLogo(a) + '</span><div><span class="vcp1-k">Account · AE ' + esc(a.ae) + '</span><h2>' + esc(a.name) + '</h2></div></header>';
+    h += mojoBrief('<b>' + esc(a.why) + '.</b>', '');
+    h += '<div class="vacp-kpi"><div><span>Mojo score</span><b>' + a.score + '</b></div><div><span>Stage</span><b>' + stagePill(a.stage) + '</b></div><div><span>Buying group</span><b>' + a.engaged + ' active</b></div><div><span>' + (a.opp ? 'Open opportunity' : 'Last touch') + '</span><b>' + (a.opp ? '$' + a.opp : a.last ? esc(a.last.t) : '—') + '</b></div></div>';
+    h += '<section class="vpp-card"><h3 class="v-sub-h">The buying group <small>And Mojo’s next step for each</small></h3>' + a.people.map(function (p) { return '<div class="vpv-p"><span class="vg-av sm" style="--avc:' + avColor(p.name) + '">' + esc(initials(p.name)) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.role) + ' · ' + LVL[p.lvl] + '</small></span><span class="vpv-step"><em>' + esc(p.step[0]) + '</em>' + esc(p.step[1]) + '</span></div>'; }).join('') + '</section></div>';
+    return h;
+  }
+  function pvBody(t) {
+    var keep = $('.wtitle') ? $('.wtitle').innerHTML : null, h = '';
+    try {
+      if (t.k === 'aud') h = audienceDetail(t.key);
+      else if (t.k === 'asset') h = contentItemPage({ a: t.key });
+      else if (t.k === 'q') h = aeoQPage({ q: t.key });
+      else if (t.k === 'camp') h = campPage({ c: t.key });
+      else if (t.k === 'ad') h = adPage({ c: t.key });
+      else if (t.k === 'acct') h = pvAcct(t.key);
+    } catch (e) { h = ''; }
+    if (keep != null) $('.wtitle').innerHTML = keep;
+    return h;
+  }
+  var PV_STACK = [];
+  function openPreview(t, push) {
+    var body = pvBody(t); if (!body) { location.href = t.href; return; }
+    if (!push) PV_STACK = []; PV_STACK.push(t);
+    var back = PV_STACK.length > 1 ? '<button type="button" class="vpv-back" data-pv-back>← ' + esc(PV_STACK[PV_STACK.length - 2].kind) + '</button>' : '';
+    openDrawerHtml('<div class="v-drawer-head vpv-h">' + back + '<span class="vpv-k">' + esc(t.kind) + ' · preview</span><a class="vpv-open" href="' + t.href + '">Open full page →</a><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vpv-b">' + body + '</div>', function (el) {
+      el.classList.add('vpv-drawer'); readFirst(el);
+      $$('.vdd-auto, .vci-auto', el).forEach(function (x) { x.remove(); });
+      var b = $('[data-pv-back]', el); if (b) b.addEventListener('click', function () { PV_STACK.pop(); var prev = PV_STACK.pop(); openPreview(prev, true); });
+      $('.vpv-open', el).addEventListener('click', function () { PV_STACK = []; closeDrawer(); });
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    var r = route(), inDrawer = e.target.closest && e.target.closest('.vpv-drawer');
+    if (!inDrawer && !(r.page === 'i' && r.b !== 'c' && r.b !== 'ad' && e.target.closest && e.target.closest('#v-root'))) return;
+    if (inDrawer && e.target.closest('.vpv-h')) return;
+    var el = e.target.closest('a[href], [data-go-href]');
+    if (el) { var t = pvTarget(el.getAttribute('href') || el.getAttribute('data-go-href')); if (t) { e.preventDefault(); e.stopPropagation(); openPreview(t, !!inDrawer); return; } }
+    if (inDrawer && !el) { var btn = e.target.closest('button, select, input, [role=button]'); if (btn && !btn.closest('summary')) { e.preventDefault(); e.stopPropagation(); var cur = PV_STACK[PV_STACK.length - 1]; if (cur) { PV_STACK = []; closeDrawer(); location.href = cur.href; vToast('Opened the full page so you can act on it.'); } } }
+  }, true);
   function safeParts(id, data, i) { try { return data ? nodeParts(id, data, i) : { hero: '—', unit: 'not used yet' }; } catch (e) { return { hero: '—', unit: 'not used yet' }; } }
   function wireFocus(i) {
-    $$('[data-seg]').forEach(function (b) { b.addEventListener('click', function () { S.seg = S.seg || {}; S.seg[i.id] = b.getAttribute('data-seg'); save(); renderWorkspace(i.id, 'canvas'); }); });
+    $$('[data-seg]').forEach(function (b) { b.addEventListener('click', function () { var sg = b.getAttribute('data-seg'); location.hash = '#i/' + i.id + '/' + (sg === 'pipeline' ? 'flow' : sg); }); });
+    $$('[data-ny-tab]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); location.hash = '#i/' + i.id + '/' + b.getAttribute('data-ny-tab'); }); });
+    $$('.vny [data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
     $$('.vc-decs2 [data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
   }
 
@@ -4956,7 +5042,11 @@
     if (!st || st.length < 3) return '<div class="aud-feed-empty"><strong>Not enough results yet.</strong><p>The flow fills in as accounts engage.</p></div>';
     var stages = st.filter(function (s, k) { return k === 0 || s[1] > 0; });
     if (stages.length < 3) return flowEmpty(i, st);
+    if (stages.length > 5) stages = stages.filter(function (x) { return x[0] !== 'Meeting'; });
     if (stages.length > 5) stages = [stages[0], stages[1], stages[2], stages[stages.length - 2], stages[stages.length - 1]];
+    /* Same five steps, same words as Path to sales everywhere else */
+    var STG_L = { 'Aware': 'Target', 'Targeted': 'Target', 'Sales-ready': 'Sent to sales', 'Accepted': 'Accepted by an AE', 'Opportunity': 'Opportunities', 'Meetings': 'Meetings', 'Opportunities': 'Opportunities' };
+    stages = stages.map(function (x) { return [STG_L[x[0]] || x[0], x[1]]; });
     var src = FLOW_SRC[i.id] || [['Paid', 'linkedin.png', .5, 1.05, 0], ['Email', null, .3, 1, 0], ['Other', null, .2, .95, 0]];
     var K = stages.length, S2 = src.length;
     // allocate per source per stage
@@ -6027,9 +6117,10 @@
     var us = $('[data-ab-use]', root); if (us) us.addEventListener('click', function () { pickIniThen('add'); });
   }
   /* AEO */
-  var AEO_ST = { cited: ['Cites you', 'ok'], mentioned: ['Mentions you', 'mid'], competitor: ['Competitor first', 'bad'], missing: ['Not there', 'bad'] };
+  var AEO_ST = { cited: ['Cited', 'ok'], mentioned: ['Mentioned', 'mid'], competitor: ['Competitor first', 'bad'], missing: ['Missing', 'bad'] };
   function aeoOverview() {
-    var a = (assetsFor('answers').aeo || {}), qs = a.questions || [];
+    var sc = (route().q || {}).from, scI = sc && initiative(sc) && assetsFor(sc).aeo ? sc : null, seen = {}, qs = [], a = {};
+    (scI ? [initiative(scI)] : initiatives()).forEach(function (i) { var d = assetsFor(i.id).aeo; if (!d) return; if (!a.share || i.id === scI) a = d; (d.questions || []).forEach(function (x) { if (seen[x[0]]) return; seen[x[0]] = 1; qs.push(x.concat([i.id])); }); });
     var h = '<div class="v-ns vnae">' + wsHead('Buyer questions', 'What ChatGPT, Perplexity and Gemini say when buyers ask about your category. Open a question to see the answers and Mojo’s fix.');
     h += '<div class="vna-kpis">' + [[(a.share || 22) + '%', 'of answers name you'], [(a.target || 40) + '%', 'goal by Mar 31'], ['1,840', 'visits from AI answers'], ['4.1%', 'of those convert']].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
     var EN = ['chatgpt', 'perplexity', 'gemini'], cit = qs.filter(function (x) { return EN.every(function (e) { return x[1][e] === 'cited' || x[1][e] === 'mentioned'; }); }).length, gap = qs.length - cit, fixN = AEO_FIX.filter(function (f) { return !(S.aeoPub || {})[f[0]]; }).length;
@@ -6037,7 +6128,7 @@
     if (qs.length > 6) h += facetBar([{ k: 'gap', label: 'Where', opts: [['chatgpt', 'Missing on ChatGPT'], ['perplexity', 'Missing on Perplexity'], ['gemini', 'Missing on Gemini']] }, { k: 'st', label: 'Status', opts: [['gap', 'Needs work'], ['ok', 'Showing up']] }]);
     h += '<section class="vpp-card"><h3 class="v-sub-h">Questions buyers ask <small>Checked every morning. Open one to see the answers and the fix.</small></h3><div class="vnae-t"><div class="vnae-r vna-h"><span>Question</span><span>ChatGPT</span><span>Perplexity</span><span>Gemini</span></div>' + qs.map(function (x) {
       var miss = EN.filter(function (e) { return x[1][e] === 'competitor' || x[1][e] === 'missing'; });
-      return '<a class="vnae-r vnae-go" href="' + aeoQHref('answers', x[0]) + '" data-fx-row data-f-gap="' + miss.join(' ') + '" data-f-st="' + (miss.length ? 'gap' : 'ok') + '"><b>' + esc(x[0]) + '</b>' + EN.map(function (e) { var s = AEO_ST[x[1][e]] || ['—', '']; return '<span class="vnae-s ' + s[1] + '">' + s[0] + '</span>'; }).join('') + '</a>';
+      return '<a class="vnae-r vnae-go" href="' + aeoQHref(x[x.length - 1], x[0]) + '" data-fx-row data-f-gap="' + miss.join(' ') + '" data-f-st="' + (miss.length ? 'gap' : 'ok') + '"><b>' + esc(x[0]) + '</b>' + EN.map(function (e) { var s = AEO_ST[x[1][e]] || ['—', '']; return '<span class="vnae-s ' + s[1] + '">' + s[0] + '</span>'; }).join('') + '</a>';
     }).join('') + '<p class="vie-empty" data-fx-empty hidden>No questions match.</p></div></section>';
     return h + pointer([['Fixes ready to publish:', '#w/aeo/build', 'Build'], ['Share over time:', '#w/aeo/results', 'Results']]) + '</div>';
   }
