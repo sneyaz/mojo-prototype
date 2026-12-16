@@ -385,7 +385,7 @@
         items: [{ kind: 'doc', name: 'Prior auth upgrade guide', status: 'decision', stat: 'Ready for review' }, { kind: 'doc', name: 'QBR kit', status: 'planned', stat: 'Dec 17' }, { kind: 'email', name: 'CSM intro email', status: 'live', stat: '44% opened' }] },
       journey: { programs: [{ name: 'Expansion play', type: 'Sales play', ch: ['salesforce.png'], status: 'live', size: '86 customers', metric: '9 opps' }, { name: 'QBR kit', type: 'Email nurture', ch: [], status: 'building', size: '140 renewals', metric: 'Dec 17' }, { name: 'Customer retargeting', type: 'Paid', ch: ['linkedin.png'], status: 'planned', size: '1,204 customers', metric: 'Jan 5' }],
         stages: [['Ready to expand', 86], ['Engaged', 40], ['Sales-ready', 16], ['Accepted', 13], ['Opportunity', 9]], handoffs: [{ from: 'Mojo', to: 'CSM', what: 'Ready-to-expand alert', sla: '1d', met: 96, note: '24 sent' }], rules: ['CSM reaches out first, never sales', 'No upsell during an open support escalation'] },
-      media: { budget: { spent: 0.8, total: 8 }, channels: [{ logo: 'linkedin.png', name: 'LinkedIn', spend: 0.8, cpo: '—', trend: 'new' }] },
+      media: { budget: { spent: 1, total: 8 }, channels: [{ logo: 'linkedin.png', name: 'LinkedIn', spend: 1, cpo: '—', trend: 'new' }] },
       results: { funnel: [['Ready to expand', 86], ['Engaged', 41], ['Meeting', 17], ['Opportunities', 9]], pipeline: '$0.5M', roi: '62×', roiNote: 'pipeline per $1 spent', lift: '94%', liftNote: 'of pace' }
     },
     priorauth: {
@@ -397,7 +397,7 @@
         items: [{ kind: 'page', name: 'Launch page', status: 'decision', stat: 'Ready for review' }, { kind: 'doc', name: '90-second video', status: 'decision', stat: 'Ready for review' }, { kind: 'ad', name: '5 launch ads', status: 'decision', stat: 'Ready for review' }, { kind: 'event', name: 'Launch webinar', status: 'planned', stat: 'Jan 28' }] },
       journey: { programs: [{ name: 'Launch email to customers', type: 'Email nurture', ch: [], status: 'scheduled', size: '480 contacts', metric: 'Dec 15' }, { name: 'Launch ads', type: 'Paid', ch: ['linkedin.png', 'demandbase.png'], status: 'building', size: '640 accounts', metric: 'Dec 15' }, { name: 'Launch webinar', type: 'Event', ch: [], status: 'planned', size: '640 accounts', metric: 'Jan 28' }],
         stages: [['First launch wave', 160], ['Engaged', 84], ['Sales-ready', 44], ['Accepted', 38], ['Opportunity', 26]], handoffs: [{ from: 'Mojo', to: 'SDR', what: 'Demo request', sla: '2h', met: 92, note: '38 booked' }], rules: ['Customers hear about it before the public launch'] },
-      media: { budget: { spent: 2.1, total: 30 }, channels: [{ logo: 'linkedin.png', name: 'LinkedIn', spend: 1.4, cpo: '—', trend: 'new' }, { logo: 'demandbase.png', name: 'Demandbase', spend: 0.7, cpo: '—', trend: 'new' }] },
+      media: { budget: { spent: 2, total: 30 }, channels: [{ logo: 'linkedin.png', name: 'LinkedIn', spend: 1.5, cpo: '—', trend: 'new' }, { logo: 'demandbase.png', name: 'Demandbase', spend: 0.5, cpo: '—', trend: 'new' }] },
       results: { funnel: [['First launch wave', 160], ['Engaged', 84], ['Demos booked', 38], ['Opportunities', 26]], pipeline: '$0.4M', roi: '19×', roiNote: 'pipeline per $1 spent', lift: '91%', liftNote: 'of pace' }
     }
   };
