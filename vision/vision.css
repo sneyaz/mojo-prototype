@@ -7735,3 +7735,14 @@ header.v-hfacts{margin-bottom:26px!important}
 html.v-dark .vcp-in a{background:#1b1822;border-color:#2e2a38}
 .vin-bar2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 12px}
 .vin-bar2 .v-sub-h{margin:0}
+/* Audiences overview: the table is the main view */
+.vna-main{padding:6px 20px 8px!important}
+.vna-main .vna-r{padding:11px 0}
+.vna-gh{display:flex;align-items:center;gap:8px;padding:16px 0 6px;border-top:1px solid #ebe7ef;font:600 13px Inter,sans-serif;color:var(--v-ink)}
+.vna-gh small{font:400 12px Inter,sans-serif;color:#8a8494}
+.vna-main .vna-gh + .vna-r{border-top:0}
+.vna-main a.vna-go{margin:0 -20px;padding-left:20px;padding-right:20px}
+.vna-main .vna-n{padding-left:16px}
+.vaz-all.v-fold{margin-top:20px}
+html.dark .vna-gh{border-color:#2c2833}
+.vna-main .vna-h > span:first-child{padding-left:16px}
