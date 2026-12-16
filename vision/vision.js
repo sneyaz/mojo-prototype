@@ -3628,19 +3628,21 @@
     h += '<section class="vpp-card vacp-bg2"><h3 class="v-sub-h">The buying group <small>' + a.people.length + ' people · Mojo drafted a next step for each. Nothing goes out until you approve it.</small>' + (todo.length > 1 ? '<button type="button" class="vacp-all" data-acct-all>Approve all ' + todo.length + '</button>' : '') + '</h3>';
     h += '<div class="vacp-t"><div class="vacp-r vacp-hd"><span>Person</span><span>Last saw</span><span>Next step Mojo drafted</span><span></span></div>' + a.people.map(function (p) {
       var sent = S.acctSent[p.id], last = p.saw[0], more = p.saw.length - 1;
-      return '<div class="vacp-r' + (sent ? ' sent' : '') + '"><span class="vacp-who2"><span class="vg-av sm" style="--avc:' + avColor(p.name) + '">' + esc(initials(p.name)) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.role) + ' · <em class="lvl-' + p.lvl + '">' + LVL[p.lvl] + '</em></small></span></span>' +
+      return '<div class="vacp-r' + (sent ? ' sent' : '') + '"><span class="vacp-who2" data-acz-jump="' + a.people.indexOf(p) + '" title="See everything ' + esc(first(p.name)) + ' has seen"><span class="vg-av sm" style="--avc:' + avColor(p.name) + '">' + esc(initials(p.name)) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.role) + ' · <em class="lvl-' + p.lvl + '">' + LVL[p.lvl] + '</em></small></span></span>' +
         '<span class="vacp-last">' + (last ? '<b>' + esc(last.t) + '</b><small>' + fmtDate(last.d) + (more > 0 ? ' · ' + more + ' more' : '') + '</small>' : '<small>Nothing yet</small>') + '</span>' +
         '<span class="vacp-step"><em>' + esc(p.step[0]) + '</em>' + esc(p.step[1]) + '</span>' +
         '<span class="vacp-btns2">' + (sent ? '<span class="vacp-ok2">' + I.check + (p.step[0] === 'AE call' ? 'Brief sent to ' + esc(first(a.ae)) : 'Goes out tomorrow, 9am') + '</span>' : '<button type="button" class="vacp-ap" data-acct-send="' + p.id + '">Approve</button><button type="button" class="vacp-ed" data-acct-ask="' + esc(p.name + ' (' + p.role + ') at ' + a.name) + '">Change</button>') + '</span></div>';
     }).join('') + (a2miss(a) ? '<div class="vacp-r miss"><span class="vacp-who2"><span class="vg-av sm vacp-q">?</span><span><b>No ' + esc(a2miss(a)) + ' yet</b><small>Missing from the buying group</small></span></span><span class="vacp-last"><small>—</small></span><span class="vacp-step">Find the ' + esc(a2miss(a)) + ' in Demandbase and add them</span><span class="vacp-btns2"><button type="button" class="vacp-ed" data-acct-ask="' + esc('the missing ' + a2miss(a) + ' at ' + a.name) + '">Find them</button></span></div>' : '') + '</div></section>';
     var fired = sigAll().filter(function (g) { return g.live && g.fired; }).filter(function (g, n) { return (hsh(a.slug + g.id) % 3) !== 0; }).slice(0, a.surging ? 3 : 1);
-    h += acctTimeline(a);
+    h += '<section class="vpp-card vtl acz-card"><h3 class="v-sub-h">What’s happened with ' + esc(a.name) + ' <small>Zoom from the account to a phase, a person and one touch</small></h3><div data-acz-root>' + acctZoom(a) + '</div></section>';
     h += '<div class="vacp-duo">';
     if (fired.length) h += '<section class="vpp-card vacp-sigs"><h3 class="v-sub-h">Sent to sales <small>Signals and why</small><a href="' + HOME + '#signals">Routines →</a></h3>' + fired.map(function (g, n) { return '<a class="vopt-r" href="' + HOME + '#signals/s/' + g.id + '"><span class="vsig-ic">' + I.signal + '</span><span><b>' + esc(g.name) + '</b><small>' + ['Today', 'Tuesday', 'Last week'][n] + ' · to ' + esc(g.who === 'AE' ? a.ae : g.who) + ' in ' + g.to.map(function (k) { return SIG_TO[k][1]; }).join(' and ') + '</small></span></a>'; }).join('') + '</section>';
     h += '<section class="vpp-card vacp-tailor"><h3 class="v-sub-h">Tailored for them <small>Running now, inside your rules</small></h3>' + [['linkedin.png', 'LinkedIn ads that name their claim volume', 'Shown to 11 people there'], ['moj-mdot.svg', 'A landing page at /for/' + a.slug, (2 + hsh(a.slug) % 6) + ' visits this week'], ['salesforce.png', 'AE talking points in Salesforce', 'Updated after every touch']].map(function (x) { return '<div class="vopt-r"><img src="assets/' + x[0] + '" alt=""><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></span></div>'; }).join('') + '</section></div>';
     $('#v-root').innerHTML = h + '</div>';
-    $$('[data-acct-send]').forEach(function (b) { b.addEventListener('click', function () { S.acctSent[b.getAttribute('data-acct-send')] = 1; save(); renderAccount(slug); }); });
-    $$('[data-acct-ask]').forEach(function (b) { b.addEventListener('click', function () { askChat('Change the next step for ' + b.getAttribute('data-acct-ask')); }); });
+    $$('.vacp-bg2 [data-acct-send]').forEach(function (b) { b.addEventListener('click', function () { S.acctSent[b.getAttribute('data-acct-send')] = 1; save(); renderAccount(slug); }); });
+    $$('.vacp-bg2 [data-acct-ask]').forEach(function (b) { b.addEventListener('click', function () { askChat('Change the next step for ' + b.getAttribute('data-acct-ask')); }); });
+    wireAcctZoom($('#v-root'), a, function () { renderAccount(slug); });
+    $$('[data-acz-jump]').forEach(function (b) { b.addEventListener('click', function () { S.acz = S.acz || {}; var st = S.acz[a.slug] = S.acz[a.slug] || { z: 0, ph: 1, p: 0, t: 0 }; st.p = +b.getAttribute('data-acz-jump'); st.z = 2; save(); var box = $('[data-acz-root]'); box.innerHTML = acctZoom(a); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
     var ab = $('[data-acct-all]'); if (ab) ab.addEventListener('click', function () { a.people.forEach(function (p) { S.acctSent[p.id] = 1; }); save(); renderAccount(slug); vToast('Approved ' + todo.length + ' next steps for ' + esc(a.name) + '.', function () { todo.forEach(function (p) { delete S.acctSent[p.id]; }); save(); renderAccount(slug); }); });
     var hb = $('[data-hand]'); if (hb) hb.addEventListener('click', function () { S.hand[a.slug] = 'sent'; save(); renderAccount(slug); chatSay('Sent <b>' + esc(a.name) + '</b> to ' + esc(a.ae) + ' in Slack and Salesforce, with the buying group and talking points.'); });
     var pl = $('[data-acct-play]'); if (pl) pl.addEventListener('click', function () { askChat('Start a play for ' + a.name); });
@@ -6253,6 +6255,93 @@
     document.addEventListener('mouseover', show); document.addEventListener('focusin', show); document.addEventListener('mouseout', hide); document.addEventListener('focusout', hide);
   })();
   /* ---------- One timeline per account, across every channel ---------- */
+
+  /* ---------- Account, semantic zoom: the account → a phase → a person → one touch ---------- */
+  var ACZ_CH = { research: ['Research', '#9b8fd4'], ads: ['Ads', '#6b4bc4'], mail: ['Email and events', '#2f8f6b'], web: ['Website', '#d0822f'], sales: ['Sales', '#2e6fd1'] };
+  var ACZ_PH = [['Researching', 29, 15], ['Engaging', 14, 6], ['Talking to sales', 5, 0]];
+  function aczTouches(a) {
+    var P = a.people || [], n = P.length || 1, ae = a.ae || 'their AE', T = [];
+    var add = function (d, ch, w, t, o) { o = o || {}; T.push({ id: T.length, d: d, ch: ch, w: w == null ? -1 : (w % n), t: t, key: o.key || '', did: o.did || '', learn: o.learn || '', what: o.what || '' }); };
+    [20, 19, 18, 17, 16, 15, 14, 13].forEach(function (d) { add(d, 'research', null, d === 19 ? 'ChatGPT recommended you for “denial management software”' : 'Researching claim denials, ' + (d > 16 ? 'steady' : 'rising'), { key: d === 20 ? 'Started researching' : '', what: 'Demandbase intent', learn: d === 20 ? 'The account started reading about claim denials on 11 sites. This is usually 6 to 8 weeks before a buying decision.' : 'Intent on claim denials keeps climbing across their network.' }); });
+    add(3, 'research', 2, 'Came to your site from a Perplexity answer that cites your FAQ', { what: 'AI answers', did: 'Read the FAQ, then the denials guide', learn: 'AI answers now send this account to you. Keep the FAQ current.' });
+    [22, 20, 17, 15, 13, 10, 8, 6, 5, 3].forEach(function (d, k) { var late = d < 13; add(d, 'ads', k, 'Saw the ' + (late ? 'Integration checklist' : 'Get paid for the care you give') + ' ad', { what: 'LinkedIn ad', did: k % 3 ? 'Saw it 3 times' : 'Saw it and clicked', learn: late ? 'IT roles respond to the integration angle 2× more than to the finance one.' : 'The finance message reaches CFOs, but rarely gets a click.' }); });
+    add(21, 'mail', null, 'Email 1 delivered to 3 people, no opens', { what: 'Mojo email · Denials nurture', learn: 'Cold email did little before the account was researching.' });
+    add(14, 'mail', 1, 'Opened Email 1 of the nurture', { what: 'Mojo email · Denials nurture', did: 'Opened, no click' });
+    add(8, 'mail', 1, 'Registered for the Jan 14 webinar', { key: 'Webinar sign-up', what: 'Zoom webinar', did: 'Registered and added it to their calendar', learn: 'Webinar sign-ups from this role become opportunities 38% of the time.' });
+    add(7, 'mail', 0, 'Opened Email 2: Peer benchmark', { what: 'Mojo email · Denials nurture', did: 'Opened twice, forwarded once' });
+    add(1, 'mail', 1, 'Opened How Lakeshore cut denials 31% and clicked through', { what: 'Mojo email · Denials nurture', did: 'Read the case study for 4 minutes', learn: 'Peer proof is what moves the VP Revenue Cycle.' });
+    add(16, 'web', 3, 'First visit, from a LinkedIn ad', { what: 'Website', did: 'Read the homepage and the product tour' });
+    add(12, 'web', null, 'Someone from the account visited the homepage', { what: 'Website · not identified' });
+    add(9, 'web', 1, 'Read 3 pages over 6 minutes', { what: 'Website', did: 'Product, integrations and customers pages' });
+    add(4, 'web', 2, 'Read the denials guide', { what: 'Website', did: 'Downloaded the PDF' });
+    add(0, 'web', 0, 'Visited the pricing page twice', { key: 'Pricing ×2', what: 'Website', did: 'Two visits this morning, 5 minutes on the hospital tiers', learn: 'Two pricing visits in a week means 3× the opportunity rate.' });
+    add(18, 'sales', 4, 'SDR intro email, no reply', { what: 'Salesloft', learn: 'Too early: the account wasn’t researching yet.' });
+    add(11, 'sales', null, 'Mojo added 2 new people to the buying group', { what: 'Demandbase contacts' });
+    add(7, 'sales', 0, ae + ' had a 30-minute call about pricing for 3 hospitals', { key: 'AE call', what: 'Salesforce · call', did: 'Asked how pricing works across 3 hospitals', learn: 'They are sizing a multi-site deal.' });
+    add(0, 'sales', null, 'Mojo sent “Pricing page, twice” to ' + ae + ' in Slack', { what: 'Mojo routine', did: ae.split(' ')[0] + ' replied in 4 minutes' });
+    return T;
+  }
+  function aczWho(a, w) { return w < 0 ? null : (a.people || [])[w]; }
+  function aczDay(d) { return d === 0 ? 'Today' : d === 1 ? 'Yesterday' : fmtDate(isoDay(TODAY - d * 864e5)); }
+  function aczPh(d) { for (var k = 0; k < ACZ_PH.length; k++) if (d <= ACZ_PH[k][1] && d >= ACZ_PH[k][2]) return k; return 0; }
+  function aczDot(t, big) { return '<i class="acz-dot' + (big ? ' big' : '') + '" style="background:' + ACZ_CH[t.ch][1] + '"></i>'; }
+  function acctZoom(a) {
+    S.acz = S.acz || {}; var st = S.acz[a.slug] = S.acz[a.slug] || { z: 0, ph: 1, p: 0, t: 0 };
+    var T = aczTouches(a), P = a.people || [], ae = a.ae || 'their AE';
+    var per = P[st.p] || P[0], tc = T[st.t] || T[0];
+    if (st.z === 2 && !per) st.z = 1;
+    var LV = [[a.name, 0], [st.z >= 1 ? ACZ_PH[st.ph][0] : 'A phase', 1], [st.z >= 2 && per ? per.name : 'A person', 2], [st.z >= 3 ? (tc.key || ACZ_CH[tc.ch][0]) : 'A touch', 3]];
+    var h = '<div class="vtz-zoom acz-zoom"><span>Zoom</span>' + LV.map(function (l, k) { return (k ? '<i>›</i>' : '') + '<button type="button" data-acz-z="' + l[1] + '" class="' + (st.z === l[1] ? 'on' : '') + (l[1] > st.z ? ' ahead' : '') + '"' + (l[1] > st.z ? ' disabled' : '') + '>' + esc(l[0]) + '</button>'; }).join('') + '<small>' + ['Is it heating up? Click a phase to see who got pulled in.', 'Who engaged, and with what. Click a person or a dot.', 'Everything they’ve seen, and what Mojo would do next.', 'The touch itself, and what Mojo learned from it.'][st.z] + '</small></div>';
+    var legend = '<p class="acz-key">' + Object.keys(ACZ_CH).map(function (k) { return '<span><i class="acz-dot" style="background:' + ACZ_CH[k][1] + '"></i>' + ACZ_CH[k][0] + '</span>'; }).join('') + '</p>';
+    if (st.z === 0) {
+      h += '<div class="acz acz-0"><p class="acz-story"><b>Heating up.</b> Research started ' + aczDay(20) + ', the CFO and VP Revenue Cycle joined after the webinar sign-up, ' + esc(ae.split(' ')[0]) + ' had a pricing call, and today the CFO came back to pricing. Activity this week is 3× what it was three weeks ago.</p><div class="acz-bands">' + ACZ_PH.map(function (ph, k) {
+        var tt = T.filter(function (t) { return t.d <= ph[1] && t.d >= ph[2]; }), ppl = {}, days = [];
+        var eng = {}; tt.forEach(function (t) { if (t.w > -1) { ppl[t.w] = 1; if (t.ch !== 'ads' && !/no reply|no opens/.test(t.t)) eng[t.w] = 1; } });
+        for (var d = ph[1]; d >= ph[2]; d--) days.push(tt.filter(function (t) { return t.d === d; }).length);
+        var mx = Math.max.apply(null, [1].concat(days)), key = tt.filter(function (t) { return t.key; }).sort(function (x, y) { return y.d - x.d; })[0];
+        var who = Object.keys(eng).map(function (w) { return P[w]; }).filter(Boolean), nR = Object.keys(ppl).length;
+        var line = ['The account started researching claim denials. Ads reached ' + nR + ' people, but only ' + who.length + ' engaged.', who.length + ' people engaged. The webinar sign-up pulled in the VP Revenue Cycle.', esc(first(ae)) + ' is talking to them, and the CFO came back to pricing today.'][k];
+        return '<button type="button" class="acz-band' + (k === 2 ? ' now' : '') + '" data-acz-ph="' + k + '" style="flex:' + (ph[1] - ph[2] + 1) + '"><span class="acz-bh"><b>' + ph[0] + '</b><small>' + aczDay(ph[1]) + (ph[2] ? ' – ' + aczDay(ph[2]) : ' – today') + '</small></span><span class="acz-spark">' + days.map(function (v) { return '<i style="height:' + Math.max(8, Math.round(v / mx * 100)) + '%"></i>'; }).join('') + '</span><span class="acz-n"><b>' + tt.length + '</b> touches · <b>' + who.length + '</b> of ' + P.length + ' people engaged</span><span class="acz-line">' + line + '</span>' + (key ? '<span class="acz-moment">' + aczDot(key, 1) + esc(key.key) + ' · ' + aczDay(key.d) + '</span>' : '') + '<span class="acz-av">' + who.map(function (p) { return '<span class="vg-av xs" style="--avc:' + avColor(p.name) + '" title="' + esc(p.name + ', ' + p.role) + '">' + esc(initials(p.name)) + '</span>'; }).join('') + '</span></button>';
+      }).join('') + '</div></div>';
+      return h;
+    }
+    if (st.z === 1) {
+      var ph = ACZ_PH[st.ph], span = ph[1] - ph[2], tt1 = T.filter(function (t) { return t.d <= ph[1] && t.d >= ph[2]; });
+      var x = function (d) { return span ? (ph[1] - d) / span * 100 : 50; };
+      var rows = P.map(function (p, w) { return [w, '<span class="vg-av xs" style="--avc:' + avColor(p.name) + '">' + esc(initials(p.name)) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.role) + '</small></span>']; }).concat([[-1, '<span class="vg-av xs acz-acct">' + acctLogo(a) + '</span><span><b>The whole account</b><small>Intent, unknown visitors, Mojo</small></span>']]);
+      var ticks = []; for (var d = ph[1]; d >= ph[2]; d -= Math.max(1, Math.round(span / 4))) ticks.push(d);
+      h += '<div class="acz acz-1"><div class="acz-ph"><b>' + ph[0] + '</b><small>' + aczDay(ph[1]) + ' – ' + (ph[2] ? aczDay(ph[2]) : 'today') + ' · ' + tt1.length + ' touches</small><span class="acz-phn">' + ACZ_PH.map(function (q, k) { return '<button type="button" data-acz-ph="' + k + '" class="' + (k === st.ph ? 'on' : '') + '">' + q[0] + '</button>'; }).join('') + '</span></div>';
+      h += '<div class="acz-grid"><div class="acz-axis"><span></span><div>' + ticks.map(function (d) { return '<em style="left:' + x(d) + '%">' + aczDay(d) + '</em>'; }).join('') + '</div></div>' + rows.map(function (r) {
+        var mine = tt1.filter(function (t) { return t.w === r[0]; });
+        return '<div class="acz-row' + (mine.length ? '' : ' quiet') + '">' + (r[0] > -1 ? '<button type="button" class="acz-who" data-acz-p="' + r[0] + '">' + r[1] + '</button>' : '<span class="acz-who">' + r[1] + '</span>') + '<div class="acz-track">' + (mine.length ? mine.map(function (t, k) { var same = mine.filter(function (u, j) { return j < k && u.d === t.d; }).length; return '<button type="button" class="acz-tp" data-acz-t="' + t.id + '" style="left:calc(' + x(t.d) + '% + ' + same * 12 + 'px);--c:' + ACZ_CH[t.ch][1] + '" title="' + esc(aczDay(t.d) + ': ' + t.t) + '">' + (t.key ? '<em>' + esc(t.key) + '</em>' : '') + '</button>'; }).join('') : '<small>Nothing yet</small>') + '</div><span class="acz-cnt">' + (mine.length || '') + '</span></div>';
+      }).join('') + '</div>' + legend + '</div>';
+      return h;
+    }
+    if (st.z === 2) {
+      var mineP = T.filter(function (t) { return t.w === st.p; }).sort(function (x, y) { return x.d - y.d; }), sent = (S.acctSent || {})[per.id];
+      h += '<div class="acz acz-2"><div class="acz-ph"><span class="vg-av sm" style="--avc:' + avColor(per.name) + '">' + esc(initials(per.name)) + '</span><span><b>' + esc(per.name) + '</b><small>' + esc(per.role) + ' · ' + ({ hot: 'Very active', warm: 'Some activity', cold: 'Quiet' }[per.lvl] || '') + ' · ' + mineP.length + ' touches in 30 days</small></span><span class="acz-phn">' + P.map(function (q, w) { return '<button type="button" data-acz-p="' + w + '" class="' + (w === st.p ? 'on' : '') + '">' + esc(first(q.name)) + ' · ' + esc(q.role.split(' ').map(function (w) { return /^[A-Z]{2,}$/.test(w) ? w : w.charAt(0); }).join('').slice(0, 4)) + '</button>'; }).join('') + '</span></div>';
+      h += '<div class="acz-cols"><ol class="acz-thread">' + (mineP.length ? mineP.map(function (t) { return '<li><button type="button" data-acz-t="' + t.id + '">' + aczDot(t) + '<span><b>' + esc(t.t) + '</b><small>' + esc(t.what || ACZ_CH[t.ch][0]) + (t.did ? ' · ' + esc(t.did) : '') + '</small></span><time>' + aczDay(t.d) + '</time></button></li>'; }).join('') : '<li class="acz-none">Nothing yet. Mojo hasn’t reached them.</li>') + '</ol>';
+      h += '<div class="acz-next' + (sent ? ' sent' : '') + '"><span class="vdd-k">Next step Mojo drafted</span><p><em>' + esc(per.step[0]) + '</em>' + esc(per.step[1]) + '</p><small>Why: ' + esc(mineP.length ? 'they last ' + mineP[0].t.charAt(0).toLowerCase() + mineP[0].t.slice(1) + ' (' + aczDay(mineP[0].d).toLowerCase() + ').' : 'they haven’t seen anything yet.') + '</small>' + (sent ? '<span class="vacp-ok2">' + I.check + 'Approved</span>' : '<div class="vacp-btns2"><button type="button" class="vacp-ap" data-acct-send="' + per.id + '">Approve</button><button type="button" class="vacp-ed" data-acct-ask="' + esc(per.name + ' (' + per.role + ') at ' + a.name) + '">Change</button></div>') + '</div></div></div>';
+      return h;
+    }
+    var wp = aczWho(a, tc.w), more = T.filter(function (t) { return t.ch === tc.ch && t.id !== tc.id && t.w === tc.w; }).slice(0, 3);
+    h += '<div class="acz acz-3"><div class="acz-touch"><div class="acz-tprev" style="--c:' + ACZ_CH[tc.ch][1] + '"><span>' + esc(ACZ_CH[tc.ch][0]) + '</span><b>' + esc(tc.t) + '</b></div><dl class="acz-dl">' + [['When', aczDay(tc.d)], ['Who', wp ? wp.name + ', ' + wp.role : 'The whole account'], ['Where', tc.what || ACZ_CH[tc.ch][0]], ['What they did', tc.did || 'Seen'], ['Phase', ACZ_PH[aczPh(tc.d)][0]]].map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl></div>';
+    h += '<div class="acz-learn"><span class="vdd-k">What Mojo learned</span><p>' + esc(tc.learn || 'One more signal that this account is engaging. Mojo used it to pick the next step.') + '</p>' + (more.length ? '<span class="vdd-k">Also from ' + (wp ? esc(first(wp.name)) : 'the account') + ' on this channel</span><ul>' + more.map(function (t) { return '<li><button type="button" data-acz-t="' + t.id + '">' + aczDot(t) + esc(t.t) + ' <small>' + aczDay(t.d) + '</small></button></li>'; }).join('') + '</ul>' : '') + (wp ? '<button type="button" class="vacp-ed acz-up" data-acz-p="' + tc.w + '">See all of ' + esc(first(wp.name)) + '’s touches →</button>' : '') + '</div></div>';
+    return h;
+  }
+  function wireAcctZoom(root, a, rerender) {
+    var box = $('[data-acz-root]', root); if (!box) return;
+    var go = function (dir) { save(); box.innerHTML = acctZoom(a); var v = $('.acz', box); if (v) v.classList.add(dir > 0 ? 'vtz-in' : 'vtz-out'); };
+    box.addEventListener('click', function (e) {
+      var st = S.acz[a.slug], b;
+      if ((b = e.target.closest('[data-acct-send]'))) { S.acctSent[b.getAttribute('data-acct-send')] = 1; save(); return rerender(); }
+      if ((b = e.target.closest('[data-acct-ask]'))) return askChat('Change the next step for ' + b.getAttribute('data-acct-ask'));
+      if ((b = e.target.closest('[data-acz-t]'))) { st.t = +b.getAttribute('data-acz-t'); st.z = 3; return go(1); }
+      if ((b = e.target.closest('[data-acz-p]'))) { var up = st.z > 2; st.p = +b.getAttribute('data-acz-p'); st.z = 2; return go(up ? -1 : 1); }
+      if ((b = e.target.closest('[data-acz-ph]'))) { st.ph = +b.getAttribute('data-acz-ph'); st.z = 1; return go(1); }
+      if ((b = e.target.closest('[data-acz-z]'))) { var z = +b.getAttribute('data-acz-z'); if (z < st.z) { st.z = z; go(-1); } }
+    });
+  }
   function acctTimeline(a) {
     var p = a.people || [], nm = function (k) { var x = p[k % Math.max(1, p.length)] || { name: 'Someone', role: '' }; return x; };
     var who = function (k) { var x = nm(k); return '<b>' + esc(x.name) + '</b>' + (x.role ? ' <span class="vsm-role">' + esc(x.role) + '</span>' : ''); };
