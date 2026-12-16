@@ -1472,25 +1472,41 @@
     var acc = sent.filter(function (a) { return handState(a) === 'accepted'; }), opp = accts.filter(function (a) { return a.stage === 'Opportunity'; });
     var wait = sent.filter(function (a) { return handState(a) === 'waiting'; }), late = wait.filter(function (a) { return a.waitH > 4; });
     var c = o.counts || [accts.length, eng.length, sent.length, acc.length, opp.length];
-    var steps = [[c[0], 'target accounts'], [c[1], 'engaged'], [c[2], 'sent to sales'], [c[3], 'accepted by an AE'], [c[4], 'opportunities']];
-    var say = late.length ? '<b class="warn">' + late.length + (late.length === 1 ? ' account has' : ' accounts have') + ' waited over 4 hours for an AE.</b> Nudge the AE before the interest cools. <a href="' + HOME + hq + '">See who’s waiting →</a>'
-      : wait.length ? wait.length + ' waiting for an AE, all inside the 4-hour goal.'
-      : (o.counts ? c[2] : sent.length) ? 'Sales picked up every account sent to them.'
-      : 'Nothing has gone to sales yet. An account goes once it fits, shows intent and has 2 people engaged.';
-    var h = '<section class="vsp"><div class="vsp-h"><h3 class="v-sub-h">Path to sales <small>From first touch to an opportunity in Salesforce</small></h3><a href="' + HOME + hq + '">Every handoff →</a></div>';
+    var lbl = ['target accounts', 'engaged', 'sent to sales', 'accepted by an AE', 'opportunities'];
+    var worst = c[0] ? pzWorst(c) : -1, mx = Math.max(c[0], 1);
+    var h = '<section class="vsp vsp2"><div class="vsp-h"><h3 class="v-sub-h">Path to sales <small>From first touch to an opportunity in Salesforce</small></h3><a href="' + HOME + hq + '">Every handoff →</a></div>';
+    /* The five steps as one funnel: count, a bar to scale, and how many moved on from the step before */
+    h += '<ol class="vsp2-f">' + c.map(function (n, k) {
+      var r = k ? pzRate(c, k - 1) : 0, ty = k ? PZ_G[k - 1][3] : 0, low = k && c[k - 1] && r < ty * .95, leak = k && worst === k - 1;
+      return '<li class="' + (leak ? 'leak' : '') + '"><div class="vsp2-n"><b>' + Number(n).toLocaleString() + '</b><span>' + lbl[k] + '</span></div><div class="vsp2-bar"><i style="width:' + Math.max(n ? 2 : 0, Math.round(n / mx * 100)) + '%"></i></div>'
+        + (k ? '<div class="vsp2-cv' + (low ? ' low' : '') + '">' + (c[k - 1] ? '<em>' + pzPct(r) + '</em> moved on <small>typical ' + pzPct(ty) + '</small>' : '<small>—</small>') + (leak ? '<span class="vsp2-tag">Biggest leak</span>' : '') + '</div>' : '<div class="vsp2-cv"><small>where it starts</small></div>') + '</li>';
+    }).join('') + '</ol>';
     var rejL = sent.filter(function (a) { return handState(a) === 'rejected'; }), recL = sent.filter(function (a) { return handState(a) === 'nurture'; });
     var back = c[2] - c[3], nRej = o.counts ? (back > 0 ? Math.max(1, Math.round(back * .6)) : 0) : rejL.length, nRec = o.counts ? Math.max(0, back - nRej) : recL.length;
     var why = {}, pool = rejL.length ? rejL : accts; for (var wk = 0; wk < nRej; wk++) { var rr = rejWhy(pool[wk % pool.length] || { slug: 'x' + wk }).split(':')[0]; why[rr] = (why[rr] || 0) + 1; }
-    var loop = nRej || nRec ? '<p class="vsp-loop"><b>Sales sent ' + (nRej + nRec) + ' back.</b> ' + (nRej ? nRej + ' rejected (' + Object.keys(why).map(function (k) { return k.toLowerCase() + (why[k] > 1 ? ' ×' + why[k] : ''); }).join(', ') + ')' : '') + (nRej && nRec ? ' · ' : '') + (nRec ? nRec + ' recycled to nurture' : '') + '. Mojo uses the reasons to tighten what counts as sales-ready.</p>' : '';
-    h += '<ol class="vsp-steps">' + steps.map(function (s, k) { return '<li' + (k === 2 ? ' class="key"' : '') + '><b>' + Number(s[0]).toLocaleString() + '</b><span>' + s[1] + '</span></li>'; }).join('') + '</ol><p class="vsp-say">' + say + '</p>' + loop;
+    var anySent = o.counts ? c[2] : sent.length;
+    /* What's happening with the handoffs right now, as two short facts instead of two paragraphs */
+    if (!anySent) h += '<p class="vsp2-empty">Nothing has gone to sales yet. An account goes once it fits, shows intent and has 2 people engaged.</p>';
+    else {
+      h += '<div class="vsp2-now">';
+      h += late.length ? '<a class="vsp2-k warn" href="' + HOME + hq + '"><b>' + late.length + '</b><span>' + (late.length === 1 ? 'account has' : 'accounts have') + ' waited over 4 hours<small>Nudge the AE before interest cools →</small></span></a>'
+        : '<div class="vsp2-k"><b>' + wait.length + '</b><span>waiting for an AE<small>' + (wait.length ? 'All inside the 4-hour goal' : 'Sales picked up every account sent') + '</small></span></div>';
+      h += '<div class="vsp2-k"><b>' + (nRej + nRec) + '</b><span>sent back by sales<small>' + (nRej + nRec ? [nRej ? nRej + ' rejected (' + Object.keys(why).map(function (k) { return k.toLowerCase().replace(/\bae\b/g, 'AE') + (why[k] > 1 ? ' ×' + why[k] : ''); }).join(', ') + ')' : '', nRec ? nRec + ' recycled to nurture' : ''].filter(Boolean).join(' · ') + '. Mojo uses the reasons to tighten what counts as sales-ready.' : 'None this period') + '</small></span></div>';
+      h += '</div>';
+    }
     if (o.rows && sent.length) {
-      h += '<div class="vsp-t"><div class="vsp-r vsp-hd"><span>Account sales got</span><span class="vsp-why">Why it went to sales</span><span class="vsp-ae">AE</span><span>Status</span></div>' + sent.slice(0, o.rows).map(function (a) {
-        var st = handState(a), lbl = st === 'accepted' ? (a.stage === 'Opportunity' ? 'Opportunity' : 'Accepted') : st === 'waiting' ? 'Waiting ' + a.waitH + 'h' : st === 'sent' ? 'Sent' : st === 'nurture' ? 'Recycled to nurture' : st === 'rejected' ? 'Rejected: ' + rejWhy(a).split(':')[0].toLowerCase() : '—';
-        return '<a class="vsp-r" href="' + HOME + '#acct/' + a.slug + '"><span class="vsp-a">' + acctLogo(a) + '<b>' + esc(a.name) + '</b></span><span class="vsp-why">' + (st === 'rejected' ? '<span class="vsp-fb"><q>' + esc(rejWhy(a)) + '</q> said ' + esc(first(a.ae)) + '. <b>Mojo changed:</b> ' + esc(REJ_FIX[rejWhy(a)] || 'its readiness scoring') + '</span>' : esc(a.why)) + '</span><span class="vsp-ae">' + esc(a.ae) + '</span><span class="vsp-st s-' + st + (st === 'waiting' && a.waitH > 4 ? ' late' : '') + '" title="' + (st === 'rejected' ? esc(rejWhy(a)) : '') + '">' + lbl + '</span></a>';
-      }).join('') + '</div>' + (o.counts && c[2] > Math.min(sent.length, o.rows) ? '<p class="vsp-more">Showing the ' + Math.min(sent.length, o.rows) + ' most recent of ' + c[2] + '. <a href="' + HOME + hq + '">See all of them →</a></p>' : sent.length > o.rows ? '<p class="vsp-more"><a href="' + HOME + hq + '">All ' + sent.length + ' accounts sales got →</a></p>' : '');
+      var shown = Math.min(sent.length, o.rows), tot = o.counts ? c[2] : sent.length;
+      h += '<div class="vsp2-th"><b>Recent handoffs</b><span>' + (tot > shown ? 'Latest ' + shown + ' of ' + tot + ' · <a href="' + HOME + hq + '">See all →</a>' : '') + '</span></div>';
+      h += '<div class="vsp2-t">' + sent.slice(0, o.rows).map(function (a) {
+        var st = handState(a), late1 = st === 'waiting' && a.waitH > 4;
+        var pill = st === 'accepted' ? (a.stage === 'Opportunity' ? 'Opportunity' : 'Accepted') : st === 'waiting' ? 'Waiting ' + a.waitH + 'h' : st === 'sent' ? 'Sent' : st === 'nurture' ? 'Recycled' : st === 'rejected' ? 'Rejected' : '—';
+        var sub = st === 'rejected' ? '<span class="vsp2-fb"><q>' + esc(rejWhy(a)) + '</q> said ' + esc(first(a.ae)) + '. <b>Mojo changed:</b> ' + esc(REJ_FIX[rejWhy(a)] || 'its readiness scoring') + '</span>' : esc(a.why);
+        return '<a class="vsp2-r" href="' + HOME + '#acct/' + a.slug + '"><span class="vsp2-a">' + acctLogo(a) + '<span><b>' + esc(a.name) + '</b><small>' + sub + '</small></span></span><span class="vsp2-ae">' + esc(a.ae) + '</span><span class="vsp2-st s-' + st + (late1 ? ' late' : '') + (a.stage === 'Opportunity' ? ' opp' : '') + '">' + pill + '</span></a>';
+      }).join('') + '</div>';
     }
     return h + '</section>';
   }
+
   function pathCounts(R, O, E, sr) {
     R = Math.max(R || 0, O || 0); O = O || 0;
     var sent = Math.max(Math.round(O * 1.3), Math.round(R * (sr || .22))), eng = Math.max(E || Math.round(R * .6), sent + 2);
