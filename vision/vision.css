@@ -8076,3 +8076,27 @@ a.vny-area:hover{background:#e6dcfa}
 @media (max-width:1100px){.vru2-r{grid-template-columns:minmax(0,1fr)}.vru2-c{align-items:flex-start}}
 .vru2-sel{padding:8px 30px 8px 12px;border:1px solid #e1dbe7;border-radius:9px;background:#fff;font:500 13px Inter,sans-serif;color:var(--v-ink);cursor:pointer}
 .vru2-bar .vru2-sel{width:auto;flex:none;max-width:240px}
+
+/* Path to sales: compact funnel on the left, the chosen step on the right, both in one screen */
+.vpx3 .vnh{align-items:flex-end}
+.vpx3-fs{display:flex;gap:10px;flex-wrap:wrap}
+.vpx3-sel{display:flex;flex-direction:column;gap:3px;font:500 11px Inter,sans-serif;color:#8a8494;letter-spacing:.02em}
+.vpx3-sel select{padding:7px 28px 7px 10px;border:1px solid #e1dbe7;border-radius:9px;background:#fff;font:500 13px Inter,sans-serif;color:var(--v-ink);cursor:pointer}
+.vpx3-g{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start;margin-top:8px}
+.vpx3-f{position:sticky;top:12px;padding:16px 16px 12px;border:1px solid #ebe5ee;border-radius:16px;background:#fff}
+.vpx3-s{padding:4px 0}
+.vpx3-n{display:flex;align-items:baseline;gap:8px;font:400 12.5px Inter,sans-serif;color:#6b6574}
+.vpx3-n b{font:400 22px/1.15 Lora,Georgia,serif;color:var(--v-ink)}
+.vpx3-bar{display:flex;height:8px;margin-top:5px;border-radius:4px;overflow:hidden;background:#eee}
+.vpx3-bar i{display:block;height:100%}
+.vpx3-step{display:grid;grid-template-columns:14px auto 1fr;align-items:center;column-gap:8px;width:100%;margin:4px 0;padding:6px 10px;border:1px solid transparent;border-radius:9px;background:#faf9fb;text-align:left;cursor:pointer;font:400 12px Inter,sans-serif;color:#7d7787}
+.vpx3-step svg{width:12px;height:12px;fill:none;stroke:#b3abbd;stroke-width:1.6}
+.vpx3-step em{font:600 14px Inter,sans-serif;font-style:normal;color:var(--v-ink)}
+.vpx3-step span{grid-column:2 / 4;font:600 11px Inter,sans-serif;color:#b4541a}
+.vpx3-step.low em{color:#b4541a}
+.vpx3-step:hover{background:#f4f0fb}
+.vpx3-step.on{background:#f3effb;border-color:#cdbdf0;box-shadow:inset 3px 0 0 #6a4bd1}
+.vpx3-f .vpx-leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;padding-top:10px;border-top:1px solid #f1edf4}
+.vpx3 .vpx-d{margin-top:0}
+@media (max-width:1100px){.vpx3-g{grid-template-columns:1fr}.vpx3-f{position:static}}
+.vpx3 .vnh .vpx3-fs{flex-direction:row;flex-wrap:nowrap;flex:none}

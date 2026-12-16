@@ -707,8 +707,8 @@
     if (id === 'ops' || id === 'audit') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = id === 'ops' ? opsPage() : auditPage(); wireOps(root); return; }
     if (id === 'aeo' && sub === 'competitors') id = 'competitors';
     if (id === 'pipeline' && sub === 'inbound') id = 'inbound';
-    if (id === 'competitors' || id === 'inbound') { var hostT = id === 'competitors' ? ['aeo', 'AEO', [['', 'Buyer questions'], ['build', 'Build'], ['improve', 'Optimize'], ['results', 'Results'], ['competitors', 'Competitors']]] : ['pipeline', 'Pipeline', [['path', 'Path to sales'], ['inbound', 'Inbound'], ['improve', 'Optimize'], ['results', 'Results']]]; $('.wtitle').innerHTML = zoomBar([['Q1 2027', '#plan'], [hostT[1], null, 'All initiatives']]); document.body.classList.add('v-hastabs'); setTabs(hostT[2].map(function (t) { return [HOME + '#w/' + hostT[0] + (t[0] ? '/' + t[0] : ''), t[0] || 'main', t[1]]; }), id === 'competitors' ? 'competitors' : 'inbound'); }
-    if (id === 'team' || id === 'competitors' || id === 'inbound') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = id === 'team' ? agentsPage() : id === 'competitors' ? competitorsPage() : inboundPage(); wireAgents(root); return; }
+    if (id === 'competitors' || id === 'inbound') { var hostT = id === 'competitors' ? ['aeo', 'AEO', [['', 'Buyer questions'], ['build', 'Build'], ['improve', 'Optimize'], ['results', 'Results'], ['competitors', 'Competitors']]] : ['pipeline', 'Pipeline', [['path', 'Path to sales'], ['inbound', 'Inbound'], ['improve', 'Optimize'], ['results', 'Results']]]; $('.wtitle').innerHTML = zoomBar([['Q1 2027', '#plan'], [hostT[1], null, 'All initiatives']]); document.body.classList.add('v-hastabs'); setTabs(hostT[2].map(function (t) { return [HOME + '#w/' + hostT[0] + (t[0] ? '/' + t[0] : ''), t[0] || 'main', t[1]]; }), id === 'competitors' ? 'competitors' : 'inbound'); if (id === 'inbound') { resultsTabs('pipe'); $('.wtitle').innerHTML = zoomBar([['Q1 2027', '#plan'], ['Results', '#reports'], ['Pipeline', null, 'All initiatives']]); } }
+    if (id === 'team' || id === 'competitors' || id === 'inbound') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = id === 'team' ? agentsPage() : id === 'competitors' ? competitorsPage() : pipeSub('inbound') + inboundPage(); wireAgents(root); return; }
     if (id === 'canvases') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = canvasesPage(q); wireCanvases(root); return; }
     if (id === 'import') { document.body.classList.remove('v-spacepage'); document.body.classList.add('v-nativespace'); root.innerHTML = importPage(); wireImport(root); return; }
     /* Every workspace: Overview (this week) · Build (make and launch) · Improve (fix) · Results (what's working). Old tab names still resolve. */
@@ -746,7 +746,7 @@
       campaigns: [['', 'Overview', null], ['plan', 'Plan', null], ['build', 'Build', null], ['ads', 'Ad campaigns', null], ['optimize', 'Optimize', null], ['report', 'Results', null, [['', 'Summary', null], ['lift', 'What really works', null], ['impact', 'Impact', null], ['delivery', 'Delivery', null], ['quarter', 'Quarterly review', null]]]],
       media: [['', 'Overview', null], ['list', 'Ad campaigns', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null], ['routines', 'Routines and rules', null]],
       aeo: [['', 'Buyer questions', null], ['build', 'Build', null], ['improve', 'Optimize', null], ['results', 'Results', null], ['competitors', 'Competitors', null]],
-      pipeline: [['path', 'Path to sales', null], ['inbound', 'Inbound', null], ['improve', 'Optimize', null], ['results', 'Results', null]]
+      pipeline: [['path', 'Path to sales', null], ['results', 'By channel', null], ['inbound', 'Inbound', null], ['improve', 'What to fund next', null]]
     }, tabs = TABS[id], cur = null, tabSrc = null, subNav = '', curSub = null;
     var audN = id === 'audiences' && q.n ? audByslug(q.n) : null;
     var adN = id === 'media' && (sub === 'ad') && q.c ? adBy(q.c) : null, cpN = id === 'campaigns' && sub === 'c' && q.c ? campBy(q.c) : null, ciN = id === 'content' && sub === 'item' && q.a ? assetBy(q.a) : null, aqN = id === 'aeo' && sub === 'q' && q.q ? aeoQBy(q.q) : null;
@@ -762,6 +762,8 @@
       document.body.classList.add('v-hastabs');
       var fq = audN ? '?n=' + q.n : q.from ? '?from=' + q.from : '';
       setTabs(tabs.map(function (t) { return [HOME + '#w/' + id + (t[0] ? '/' + t[0] : '') + (adN || cpN ? (t[0].indexOf('?') > -1 ? '&' : '?') + 'c=' + q.c : ciN ? (t[0].indexOf('?') > -1 ? '&' : '?') + 'a=' + q.a : aqN ? (t[0].indexOf('?') > -1 ? '&' : '?') + 'q=' + q.q : fq), t[0] || 'main', t[1]]; }), cur[0] || 'main', cta);
+      /* Pipeline lives inside Results: keep the Results tabs on top, its own views underneath */
+      if (id === 'pipeline') { resultsTabs('pipe'); subNav = pipeSub(cur[0], fq); }
       if (cur[3]) {
         curSub = cur[3].filter(function (x) { return x[0] === (q.s || ''); })[0] || cur[3][0];
         subNav = '<nav class="v-subnav" aria-label="' + esc(cur[1]) + ' views">' + cur[3].map(function (x) { return '<a href="' + HOME + '#w/' + id + '/' + cur[0] + (x[0] ? '?s=' + x[0] + (q.from ? '&from=' + q.from : '') : fq) + '"' + (x === curSub ? ' aria-current="page"' : '') + '>' + esc(x[1]) + '</a>'; }).join('') + '</nav>';
@@ -2202,6 +2204,8 @@
     return h;
   }
   /* Results has three tabs: Pipeline, Reports (with weekly wraps) and Learnings (drivers, tests, playbook) */
+  var PIPE_SUB = [['path', 'Path to sales'], ['results', 'By channel'], ['inbound', 'Inbound'], ['improve', 'What to fund next']];
+  function pipeSub(cur, fq) { return '<nav class="v-subnav" aria-label="Pipeline views">' + PIPE_SUB.map(function (t) { return '<a href="' + HOME + '#w/pipeline/' + t[0] + (fq || '') + '"' + (t[0] === cur ? ' aria-current="page"' : '') + '>' + t[1] + '</a>'; }).join('') + '</nav>'; }
   function resultsTabs(active, right) { var top = { wraps: 'rep', drivers: 'learn', tests: 'learn', playbook: 'learn' }[active] || active; setTabs([[HOME + '#w/pipeline', 'pipe', 'Pipeline'], [HOME + '#reports', 'rep', 'Reports'], [HOME + '#learn', 'learn', 'Learnings']], top, right || ''); }
   function learnSub(sub) { return '<nav class="v-subnav vr-sub" aria-label="Learnings">' + [['drivers', '#learn', 'What’s driving pipeline'], ['tests', '#learn/tests', 'Tests'], ['playbook', '#learn/playbook', 'Playbook']].map(function (x) { return '<a href="' + HOME + x[1] + '"' + (x[0] === sub ? ' aria-current="page"' : '') + '>' + x[2] + '</a>'; }).join('') + '</nav>'; }
   function renderReports(a) {
@@ -3772,14 +3776,14 @@
     var F = { src: q.src || '', tier: q.tier || '', ini: q.from || q.ini || '' }, M = pzModel(F), t = M.t, worst = pzWorst(t);
     var g = q.g ? Math.max(0, PZ_G.map(function (x) { return x[0]; }).indexOf(q.g)) : (worst > -1 ? worst : 1);
     S.pzOpen = S.pzOpen || {};
-    var mx = Math.max(t[0], 1), h = '<div class="v-ns vpz vpx2">' + wsHead('Path to sales', 'Every target account this quarter, from first touch to an opportunity. Pick a step to see where it leaks: by initiative, then campaign, then the accounts stuck there.') + pzFacets(F);
-    /* the staircase */
-    h += '<section class="vpx-st">' + t.map(function (n, k) {
-      var col = '<div class="vpx-col"><b>' + Number(n).toLocaleString() + '</b><span>' + PZ_SHORT[k] + '</span><div class="vpx-bar" style="height:' + Math.max(4, n / mx * 160) + 'px">' + M.inis.map(function (x) { return x.c[k] ? '<i style="flex:' + x.c[k] + ';background:' + hue(x.i.id) + '" title="' + esc(x.i.name + ': ' + x.c[k]) + '"></i>' : ''; }).join('') + '</div></div>';
+    var mx = Math.max(t[0], 1), h = '<div class="v-ns vpz vpx2 vpx3">' + wsHead('Path to sales', 'Every target account this quarter, from first touch to an opportunity. Pick a step on the left to see where it leaks.', pzFacetSel(F)) + '<div class="vpx3-g">';
+    /* the funnel: compact, on the left, always in view */
+    h += '<aside class="vpx3-f" aria-label="Steps">' + t.map(function (n, k) {
+      var col = '<div class="vpx3-s"><span class="vpx3-n"><b>' + Number(n).toLocaleString() + '</b>' + esc(PZ_ST[k]) + '</span><div class="vpx3-bar" style="width:' + Math.max(3, n / mx * 100) + '%">' + M.inis.map(function (x) { return x.c[k] ? '<i style="flex:' + x.c[k] + ';background:' + hue(x.i.id) + '" title="' + esc(x.i.name + ': ' + x.c[k]) + '"></i>' : ''; }).join('') + '</div></div>';
       if (k === 4) return col;
       var r = pzRate(t, k), low = pzLow(r, PZ_G[k][3]);
-      return col + '<button type="button" class="vpx-step' + (k === g ? ' on' : '') + (low ? ' low' : '') + (k === worst ? ' worst' : '') + '" data-ps-g="' + PZ_G[k][0] + '"><em>' + pzPct(r) + '</em><small>typical ' + pzPct(PZ_G[k][3]) + '</small>' + (k === worst ? '<span>Biggest leak</span>' : '') + '</button>';
-    }).join('') + '</section><div class="vpx-leg">' + M.inis.map(function (x) { return '<span><i style="background:' + hue(x.i.id) + '"></i>' + esc(x.i.name) + '</span>'; }).join('') + '</div>';
+      return col + '<button type="button" class="vpx3-step' + (k === g ? ' on' : '') + (low ? ' low' : '') + (k === worst ? ' worst' : '') + '" data-ps-g="' + PZ_G[k][0] + '" aria-pressed="' + (k === g) + '"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M3 7l3 3 3-3"/></svg><em>' + pzPct(r) + '</em><small>move on · typical ' + pzPct(PZ_G[k][3]) + '</small>' + (k === worst ? '<span>Biggest leak</span>' : '') + '</button>';
+    }).join('') + (M.inis.length > 1 ? '<div class="vpx-leg">' + M.inis.map(function (x) { return '<span><i style="background:' + hue(x.i.id) + '"></i>' + esc(x.i.name) + '</span>'; }).join('') + '</div>' : '') + '</aside>';
     /* the chosen step, opened in place */
     var G = PZ_G[g], r0 = pzRate(t, g), gone = t[g] - t[g + 1], should = Math.max(0, Math.round(t[g] * G[3] - t[g + 1]));
     h += '<section class="vpx-d"><div class="vpx-dh"><span class="vdd-k">' + esc(G[1]) + '</span><h3>' + pzPct(r0) + ' made it <span>' + Number(t[g + 1]).toLocaleString() + ' of ' + Number(t[g]).toLocaleString() + ' · typical ' + pzPct(G[3]) + '</span></h3><p>' + (should ? 'About <b>' + should + ' accounts</b> should have moved on and didn’t. Here’s where they’re stuck.' : 'This step is at or above typical. ' + gone + ' accounts haven’t moved yet.') + '</p></div>';
@@ -3801,8 +3805,17 @@
     }).join('') + '</div>';
     var lo = rows[0], nx = g === 2 ? 'Nudge the AEs on anything past 4 hours. If rejections share a reason, tighten what counts as sales-ready.' : g === 1 ? 'Most of these are engaged but missing buying intent or someone from finance. Mojo’s next touch goes to the missing roles, and each account goes to sales on its own once it qualifies.' : g === 0 ? 'Accounts that haven’t engaged yet get the next touch in their campaign. Mojo drops the ones that stay cold after three.' : 'Accepted accounts with no meeting after a week get a nudge to the AE with talking points.';
     h += ddMove({ calm: !lo || !pzLow(pzRate(lo.c, g), G[3]), title: lo && pzLow(pzRate(lo.c, g), G[3]) ? esc(lo.i.name) + ' leaks the most here (' + pzPct(pzRate(lo.c, g)) + '). ' + esc(nx) : esc(nx), href: g === 2 ? '#w/ops/routing' : '#i/' + (lo ? lo.i.id : '') + '/campaigns', label: g === 2 ? 'See every handoff' : 'Open its campaigns' });
-    return h + '</section></div>';
+    return h + '</section></div></div>';
   }
+  function pzFacetSel(F) {
+    var sel = function (key, all, list) { return '<label class="vpx3-sel"><span>' + (key === 'src' ? 'First touch' : 'Tier') + '</span><select data-pz-fs="' + key + '">' + [['', all]].concat(list).map(function (x) { var G = { src: F.src, tier: F.tier, ini: F.ini }; G[key] = x[0]; return '<option value="' + x[0] + '"' + ((F[key] || '') === x[0] ? ' selected' : '') + '>' + esc(x[1]) + ' · ' + pzModel(G).t[0] + '</option>'; }).join('') + '</select></label>'; };
+    return '<div class="vpx3-fs">' + sel('src', 'Every source', PZ_SRC) + sel('tier', 'Every tier', PZ_TIER) + '</div>';
+  }
+  document.addEventListener('change', function (e) {
+    var fs = e.target.closest && e.target.closest('.vpx2 [data-pz-fs]'); if (!fs) return;
+    var cq = route().q || {}, oq = {}; ['src', 'tier', 'g', 'from'].forEach(function (k) { if (cq[k]) oq[k] = cq[k]; }); oq[fs.getAttribute('data-pz-fs')] = fs.value;
+    location.hash = '#w/pipeline/path?' + Object.keys(oq).filter(function (k) { return oq[k]; }).map(function (k) { return k + '=' + oq[k]; }).join('&');
+  });
   document.addEventListener('click', function (e) {
     var fb = e.target.closest && e.target.closest('.vpx2 [data-pz-f]');
     if (fb) { var cq = route().q || {}, oq = {}; ['src', 'tier', 'g', 'from'].forEach(function (k) { if (cq[k]) oq[k] = cq[k]; }); oq[fb.getAttribute('data-pz-f')] = fb.getAttribute('data-v'); location.hash = '#w/pipeline/path?' + Object.keys(oq).filter(function (k) { return oq[k]; }).map(function (k) { return k + '=' + oq[k]; }).join('&'); return; }
