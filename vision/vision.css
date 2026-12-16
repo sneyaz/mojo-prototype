@@ -7968,3 +7968,7 @@ a.vny-area:hover{background:#e6dcfa}
 .vc-fc.vc-m-strip>.vc-strip{position:static;flex-direction:row;gap:4px;padding:6px;border-bottom:1px solid #ebe5ee;border-radius:16px;background:#f8f6fa}
 .vc-fc.vc-m-strip .vc-seg{flex:1 1 0;min-width:0}
 .vc-fc.vc-m-strip{margin-bottom:16px}
+
+.v-hovfly{position:fixed;z-index:400;width:260px;padding:10px 8px;background:#fff;border:1px solid #ebe5ee;border-radius:12px;box-shadow:0 12px 32px rgba(41,31,53,.14),0 2px 6px rgba(41,31,53,.06)}
+.v-hovfly > b{display:block;padding:0 10px 4px;font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a8494}
+.v-hovfly a:focus-visible{outline:2px solid #7c5cd6;outline-offset:-2px}

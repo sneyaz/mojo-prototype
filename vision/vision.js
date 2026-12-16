@@ -178,6 +178,33 @@
     setTimeout(function () { document.addEventListener('mousedown', outside); }, 0);
     function outside(e) { if (!pop.contains(e.target)) { document.removeEventListener('mousedown', outside); closePop(); } }
   }
+  /* More: a menu that opens on hover (or click / keyboard) beside the sidebar */
+  var MORE_ITEMS = [['#w/aeo', 'aeo', 'AEO', 'How AI answers and search see you'], ['#w/ops', 'rules', 'Ops', 'Data health, lead routing and handoffs'], ['#w/canvases', 'canvases', 'Canvases', 'Everything you and Mojo made']];
+  function wireMoreFly(mb) {
+    var fly = null, t = null;
+    var close = function () { clearTimeout(t); if (fly) { fly.remove(); fly = null; } $$('.v-hovfly').forEach(function (x) { x.remove(); }); mb.setAttribute('aria-expanded', 'false'); };
+    var later = function () { clearTimeout(t); t = setTimeout(close, 220); };
+    var open = function () {
+      clearTimeout(t); if (fly) return; hideTip(); $$('.v-hovfly').forEach(function (x) { x.remove(); });
+      fly = document.createElement('div'); fly.className = 'v-hovfly v-navfly v-morefly'; fly.setAttribute('role', 'menu');
+      fly.innerHTML = '<b>More</b>' + MORE_ITEMS.map(function (x) { return '<a role="menuitem" href="' + HOME + x[0] + '">' + I[x[1]] + '<span>' + x[2] + '<small>' + x[3] + '</small></span></a>'; }).join('');
+      document.body.appendChild(fly);
+      var r = mb.getBoundingClientRect(); fly.style.left = (r.right + 6) + 'px';
+      var top = r.top - 10; fly.style.top = top + 'px';
+      var fh = fly.offsetHeight; if (top + fh > window.innerHeight - 12) fly.style.top = Math.max(12, window.innerHeight - fh - 12) + 'px';
+      fly.addEventListener('mouseenter', function () { clearTimeout(t); }); fly.addEventListener('mouseleave', later);
+      $$('a', fly).forEach(function (a) { a.addEventListener('click', close); });
+      mb.setAttribute('aria-expanded', 'true');
+    };
+    mb.addEventListener('mouseenter', open); mb.addEventListener('mouseleave', later);
+    mb.addEventListener('focus', open); mb.addEventListener('blur', function () { setTimeout(function () { if (fly && !fly.contains(document.activeElement)) later(); }, 0); });
+    mb.addEventListener('click', function (e) { e.preventDefault(); fly ? close() : open(); });
+    mb.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); open(); var a = $('a', fly); if (a) a.focus(); } });
+    MF_CLOSE = function (refocus) { var had = !!fly; close(); if (had && refocus) mb.focus(); };
+  }
+  var MF_CLOSE = null;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && MF_CLOSE) MF_CLOSE(true); });
+  window.addEventListener('hashchange', function () { if (MF_CLOSE) MF_CLOSE(false); });
   function closePop(quiet) {
     var had = $$('.vg-pop').length; $$('.vg-pop').forEach(function (p) { p.remove(); });
     if (had && dirty && !quiet) { var c = $('.canvaspane'), sc = c.scrollTop; render(); c.scrollTop = sc; }
@@ -227,17 +254,16 @@
     var wsOn = function (k) { return r.page === 'w' && (r.a === k || (k === 'campaigns' && r.a === 'media') || (k === 'aeo' && r.a === 'competitors') || (k === 'pipeline' && r.a === 'inbound')); };
     var wsA = function (k) { return '<a class="mojo-pinned-app' + (wsOn(k) ? ' mojo-nav-active' : '') + '" href="' + HOME + (k === 'campaigns' && lens() === 'paid' ? '#w/media/list' : '#w/' + k) + '" data-tip="' + WSL[k][0] + '" title="' + esc(((D.spaces || {})[k] || {}).sub || '') + '">' + WSL[k][1] + '<span class="mojo-nav-label">' + WSL[k][0] + '</span></a>'; };
     /* Campaigns and AEO are where the work runs; Audiences and Content are the shared library every campaign draws on. Pipeline lives in Results. */
-    h += '<span class="mojo-nav-divider"></span><span class="v-nav-sec">Workspaces</span><div class="mojo-pinned-apps">' + ['campaigns', 'audiences', 'content'].map(wsA).join('') + '</div>';
-    h += '<span class="mojo-nav-divider"></span>' + item(HOME + '#reports', 'Results', I.reports, r.page === 'reports' || r.page === 'learn' || wsOn('pipeline'));
+    h += '<span class="mojo-nav-divider"></span><span class="v-nav-sec">Workspaces</span><div class="mojo-pinned-apps">' + ['campaigns', 'audiences', 'content'].map(wsA).join('') + '<a class="mojo-pinned-app' + (r.page === 'reports' || r.page === 'learn' || wsOn('pipeline') ? ' mojo-nav-active' : '') + '" href="' + HOME + '#reports" data-tip="Results">' + I.reports + '<span class="mojo-nav-label">Results</span></a></div>';
     var moreOn = (r.page === 'w' && ['canvases', 'ops', 'aeo', 'competitors'].indexOf(r.a) > -1) || r.page === 'signals';
-    h += '<span class="mojo-nav-divider"></span><a href="#" role="button" class="' + (moreOn ? 'mojo-nav-active ' : '') + 'v-nav-morebtn" data-v-more data-tip="More" aria-label="More">' + SV('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>') + '<span class="mojo-nav-label">More</span></a>' + item(HOME + '#w/team', 'Settings', I.company, r.page === 'w' && SETTINGS_IDS.indexOf(r.a) > -1);
+    h += '<span class="mojo-nav-divider"></span><a href="#" role="button" class="' + (moreOn ? 'mojo-nav-active ' : '') + 'v-nav-morebtn" data-v-more aria-haspopup="menu" aria-label="More">' + SV('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>') + '<span class="mojo-nav-label">More</span></a>' + item(HOME + '#w/team', 'Settings', I.company, r.page === 'w' && SETTINGS_IDS.indexOf(r.a) > -1);
     h += '<span class="mojo-nav-spacer" aria-hidden="true"></span><div class="v-me-wrap"><button type="button" class="v-me" data-v-me data-tip="' + esc(me().name) + ', ' + esc(LENSES[lens()].label) + ' view" aria-expanded="false">' + av(me()) + '<span class="mojo-nav-label"><b>' + esc(me().name) + '</b><small>' + esc(LENSES[lens()].label) + ' view · switch</small></span></button>' + meMenu() + '</div>';
     rail.innerHTML = h;
     $('[data-v-navtoggle]', rail).addEventListener('click', function (e) { var open = document.body.classList.toggle('mojo-nav-expanded'); try { localStorage.setItem('mojo-vision-navclosed', open ? '0' : '1'); } catch (e2) {} hideTip(); e.currentTarget.setAttribute('data-tip', document.body.classList.contains('mojo-nav-expanded') ? 'Collapse sidebar' : 'Expand sidebar'); });
     var im = $('[data-v-inimore]', rail); if (im) im.addEventListener('click', function () {
       if (!document.body.classList.contains('mojo-nav-expanded') && !S.iniMore) { hideTip(); openPop(im, '<div class="vn-popl v-navfly"><b>More initiatives</b>' + iniRest.map(function (i) { return '<a href="' + HOME + '#i/' + i.id + '"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.charAt(0).toUpperCase()) + '</span><span>' + esc(i.name) + '</span></a>'; }).join('') + '</div>', 240); $$('.vg-pop .v-navfly a').forEach(function (a) { a.addEventListener('click', function () { closePop(true); }); }); return; }
       S.iniMore = !S.iniMore; save(); renderNav(); });
-    var mb = $('[data-v-more]', rail); if (mb) mb.addEventListener('click', function (e) { e.preventDefault(); hideTip(); openPop(mb, '<div class="vn-popl v-navfly v-morefly"><b>More</b>' + [['#w/aeo', I.aeo, 'AEO', 'How AI answers and search see you'], ['#w/ops', I.rules, 'Ops', 'Data health, lead routing and handoffs'], ['#w/canvases', I.canvases, 'Canvases', 'Everything you and Mojo made']].map(function (x) { return '<a href="' + HOME + x[0] + '">' + x[1] + '<span>' + x[2] + '<small>' + x[3] + '</small></span></a>'; }).join('') + '</div>', 250); $$('.vg-pop .v-morefly a').forEach(function (a2) { a2.addEventListener('click', function () { closePop(true); }); }); });
+    var mb = $('[data-v-more]', rail); if (mb) wireMoreFly(mb);
     var nm = $('[data-v-navmore]', rail); if (nm) nm.addEventListener('click', function () { hideTip();
       S.navLess = !S.navLess; save(); renderNav(); });
     $('[data-v-navtoggle]', rail).setAttribute('data-tip', document.body.classList.contains('mojo-nav-expanded') ? 'Collapse sidebar' : 'Expand sidebar');
