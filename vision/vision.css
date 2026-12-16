@@ -8520,3 +8520,37 @@ button.vcu-more{border:0;background:none;padding:0;cursor:pointer}
 @media (max-width:1000px){.vlp-st{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .vlp-st small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .aud-content>.vlp3{margin-top:24px!important;margin-bottom:24px!important}
+/* CMO: handoffs to sales as a flow */
+.vho{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:28px;margin:14px 0 0;padding:18px 22px;border:1px solid #ebe5ee;border-radius:16px;background:#fff;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
+.vho:hover{border-color:#d9cfe8;box-shadow:0 4px 14px rgba(41,31,53,.06)}
+.vho-l{display:grid;grid-template-columns:auto auto;grid-template-areas:"k k" "b s";align-items:center;gap:2px 10px;padding-right:26px;border-right:1px solid #f0ebf3}
+.vho-k{grid-area:k;font:600 12px Inter,sans-serif;color:#7a64b0;white-space:nowrap}
+.vho-l b{grid-area:b;font:500 38px/1 Lora,Georgia,serif;color:#1d7a4c}
+.vho.low .vho-l b{color:#b4581a}
+.vho-l small{grid-area:s;font:400 12px/1.35 Inter,sans-serif;color:#8a8494}
+.vho-f{display:flex;align-items:center;gap:14px;min-width:0}
+.vho-n{flex:none;display:flex;flex-direction:column}
+.vho-n b{font:500 24px/1.1 Lora,Georgia,serif;color:var(--v-ink)}
+.vho-n small{font:400 12px Inter,sans-serif;color:#8a8494}
+.vho-n.opp b{color:var(--v-accent)}
+.vho-n.opp small{max-width:120px}
+.vho-arr{flex:none;width:18px;height:1.5px;background:#cfc6db;position:relative}
+.vho-arr:after{content:'';position:absolute;right:-1px;top:-3.5px;border:4.5px solid transparent;border-left:6px solid #cfc6db;border-right:0}
+.vho-mid{flex:1;min-width:180px}
+.vho-bar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
+.vho-bar i{min-width:3px}
+.vho-bar .ok,.vho-lg .ok i{background:#2f9a5d}
+.vho-bar .rej,.vho-lg .rej i{background:#d0604a}
+.vho-bar .rec,.vho-lg .rec i{background:#c9c2d1}
+.vho-lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font:400 12px Inter,sans-serif;color:#6b6574}
+.vho-lg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.vho-lg i{width:8px;height:8px;border-radius:2px}
+.vho-lg b{font-weight:600;color:var(--v-ink)}
+.vho-go{font:500 13px Inter,sans-serif;font-style:normal;color:var(--v-accent);white-space:nowrap}
+@media (max-width:1150px){.vho{grid-template-columns:1fr}.vho-l{border-right:0;padding-right:0}}
+.vho{grid-template-columns:auto minmax(0,1fr);gap:24px}
+.vho-l{grid-template-areas:"k k" "b s" "go go"}
+.vho-go{grid-area:go;margin-top:6px;font-size:12.5px}
+.vho-f{gap:12px}
+.vho-mid{min-width:140px}
+.vho-n.opp small{white-space:nowrap}

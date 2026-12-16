@@ -3318,7 +3318,11 @@
   function salesLoopStrip() {
     var t = [0, 0, 0, 0, 0]; initiatives().forEach(function (i) { var c = iniCounts(i.id); if (c) c.forEach(function (v, k) { t[k] += +v || 0; }); });
     if (!t[2]) return ''; var back = t[2] - t[3], rej = back > 0 ? Math.max(1, Math.round(back * .6)) : 0, rec = Math.max(0, back - rej), pct = Math.round(t[3] / t[2] * 100);
-    return '<a class="vp-loop" href="' + HOME + '#w/pipeline/path?top=1"><span class="vp-l">Handoffs to sales this quarter</span><span class="vp-loop-n"><b>' + pct + '%</b> accepted</span><span class="vp-loop-s">' + t[2] + ' sent · ' + t[3] + ' accepted · ' + rej + ' rejected · ' + rec + ' recycled to nurture · ' + t[4] + ' became opportunities</span><em>See why →</em></a>';
+    var typ = Math.round(PZ_G[2][3] * 100), low = pct < typ - 2, op = Math.round(t[4] / Math.max(1, t[3]) * 100);
+    return '<a class="vho' + (low ? ' low' : '') + '" href="' + HOME + '#w/pipeline/path?g=sent"><div class="vho-l"><span class="vho-k">Handoffs to sales · this quarter</span><b>' + pct + '%</b><small>accepted by sales<br>typical ' + typ + '%</small><em class="vho-go">See why →</em></div>' +
+      '<div class="vho-f"><div class="vho-n"><b>' + t[2] + '</b><small>sent to sales</small></div><span class="vho-arr"></span>' +
+      '<div class="vho-mid"><div class="vho-bar"><i class="ok" style="flex:' + t[3] + '"></i><i class="rej" style="flex:' + rej + '"></i><i class="rec" style="flex:' + rec + '"></i></div><div class="vho-lg"><span class="ok"><i></i><b>' + t[3] + '</b> accepted</span><span class="rej"><i></i><b>' + rej + '</b> rejected</span><span class="rec"><i></i><b>' + rec + '</b> back to nurture</span></div></div><span class="vho-arr"></span>' +
+      '<div class="vho-n opp"><b>' + t[4] + '</b><small>opportunities</small><small>' + op + '% of accepted</small></div></div></a>';
   }
 
   /* ---------- CMO home: Maya's day. The one call only she can make on top, then what her day holds. ---------- */
