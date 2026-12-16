@@ -1778,10 +1778,39 @@
     }
     return h + '</div>';
   }
-  function iniCampaigns(i) {
-    var P = omProgs(i);
-    return '<section class="vic"><div class="vrt-h"><div><h3>Campaigns in ' + esc(i.name) + '</h3><p>Open one to see its stages, assets and steps. Esc takes you back up.</p></div><a class="vin-new" href="' + HOME + '#w/campaigns/build?create=1&from=' + i.id + '">' + I.plus + 'New campaign</a></div><div class="vin-list">' + P.list.map(function (p) { var seat = /Paid/.test(p.type) ? 'paid' : /Email|Website/.test(p.type) ? 'content' : 'demand', who = holderFor(seat, i.id), n = campAssets(i, { name: p.name, type: p.type, size: p.size, ch: [] }).length; return '<a class="vin-r kid" href="' + HOME + campPath(i.id, p.name) + '"><span class="vin-ic" style="color:' + (p.col || hue(i.id)) + '">' + (p.ic || '') + '</span><span class="vin-n"><b>' + esc(p.name) + '</b><small>' + esc(p.type) + (who ? ' · ' + esc(who.name) : '') + ' · ' + esc(p.when) + '</small></span><span class="vin-m"><span class="vin-mt sm">' + esc(p.metric || p.size || '') + '</span></span><span class="vin-c"><span class="vom-st ' + p.st + '">' + OM_ST[p.st] + '</span></span><span class="vic-go">›</span></a>'; }).join('') + P.sug.map(function (p) { return '<a class="vin-r kid sug" href="' + p.href + '"><span class="vin-ic sug">' + (p.ic || '') + '</span><span class="vin-n"><b>' + esc(p.name) + '</b><small>Suggested by Mojo</small></span><span class="vin-m"></span><span class="vin-c"><span class="vom-st sch">Suggested</span></span><span class="vic-go">›</span></a>'; }).join('') + '</div>' + (function () { var ads = adsIn(i.id); if (!ads.length) return ''; var pw = holderFor('paid', i.id); return '<h4 class="vic-sub">Ad campaigns <em>' + ads.length + '</em><span>LinkedIn, Google and Demandbase' + (pw ? ' · ' + esc(pw.name) : '') + '</span></h4><div class="vin-list">' + ads.map(function (a) { return '<a class="vin-r kid" href="' + HOME + adPath(a) + '"><span class="vin-ic">' + adLogo(a) + '</span><span class="vin-n"><b>' + esc(a[0]) + '</b><small>' + esc(ADCH[a[2]][0]) + ' · ' + kUsd(a[3]) + ' of ' + kUsd(a[4]) + ' spent</small></span><span class="vin-m"><span class="vin-mt sm">' + a[9] + ' ' + (a[9] === 1 ? 'opportunity' : 'opportunities') + '</span></span><span class="vin-c"><span class="vom-st ' + (adNeeds(a) ? 'att' : 'run') + '">' + OM_ST[adNeeds(a) ? 'att' : 'run'] + '</span></span><span class="vic-go">›</span></a>'; }).join('') + '</div>'; })() + '</section>';
+  /* Every campaign in an initiative, programs and ad campaigns in one list: what needs attention first, filter by kind */
+  function iniCampaigns(i, o) {
+    o = o || {};
+    var P = omProgs(i), ads = adsIn(i.id), pw = holderFor('paid', i.id), RANK = { att: 0, run: 1, sch: 2, 'new': 3 };
+    var rows = P.list.map(function (p) {
+      var seat = /Paid/.test(p.type) ? 'paid' : /Email|Website/.test(p.type) ? 'content' : 'demand', who = holderFor(seat, i.id);
+      return { k: 'prog', ic: '<span class="vin-ic" style="color:' + (p.col || hue(i.id)) + '">' + (p.ic || '') + '</span>', name: p.name, sub: esc(p.type) + (who ? ' · ' + esc(who.name) : '') + ' · ' + esc(p.when), m: esc(p.metric || p.size || ''), st: p.st, href: HOME + campPath(i.id, p.name) };
+    }).concat(ads.map(function (a) {
+      var att = adNeeds(a), pct = a[4] ? Math.min(100, Math.round(a[3] / a[4] * 100)) : 0;
+      return { k: 'ad', ic: '<span class="vin-ic vic-logo">' + adLogo(a) + '</span>', name: a[0], sub: esc(ADCH[a[2]][0]) + (pw ? ' · ' + esc(pw.name) : '') + ' · <span class="vic-sp"><i style="width:' + pct + '%"></i></span>' + kUsd(a[3]) + ' of ' + kUsd(a[4]), note: att ? esc(a[11]) : '', m: a[9] + ' ' + (a[9] === 1 ? 'opportunity' : 'opportunities'), st: att ? 'att' : 'run', href: HOME + adPath(a) };
+    })).map(function (r, k) { r.o = k; return r; }).sort(function (x, y) { return RANK[x.st] - RANK[y.st] || x.o - y.o; });
+    var nAtt = rows.filter(function (r) { return r.st === 'att'; }).length, nP = P.list.length, nA = ads.length;
+    var f = o.peek ? 'all' : ((S.icF || {})[i.id] || 'all');
+    var vis = function (r) { return f === 'all' || (f === 'att' ? r.st === 'att' : r.k === f); };
+    var rowH = function (r, k) { return '<a class="vin-r kid vic-r" data-icr="' + r.k + (r.st === 'att' ? ' att' : '') + '" href="' + r.href + '"' + ((o.peek ? k >= o.peek : !vis(r)) ? ' hidden' : '') + '>' + r.ic + '<span class="vin-n"><b>' + esc(r.name) + '</b><small>' + r.sub + '</small>' + (r.note ? '<em class="vic-note">' + r.note + '</em>' : '') + '</span><span class="vin-m"><span class="vin-mt sm">' + r.m + '</span></span><span class="vin-c"><span class="vom-st ' + r.st + '">' + OM_ST[r.st] + '</span></span><span class="vic-go">›</span></a>'; };
+    var h = '<section class="vic' + (o.peek ? ' vic-peek' : '') + '" data-ic-root="' + i.id + '">';
+    if (!o.peek) h += '<div class="vic-f" role="tablist" aria-label="Show">' + [['all', 'All', rows.length], ['att', 'Needs attention', nAtt], ['prog', 'Programs', nP], ['ad', 'Ad campaigns', nA]].filter(function (x) { return x[2] || x[0] === 'all'; }).map(function (x) { return '<button type="button" role="tab" data-icf="' + x[0] + '" aria-selected="' + (f === x[0]) + '"' + (x[0] === 'att' ? ' class="warn"' : '') + '>' + x[1] + ' <em>' + x[2] + '</em></button>'; }).join('') + '<a class="vin-new" href="' + HOME + '#w/campaigns/build?create=1&from=' + i.id + '">' + I.plus + 'New campaign</a></div>';
+    if (!o.peek && nA && A_SPEND(i)) h += '<p class="vic-adsum" data-icf-only="ad"' + (f === 'ad' ? '' : ' hidden') + '>' + A_SPEND(i) + (pw ? ' · ' + esc(pw.name) + ' runs them' : '') + ' · <a href="' + HOME + '#w/campaigns?type=ad&ini=' + i.id + '">Spend, pacing and rules in Ad campaigns →</a></p>';
+    h += '<div class="vin-list">' + rows.map(rowH).join('') + '</div>';
+    if (o.peek) h += '<p class="vic-more"><a href="' + HOME + '#i/' + i.id + '/campaigns">' + (rows.length > o.peek ? 'See all ' + rows.length + ' campaigns' : 'Open Campaigns') + ' →</a><span>' + nP + (nP === 1 ? ' program' : ' programs') + ' · ' + nA + (nA === 1 ? ' ad campaign' : ' ad campaigns') + (P.sug.length ? ' · ' + P.sug.length + ' suggested by Mojo' : '') + '</span></p>';
+    else if (P.sug.length) h += '<h4 class="vic-sub">Mojo suggests <em>' + P.sug.length + '</em><span>Not running yet. Open one to see why and to add it.</span></h4><div class="vin-list">' + P.sug.map(function (p) { return '<a class="vin-r kid sug" href="' + p.href + '"><span class="vin-ic sug">' + (p.ic || '') + '</span><span class="vin-n"><b>' + esc(p.name) + '</b><small>' + esc(p.why || 'Suggested by Mojo') + '</small></span><span class="vin-m"></span><span class="vin-c"><span class="vom-st sch">Suggested</span></span><span class="vic-go">›</span></a>'; }).join('') + '</div>';
+    return h + '</section>';
   }
+  function A_SPEND(i) { var ads = adsIn(i.id), sp = ads.reduce(function (t, a) { return t + a[3]; }, 0), bu = ads.reduce(function (t, a) { return t + a[4]; }, 0); if (!ads.length) return ''; var chs = []; ads.forEach(function (a) { var n = ADCH[a[2]][0].replace(' Ads', ''); if (chs.indexOf(n) < 0) chs.push(n); }); return '<b>' + kUsd(sp) + ' of ' + kUsd(bu) + '</b> spent across ' + chs.join(', ').replace(/, ([^,]*)$/, ' and $1'); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-icf]'); if (!b) return;
+    var root = b.closest('[data-ic-root]'), f = b.getAttribute('data-icf'); if (!root) return;
+    S.icF = S.icF || {}; S.icF[root.getAttribute('data-ic-root')] = f; save();
+    $$('[data-icf]', root).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+    $$('[data-icr]', root).forEach(function (r) { var k = r.getAttribute('data-icr').split(' '); r.hidden = !(f === 'all' || (f === 'att' ? k[1] === 'att' : k[0] === f)); });
+    $$('[data-icf-only]', root).forEach(function (x) { x.hidden = x.getAttribute('data-icf-only') !== f; });
+  });
+
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return;
     var busy = $$('.vg-pop, .v-drawer').some(function (x) { var cs = getComputedStyle(x); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > .1 && x.getBoundingClientRect().width > 0; }); if (busy) { if ($('.vg-pop')) closePop(true); return; }
@@ -4532,8 +4561,8 @@
       GO.from = i.id; GO.native = false;
       if (n.id === 'audiences') body = audienceArea(data);
       if (n.id === 'content') body = contentArea(data);
-      try { if (n.id === 'campaigns' && data.programs && data.programs.length) body = journeyArea(data); } catch (e) { body = ''; }
-      if (n.id === 'campaigns' && A.media) { try { body += '<details class="v-fold vc-adsub"><summary><b>Ad campaigns</b><small>' + adsI.length + ' running · $' + A.media.budget.spent + 'k of $' + A.media.budget.total + 'k spent</small></summary><p class="v-fold-l"><a href="' + HOME + '#w/campaigns?type=ad&ini=' + i.id + '">All ' + adsI.length + ' in Campaigns →</a></p>' + mediaArea(A.media) + '</details>'; } catch (e2) {} }
+      try { if (n.id === 'campaigns' && data.programs && data.programs.length) body = mode === 'inline' ? iniCampaigns(i, { peek: 6 }) : journeyArea(data); } catch (e) { body = ''; }
+      if (n.id === 'campaigns' && A.media && mode !== 'inline') { try { body += '<details class="v-fold vc-adsub"><summary><b>Ad campaigns</b><small>' + adsI.length + ' running · $' + A.media.budget.spent + 'k of $' + A.media.budget.total + 'k spent</small></summary><p class="v-fold-l"><a href="' + HOME + '#w/campaigns?type=ad&ini=' + i.id + '">All ' + adsI.length + ' in Campaigns →</a></p>' + mediaArea(A.media) + '</details>'; } catch (e2) {} }
       if (n.id === 'aeo') body = aeoArea(data);
       if (n.id === 'pipeline') body = resultsArea(data, i);
     }

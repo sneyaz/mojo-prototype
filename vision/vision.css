@@ -8167,3 +8167,27 @@ a.vny-area:hover{background:#e6dcfa}
 .vsp2-st.s-rejected{background:#fdeee8;color:#b0432a}
 .vsp2-st.late{background:#fff1e2;color:#b4581a}
 @container (max-width:760px){.vsp2-f{grid-template-columns:repeat(3,minmax(0,1fr))}.vsp2-now{grid-template-columns:1fr}.vsp2-r{grid-template-columns:minmax(0,1fr) 100px}.vsp2-ae{display:none}}
+
+/* Initiative campaigns: one list, filter by kind */
+.vic-f{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.vic-f button{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #e6e0ec;border-radius:99px;background:#fff;font:500 13px Inter,sans-serif;color:#4a4453;cursor:pointer}
+.vic-f button em{font-style:normal;font-weight:600;color:#8a8494}
+.vic-f button:hover{background:#f8f5fc}
+.vic-f button[aria-selected="true"]{background:#2b2333;border-color:#2b2333;color:#fff}
+.vic-f button[aria-selected="true"] em{color:#d9d2e3}
+.vic-f button.warn em{color:#b4581a}
+.vic-f button.warn[aria-selected="true"] em{color:#ffc999}
+.vic-adsum{margin:0 0 10px;padding:10px 14px;border-radius:10px;background:#faf8fc;font:400 13px/1.5 Inter,sans-serif;color:#5d5767}
+.vic-adsum b{color:var(--v-ink);font-weight:600}
+.vic-adsum a{color:var(--v-accent);text-decoration:none;font-weight:500}
+.vic-logo{display:inline-grid;place-items:center}
+.vic-logo img{width:18px;height:18px}
+.vic-sp{display:inline-block;width:44px;height:4px;margin:0 6px 1px 0;border-radius:99px;background:#ece7f2;vertical-align:middle;overflow:hidden}
+.vic-sp i{display:block;height:100%;background:#7c5cd6}
+.vic-note{display:block;margin-top:3px;font:500 12px Inter,sans-serif;font-style:normal;color:#b4581a}
+.vic-r[hidden]{display:none!important}
+.vic-more{display:flex;align-items:baseline;gap:10px;margin:12px 0 0;font:400 12.5px Inter,sans-serif;color:#8a8494}
+.vic-more a{font:500 13px Inter,sans-serif;color:var(--v-accent);text-decoration:none}
+.vic-f{align-items:center}
+.vic-f .vin-new{margin-left:auto}
+.vic:not(.vic-peek){margin-top:6px}
