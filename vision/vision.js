@@ -1191,9 +1191,40 @@
     return h + '</div></div>';
   }
   function drvDraw() {}
-  function drvPick(id) {
-    var m = $('[data-drvmap]'); if (m && $('.vrk-r.on [data-drv="' + id + '"]', m)) id = 'none'; S.drv = id; save(); if (!m) return renderLearn('drivers', {});
-    var tmp = document.createElement('div'); tmp.innerHTML = drvMap(id); m.parentNode.replaceChild(tmp.firstChild, m); drvDraw();
+  function drvPick(id, fromBar) {
+    var m = $('[data-drvmap]'); if (m && !fromBar && $('.vlm-c.on[data-drvc="' + id + '"]', m)) id = 'none'; S.drv = id; save(); if (!m) return renderLearn('drivers', {});
+    var tmp = document.createElement('div'); tmp.innerHTML = drvMagic(id, 1); m.parentNode.replaceChild(tmp.firstChild, m);
+    var c = $('.vlm-c[data-drvc="' + id + '"]'); if (c && fromBar) c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  /* The proof behind each cause, as two groups of accounts side by side: the ones that got it, and the ones Mojo held back. */
+  var DRV_AB = {
+    pricing: [31, 12, 'booked a meeting', 'Followed up within 4 hours', 'Held back'],
+    groups: [27, 13, 'booked a meeting', '3 or more roles reached', 'Held back'],
+    exec: [35, 15, 'restarted', 'A new executive engaged', 'Held back'],
+    faq: [18, 9, 'got cited by AI', 'FAQ added', 'Left alone'],
+    search: [11, 10, 'booked a meeting', 'Saw broad search ads', 'Held back']
+  };
+  function drvDots(pct, cls, n, d0) { var on = Math.round(pct / 100 * n), h = ''; for (var k = 0; k < n; k++) h += '<i class="' + (k < on ? 'y ' + cls : '') + '" style="animation-delay:' + (d0 + k * 12) + 'ms"></i>'; return h; }
+  function drvMagic(sel, quiet) {
+    var g = D.goal || { now: 7.4, target: 12, pace: 98 }, live = DRV.filter(function (d) { return d.eff; });
+    var traced = live.reduce(function (t, d) { return t + d.eff; }, 0), proven = DRV.filter(function (d) { return d.st === 'proven'; }).reduce(function (t, d) { return t + d.eff; }, 0), base = Math.max(0, g.now - traced), top = DRV.slice().sort(function (a, b) { return b.eff - a.eff; })[0];
+    var h = '<div class="vlm' + (quiet ? ' quiet' : '') + '" data-drvmap>';
+    h += '<p class="vlm-lead">Of your <b>$' + g.now + 'M</b> in pipeline, Mojo can trace <b>$' + traced.toFixed(1) + 'M</b> to things your team did, and prove <b>$' + proven.toFixed(1) + 'M</b> of it against accounts it held back. <b>' + esc(top.name) + '</b> is worth the most.</p>';
+    /* the quarter as one bar: each cause a block, then what would have come anyway */
+    h += '<div class="vlm-bar">' + live.map(function (d, k) { var w = d.eff / g.now * 100; return '<button type="button" class="vlm-seg ' + d.st + (d.id === sel ? ' on' : '') + '" data-seg="' + d.id + '" style="flex:' + d.eff + ';--c:' + DRV_COL[d.id] + ';animation-delay:' + (k * 90) + 'ms" title="' + esc(DRV_SHORT[d.id]) + '">' + (w > 9 ? '<b>+$' + d.eff + 'M</b><small>' + esc(DRV_SHORT[d.id]) + '</small>' : '') + '</button>'; }).join('') + '<span class="vlm-seg base" style="flex:' + base + '"><b>$' + base.toFixed(1) + 'M</b><small>would have come anyway</small></span></div>';
+    h += '<p class="vlm-key"><span><i class="c"></i>Proven by a holdout</span><span><i class="e"></i>Early signal</span><span><i class="b"></i>Would have come anyway</span><span class="r">$' + Math.max(0, g.target - g.now).toFixed(1) + 'M still to go to $' + g.target + 'M</span></p>';
+    h += '<div class="vlm-g">' + DRV.map(function (d) {
+      var on = d.id === sel, ab = DRV_AB[d.id], tag = { proven: 'Proven', early: 'Testing', weak: 'Adds little', unknown: 'Not proven yet' }[d.st], t = d.test && TESTS.filter(function (x) { return x.id === d.test; })[0];
+      var lift = ab ? Math.round(ab[0] / Math.max(1, ab[1]) * 10) / 10 : null;
+      var c = '<article class="vlm-c ' + d.st + (on ? ' on' : '') + '" data-drvc="' + d.id + '" style="--c:' + DRV_COL[d.id] + '"><header><span class="vlm-tag ' + d.st + '">' + tag + '</span><b class="vlm-amt">' + (d.st === 'unknown' ? '?' : (d.st === 'early' ? '~' : '+') + '$' + d.eff + 'M') + '</b></header><h4>' + esc(d.name) + '</h4>';
+      if (ab) c += '<div class="vlm-ab"><div><div class="vlm-dots">' + drvDots(ab[0], 'a', 40, 0) + '</div><p><b>' + ab[0] + '%</b> ' + esc(ab[2]) + '</p><small>' + esc(ab[3]) + '</small></div><span class="vlm-x">' + (d.st === 'weak' ? '≈' : lift + '×') + '</span><div><div class="vlm-dots">' + drvDots(ab[1], 'b', 40, 200) + '</div><p><b>' + ab[1] + '%</b> ' + esc(ab[2]) + '</p><small>' + esc(ab[4]) + '</small></div></div>';
+      else c += '<div class="vlm-ab unk"><div class="vlm-dots q">' + drvDots(0, '', 80, 0) + '</div><p>' + esc(d.proof) + '</p></div>';
+      var so = d.extra[0] ? d.extra[0][1] : t ? (t.short || t.plan) : '';
+      c += '<p class="vlm-so"><span class="vops-mojo">M</span><span>' + (d.st === 'unknown' || (d.st === 'early' && t) ? 'Mojo is testing it' + (t ? ': ' + esc(t.short || t.plan) + '. Answer by ' + esc(t.by) + '.' : '.') : d.st === 'weak' ? 'So Mojo moved money away: ' + esc(/^[A-Z][a-z]+\b/.test(so) && !/^(LinkedIn|Google|Slack|Demandbase|Salesforce|Perplexity|ChatGPT|Gemini)\b/.test(so) ? so.charAt(0).toLowerCase() + so.slice(1) : so) + '.' : 'So Mojo made it the default: ' + esc(/^[A-Z][a-z]+\b/.test(so) && !/^(LinkedIn|Google|Slack|Demandbase|Salesforce|Perplexity|ChatGPT|Gemini)\b/.test(so) ? so.charAt(0).toLowerCase() + so.slice(1) : so) + '.') + '</span></p>';
+      c += '<button type="button" class="vlm-more" data-drv="' + d.id + '" aria-expanded="' + on + '">' + (on ? 'Hide the proof' : 'See the proof and every change') + '</button>' + (on ? drvX(d) : '') + '</article>';
+      return c;
+    }).join('') + '</div>';
+    return h + '</div>';
   }
   function drvPanel(d) {
     var stp = DRV_ST[d.st], rows = [];
@@ -1241,10 +1272,9 @@
     resultsTabs(sub);
     var h = '<div class="v-ns vwk">' + learnSub(sub);
     if (sub === 'drivers') {
-      var sel = { id: q.d || S.drv || DRV[0].id };
-      h += wsHead('What’s driving pipeline', 'What actually adds pipeline, measured against accounts Mojo held back. Open a row to see the proof and what Mojo changed.');
-      h += mojoBrief('<b>Fast follow-up on pricing-page visits</b> adds the most pipeline. Broad search adds little.', '<a href="' + HOME + '#learn/tests">See the tests →</a>');
-      h += drvMap(sel.id);
+      var sel = { id: q.d || S.drv || 'none' };
+      h += wsHead('What’s driving pipeline', '');
+      h += drvMagic(sel.id);
     } else if (sub === 'tests') {
       var ask = TESTS.filter(function (t) { return tstState(t) === 'ask'; }).length, run = TESTS.filter(function (t) { return tstState(t) === 'run'; }).length;
       h += wsHead('Tests', 'When Mojo can’t prove something yet, it designs a test with accounts held back, so the answer shows cause, not coincidence.');
@@ -1261,7 +1291,7 @@
   }
   document.addEventListener('click', function (e) {
     var dg = e.target.closest('[data-drv]'); if (dg) { drvPick(dg.getAttribute('data-drv')); return; }
-    var sg = e.target.closest('[data-drvmap] [data-seg]'); if (sg) { drvPick(sg.getAttribute('data-seg')); return; }
+    var sg = e.target.closest('[data-drvmap] [data-seg]'); if (sg) { drvPick(sg.getAttribute('data-seg'), 1); return; }
     var nb = e.target.closest('[data-tst-nudge]'); if (nb) { e.preventDefault(); nb.textContent = 'Nudged'; vToast('Nudged them in Slack with the test plan.'); return; }
     var b = e.target.closest('[data-tst]'); if (!b) return; e.preventDefault();
     var t = TESTS.filter(function (x) { return x.id === b.getAttribute('data-tst-id'); })[0], k = b.getAttribute('data-tst'); S.tests = S.tests || {}; S.tests[t.id] = k; save(); render();
@@ -3858,43 +3888,57 @@
     var nx = st.g === 2 ? 'Nudge the AEs on anything past 4 hours. If rejections share a reason, tighten what counts as sales-ready.' : st.g === 1 ? 'These are engaged but missing buying intent or someone from finance. Mojo’s next touch goes to the missing roles, and each account goes to sales on its own once it qualifies.' : st.g === 3 ? 'Accepted but no meeting: a nudge to the AE usually moves these within a week.' : 'Nothing has landed yet. Check the next touch and the audience.';
     return h + nextBox(nx, st.g === 2 ? '#w/ops/routing' : campHref(I.i.id, C.p.name).replace(HOME, '') + '&s=steps', st.g === 2 ? 'See every handoff' : 'See the campaign steps');
   }
-  /* Path to sales as a staircase: five stages stacked by initiative, the weakest step called out, then the chosen step opens in place: initiatives → campaigns → the accounts stuck there. */
+  /* Path to sales as a river: one band of accounts flowing left to right. At each step the ones that don't move on fall away, the biggest fall glows, and the step you pick opens underneath with the accounts stuck there. */
   function pathStages(q) {
     q = q || {};
     var F = { src: q.src || '', tier: q.tier || '', ini: q.from || q.ini || '' }, M = pzModel(F), t = M.t, worst = pzWorst(t);
     var g = q.g ? Math.max(0, PZ_G.map(function (x) { return x[0]; }).indexOf(q.g)) : (worst > -1 ? worst : 1);
-    S.pzOpen = S.pzOpen || {};
-    var mx = Math.max(t[0], 1), h = '<div class="v-ns vpz vpx2 vpx3">' + wsHead('Path to sales', 'Every target account this quarter, from first touch to an opportunity. Pick a step on the left to see where it leaks.', pzFacetSel(F)) + '<div class="vpx3-g">';
-    /* the funnel: compact, on the left, always in view */
-    h += '<aside class="vpx3-f" aria-label="Steps">' + t.map(function (n, k) {
-      var col = '<div class="vpx3-s"><span class="vpx3-n"><b>' + Number(n).toLocaleString() + '</b>' + esc(PZ_ST[k]) + '</span><div class="vpx3-bar" style="width:' + Math.max(3, n / mx * 100) + '%">' + M.inis.map(function (x) { return x.c[k] ? '<i style="flex:' + x.c[k] + ';background:' + hue(x.i.id) + '" title="' + esc(x.i.name + ': ' + x.c[k]) + '"></i>' : ''; }).join('') + '</div></div>';
-      if (k === 4) return col;
+    var n0 = Math.max(t[0], 1), W = 1000, Y = 64, HB = 150, X = [40, 270, 500, 730, 960], hh = t.map(function (n) { return Math.max(4, n / n0 * HB); });
+    var f1 = function (v) { return Math.round(v * 10) / 10; };
+    /* the band, stepping down at each gate; the part that leaves curves down and away */
+    var band = 'M' + X[0] + ',' + Y + ' L' + W + ',' + Y + ' L' + W + ',' + f1(Y + hh[4]);
+    for (var k = 3; k >= 0; k--) { var xs = X[k + 1] - 90; band += ' L' + xs + ',' + f1(Y + hh[k + 1]) + ' L' + xs + ',' + f1(Y + hh[k]); }
+    band += ' L' + X[0] + ',' + f1(Y + hh[0]) + ' Z';
+    var falls = '', drops = '', labels = '', gates = '';
+    var fallGeo = function (k) { var xs = X[k + 1] - 90, d = hh[k] - hh[k + 1], lw = Math.max(3, d * .55), xe = xs + 150; return { xs: xs, xe: xe, lw: lw, top: Y + hh[k + 1], bot: Y + hh[k], yb: 300 }; };
+    for (k = 0; k < 4; k++) {
+      var G = fallGeo(k), lost = t[k] - t[k + 1], cls = 'vpr-fall' + (k === worst ? ' worst' : '') + (k === g ? ' on' : '');
+      falls += '<path class="' + cls + '" data-ps-g="' + PZ_G[k][0] + '" d="M' + G.xs + ',' + f1(G.top) + ' C' + (G.xs + 80) + ',' + f1(G.top) + ' ' + (G.xe - 6) + ',' + 200 + ' ' + G.xe + ',' + G.yb + ' L' + f1(G.xe - G.lw) + ',' + G.yb + ' C' + f1(G.xe - G.lw - 8) + ',' + 220 + ' ' + (G.xs + 40) + ',' + f1(G.bot) + ' ' + G.xs + ',' + f1(G.bot) + ' Z"/>';
       var r = pzRate(t, k), low = pzLow(r, PZ_G[k][3]);
-      return col + '<button type="button" class="vpx3-step' + (k === g ? ' on' : '') + (low ? ' low' : '') + (k === worst ? ' worst' : '') + '" data-ps-g="' + PZ_G[k][0] + '" aria-pressed="' + (k === g) + '"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M3 7l3 3 3-3"/></svg><em>' + pzPct(r) + '</em><small>move on · typical ' + pzPct(PZ_G[k][3]) + '</small>' + (k === worst ? '<span>Biggest leak</span>' : '') + '</button>';
-    }).join('') + (M.inis.length > 1 ? '<div class="vpx-leg">' + M.inis.map(function (x) { return '<span><i style="background:' + hue(x.i.id) + '"></i>' + esc(x.i.name) + '</span>'; }).join('') + '</div>' : '') + '</aside>';
-    /* the chosen step, opened in place */
-    var G = PZ_G[g], r0 = pzRate(t, g), gone = t[g] - t[g + 1], should = Math.max(0, Math.round(t[g] * G[3] - t[g + 1]));
-    h += '<section class="vpx-d"><div class="vpx-dh"><span class="vdd-k">' + esc(G[1]) + '</span><h3>' + pzPct(r0) + ' made it <span>' + Number(t[g + 1]).toLocaleString() + ' of ' + Number(t[g]).toLocaleString() + ' · typical ' + pzPct(G[3]) + '</span></h3><p>' + (should ? 'About <b>' + should + ' accounts</b> should have moved on and didn’t. Here’s where they’re stuck.' : 'This step is at or above typical. ' + gone + ' accounts haven’t moved yet.') + '</p></div>';
-    var rows = M.inis.slice().sort(function (a, b) { return pzRate(a.c, g) - pzRate(b.c, g); });
-    var row = function (key, name, dot, c, sub, kids) {
-      var r = pzRate(c, g), low = pzLow(r, G[3]), open = !!S.pzOpen[key];
-      return '<div class="vpx-r' + (low ? ' low' : '') + (open ? ' open' : '') + '"><button type="button" class="vpx-rh" data-ps-open="' + esc(key) + '" aria-expanded="' + open + '"' + (kids ? '' : ' disabled') + '><span class="vpx-chev">' + (kids ? I.chev : '') + '</span><span class="vpx-n">' + dot + '<span><b>' + esc(name) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></span><span class="vpx-ft">' + Number(c[g]).toLocaleString() + ' → ' + Number(c[g + 1]).toLocaleString() + '</span><span class="vpx-rb"><i style="width:' + Math.min(100, r * 100) + '%"></i><s style="left:' + G[3] * 100 + '%"></s></span><span class="vpx-rt">' + pzPct(r) + '</span></button>' + (open && kids ? '<div class="vpx-kids">' + kids() + '</div>' : '') + '</div>';
-    };
-    h += '<div class="vpx-rows">' + rows.map(function (x) {
-      var kids = x.progs.length ? function () {
-        return x.progs.slice().sort(function (a, b) { return pzRate(a.c, g) - pzRate(b.c, g); }).map(function (pp) {
-          return row(x.i.id + '~' + pp.slug, pp.p.name, '<span class="vpx-ic" style="color:' + tzCol(pp.p.type) + '">' + tzIc(pp.p.type) + '</span>', pp.c, esc(pp.p.type), function () {
-            var list = pzStuck(x.i, { p: pp.p }, g).slice(0, 6);
-            return list.length ? '<div class="vpx-acc">' + list.map(function (a) { return '<div class="vpx-a">' + acctLogo(a[0]) + '<span><b>' + esc(a[0].name) + '</b><small>' + esc(a[1]) + '</small></span>' + a[2] + '</div>'; }).join('') + '<a class="vpx-open" href="' + HOME + campPath(x.i.id, pp.p.name) + '">Open ' + esc(pp.p.name) + ' →</a></div>' : '<p class="vpx-none">Mojo can’t name the stuck accounts here yet.</p>';
-          });
-        }).join('');
-      } : null;
-      return row(x.i.id, x.i.name, '<i class="vpx-dot" style="background:' + hue(x.i.id) + '"></i>', x.c, x.progs.length + (x.progs.length === 1 ? ' live campaign' : ' live campaigns'), kids);
-    }).join('') + '</div>';
-    var lo = rows[0], nx = g === 2 ? 'Nudge the AEs on anything past 4 hours. If rejections share a reason, tighten what counts as sales-ready.' : g === 1 ? 'Most of these are engaged but missing buying intent or someone from finance. Mojo’s next touch goes to the missing roles, and each account goes to sales on its own once it qualifies.' : g === 0 ? 'Accounts that haven’t engaged yet get the next touch in their campaign. Mojo drops the ones that stay cold after three.' : 'Accepted accounts with no meeting after a week get a nudge to the AE with talking points.';
-    h += ddMove({ calm: !lo || !pzLow(pzRate(lo.c, g), G[3]), title: lo && pzLow(pzRate(lo.c, g), G[3]) ? esc(lo.i.name) + ' leaks the most here (' + pzPct(pzRate(lo.c, g)) + '). ' + esc(nx) : esc(nx), href: g === 2 ? '#w/ops/routing' : '#i/' + (lo ? lo.i.id : '') + '/campaigns', label: g === 2 ? 'See every handoff' : 'Open its campaigns' });
-    return h + '</section></div></div>';
+      labels += '<button type="button" class="vpr-lk' + (k === g ? ' on' : '') + (k === worst ? ' worst' : '') + (k === 3 ? ' last' : '') + '" data-ps-g="' + PZ_G[k][0] + '" style="left:' + ((G.xe - G.lw / 2) / W * 100) + '%" aria-pressed="' + (k === g) + '"><b>−' + Number(lost).toLocaleString() + '</b><small>' + (k === worst ? 'Biggest leak' : low ? 'Below typical' : 'fell away') + '</small></button>';
+      gates += '<button type="button" class="vpr-rate' + (k === g ? ' on' : '') + (low ? ' low' : '') + '" data-ps-g="' + PZ_G[k][0] + '" style="left:' + ((X[k] + X[k + 1]) / 2 / W * 100) + '%"><b>' + pzPct(r) + '</b> move on<small>typical ' + pzPct(PZ_G[k][3]) + '</small></button>';
+    }
+    /* particles: each one is an account. Survivors ride the top of the band to the end; the rest fall at their step. */
+    var dots = '', N = 36, made = Math.max(1, Math.round(N * t[4] / n0)), seq = [];
+    for (k = 0; k < 4; k++) { var c = Math.round(N * (t[k] - t[k + 1]) / n0); for (var j = 0; j < c; j++) seq.push(k); }
+    for (j = 0; j < made; j++) seq.push(4);
+    seq.forEach(function (kk, n) {
+      var dur = 7, beg = -(n / seq.length) * dur - ((n * 37) % 11) / 11, path;
+      if (kk === 4) { var y = f1(Y + 3 + ((n * 53) % 97) / 97 * Math.max(1, hh[4] - 6)); path = 'M' + X[0] + ',' + y + ' L' + W + ',' + y; }
+      else { var G2 = fallGeo(kk), yy = f1(G2.top + 2 + ((n * 53) % 97) / 97 * Math.max(1, G2.bot - G2.top - 4)), xe2 = f1(G2.xe - G2.lw / 2); path = 'M' + X[0] + ',' + yy + ' L' + G2.xs + ',' + yy + ' C' + (G2.xs + 70) + ',' + yy + ' ' + xe2 + ',' + 200 + ' ' + xe2 + ',' + (G2.yb + 4); dur = 7 * ((G2.xe) / W) + 1.2; }
+      dots += '<circle r="' + (kk === 4 ? 2.6 : 2.2) + '" class="vpr-p' + (kk === 4 ? ' won' : kk === worst ? ' w' : '') + '"><animateMotion dur="' + f1(dur) + 's" begin="' + f1(beg) + 's" repeatCount="indefinite" path="' + path + '"/></circle>';
+    });
+    var stages = t.map(function (n, k) { return '<div class="vpr-st' + (k === 4 ? ' end' : '') + '" style="left:' + (X[k] / W * 100) + '%"><b data-cu-count="' + n + '">' + Number(n).toLocaleString() + '</b><small>' + esc(PZ_ST[k]) + '</small></div>'; }).join('');
+    var gw = PZ_G[Math.max(0, worst)], should = worst > -1 ? Math.max(0, Math.round(t[worst] * gw[3] - t[worst + 1])) : 0;
+    var lead = 'Of <b>' + Number(t[0]).toLocaleString() + '</b> target accounts, <b>' + Number(t[4]).toLocaleString() + '</b> became opportunities. ' + (worst > -1 ? 'The leak is between <b>' + esc(pzLc(PZ_ST[worst])) + '</b> and <b>' + esc(pzLc(PZ_ST[worst + 1])) + '</b>: about ' + should + ' accounts should have moved on and didn’t.' : 'Every step is at or above typical.');
+    var h = '<div class="v-ns vpz vpx2 vpr">' + wsHead('Path to sales', '', pzFacetSel(F));
+    h += '<p class="vpr-lead">' + lead + '</p>';
+    h += '<div class="vpr-river"><div class="vpr-top">' + stages + '</div><div class="vpr-cv"><svg viewBox="0 0 ' + W + ' 310" aria-hidden="true"><defs><linearGradient id="vprB" x1="0" x2="1"><stop offset="0" stop-color="#8b72e6"/><stop offset="1" stop-color="#5b3fd0"/></linearGradient><linearGradient id="vprF" gradientUnits="userSpaceOnUse" x1="0" y1="' + (Y + HB * .6) + '" x2="0" y2="300"><stop offset="0" stop-color="#6d52dc"/><stop offset=".4" stop-color="#b6a6ee" stop-opacity=".7"/><stop offset="1" stop-color="#c9bdf0" stop-opacity="0"/></linearGradient><linearGradient id="vprW" gradientUnits="userSpaceOnUse" x1="0" y1="' + (Y + 20) + '" x2="0" y2="300"><stop offset="0" stop-color="#6d52dc"/><stop offset=".3" stop-color="#ee9a5c"/><stop offset="1" stop-color="#f4b07c" stop-opacity="0"/></linearGradient></defs>' + falls + '<path class="vpr-band" d="' + band + '"/>' + X.map(function (x, k) { return '<line class="vpr-gate" x1="' + x + '" x2="' + x + '" y1="' + (Y - 8) + '" y2="' + f1(Y + hh[k] + 8) + '"/>'; }).join('') + '<g class="vpr-ps">' + dots + '</g></svg>' + gates + labels + '</div></div>';
+    /* the chosen step, opened underneath: who's stuck, and what to do */
+    var G0 = PZ_G[g], r0 = pzRate(t, g), sh = Math.max(0, Math.round(t[g] * G0[3] - t[g + 1])), seen = {}, stuck = [];
+    M.inis.forEach(function (x) { x.progs.forEach(function (pp) { pzStuck(x.i, { p: pp.p }, g).forEach(function (a) { if (seen[a[0].name]) return; seen[a[0].name] = 1; stuck.push({ a: a, i: x.i, p: pp.p }); }); }); });
+    var showAll = !!S.prAll, list = showAll ? stuck : stuck.slice(0, 5);
+    var rows = M.inis.slice().sort(function (a, b) { return pzRate(a.c, g) - pzRate(b.c, g); }), lo = rows[0];
+    var nx = g === 2 ? 'Nudge the AEs on anything past 4 hours. If rejections share a reason, tighten what counts as sales-ready.' : g === 1 ? 'Most of these are engaged but missing buying intent or someone from finance. Mojo’s next touch goes to the missing roles, and each account goes to sales on its own once it qualifies.' : g === 0 ? 'Accounts that haven’t engaged yet get the next touch in their campaign. Mojo drops the ones that stay cold after three.' : 'Accepted accounts with no meeting after a week get a nudge to the AE with talking points.';
+    h += '<section class="vpr-d"><div class="vpr-dl"><span class="vdd-k">' + esc(pzLc(PZ_ST[g]).replace(/^./, function (m) { return m.toUpperCase(); })) + ' → ' + esc(pzLc(PZ_ST[g + 1])) + '</span><h3>' + pzPct(r0) + ' made it</h3><p class="vpr-sub">' + Number(t[g + 1]).toLocaleString() + ' of ' + Number(t[g]).toLocaleString() + ' · typical ' + pzPct(G0[3]) + '</p>' +
+      '<div class="vpr-inis">' + rows.map(function (x) { var r = pzRate(x.c, g), low = pzLow(r, G0[3]); return '<a class="vpr-ini' + (low ? ' low' : '') + '" href="' + HOME + '#i/' + x.i.id + '/flow"><span><i style="background:' + hue(x.i.id) + '"></i>' + esc(x.i.name) + '</span><span class="vpr-ib"><s style="width:' + Math.min(100, r * 100) + '%"></s><u style="left:' + G0[3] * 100 + '%"></u></span><em>' + pzPct(r) + '</em></a>'; }).join('') + '</div>' +
+      '<div class="vpr-move"><span class="vops-mojo">M</span><p>' + (lo && pzLow(pzRate(lo.c, g), G0[3]) ? '<b>' + esc(lo.i.name) + ' leaks the most here.</b> ' : '') + esc(nx) + '</p></div></div>';
+    h += '<div class="vpr-dr"><h4>' + (sh ? sh + ' should have moved on' : 'Still waiting here') + ' <small>' + (stuck.length ? 'Mojo can name ' + stuck.length : '') + '</small></h4>' + (list.length ? list.map(function (o) { var a = o.a; return '<div class="vpr-a">' + acctLogo(a[0]) + '<span class="vpr-an"><a href="' + HOME + '#acct/' + a[0].slug + '"><b>' + esc(a[0].name) + '</b></a><small>' + esc(a[1]) + '</small><em>' + esc(o.p.name) + ' · <i style="background:' + hue(o.i.id) + '"></i>' + esc(o.i.name) + '</em></span><span class="vpr-aa">' + a[2] + '</span></div>'; }).join('') + (stuck.length > 5 ? '<button type="button" class="vpr-more" data-pr-all>' + (showAll ? 'Show fewer' : 'Show all ' + stuck.length) + '</button>' : '') : '<p class="vpx-none">Mojo can’t name the stuck accounts here yet.</p>') + '</div></section>';
+    /* numbers count up as the river fills */
+    setTimeout(function () { $$('.vpr-st b[data-cu-count]').forEach(function (el) { var n = +el.getAttribute('data-cu-count'), t0 = performance.now(); el.removeAttribute('data-cu-count'); (function step(now) { var f = Math.min(1, (now - t0) / 900), e2 = 1 - Math.pow(1 - f, 3); el.textContent = Math.round(n * e2).toLocaleString(); if (f < 1) requestAnimationFrame(step); })(t0); }); }, 30);
+    return h + '</div>';
   }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-pr-all]'); if (!b) return; S.prAll = !S.prAll; save(); var sc = $('.canvaspane') ? $('.canvaspane').scrollTop : 0; render(); if ($('.canvaspane')) $('.canvaspane').scrollTop = sc; });
   function pzFacetSel(F) {
     var sel = function (key, all, list) { return '<label class="vpx3-sel"><span>' + (key === 'src' ? 'First touch' : 'Tier') + '</span><select data-pz-fs="' + key + '">' + [['', all]].concat(list).map(function (x) { var G = { src: F.src, tier: F.tier, ini: F.ini }; G[key] = x[0]; return '<option value="' + x[0] + '"' + ((F[key] || '') === x[0] ? ' selected' : '') + '>' + esc(x[1]) + ' · ' + pzModel(G).t[0] + '</option>'; }).join('') + '</select></label>'; };
     return '<div class="vpx3-fs">' + sel('src', 'Every source', PZ_SRC) + sel('tier', 'Every tier', PZ_TIER) + '</div>';
