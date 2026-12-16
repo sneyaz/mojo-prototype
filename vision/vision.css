@@ -7972,3 +7972,20 @@ a.vny-area:hover{background:#e6dcfa}
 .v-hovfly{position:fixed;z-index:400;width:260px;padding:10px 8px;background:#fff;border:1px solid #ebe5ee;border-radius:12px;box-shadow:0 12px 32px rgba(41,31,53,.14),0 2px 6px rgba(41,31,53,.06)}
 .v-hovfly > b{display:block;padding:0 10px 4px;font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a8494}
 .v-hovfly a:focus-visible{outline:2px solid #7c5cd6;outline-offset:-2px}
+
+/* Shared item layout: every item page (audience, account, asset, question, campaign, ad) opens the same way */
+.vitem > .vcp1-h{margin-top:8px}
+.vitem > .vcp1-h > div{flex:1;min-width:0}
+.vitem > .vcp1-h .vad-edit,.vitem > .vcp1-h .vacp-handed{margin-left:auto;align-self:center}
+.vcp1-ic.vacp-lg{background:none;padding:0}
+.vcp1-ic.vacp-lg > *{width:40px!important;height:40px!important;border-radius:10px}
+.vitem .vad-title{display:flex;align-items:center;gap:8px}
+.vitem .vdd-facts b{font-weight:600;color:var(--v-ink)}
+.vacp-tr{font-style:normal;font-size:12px}.vacp-tr.t-up{color:#1f7a4d}.vacp-tr.t-cooling{color:#b4541a}
+.vdd-go{border:0;background:var(--v-accent,#5b3fa0);color:#fff;border-radius:8px;padding:7px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
+.vdd-go:hover{filter:brightness(1.08)}
+.vitem .vdd-facts a{color:inherit;text-decoration:underline;text-decoration-color:#d6cde6;text-underline-offset:3px}
+
+.vc-fc.vc-m-inline{display:block}
+.vc-fc.vc-m-inline>.vc-strip{position:relative;flex-direction:row}
+.vc-fc.vc-m-inline>.vc-detail{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
