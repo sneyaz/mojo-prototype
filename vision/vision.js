@@ -4578,8 +4578,28 @@
     h += '<div class="vlp-back"><span>Every night the plan updates on what actually turned into pipeline</span></div>';
     var flow = h.slice(flowStart); h = h.slice(0, flowStart);
     h2 = '<div class="vlp-score"><span class="vlp-sk">Today</span>' + L.score.map(function (s) { var v = s[1] || (i.metric ? (i.metric.unit === '$M' ? '$' + i.metric.now + 'M / $' + i.metric.target + 'M' : i.metric.now + ' / ' + i.metric.target) : '—'); return '<div' + (/Waiting/.test(s[0]) ? ' class="wait"' : '') + '><b>' + esc(v) + '</b><small>' + esc(s[0]) + '</small></div>'; }).join('') + '<a href="' + HOME + '#w/ops/activity?ini=' + i.id + '">Everything Mojo did →</a></div>';
-    var head = h.slice(0, h.indexOf('<h3')) ; var line = '<div class="vlp-one"><span class="vops-mojo">M</span><span>Mojo handled <b>212 things</b> for this initiative this week' + (wait ? '. <b class="w">' + wait + ' wait' + (wait === 1 ? 's' : '') + ' on you</b>' : '') + '.</span></div>'; return '<section class="vlp vlp2"><details class="vlp-d"' + (S.loopOpen ? ' open' : '') + '><summary data-loop-t>' + line + '<em>' + (S.loopOpen ? 'Hide' : 'How Mojo runs this') + '</em></summary><div class="vlp-in">' + h.slice(h.indexOf('<h3')).replace(/^<h3 class="v-sub-h">How Mojo runs this <small>([^<]*)<\/small>/, '<p class="vlp-intro">$1 ') .replace('</h3>', '</p>') + h2 + flow + '</div></details></section>';
+    /* Expanded, it stays simple: what needs you first, then the loop as four one-line steps. Pick a step to see what's in it. */
+    var line = '<div class="vlp-one"><span class="vops-mojo">M</span><span>Mojo handled <b>212 things</b> for this initiative this week' + (wait ? '. <b class="w">' + wait + ' wait' + (wait === 1 ? 's' : '') + ' on you</b>' : '') + '.</span></div>';
+    var waits = L.act.filter(function (a) { return a[2] === 'review'; }), sel = S.lpStep || 'act';
+    var ul = function (xs) { return '<ul>' + xs.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>'; };
+    var ST = [
+      ['you', 'You set', L.guard.length + ' guardrails, like: ' + L.guard[0], ul(L.guard)],
+      ['plan', 'Mojo plans', L.plan[L.plan.length - 1], ul(L.plan)],
+      ['act', 'Mojo acts', 'Every day · ' + L.act.length + ' jobs running', '<ul class="vlp-jobs">' + L.act.map(function (a) { return '<li><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span>' + (a[2] === 'review' ? '<a class="w" href="' + HOME + '#feed/you?i=' + i.id + '">Review →</a>' : ACT_HREF[a[0]] ? '<a href="' + HOME + ACT_HREF[a[0]] + '">See it →</a>' : '') + '</li>'; }).join('') + '</ul>'],
+      ['adj', 'Mojo adjusts', 'Every night · ' + L.adjust[0], ul(L.adjust)]
+    ];
+    var inner = (waits.length ? '<div class="vlp-wt"><span class="vlp-k2">Waiting on you</span>' + waits.map(function (a) { return '<a class="vlp-wi" href="' + HOME + '#feed/you?i=' + i.id + '"><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span><em>Review →</em></a>'; }).join('') + '</div>' : '') +
+      '<span class="vlp-k2">How Mojo runs this</span><div class="vlp-st" role="tablist">' + ST.map(function (x, k) { return '<button type="button" role="tab" class="' + (x[0] === sel ? 'on' : '') + '" data-lp-s="' + x[0] + '" aria-selected="' + (x[0] === sel) + '"><i>' + (k + 1) + '</i><span><b>' + x[1] + '</b><small>' + esc(x[2]) + '</small></span></button>'; }).join('') + '</div>' +
+      ST.map(function (x) { return '<div class="vlp-sd" data-lp-d="' + x[0] + '"' + (x[0] === sel ? '' : ' hidden') + '>' + x[3] + '</div>'; }).join('') +
+      '<p class="vlp-ft">The plan updates every night on what actually turned into pipeline. <a href="' + HOME + '#w/ops/activity?ini=' + i.id + '">Everything Mojo did →</a><a href="' + HOME + '#w/team">Your apps →</a></p>';
+    return '<section class="vlp vlp2 vlp3"><details class="vlp-d"' + (S.loopOpen ? ' open' : '') + '><summary data-loop-t>' + line + '<em>' + (S.loopOpen ? 'Hide' : 'How Mojo runs this') + '</em></summary><div class="vlp-in">' + inner + '</div></details></section>';
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-lp-s]'); if (!b) return;
+    var k = b.getAttribute('data-lp-s'), sec = b.closest('.vlp3'); S.lpStep = k; save();
+    $$('[data-lp-s]', sec).forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+    $$('[data-lp-d]', sec).forEach(function (d) { d.hidden = d.getAttribute('data-lp-d') !== k; });
+  });
   /* One page per initiative: views of the same thing, not separate tabs */
   function iniViews(id, tab) {
     var v = tab === 'plan' ? 'time' : tab === 'flow' ? 'res' : tab === 'journey' ? 'edit' : 'over';

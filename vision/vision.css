@@ -8487,3 +8487,35 @@ button.vcu-more{border:0;background:none;padding:0;cursor:pointer}
 .vpb-tpl{margin-top:34px}
 .vpb-tp{margin:-4px 0 12px;font:400 13px Inter,sans-serif;color:#6b6574}
 @media (max-width:1100px){.vpb-how{grid-template-columns:1fr}.vpb-c{grid-template-columns:1fr;grid-template-areas:"rule" "why" "on"}.vpb-why{padding-left:0;border-left:0}}
+/* How Mojo runs this, simplified */
+.vlp3 .vlp-in{padding:4px 18px 16px}
+.vlp-k2{display:block;margin:10px 0 8px;font:600 10.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a8494}
+.vlp-wt{margin-bottom:8px}
+.vlp-wi{display:flex;align-items:baseline;gap:10px;padding:9px 12px;margin-bottom:6px;border:1px solid #f3d9c3;border-radius:10px;background:#fffaf5;text-decoration:none;color:inherit;font:400 13px/1.4 Inter,sans-serif}
+.vlp-wi b{flex:none;font-weight:600;color:var(--v-ink)}
+.vlp-wi span{flex:1;min-width:0;color:#4c4652}
+.vlp-wi em{flex:none;font-style:normal;font-weight:500;color:#b4581a}
+.vlp-wi:hover{border-color:#e8a56d}
+.vlp-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.vlp-st button{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1px solid #ebe5ee;border-radius:10px;background:#fff;text-align:left;cursor:pointer;min-width:0}
+.vlp-st button:hover{border-color:#d9cdee}
+.vlp-st button.on{border-color:var(--v-accent);background:var(--v-soft)}
+.vlp-st i{flex:none;width:20px;height:20px;border-radius:50%;background:#f1edf6;color:#6b6574;font:600 11px/20px Inter,sans-serif;font-style:normal;text-align:center}
+.vlp-st button.on i{background:var(--v-accent);color:#fff}
+.vlp-st span{min-width:0}
+.vlp-st b{display:block;font:600 13px Inter,sans-serif;color:var(--v-ink)}
+.vlp-st small{display:block;margin-top:2px;font:400 12px/1.35 Inter,sans-serif;color:#6b6574;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vlp-sd{margin-top:8px;padding:12px 14px;border-radius:10px;background:#faf9fc}
+.vlp-sd ul{margin:0;padding-left:18px;font:400 13px/1.6 Inter,sans-serif;color:#4c4652}
+.vlp-sd ul.vlp-jobs{padding:0;list-style:none}
+.vlp-jobs li{display:flex;align-items:baseline;gap:10px;padding:5px 0;border-top:1px solid #f0ebf3}
+.vlp-jobs li:first-child{border-top:0}
+.vlp-jobs b{flex:none;width:130px;font-weight:600;color:var(--v-ink)}
+.vlp-jobs span{flex:1;min-width:0}
+.vlp-jobs a{flex:none;font-weight:500;color:var(--v-accent);text-decoration:none}
+.vlp-jobs a.w{color:#b4581a}
+.vlp-ft{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font:400 12.5px Inter,sans-serif;color:#8a8494}
+.vlp-ft a{color:var(--v-accent);text-decoration:none;font-weight:500}
+.vlp-ft a:first-of-type{margin-left:auto}
+@media (max-width:1000px){.vlp-st{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vlp-st small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
