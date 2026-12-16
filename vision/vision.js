@@ -4569,7 +4569,10 @@
     if (campBody != null) body = campBody;
     var p = partsOf(n.id, data);
     h += '<section class="vc-detail"><header class="vc-dh"><div><span class="vc-dk">' + I[n.icon] + esc(n.label) + '</span><h3>' + (p.quote ? p.hero : p.hero + ' <small>' + esc(p.unit || '') + '</small>') + '</h3><p>' + (p.sub || esc(SEG_SUB[n.id])) + '</p></div><div class="vc-dmeta">' + (bars.length ? ownBtn(i.id, bars[0][5], n.label.toLowerCase(), who ? av(who, 'xs') + '<span>' + esc(who.name) + ' owns this</span>' : av(null, 'xs') + '<span>Mojo covers this</span>') : '') + '<a href="' + w.href + '?from=' + i.id + '">Open in ' + esc(w.label) + ' →</a></div></header>';
+    /* Decisions fold into one line: who's waiting and how many are yours. Open it to see them. */
+    if (ds.length) { var dpp = [], dMine = 0; ds.forEach(function (d) { var p3 = routeTo(d.seat, d.initiative); if (p3.id === me().id) dMine++; if (dpp.indexOf(p3) < 0) dpp.push(p3); }); S.dfold = S.dfold || {}; h += '<details class="vc-dfold" data-dfold="' + n.id + '"' + (S.dfold[n.id] ? ' open' : '') + '><summary><span class="vny2-avs">' + dpp.slice(0, 5).map(function (p3) { return av(p3, 'xs'); }).join('') + '</span><span class="vc-df-t"><b>' + ds.length + (ds.length === 1 ? ' decision waiting' : ' decisions waiting') + '</b>' + (dMine ? ' · <em>' + dMine + ' for you</em>' : '') + '<small>' + dpp.map(function (p3) { return p3.id === me().id ? 'You' : first(p3.name); }).join(', ') + '</small></span><span class="vc-df-s"></span></summary>'; }
     if (ds.length) h += '<div class="vc-decs2">' + ds.map(function (d) { var p2 = routeTo(d.seat, d.initiative); return '<div class="vc-drow"><span class="vc-dec-dot"></span>' + av(p2, 'xs') + '<span class="vc-dec-who">' + esc(p2.id === me().id ? 'You decide' : first(p2.name) + ' to decide') + '</span><span class="vc-dec-t">' + esc(d.title) + '</span><button type="button" class="vc-dec-go" data-v-dec="' + d.id + '">' + (p2.id === me().id ? 'Decide' : 'View') + '</button></div>'; }).join('') + '</div>';
+    if (ds.length) h += '</details>';
     h += '<div class="vc-body">' + (body || '<p class="v-none">Not part of this initiative yet.</p>') + '</div></section>';
     if (!mode) h += learnFor(i);
     return h + '</div>';
@@ -4662,6 +4665,7 @@
     $$('[data-vrs-jump]').forEach(function (b) { b.addEventListener('click', function () { var t = document.getElementById('vrs-' + b.getAttribute('data-vrs-jump')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
     $$('[data-ny-tab]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); location.hash = '#i/' + i.id + '/' + b.getAttribute('data-ny-tab'); }); });
     var nyd = $('.vny2-team'); if (nyd) nyd.addEventListener('toggle', function () { S.nyOpen = nyd.open; save(); });
+    $$('.vc-dfold').forEach(function (dd) { dd.addEventListener('toggle', function () { S.dfold = S.dfold || {}; S.dfold[dd.getAttribute('data-dfold')] = dd.open; save(); }); });
     $$('.vny2 [data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
     $$('.vc-decs2 [data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
   }

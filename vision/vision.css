@@ -8191,3 +8191,16 @@ a.vny-area:hover{background:#e6dcfa}
 .vic-f{align-items:center}
 .vic-f .vin-new{margin-left:auto}
 .vic:not(.vic-peek){margin-top:6px}
+
+/* Area decisions, folded to one line */
+.vc-dfold{margin:0 22px}
+.vc-dfold>summary{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer;list-style:none}
+.vc-dfold>summary::-webkit-details-marker{display:none}
+.vc-df-t{flex:1;min-width:0;font:400 13.5px Inter,sans-serif;color:#4c4656}
+.vc-df-t b{font-weight:600;color:var(--v-ink)}
+.vc-df-t em{font-style:normal;font-weight:600;color:#b4581a}
+.vc-df-t small{display:block;font:400 12px Inter,sans-serif;color:#8a8494}
+.vc-df-s{font:500 13px Inter,sans-serif;color:var(--v-accent)}
+.vc-df-s:after{content:"Show \25BE"}
+.vc-dfold[open] .vc-df-s:after{content:"Hide \25B4"}
+.vc-dfold .vc-decs2{margin:0 0 8px;padding:0;border:0}
