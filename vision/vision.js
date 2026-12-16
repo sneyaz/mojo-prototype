@@ -1784,31 +1784,44 @@
     var P = omProgs(i), ads = adsIn(i.id), pw = holderFor('paid', i.id), RANK = { att: 0, run: 1, sch: 2, 'new': 3 };
     var rows = P.list.map(function (p) {
       var seat = /Paid/.test(p.type) ? 'paid' : /Email|Website/.test(p.type) ? 'content' : 'demand', who = holderFor(seat, i.id);
-      return { k: 'prog', ic: '<span class="vin-ic" style="color:' + (p.col || hue(i.id)) + '">' + (p.ic || '') + '</span>', name: p.name, sub: esc(p.type) + (who ? ' · ' + esc(who.name) : '') + ' · ' + esc(p.when), m: esc(p.metric || p.size || ''), st: p.st, href: HOME + campPath(i.id, p.name) };
+      return { k: 'prog', type0: p.type, ic: '<span class="vin-ic" style="color:' + (p.col || hue(i.id)) + '">' + (p.ic || '') + '</span>', name: p.name, sub: esc(p.type) + (who ? ' · ' + esc(who.name) : '') + ' · ' + esc(p.when), m: esc(p.metric || p.size || ''), st: p.st, href: HOME + campPath(i.id, p.name) };
     }).concat(ads.map(function (a) {
       var att = adNeeds(a), pct = a[4] ? Math.min(100, Math.round(a[3] / a[4] * 100)) : 0;
-      return { k: 'ad', ic: '<span class="vin-ic vic-logo">' + adLogo(a) + '</span>', name: a[0], sub: esc(ADCH[a[2]][0]) + (pw ? ' · ' + esc(pw.name) : '') + ' · <span class="vic-sp"><i style="width:' + pct + '%"></i></span>' + kUsd(a[3]) + ' of ' + kUsd(a[4]), note: att ? esc(a[11]) : '', m: a[9] + ' ' + (a[9] === 1 ? 'opportunity' : 'opportunities'), st: att ? 'att' : 'run', href: HOME + adPath(a) };
+      return { k: 'ad', ch0: a[2], ic: '<span class="vin-ic vic-logo">' + adLogo(a) + '</span>', name: a[0], sub: esc(ADCH[a[2]][0]) + (pw ? ' · ' + esc(pw.name) : '') + ' · <span class="vic-sp"><i style="width:' + pct + '%"></i></span>' + kUsd(a[3]) + ' of ' + kUsd(a[4]), note: att ? esc(a[11]) : '', m: a[9] + ' ' + (a[9] === 1 ? 'opportunity' : 'opportunities'), st: att ? 'att' : 'run', href: HOME + adPath(a) };
     })).map(function (r, k) { r.o = k; return r; }).sort(function (x, y) { return RANK[x.st] - RANK[y.st] || x.o - y.o; });
-    var nAtt = rows.filter(function (r) { return r.st === 'att'; }).length, nP = P.list.length, nA = ads.length;
+    var nP = P.list.length, nA = ads.length;
+    /* Filter by kind of campaign: ads (then by channel), sales plays, email, events, web, direct mail */
+    var TL = function (t) { return /paid|ad/i.test(t) ? 'Ads' : /email/i.test(t) ? 'Email' : t; };
+    rows.forEach(function (r) { r.t = r.k === 'ad' ? 'Ads' : TL(r.type0 || ''); r.ch = r.k === 'ad' ? r.ch0 : ''; });
+    var types = []; rows.forEach(function (r) { var x = types.filter(function (t) { return t[0] === r.t; })[0]; if (x) x[1]++; else types.push([r.t, 1]); });
+    types.sort(function (x, y) { return (y[0] === 'Ads') - (x[0] === 'Ads') || y[1] - x[1]; });
+    var chans = []; rows.forEach(function (r) { if (!r.ch) return; var x = chans.filter(function (c) { return c[0] === r.ch; })[0]; if (x) x[1]++; else chans.push([r.ch, 1]); });
+    var nAtt = rows.filter(function (r) { return r.st === 'att'; }).length;
     var f = o.peek ? 'all' : ((S.icF || {})[i.id] || 'all');
-    var vis = function (r) { return f === 'all' || (f === 'att' ? r.st === 'att' : r.k === f); };
-    var rowH = function (r, k) { return '<a class="vin-r kid vic-r" data-icr="' + r.k + (r.st === 'att' ? ' att' : '') + '" href="' + r.href + '"' + ((o.peek ? k >= o.peek : !vis(r)) ? ' hidden' : '') + '>' + r.ic + '<span class="vin-n"><b>' + esc(r.name) + '</b><small>' + r.sub + '</small>' + (r.note ? '<em class="vic-note">' + r.note + '</em>' : '') + '</span><span class="vin-m"><span class="vin-mt sm">' + r.m + '</span></span><span class="vin-c"><span class="vom-st ' + r.st + '">' + OM_ST[r.st] + '</span></span><span class="vic-go">›</span></a>'; };
-    var h = '<section class="vic' + (o.peek ? ' vic-peek' : '') + '" data-ic-root="' + i.id + '">';
-    if (!o.peek) h += '<div class="vic-f" role="tablist" aria-label="Show">' + [['all', 'All', rows.length], ['att', 'Needs attention', nAtt], ['prog', 'Programs', nP], ['ad', 'Ad campaigns', nA]].filter(function (x) { return x[2] || x[0] === 'all'; }).map(function (x) { return '<button type="button" role="tab" data-icf="' + x[0] + '" aria-selected="' + (f === x[0]) + '"' + (x[0] === 'att' ? ' class="warn"' : '') + '>' + x[1] + ' <em>' + x[2] + '</em></button>'; }).join('') + '<a class="vin-new" href="' + HOME + '#w/campaigns/build?create=1&from=' + i.id + '">' + I.plus + 'New campaign</a></div>';
-    if (!o.peek && nA && A_SPEND(i)) h += '<p class="vic-adsum" data-icf-only="ad"' + (f === 'ad' ? '' : ' hidden') + '>' + A_SPEND(i) + (pw ? ' · ' + esc(pw.name) + ' runs them' : '') + ' · <a href="' + HOME + '#w/campaigns?type=ad&ini=' + i.id + '">Spend, pacing and rules in Ad campaigns →</a></p>';
+    if (f !== 'all' && f !== 'att' && !rows.some(function (r) { return icMatch(f, r.t, r.ch, r.st === 'att'); })) f = 'all';
+    var shown = 0;
+    var rowH = function (r) { var on = icMatch(f, r.t, r.ch, r.st === 'att') && (!o.peek || shown++ < o.peek); return '<a class="vin-r kid vic-r" data-icr-t="' + esc(r.t) + '" data-icr-ch="' + (r.ch || '') + '"' + (r.st === 'att' ? ' data-icr-att' : '') + ' href="' + r.href + '"' + (on ? '' : ' hidden') + '>' + r.ic + '<span class="vin-n"><b>' + esc(r.name) + '</b><small>' + r.sub + '</small>' + (r.note ? '<em class="vic-note">' + r.note + '</em>' : '') + '</span><span class="vin-m"><span class="vin-mt sm">' + r.m + '</span></span><span class="vin-c"><span class="vom-st ' + r.st + '">' + OM_ST[r.st] + '</span></span><span class="vic-go">›</span></a>'; };
+    var chip = function (k, label, n, cls) { return '<button type="button" role="tab" data-icf="' + esc(k) + '" aria-selected="' + (f === k || (k === 't:Ads' && /^ch:/.test(f))) + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + label + ' <em>' + n + '</em></button>'; };
+    var h = '<section class="vic' + (o.peek ? ' vic-peek' : '') + '" data-ic-root="' + i.id + '"' + (o.peek ? ' data-ic-peek="' + o.peek + '"' : '') + '>';
+    if (!o.peek) h += '<div class="vic-f" role="tablist" aria-label="Show">' + chip('all', 'All', rows.length) + (nAtt ? chip('att', 'Needs attention', nAtt, 'warn') : '') + '<span class="vic-fd" aria-hidden="true"></span>' + types.map(function (t) { return chip('t:' + t[0], t[0] === 'Ads' ? 'Ads' : esc(t[0]), t[1]); }).join('') + (o.peek ? '' : '<a class="vin-new" href="' + HOME + '#w/campaigns/build?create=1&from=' + i.id + '">' + I.plus + 'New campaign</a>') + '</div>';
+    if (!o.peek && chans.length > 1) h += '<div class="vic-f vic-f2" data-icf-ads' + (f === 't:Ads' || /^ch:/.test(f) ? '' : ' hidden') + '>' + chip('t:Ads', 'All ads', nA) + chans.map(function (c) { return chip('ch:' + c[0], ADCH[c[0]][0].replace(' Ads', ''), c[1]); }).join('') + (A_SPEND(i) ? '<span class="vic-adsum">' + A_SPEND(i) + (pw ? ' · ' + esc(pw.name) : '') + '</span>' : '') + '</div>';
     h += '<div class="vin-list">' + rows.map(rowH).join('') + '</div>';
+    h += '<p class="vic-none" data-ic-none hidden>No campaigns of this kind in ' + esc(i.name) + ' yet.</p>';
     if (o.peek) h += '<p class="vic-more"><a href="' + HOME + '#i/' + i.id + '/campaigns">' + (rows.length > o.peek ? 'See all ' + rows.length + ' campaigns' : 'Open Campaigns') + ' →</a><span>' + nP + (nP === 1 ? ' program' : ' programs') + ' · ' + nA + (nA === 1 ? ' ad campaign' : ' ad campaigns') + (P.sug.length ? ' · ' + P.sug.length + ' suggested by Mojo' : '') + '</span></p>';
     else if (P.sug.length) h += '<h4 class="vic-sub">Mojo suggests <em>' + P.sug.length + '</em><span>Not running yet. Open one to see why and to add it.</span></h4><div class="vin-list">' + P.sug.map(function (p) { return '<a class="vin-r kid sug" href="' + p.href + '"><span class="vin-ic sug">' + (p.ic || '') + '</span><span class="vin-n"><b>' + esc(p.name) + '</b><small>' + esc(p.why || 'Suggested by Mojo') + '</small></span><span class="vin-m"></span><span class="vin-c"><span class="vom-st sch">Suggested</span></span><span class="vic-go">›</span></a>'; }).join('') + '</div>';
     return h + '</section>';
   }
+  function icMatch(f, t, ch, att) { return f === 'all' || (f === 'att' ? att : /^t:/.test(f) ? t === f.slice(2) : /^ch:/.test(f) ? ch === f.slice(3) : false); }
   function A_SPEND(i) { var ads = adsIn(i.id), sp = ads.reduce(function (t, a) { return t + a[3]; }, 0), bu = ads.reduce(function (t, a) { return t + a[4]; }, 0); if (!ads.length) return ''; var chs = []; ads.forEach(function (a) { var n = ADCH[a[2]][0].replace(' Ads', ''); if (chs.indexOf(n) < 0) chs.push(n); }); return '<b>' + kUsd(sp) + ' of ' + kUsd(bu) + '</b> spent across ' + chs.join(', ').replace(/, ([^,]*)$/, ' and $1'); }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-icf]'); if (!b) return;
     var root = b.closest('[data-ic-root]'), f = b.getAttribute('data-icf'); if (!root) return;
+    var peek = +root.getAttribute('data-ic-peek') || 0, n = 0, any = 0, adsOn = f === 't:Ads' || /^ch:/.test(f);
     S.icF = S.icF || {}; S.icF[root.getAttribute('data-ic-root')] = f; save();
-    $$('[data-icf]', root).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
-    $$('[data-icr]', root).forEach(function (r) { var k = r.getAttribute('data-icr').split(' '); r.hidden = !(f === 'all' || (f === 'att' ? k[1] === 'att' : k[0] === f)); });
-    $$('[data-icf-only]', root).forEach(function (x) { x.hidden = x.getAttribute('data-icf-only') !== f; });
+    $$('[data-icf]', root).forEach(function (x) { var k = x.getAttribute('data-icf'); x.setAttribute('aria-selected', String(k === f || (k === 't:Ads' && /^ch:/.test(f) && !x.closest('.vic-f2')))); });
+    $$('[data-icr-t]', root).forEach(function (r) { var m = icMatch(f, r.getAttribute('data-icr-t'), r.getAttribute('data-icr-ch'), r.hasAttribute('data-icr-att')); if (m) any++; r.hidden = !(m && (!peek || n++ < peek)); });
+    var a2 = $('[data-icf-ads]', root); if (a2) a2.hidden = !adsOn;
+    var no = $('[data-ic-none]', root); if (no) no.hidden = !!any;
   });
 
   document.addEventListener('keydown', function (e) {

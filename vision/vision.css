@@ -8204,3 +8204,12 @@ a.vny-area:hover{background:#e6dcfa}
 .vc-df-s:after{content:"Show \25BE"}
 .vc-dfold[open] .vc-df-s:after{content:"Hide \25B4"}
 .vc-dfold .vc-decs2{margin:0 0 8px;padding:0;border:0}
+
+/* Campaign type filter */
+.vic-f{gap:6px}
+.vic-fd{width:1px;height:20px;margin:0 4px;background:#e6e0ec}
+.vic-f2{margin-top:-4px;padding:8px 10px;border-radius:10px;background:#faf8fc}
+.vic-f2 button{padding:4px 10px;font-size:12.5px}
+.vic-f2 .vic-adsum{margin:0 0 0 auto;padding:0;background:none;font-size:12.5px}
+.vic-f2[hidden],.vic-f [hidden]{display:none!important}
+.vic-none{margin:10px 0;font:400 13px Inter,sans-serif;color:#8a8494}
