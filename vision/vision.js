@@ -1132,6 +1132,41 @@
     { id: 'subject', t: 'Send recaps from the AE, not from marketing', proof: 'Proven in a split test', add: '38% replies, up from 21%', used: 2, inis: ['winback'], since: 'Dec 9' },
     { id: 'faq', t: 'Put plain FAQ sections on product pages', proof: 'Early signal, still testing', add: 'Not measured yet', used: 1, inis: ['answers'], since: 'Dec 10', early: 1 }
   ];
+  /* Each play as a rule: when this happens, do that. Mojo follows it wherever it's on; you can switch it on for any initiative that isn't using it yet. */
+  var PB_RULE = {
+    pricing: ['An account visits your pricing page a second time', 'An SDR follows up within 4 hours'],
+    groups: ['You run ads to a target account', 'Reach finance and revenue-cycle roles too, not just the champion'],
+    exec: ['A stalled deal gets a new executive', 'Bring that executive in first, with a dinner or a personal note'],
+    doc: ['The buyer works in finance', 'Use document ads instead of single-image ads'],
+    subject: ['You send a recap to an open deal', 'Send it from the AE, not from marketing'],
+    faq: ['You publish or update a product page', 'Add a plain FAQ that AI answers can quote']
+  };
+  var PB_FIT = { pricing: ['healthcare', 'winback', 'expansion', 'priorauth'], groups: ['healthcare', 'winback', 'expansion', 'priorauth'], exec: ['winback', 'expansion'], doc: ['healthcare', 'expansion', 'priorauth'], subject: ['winback', 'expansion'], faq: ['answers', 'priorauth'] };
+  function pbFits(x) { var base = (D.initiatives || []).map(function (i) { return i.id; }), f = PB_FIT[x.id]; return initiatives().filter(function (i) { return !f || base.indexOf(i.id) < 0 || f.indexOf(i.id) > -1 || x.inis.indexOf(i.id) > -1; }); }
+  function pbOnIn(x) { var add = (S.pbOn || {})[x.id] || []; return x.inis.concat(add.filter(function (id) { return x.inis.indexOf(id) < 0; })); }
+  function playbookPage(q) {
+    var inis = initiatives(), proven = PB.filter(function (x) { return !x.early; }), gaps = 0, runs = 0;
+    PB.forEach(function (x) { var on = pbOnIn(x); runs += x.used; if (!x.early) gaps += pbFits(x).filter(function (i) { return on.indexOf(i.id) < 0; }).length; });
+    var h = '<p class="vlm-lead">Mojo has proven <b>' + proven.length + ' plays</b> for your buyers and follows them in <b>' + runs + ' campaigns</b>. ' + (gaps ? '<b>' + gaps + '</b> places could use a proven play and don’t yet.' : 'Every initiative is using every proven play.') + '</p>';
+    h += '<ol class="vpb-how"><li><b>Mojo proves it</b><small>A test holds some accounts back, so a play only lands here when it caused the result. <a href="' + HOME + '#learn">See what’s driving pipeline →</a></small></li><li><b>It becomes a rule</b><small>When this happens, do that. Mojo follows it on its own in every campaign where it’s on.</small></li><li><b>You switch it on where it’s missing</b><small>Add a play to any initiative below. New initiatives start with all of them.</small></li></ol>';
+    h += '<div class="vpb-g">' + PB.map(function (x) {
+      var r = PB_RULE[x.id] || [x.t, ''], on = pbOnIn(x), add = (S.pbOn || {})[x.id] || [];
+      var chips = pbFits(x).map(function (i) { var isOn = on.indexOf(i.id) > -1, mine = add.indexOf(i.id) > -1; return isOn ? '<button type="button" class="vpb-i on" data-pb-off="' + x.id + '|' + i.id + '"' + (mine ? '' : ' disabled') + ' title="' + (mine ? 'You added this. Click to remove.' : 'On since ' + esc(x.since)) + '"><i style="background:' + hue(i.id) + '"></i>' + esc(i.name) + '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></button>' : '<button type="button" class="vpb-i" data-pb-on="' + x.id + '|' + i.id + '"><span>+</span>' + esc(i.name) + '</button>'; }).join('');
+      return '<article class="vpb-c' + (x.early ? ' early' : '') + (x.id === q.p ? ' hl' : '') + '" id="pb-' + x.id + '"><div class="vpb-rule"><span class="vpb-k">When</span><p>' + esc(r[0]) + '</p><span class="vpb-k">Do</span><p class="do">' + esc(r[1]) + '</p></div>' +
+        '<div class="vpb-why"><b class="' + (x.early ? 'early' : '') + '">' + esc(x.add) + '</b><small>' + esc(x.proof) + ' · since ' + esc(x.since) + '</small>' + (x.early ? '<a href="' + HOME + '#learn/tests">See the test →</a>' : '') + '</div>' +
+        '<div class="vpb-on"><span class="vpb-k">' + (x.early ? 'Testing in' : 'On in') + '</span><div>' + chips + '</div></div></article>';
+    }).join('') + '</div>';
+    h += '<div class="vpb-tpl"><h3 class="v-sub-h">Or start a campaign from a play</h3><p class="vpb-tp">Each template is a campaign with a proven play already built in. Fill in a few details and Mojo builds the rest.</p>' + templatesSection().replace(/<div class="vrt-h">[\s\S]*?<\/div><\/div>/, '') + '</div>';
+    return h;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-pb-on],[data-pb-off]'); if (!b || b.disabled) return;
+    var on = b.hasAttribute('data-pb-on'), v = b.getAttribute(on ? 'data-pb-on' : 'data-pb-off').split('|'), x = pbItem(v[0]), i = initiative(v[1]);
+    S.pbOn = S.pbOn || {}; var L = S.pbOn[v[0]] = S.pbOn[v[0]] || [], k = L.indexOf(v[1]);
+    if (on && k < 0) L.push(v[1]); if (!on && k > -1) L.splice(k, 1); save();
+    var c = b.closest('.vpb-c'), sc = $('.canvaspane') ? $('.canvaspane').scrollTop : 0; render(); if ($('.canvaspane')) $('.canvaspane').scrollTop = sc;
+    vToast(on ? '<b>On in ' + esc(i.name) + '.</b> Mojo will ' + esc((PB_RULE[x.id] || ['', x.t])[1].charAt(0).toLowerCase() + (PB_RULE[x.id] || ['', x.t])[1].slice(1)) + ' there from now on.' : 'Removed from ' + esc(i.name) + '.');
+  });
   function pbItem(id) { return PB.filter(function (x) { return x.id === id; })[0]; }
   function tstState(t) { var v = (S.tests || {})[t.id]; return v || t.st; }
   var DRV_ST = { proven: ['live', 'Proven'], early: ['test', 'Early signal'], weak: ['off', 'Adds little'], unknown: ['ask', 'Not proven yet'] };
@@ -1281,12 +1316,11 @@
       h += mojoBrief('Mojo has <b>' + run + (run === 1 ? ' test' : ' tests') + ' running</b>' + (ask ? ' and <b>' + ask + ' ready to start</b>' : '') + '. What it learns goes into the playbook and the next plan.', '');
       h += '<div class="vlr-g vwk-tg">' + TESTS.map(testCard).join('') + '</div>';
     } else {
-      h += wsHead('Playbook', 'Everything Mojo has proven about your buyers. New initiatives start from it, and every recommendation links back to the play behind it.', '<a class="vwk-new" href="' + HOME + '#new">Start an initiative from it →</a>');
-      h += '<div class="vwk-pb">' + PB.map(function (x) { return '<div class="vwk-pr' + (x.id === q.p ? ' hl' : '') + '" id="pb-' + x.id + '"><div><b>' + esc(x.t) + '</b><p class="vlr-proof ' + (x.early ? 'early' : 'proven') + '"><i></i>' + esc(x.proof) + ' · since ' + esc(x.since) + '</p></div><span class="vwk-add' + (x.early ? ' early' : '') + '">' + esc(x.add) + '</span><span class="vwk-used">Used in ' + x.used + (x.used === 1 ? ' campaign' : ' campaigns') + '<span>' + x.inis.map(function (id) { var i = initiative(id); return '<span class="v-nav-dot" style="background:' + hue(id) + '" title="' + esc(i ? i.name : '') + '"></span>'; }).join('') + '</span></span></div>'; }).join('') + '</div>' + templatesSection();
+      h += wsHead('Playbook', '', '<a class="vwk-new" href="' + HOME + '#new">Start an initiative from it →</a>') + playbookPage(q);
     }
     h += '</div>';
     $('#v-root').innerHTML = h;
-    var hl = $('.vwk-pr.hl'); if (hl) hl.scrollIntoView({ block: 'center' });
+    var hl = $('.vwk-pr.hl, .vpb-c.hl'); if (hl) hl.scrollIntoView({ block: 'center' });
     if ($('[data-drvmap]')) { drvDraw(); if (window.ResizeObserver && !renderLearn._ro) { renderLearn._ro = new ResizeObserver(function () { drvDraw(); }); } if (renderLearn._ro) { renderLearn._ro.disconnect(); renderLearn._ro.observe($('#v-root')); } }
   }
   document.addEventListener('click', function (e) {

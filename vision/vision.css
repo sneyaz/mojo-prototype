@@ -8454,3 +8454,36 @@ button.vcu-more{border:0;background:none;padding:0;cursor:pointer}
 .vpr-ghost{fill:rgba(46,160,103,.22);stroke-width:2}
 .vpr-st small{max-width:150px;overflow:hidden;text-overflow:ellipsis}
 .vpr-st:nth-child(4) small{max-width:110px}
+/* Playbook: plays as rules you can switch on */
+.vpb-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 26px;padding:0;list-style:none;counter-reset:vpb}
+.vpb-how li{position:relative;padding:14px 16px 14px 50px;border:1px solid #ebe5ee;border-radius:14px;background:#fbfaff;counter-increment:vpb}
+.vpb-how li:before{content:counter(vpb);position:absolute;left:16px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--v-soft);color:var(--v-accent);font:600 12px/24px Inter,sans-serif;text-align:center}
+.vpb-how b{display:block;font:600 13.5px Inter,sans-serif;color:var(--v-ink)}
+.vpb-how small{display:block;margin-top:3px;font:400 12.5px/1.45 Inter,sans-serif;color:#6b6574}
+.vpb-how a{color:var(--v-accent);text-decoration:none;white-space:nowrap}
+.vpb-g{display:flex;flex-direction:column;gap:12px}
+.vpb-c{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr);grid-template-areas:"rule why" "on on";gap:14px 26px;padding:18px 20px;border:1px solid #ebe5ee;border-radius:16px;background:#fff}
+.vpb-c.hl{border-color:var(--v-accent);box-shadow:0 0 0 3px rgba(97,71,173,.12)}
+.vpb-rule{grid-area:rule;display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:baseline}
+.vpb-k{font:600 10.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a8494}
+.vpb-rule p{margin:0;font:400 14px/1.4 Inter,sans-serif;color:#4c4652}
+.vpb-rule p.do{font:600 15.5px/1.4 Inter,sans-serif;color:var(--v-ink)}
+.vpb-why{grid-area:why;display:flex;flex-direction:column;gap:3px;padding-left:18px;border-left:1px solid #f0ebf3}
+.vpb-why b{font:500 20px Lora,Georgia,serif;color:var(--v-ok)}
+.vpb-why b.early{color:#6b6574;font-size:16px}
+.vpb-why small{font:400 12px Inter,sans-serif;color:#8a8494}
+.vpb-why a{font:500 12.5px Inter,sans-serif;color:var(--v-accent);text-decoration:none}
+.vpb-on{grid-area:on;display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid #f2eef4}
+.vpb-on>div{display:flex;flex-wrap:wrap;gap:6px}
+.vpb-i{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px dashed #d6cde3;border-radius:99px;background:#fff;font:500 12px Inter,sans-serif;color:#6b6574;cursor:pointer}
+.vpb-i span{font-weight:600;color:var(--v-accent)}
+.vpb-i:hover{border-color:var(--v-accent);color:var(--v-accent)}
+.vpb-i.on{border-style:solid;border-color:#e2dbea;background:#f8f6fb;color:var(--v-ink)}
+.vpb-i.on[disabled]{cursor:default}
+.vpb-i.on i{width:7px;height:7px;border-radius:50%}
+.vpb-i.on svg{width:11px;height:11px;fill:none;stroke:var(--v-ok);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vpb-i.on:not([disabled]):hover{border-color:#e0a7a0;color:#b2412e}
+.vpb-c.early .vpb-rule p.do{color:#4c4652}
+.vpb-tpl{margin-top:34px}
+.vpb-tp{margin:-4px 0 12px;font:400 13px Inter,sans-serif;color:#6b6574}
+@media (max-width:1100px){.vpb-how{grid-template-columns:1fr}.vpb-c{grid-template-columns:1fr;grid-template-areas:"rule" "why" "on"}.vpb-why{padding-left:0;border-left:0}}
