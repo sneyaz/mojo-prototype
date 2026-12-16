@@ -101,3 +101,12 @@ button.mqr-compare-opt:hover,button.mqr-compare-opt:focus-visible{background:#f6
 .mqr-compare-opt.is-disabled{margin-top:4px;border-top:1px solid #f0ecf2;border-radius:0;cursor:not-allowed}
 .mqr-compare-opt.is-disabled span,.mqr-compare-opt.is-disabled small{color:#a59eab}
 .mqr-compare-none{margin:0;padding:8px 10px;color:#7a7180;font:400 12px/1.45 Inter,Arial,sans-serif}
+
+/* What held us back: See why and Discuss follow the feed card actions. */
+.mso-lb-why-row{display:flex;align-items:center;gap:16px;margin-top:2px}
+.mso-lb-blockers .mso-lb-why-row button{display:inline-flex;align-items:center;gap:5px;padding:4px 0}
+.mso-lb-blockers .mso-lb-discuss{color:#69636e!important}
+.mso-lb-blockers .mso-lb-discuss:hover{color:#5b3fa0!important}
+.mso-lb-discuss svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.mso-lb-blockers .mojo-why-answer{margin:12px 0 0}
+.mso-lb-blockers .mojo-why-rows{grid-template-columns:84px minmax(0,1fr)}

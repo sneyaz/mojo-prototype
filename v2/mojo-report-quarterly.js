@@ -134,8 +134,43 @@
     cardNodes.forEach(card => { const t = card.querySelector('.mqr-card-trend'); if (t) t.innerHTML = ''; });
   }
 
+  /* "What held us back": See why and Discuss work like the feed cards. See why says why Mojo calls it a blocker, not only what the numbers add up to. */
+  const held = {
+    pacing: {
+      title: 'CTV spend outpaced pipeline',
+      reason: 'CTV is here because its spend bought far less pipeline than the same money did elsewhere, not because it was the biggest line item. It took 33% of Q4 spend (about $100K) and is associated with 5% of provisional pipeline (about $105K), roughly 1× its spend. The focused cohorts returned 10.7×, and 9 of 22 CTV flights were also behind pace.',
+      triggerReason: 'A channel’s share of spend was at least 2× its share of pipeline for the quarter. High spend alone doesn’t trigger this.',
+      nextStep: 'Confirm final spend and the account match, then decide on the proposed CTV pause.',
+      source: 'Demandbase Ads delivery, connected ad platform spend and Salesforce opportunities',
+      href: 'Strategy.html#campaign-options', linkLabel: 'Review the CTV pause',
+      ask: 'Why is CTV spend holding us back in Q4? Walk me through the reasoning, not just the totals.'
+    },
+    journey: {
+      title: 'Stalled accounts missed key buyers',
+      reason: 'This is a blocker because the buyer gap lines up with where accounts stopped. 96 accounts stalled in Evaluation while 412 moved forward, and 61% of the stalled accounts had fewer than 3 buyer roles engaged. Finance and security were missing most often.',
+      triggerReason: 'More accounts stalled at one stage than usual, and one gap explains most of them. Low contact counts alone don’t trigger this.',
+      nextStep: 'Find the missing roles before expanding spend.',
+      source: 'Demandbase buying groups and journey stages',
+      href: 'Strategy.html#campaign-options', linkLabel: 'Review the buying-group test',
+      ask: 'Why are stalled accounts with missing buyers holding us back? Which roles are we missing?'
+    },
+    answers: {
+      title: 'Most AI answers missed Acme',
+      reason: 'This is a blocker because these are comparison answers buyers read while building a shortlist, and Acme was missing from 3 of 4. Comparison visitors who were retargeted had a 2× meeting rate, so this is the moment most likely to turn into meetings.',
+      triggerReason: 'Acme was missing from most answers to a question asked at a stage that converts. One missing answer wouldn’t be flagged.',
+      nextStep: 'Update comparison proof, then check the answers again.',
+      source: 'AI answer checks and website visit data',
+      href: 'AppWorkspace.html?app=aeo&from=campaign#dashboards:best-chatgpt', linkLabel: 'Check the answers in AEO',
+      ask: 'Why does missing AI comparison answers hold us back? Which answers left Acme out?'
+    }
+  };
+
   function bind(panel) {
     panel.addEventListener('click', event => {
+      const heldWhy = event.target.closest('[data-lb-why]');
+      if (heldWhy) { const item = held[heldWhy.dataset.lbWhy]; if (item) window.MojoSeeWhy?.open({...item, triggerType:'Mojo Brain'}, heldWhy); return; }
+      const heldAsk = event.target.closest('[data-lb-discuss]');
+      if (heldAsk) { const item = held[heldAsk.dataset.lbDiscuss]; window.MojoOpenChat?.(item?.ask || '', false); return; }
       const source = event.target.closest('[data-lb-source]');
       if (source) {
         const item = evidence[source.dataset.lbSource];
@@ -189,7 +224,7 @@
     if (!panel) return;
     panel.innerHTML = '<p class="mqr-loading" role="status">Loading Executive Review…</p>';
     try {
-      const response = await fetch(new URL('mojo-strategy-outcome.html?v=20261204brief4', document.baseURI));
+      const response = await fetch(new URL('mojo-strategy-outcome.html?v=20261216why1', document.baseURI));
       if (!response.ok) throw new Error('Quarterly Review unavailable');
       const reportDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
       const report = reportDocument.querySelector('#mso-lookbook');
