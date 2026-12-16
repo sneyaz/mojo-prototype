@@ -8100,3 +8100,22 @@ a.vny-area:hover{background:#e6dcfa}
 .vpx3 .vpx-d{margin-top:0}
 @media (max-width:1100px){.vpx3-g{grid-template-columns:1fr}.vpx3-f{position:static}}
 .vpx3 .vnh .vpx3-fs{flex-direction:row;flex-wrap:nowrap;flex:none}
+
+/* Initiative Results: one fixed order */
+.vrs{margin-top:22px}
+.vrs-k{margin-bottom:16px}
+.vrs-k small{display:block;margin-top:2px;font:400 11.5px Inter,sans-serif;color:#a29cab}
+.vrs .vdd-read{margin-bottom:12px}
+.vrs-decs{margin:0 0 12px;border:1px solid #ebe5ee;border-radius:12px;background:#fff;padding:4px 16px}
+.vrs-jump{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;margin:18px 0 14px;padding:8px 0;background:var(--v-bg,#fff)}
+.vrs-jump button{display:inline-flex;align-items:center;gap:7px;border:1px solid #e6e0ec;background:#fff;border-radius:99px;padding:6px 12px;font:500 13px Inter,sans-serif;color:#4a4453;cursor:pointer}
+.vrs-jump button:hover{background:#f6f2fd;border-color:#d6cbee}
+.vrs-jump em{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#f1ecfa;color:#5b3fa0;font:600 11px Inter,sans-serif}
+.vrs-jump a{margin-left:auto;font:500 13px Inter,sans-serif;color:#5b3fa0;text-decoration:none}
+.vrs-sec{scroll-margin-top:64px;margin-bottom:22px}
+.vrs-sec .vrk-ini{margin-top:0}
+.vrs-h{margin:6px 0 12px;font:400 20px Lora,Georgia,serif;color:var(--v-ink)}
+.vrs-h small{display:block;margin-top:4px;font:400 13px/1.5 Inter,sans-serif;color:#7d7787}
+#vrs-src .vf-head > p{display:none}
+.var2-k{margin-bottom:16px}
+.var2-k .vcp-k{cursor:default}.var2-k .vcp-k:hover{border-color:#ebe5ee}

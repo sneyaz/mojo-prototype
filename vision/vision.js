@@ -1944,6 +1944,9 @@
     var mx = Math.max.apply(null, judged.map(function (x) { return x.per; }).concat([1]));
     var verdict = function (x) { if (!x.r) return ['Too early', '']; return x.r[1] >= 25 ? ['Working', 'ok'] : x.r[1] >= 9 ? ['Watch', 'mid'] : ['Broad, low yield', 'warn']; };
     var h = '<div class="v-ns var2">' + nextUp('audres');
+    var vc = { ok: 0, mid: 0, warn: 0, early: 0 }; rows.forEach(function (x) { var v = verdict(x)[1]; vc[v || 'early']++; });
+    var aPipe = judged.reduce(function (t, x) { return t + x.r[3]; }, 0), aOpp = judged.reduce(function (t, x) { return t + x.r[2]; }, 0), aCost = aOpp ? Math.round(judged.reduce(function (t, x) { return t + x.r[2] * x.r[4]; }, 0) / aOpp) : 0;
+    h += '<div class="vcp-kpis var2-k">' + [['', rows.length, 'audiences', 'across ' + initiatives().length + ' initiatives'], ['working', vc.ok, 'working', 'a quarter or more book a meeting'], ['watch', vc.mid, 'to watch', 'converting, but slowly'], ['not', vc.warn, 'broad, low yield', 'reach a lot, convert little'], ['', vc.early, 'too early', 'not live long enough']].map(function (k) { return '<div class="vcp-k k-' + k[0] + '"><b>' + k[1] + '</b><span>' + k[2] + '</span><small>' + k[3] + '</small></div>'; }).join('') + '<div class="vcp-k vcp-k-pipe"><b>$' + aPipe.toFixed(1) + 'M</b><span>pipeline</span><small>' + aOpp + ' opportunities, about $' + aCost.toLocaleString() + ' each</small></div></div>';
     h += '<section class="vpp-card"><h3 class="v-sub-h">Pipeline per 100 accounts <small>Which lists are worth reaching. Bigger isn’t better.</small></h3><div class="var2-bars">' + judged.map(function (x) { return '<a class="var2-b vna-go' + (hl && slugify(x.l[0]) === hl ? ' hl' : '') + '" href="' + audHref(x.l[0]) + '"><span class="var2-n"><span class="v-nav-dot" style="background:' + hue(x.i.id) + '"></span>' + esc(x.l[0]) + '</span><span class="var2-tr"><i style="width:' + Math.max(2, x.per / mx * 100) + '%"></i></span><b>' + (x.per * 100 >= 1000 ? '$' + (Math.round(x.per) / 10) + 'M' : '$' + Math.round(x.per * 100) + 'k') + '</b></a>'; }).join('') + '</div></section>';
     h += '<section class="vpp-card"><h3 class="v-sub-h">From reached to pipeline <small>This quarter, every audience</small></h3><div class="var2-t"><div class="var2-r vna-h"><span>Audience</span><span>Accounts</span><span>Engaged</span><span>Booked a meeting</span><span>Opps</span><span>Cost per opp</span><span>Verdict</span></div>' + rows.map(function (x) {
       var r = x.r, v = verdict(x), bar = function (p) { return '<span class="var2-m"><i style="width:' + p + '%"></i></span><em>' + p + '%</em>'; };
@@ -4439,7 +4442,7 @@
     else if (tab === 'audiences' || tab === 'content' || tab === 'aeo') h += focusCanvas(i, A, tab, 'tab');
     else if (tab === 'approve') h += planApprove(i);
     else if (tab === 'journey') h += journey(i);
-    else if (tab === 'flow' || tab === 'pipeline') h += focusCanvas(i, A, 'pipeline', 'tab') + iniDrivers(i) + flow(i) + flowLinked(i);
+    else if (tab === 'flow' || tab === 'pipeline') h += iniResults(i, A);
     else if (tab === 'decisions') { location.replace(HOME + '#feed/' + (sub || 'you') + '?i=' + id); return; }
     else h += focusCanvas(i, A);
     $('#v-root').innerHTML = h;
@@ -4611,6 +4614,7 @@
       /* On Overview the strip opens each area in place; inside a tab it moves to that tab */
       if (b.closest('.vc-m-inline')) { S.seg = S.seg || {}; S.seg[i.id] = sg; save(); var c = $('.canvaspane'), sc = c ? c.scrollTop : 0; renderWorkspace(i.id, 'canvas'); if (c) c.scrollTop = sc; return; }
       location.hash = '#i/' + i.id + '/' + (sg === 'pipeline' ? 'flow' : sg); }); });
+    $$('[data-vrs-jump]').forEach(function (b) { b.addEventListener('click', function () { var t = document.getElementById('vrs-' + b.getAttribute('data-vrs-jump')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
     $$('[data-ny-tab]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); location.hash = '#i/' + i.id + '/' + b.getAttribute('data-ny-tab'); }); });
     var nyd = $('.vny2-team'); if (nyd) nyd.addEventListener('toggle', function () { S.nyOpen = nyd.open; save(); });
     $$('.vny2 [data-v-dec]').forEach(function (b) { b.addEventListener('click', function () { openDecisionPop(b, b.getAttribute('data-v-dec')); }); });
@@ -5921,7 +5925,6 @@
   function campResultsPage(q) {
     var SUBS = [['', 'Summary'], ['lift', 'What really works'], ['impact', 'Impact'], ['delivery', 'Delivery']], v = q.s || '', fq = q.from ? '&from=' + q.from : '';
     var h = '<div class="v-ns vcr">' + wsHead('Results', 'What your campaigns turned into: accounts reached, opportunities and pipeline, and which touches actually made the difference.');
-    h += mojoBrief('Account-based ads and the surging play <b>really add pipeline</b>. Broad search mostly reaches buyers who were coming anyway.', '<a href="' + HOME + '#w/campaigns/report?s=lift' + fq + '">See what really works →</a>');
     h += '<nav class="v-subnav" aria-label="Results views">' + SUBS.map(function (x) { return '<a href="' + HOME + '#w/campaigns/report' + (x[0] ? '?s=' + x[0] + fq : fq.replace('&', '?')) + '"' + (v === x[0] ? ' aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') + '</nav>';
     return h + campResults(q) + '</div>';
   }
@@ -6965,6 +6968,43 @@
   function aeoArea(d) {
     return '<div class="v-budget"><span>Share of AI answers</span><div class="v-goalbar"><i style="width:' + (d.share / d.target * 100) + '%"></i></div><b>' + d.share + '% · target ' + d.target + '%</b></div><table class="v-aeo"><thead><tr><th>Buyer question</th>' + Object.keys(ENG).map(function (k) { return '<th><img src="assets/' + ENG[k][0] + '" alt=""> ' + ENG[k][1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
       d.questions.map(function (q) { return '<tr class="v-go" data-go-href="' + aeoQHref(GO.from, q[0]) + '" tabindex="0" role="link" title="See “' + esc(q[0]) + '”"><td>' + esc(q[0]) + '</td>' + Object.keys(ENG).map(function (k) { var s = q[1][k]; return '<td><span class="v-ans a-' + s + '">' + AEO_L[s] + '</span></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  }
+  /* An initiative's Results, in one fixed order: scoreboard, Mojo's read, path to sales, what's driving it, where accounts came from */
+  function iniResults(i, A) {
+    var r = A.results, c = iniCounts(i.id);
+    if (!r) return focusCanvas(i, A, 'pipeline', 'tab') + iniDrivers(i) + flow(i) + flowLinked(i);
+    if (!c) return iniResultsSteps(i, A, r);
+    var worst = pzWorst(c), ds = openDecisions(function (d) { return d.initiative === i.id && d.ws === 'pipeline'; });
+    var tiles = [[Number(c[4]).toLocaleString(), 'opportunities', 'from ' + Number(c[0]).toLocaleString() + ' target accounts'], [esc(r.roi), esc(r.roiNote), ''], [esc(r.lift), esc(r.liftNote), ''], [c[2] ? pzPct(c[3] / c[2]) : '—', 'accepted by an AE', 'of ' + c[2] + ' sent to sales']];
+    var h = '<div class="vrs">';
+    h += '<div class="vna-kpis vrs-k">' + tiles.map(function (t) { return '<div><b>' + t[0] + '</b><span>' + t[1] + '</span>' + (t[2] ? '<small>' + t[2] + '</small>' : '') + '</div>'; }).join('') + '</div>';
+    h += ddRead('ok', '<b>' + esc(r.roi) + ' ' + esc(r.roiNote) + '</b>, and ' + esc(r.lift) + ' ' + esc(r.liftNote) + '.', worst > -1 ? 'Accounts stall most between ' + PZ_ST[worst].toLowerCase().replace(/\bae\b/, 'AE') + ' and ' + PZ_ST[worst + 1].toLowerCase().replace(/\bae\b/, 'AE') + ': ' + pzPct(pzRate(c, worst)) + ' move on, against a typical ' + pzPct(PZ_G[worst][3]) + '.' : 'Every step is at or above typical this quarter.');
+    if (ds.length) h += '<div class="vc-decs2 vrs-decs">' + ds.map(function (d) { var p2 = routeTo(d.seat, d.initiative); return '<div class="vc-drow"><span class="vc-dec-dot"></span>' + av(p2, 'xs') + '<span class="vc-dec-who">' + esc(p2.id === me().id ? 'You decide' : first(p2.name) + ' to decide') + '</span><span class="vc-dec-t">' + esc(d.title) + '</span><button type="button" class="vc-dec-go" data-v-dec="' + d.id + '">' + (p2.id === me().id ? 'Decide' : 'View') + '</button></div>'; }).join('') + '</div>';
+    var secs = [['path', 'Path to sales'], ['drv', 'What’s driving it'], ['src', 'Where accounts came from']];
+    h += '<nav class="vrs-jump" aria-label="On this page">' + secs.map(function (x, k) { return '<button type="button" data-vrs-jump="' + x[0] + '"><em>' + (k + 1) + '</em>' + x[1] + '</button>'; }).join('') + '<a href="' + HOME + '#w/pipeline/path?from=' + i.id + '">Open the full path to sales →</a></nav>';
+    h += '<section class="vrs-sec" id="vrs-path">' + salesPath(acctsFor(i.id, ''), { iid: i.id, rows: 5, counts: c }) + '</section>';
+    var dr = iniDrivers(i); if (dr) h += '<section class="vrs-sec" id="vrs-drv">' + dr + '</section>';
+    h += '<section class="vrs-sec" id="vrs-src"><h3 class="vrs-h">Where accounts came from <small>The source that first reached each target account, and how far it got. Pick a source, a week or a bar to see the accounts behind it.</small></h3>' + flow(i) + flowLinked(i) + '</section>';
+    return h + '</div>';
+  }
+  /* Initiatives whose steps aren't the standard path to sales (e.g. AI visits → demos → opportunities) */
+  function iniResultsSteps(i, A, r) {
+    var st = (A.journey && A.journey.stages && A.journey.stages.length >= 3 ? A.journey.stages : r.funnel) || [];
+    var lc = function (x) { x = esc(x); return /^[A-Z]{2}/.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1); };
+    var last = st[st.length - 1], wk = -1, wr = 2;
+    st.forEach(function (x, k) { if (k && st[k - 1][1]) { var q = x[1] / st[k - 1][1]; if (q < wr) { wr = q; wk = k; } } });
+    var tiles = [[esc(r.pipeline), 'pipeline', ''], [esc(r.roi), esc(r.roiNote), ''], [esc(r.lift), esc(r.liftNote), '']];
+    if (last) tiles.push([Number(last[1]).toLocaleString(), lc(last[0]), 'from ' + Number(st[0][1]).toLocaleString() + ' ' + lc(st[0][0])]);
+    var ds = openDecisions(function (d) { return d.initiative === i.id && d.ws === 'pipeline'; });
+    var h = '<div class="vrs">';
+    h += '<div class="vna-kpis vrs-k">' + tiles.map(function (t) { return '<div><b>' + t[0] + '</b><span>' + t[1] + '</span>' + (t[2] ? '<small>' + t[2] + '</small>' : '') + '</div>'; }).join('') + '</div>';
+    h += ddRead('ok', '<b>' + esc(r.pipeline) + ' pipeline so far</b>, with ' + esc(r.roi) + ' ' + esc(r.roiNote) + ' and ' + esc(r.lift) + ' ' + esc(r.liftNote) + '.', wk > 0 ? 'The biggest drop is ' + lc(st[wk - 1][0]) + ' to ' + lc(st[wk][0]) + ': ' + pzPct(wr) + ' move on.' : '');
+    if (ds.length) h += '<div class="vc-decs2 vrs-decs">' + ds.map(decRow).join('') + '</div>';
+    var dr = iniDrivers(i), secs = [['src', 'Where accounts came from']]; if (dr) secs.unshift(['drv', 'What’s driving it']);
+    h += '<nav class="vrs-jump" aria-label="On this page">' + secs.map(function (x, k) { return '<button type="button" data-vrs-jump="' + x[0] + '"><em>' + (k + 1) + '</em>' + x[1] + '</button>'; }).join('') + '</nav>';
+    if (dr) h += '<section class="vrs-sec" id="vrs-drv">' + dr + '</section>';
+    h += '<section class="vrs-sec" id="vrs-src"><h3 class="vrs-h">Where accounts came from <small>Each step from the first touch to an opportunity, by the source that started it. Click a source to follow it.</small></h3>' + flow(i) + flowLinked(i) + '</section>';
+    return h + '</div>';
   }
   function resultsArea(r, i) {
     var h = '<div class="v-kpis v-go"' + goAt('pipeline', 'kpis', 'Open Pipeline') + '><div><b>' + esc(r.pipeline) + '</b><span>Pipeline</span></div><div><b>' + esc(r.roi) + '</b><span>' + esc(r.roiNote) + '</span></div><div><b>' + esc(r.lift) + '</b><span>' + esc(r.liftNote) + '</span></div></div>';
