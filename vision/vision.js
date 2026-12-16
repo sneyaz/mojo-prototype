@@ -3634,7 +3634,7 @@
         '<span class="vacp-btns2">' + (sent ? '<span class="vacp-ok2">' + I.check + (p.step[0] === 'AE call' ? 'Brief sent to ' + esc(first(a.ae)) : 'Goes out tomorrow, 9am') + '</span>' : '<button type="button" class="vacp-ap" data-acct-send="' + p.id + '">Approve</button><button type="button" class="vacp-ed" data-acct-ask="' + esc(p.name + ' (' + p.role + ') at ' + a.name) + '">Change</button>') + '</span></div>';
     }).join('') + (a2miss(a) ? '<div class="vacp-r miss"><span class="vacp-who2"><span class="vg-av sm vacp-q">?</span><span><b>No ' + esc(a2miss(a)) + ' yet</b><small>Missing from the buying group</small></span></span><span class="vacp-last"><small>—</small></span><span class="vacp-step">Find the ' + esc(a2miss(a)) + ' in Demandbase and add them</span><span class="vacp-btns2"><button type="button" class="vacp-ed" data-acct-ask="' + esc('the missing ' + a2miss(a) + ' at ' + a.name) + '">Find them</button></span></div>' : '') + '</div></section>';
     var fired = sigAll().filter(function (g) { return g.live && g.fired; }).filter(function (g, n) { return (hsh(a.slug + g.id) % 3) !== 0; }).slice(0, a.surging ? 3 : 1);
-    h += '<section class="vpp-card vtl acz-card"><h3 class="v-sub-h">What’s happened with ' + esc(a.name) + ' <small>Zoom from the account to a phase, a person and one touch</small></h3><div data-acz-root>' + acctZoom(a) + '</div></section>';
+    h += '<section class="vpp-card vtl acz-card"><h3 class="v-sub-h">What’s happened with ' + esc(a.name) + ' <small>Zoom from the account to a stage, a person and one touch</small></h3><div data-acz-root>' + acctZoom(a) + '</div></section>';
     h += '<div class="vacp-duo">';
     if (fired.length) h += '<section class="vpp-card vacp-sigs"><h3 class="v-sub-h">Sent to sales <small>Signals and why</small><a href="' + HOME + '#signals">Routines →</a></h3>' + fired.map(function (g, n) { return '<a class="vopt-r" href="' + HOME + '#signals/s/' + g.id + '"><span class="vsig-ic">' + I.signal + '</span><span><b>' + esc(g.name) + '</b><small>' + ['Today', 'Tuesday', 'Last week'][n] + ' · to ' + esc(g.who === 'AE' ? a.ae : g.who) + ' in ' + g.to.map(function (k) { return SIG_TO[k][1]; }).join(' and ') + '</small></span></a>'; }).join('') + '</section>';
     h += '<section class="vpp-card vacp-tailor"><h3 class="v-sub-h">Tailored for them <small>Running now, inside your rules</small></h3>' + [['linkedin.png', 'LinkedIn ads that name their claim volume', 'Shown to 11 people there'], ['moj-mdot.svg', 'A landing page at /for/' + a.slug, (2 + hsh(a.slug) % 6) + ' visits this week'], ['salesforce.png', 'AE talking points in Salesforce', 'Updated after every touch']].map(function (x) { return '<div class="vopt-r"><img src="assets/' + x[0] + '" alt=""><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></span></div>'; }).join('') + '</section></div>';
@@ -3642,7 +3642,7 @@
     $$('.vacp-bg2 [data-acct-send]').forEach(function (b) { b.addEventListener('click', function () { S.acctSent[b.getAttribute('data-acct-send')] = 1; save(); renderAccount(slug); }); });
     $$('.vacp-bg2 [data-acct-ask]').forEach(function (b) { b.addEventListener('click', function () { askChat('Change the next step for ' + b.getAttribute('data-acct-ask')); }); });
     wireAcctZoom($('#v-root'), a, function () { renderAccount(slug); });
-    $$('[data-acz-jump]').forEach(function (b) { b.addEventListener('click', function () { S.acz = S.acz || {}; var st = S.acz[a.slug] = S.acz[a.slug] || { z: 0, ph: 1, p: 0, t: 0 }; st.p = +b.getAttribute('data-acz-jump'); st.z = 2; save(); var box = $('[data-acz-root]'); box.innerHTML = acctZoom(a); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
+    $$('[data-acz-jump]').forEach(function (b) { b.addEventListener('click', function () { S.acz = S.acz || {}; var st = S.acz[a.slug] = S.acz[a.slug] || { z: 0, ph: 4, p: 0, t: 0 }; st.p = +b.getAttribute('data-acz-jump'); st.z = 2; save(); var box = $('[data-acz-root]'); box.innerHTML = acctZoom(a); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
     var ab = $('[data-acct-all]'); if (ab) ab.addEventListener('click', function () { a.people.forEach(function (p) { S.acctSent[p.id] = 1; }); save(); renderAccount(slug); vToast('Approved ' + todo.length + ' next steps for ' + esc(a.name) + '.', function () { todo.forEach(function (p) { delete S.acctSent[p.id]; }); save(); renderAccount(slug); }); });
     var hb = $('[data-hand]'); if (hb) hb.addEventListener('click', function () { S.hand[a.slug] = 'sent'; save(); renderAccount(slug); chatSay('Sent <b>' + esc(a.name) + '</b> to ' + esc(a.ae) + ' in Slack and Salesforce, with the buying group and talking points.'); });
     var pl = $('[data-acct-play]'); if (pl) pl.addEventListener('click', function () { askChat('Start a play for ' + a.name); });
@@ -6258,7 +6258,15 @@
 
   /* ---------- Account, semantic zoom: the account → a phase → a person → one touch ---------- */
   var ACZ_CH = { research: ['Research', '#9b8fd4'], ads: ['Ads', '#6b4bc4'], mail: ['Email and events', '#2f8f6b'], web: ['Website', '#d0822f'], sales: ['Sales', '#2e6fd1'] };
-  var ACZ_PH = [['Researching', 29, 15], ['Engaging', 14, 6], ['Talking to sales', 5, 0]];
+  var ACZ_H = 168;
+  var ACZ_PH = [['Aware', 167, 100, 'aware'], ['First interest', 99, 70, 'engage'], ['Went quiet', 69, 30, 'quiet'], ['Researching', 29, 15, 'research'], ['Engaging', 14, 6, 'engage'], ['Talking to sales', 5, 0, 'sales']];
+  var ACZ_ST = { aware: '#e9e4f1', research: '#d8cdf6', engage: '#a58de6', quiet: '#efedf1', sales: '#6b4bc4' };
+  /* Recent weeks get more room: position = 1 - (days ago / horizon)^0.6 */
+  function aczX(d) { return 100 * (1 - Math.pow(Math.min(ACZ_H, Math.max(0, d)) / ACZ_H, .6)); }
+  var ACZ_DEPT = [['Finance', /CFO|Financ|Controller|FP&A/], ['Revenue cycle', /Revenue|Billing|Patient Access|Coding/], ['IT', /CIO|IT\b|Security|Applications|Integration|Information/], ['Clinical ops', /Clinical|Nurs|Medical|CMO/], ['Procurement', /Procure|Purchas|Contract/]];
+  var ACZ_XTRA = { 'Finance': ['Controller', 'Director of FP&A'], 'Revenue cycle': ['Director of Billing', 'Revenue Integrity Manager', 'Coding Manager'], 'IT': ['IT Security Lead', 'Director of Applications', 'Integration Architect'], 'Clinical ops': ['Chief Medical Officer', 'Director of Nursing Ops'], 'Procurement': ['Contract Manager'] };
+  var ACZ_NM = ['Alex Rivera', 'Jamie Brooks', 'Taylor Nguyen', 'Morgan Ellis', 'Casey Patel', 'Jordan Kim', 'Riley Chen', 'Avery Lopez', 'Drew Foster', 'Quinn Murphy', 'Rowan Hayes', 'Blake Ortiz', 'Hayden Shaw', 'Emerson Reid'];
+  function aczDept(role) { for (var k = 0; k < ACZ_DEPT.length; k++) if (ACZ_DEPT[k][1].test(role || '')) return ACZ_DEPT[k][0]; return 'Other'; }
   function aczTouches(a) {
     var P = a.people || [], n = P.length || 1, ae = a.ae || 'their AE', T = [];
     var add = function (d, ch, w, t, o) { o = o || {}; T.push({ id: T.length, d: d, ch: ch, w: w == null ? -1 : (w % n), t: t, key: o.key || '', did: o.did || '', learn: o.learn || '', what: o.what || '' }); };
@@ -6279,29 +6287,66 @@
     add(11, 'sales', null, 'Mojo added 2 new people to the buying group', { what: 'Demandbase contacts' });
     add(7, 'sales', 0, ae + ' had a 30-minute call about pricing for 3 hospitals', { key: 'AE call', what: 'Salesforce · call', did: 'Asked how pricing works across 3 hospitals', learn: 'They are sizing a multi-site deal.' });
     add(0, 'sales', null, 'Mojo sent “Pricing page, twice” to ' + ae + ' in Slack', { what: 'Mojo routine', did: ae.split(' ')[0] + ' replied in 4 minutes' });
+    [161, 154, 147, 140, 133, 126, 119, 112, 105].forEach(function (d, k) { add(d, 'ads', k + 1, 'Saw the Revenue cycle benchmark ad', { what: 'LinkedIn ad', did: 'Saw it, no click', learn: 'Broad awareness: seen, not acted on.' }); });
+    add(138, 'web', null, 'Someone from the account read the blog', { what: 'Website · not identified' });
+    add(118, 'research', null, 'Light research on revenue-cycle tools', { what: 'Demandbase intent' });
+    add(96, 'mail', 1, 'Opened the Q3 newsletter and clicked the benchmark', { what: 'Mojo email · Newsletter', did: 'Clicked through' });
+    add(90, 'mail', 0, 'Attended the September webinar', { key: 'First webinar', what: 'Zoom webinar', did: 'Stayed for 40 of 45 minutes, asked a question about pricing', learn: 'The first real interest came from the finance side.' });
+    add(88, 'research', null, 'Researching denial management, rising', { what: 'Demandbase intent' });
+    add(84, 'web', 0, 'Read the pricing page', { what: 'Website', did: '3 minutes' });
+    add(78, 'sales', 1, 'SDR call, 15 minutes', { what: 'Salesloft · call', did: 'Agreed to a follow-up in October', learn: 'Interest was real but the timing was next budget cycle.' });
+    add(69, 'sales', null, 'Your champion, the VP Finance, left the company', { key: 'Champion left', what: 'Job-change alert', learn: 'Deals usually stall for 4 to 8 weeks after a champion leaves. Mojo paused outreach and watched for a replacement.' });
+    [62, 52, 42, 33].forEach(function (d, k) { add(d, 'ads', k, 'Saw the Get paid for the care you give ad', { what: 'LinkedIn ad', did: 'Saw it, no click' }); });
+    add(55, 'mail', null, 'Email to 4 people, no opens', { what: 'Mojo email' });
+    add(47, 'research', null, 'Intent dropped to its lowest in a year', { what: 'Demandbase intent', learn: 'Mojo moved the account to a slower cadence instead of spending on it.' });
+    add(26, 'sales', 0, 'A new CFO joined: ' + (P[0] ? P[0].name : 'a new CFO'), { key: 'New CFO', what: 'Job-change alert', learn: 'New finance leaders often reopen a stalled deal. Mojo restarted the account.' });
     return T;
+  }
+  function aczMembers(a, T) {
+    var P = a.people || [], M = [], used = {};
+    var lvl = function (w, k) { var tt = T.filter(function (t) { return t.w === w && t.d >= k * 7 && t.d < k * 7 + 7; }); if (!tt.length) return 0; var real = tt.filter(function (t) { return t.ch !== 'ads' && !/no reply|no opens|no click/.test(t.t + t.did); }); return !real.length ? 1 : (real.some(function (t) { return t.key; }) || real.length > 2 ? 3 : 2); };
+    P.forEach(function (p, w) { var wk = []; for (var k = 0; k < 24; k++) wk.push(lvl(w, k)); M.push({ name: p.name, role: p.role, dept: aczDept(p.role), w: w, wk: wk }); used[p.role] = 1; });
+    var n = 0, h0 = hsh(a.slug);
+    Object.keys(ACZ_XTRA).forEach(function (d) { ACZ_XTRA[d].forEach(function (role) { if (used[role]) return; var nm = ACZ_NM[(h0 + n++) % ACZ_NM.length], wk = []; for (var k = 0; k < 24; k++) { var hv = hsh(nm + role + k), v = hv % 5 === 0 ? 1 : 0; if (d !== 'IT' && k > 11 && k < 15 && hv % 3 === 0) v = 2; if (d === 'Revenue cycle' && k < 3 && hv % 2 === 0) v = 2; if (d === 'IT' && k < 4) v = 0; wk.push(v); } M.push({ name: nm, role: role, dept: d, w: -1, wk: wk }); }); });
+    return M;
   }
   function aczWho(a, w) { return w < 0 ? null : (a.people || [])[w]; }
   function aczDay(d) { return d === 0 ? 'Today' : d === 1 ? 'Yesterday' : fmtDate(isoDay(TODAY - d * 864e5)); }
   function aczPh(d) { for (var k = 0; k < ACZ_PH.length; k++) if (d <= ACZ_PH[k][1] && d >= ACZ_PH[k][2]) return k; return 0; }
   function aczDot(t, big) { return '<i class="acz-dot' + (big ? ' big' : '') + '" style="background:' + ACZ_CH[t.ch][1] + '"></i>'; }
   function acctZoom(a) {
-    S.acz = S.acz || {}; var st = S.acz[a.slug] = S.acz[a.slug] || { z: 0, ph: 1, p: 0, t: 0 };
+    S.acz = S.acz || {}; var st = S.acz[a.slug] = S.acz[a.slug] || { z: 0, ph: 4, p: 0, t: 0 };
     var T = aczTouches(a), P = a.people || [], ae = a.ae || 'their AE';
     var per = P[st.p] || P[0], tc = T[st.t] || T[0];
     if (st.z === 2 && !per) st.z = 1;
-    var LV = [[a.name, 0], [st.z >= 1 ? ACZ_PH[st.ph][0] : 'A phase', 1], [st.z >= 2 && per ? per.name : 'A person', 2], [st.z >= 3 ? (tc.key || ACZ_CH[tc.ch][0]) : 'A touch', 3]];
-    var h = '<div class="vtz-zoom acz-zoom"><span>Zoom</span>' + LV.map(function (l, k) { return (k ? '<i>›</i>' : '') + '<button type="button" data-acz-z="' + l[1] + '" class="' + (st.z === l[1] ? 'on' : '') + (l[1] > st.z ? ' ahead' : '') + '"' + (l[1] > st.z ? ' disabled' : '') + '>' + esc(l[0]) + '</button>'; }).join('') + '<small>' + ['Is it heating up? Click a phase to see who got pulled in.', 'Who engaged, and with what. Click a person or a dot.', 'Everything they’ve seen, and what Mojo would do next.', 'The touch itself, and what Mojo learned from it.'][st.z] + '</small></div>';
+    var LV = [[a.name, 0], [st.z >= 1 ? ACZ_PH[st.ph][0] : 'A stage', 1], [st.z >= 2 && per ? per.name : 'A person', 2], [st.z >= 3 ? (tc.key || ACZ_CH[tc.ch][0]) : 'A touch', 3]];
+    var h = '<div class="vtz-zoom acz-zoom"><span>Zoom</span>' + LV.map(function (l, k) { return (k ? '<i>›</i>' : '') + '<button type="button" data-acz-z="' + l[1] + '" class="' + (st.z === l[1] ? 'on' : '') + (l[1] > st.z ? ' ahead' : '') + '"' + (l[1] > st.z ? ' disabled' : '') + '>' + esc(l[0]) + '</button>'; }).join('') + '<small>' + ['Where it is, and who’s engaged. Click a stage or a person to zoom in.', 'Who engaged in this stage, and with what. Click a person or a dot.', 'Everything they’ve seen, and what Mojo would do next.', 'The touch itself, and what Mojo learned from it.'][st.z] + '</small></div>';
     var legend = '<p class="acz-key">' + Object.keys(ACZ_CH).map(function (k) { return '<span><i class="acz-dot" style="background:' + ACZ_CH[k][1] + '"></i>' + ACZ_CH[k][0] + '</span>'; }).join('') + '</p>';
-    if (st.z === 0) {
-      h += '<div class="acz acz-0"><p class="acz-story"><b>Heating up.</b> Research started ' + aczDay(20) + ', the CFO and VP Revenue Cycle joined after the webinar sign-up, ' + esc(ae.split(' ')[0]) + ' had a pricing call, and today the CFO came back to pricing. Activity this week is 3× what it was three weeks ago.</p><div class="acz-bands">' + ACZ_PH.map(function (ph, k) {
-        var tt = T.filter(function (t) { return t.d <= ph[1] && t.d >= ph[2]; }), ppl = {}, days = [];
-        var eng = {}; tt.forEach(function (t) { if (t.w > -1) { ppl[t.w] = 1; if (t.ch !== 'ads' && !/no reply|no opens/.test(t.t)) eng[t.w] = 1; } });
-        for (var d = ph[1]; d >= ph[2]; d--) days.push(tt.filter(function (t) { return t.d === d; }).length);
-        var mx = Math.max.apply(null, [1].concat(days)), key = tt.filter(function (t) { return t.key; }).sort(function (x, y) { return y.d - x.d; })[0];
-        var who = Object.keys(eng).map(function (w) { return P[w]; }).filter(Boolean), nR = Object.keys(ppl).length;
-        var line = ['The account started researching claim denials. Ads reached ' + nR + ' people, but only ' + who.length + ' engaged.', who.length + ' people engaged. The webinar sign-up pulled in the VP Revenue Cycle.', esc(first(ae)) + ' is talking to them, and the CFO came back to pricing today.'][k];
-        return '<button type="button" class="acz-band' + (k === 2 ? ' now' : '') + '" data-acz-ph="' + k + '" style="flex:' + (ph[1] - ph[2] + 1) + '"><span class="acz-bh"><b>' + ph[0] + '</b><small>' + aczDay(ph[1]) + (ph[2] ? ' – ' + aczDay(ph[2]) : ' – today') + '</small></span><span class="acz-spark">' + days.map(function (v) { return '<i style="height:' + Math.max(8, Math.round(v / mx * 100)) + '%"></i>'; }).join('') + '</span><span class="acz-n"><b>' + tt.length + '</b> touches · <b>' + who.length + '</b> of ' + P.length + ' people engaged</span><span class="acz-line">' + line + '</span>' + (key ? '<span class="acz-moment">' + aczDot(key, 1) + esc(key.key) + ' · ' + aczDay(key.d) + '</span>' : '') + '<span class="acz-av">' + who.map(function (p) { return '<span class="vg-av xs" style="--avc:' + avColor(p.name) + '" title="' + esc(p.name + ', ' + p.role) + '">' + esc(initials(p.name)) + '</span>'; }).join('') + '</span></button>';
+    if (st.z === 0) { st.open = st.open || {};
+      /* What changed since you last looked (a week ago) */
+      var fresh = T.filter(function (t) { return t.d <= 6 && t.w > -1 && t.ch !== 'ads' && !/no reply|no opens/.test(t.t); }).sort(function (x, y) { return x.d - y.d; }).slice(0, 3);
+      var M = aczMembers(a, T), D2 = {}; M.forEach(function (m) { (D2[m.dept] = D2[m.dept] || []).push(m); });
+      var depts = ACZ_DEPT.map(function (x) { return x[0]; }).concat(['Other']).filter(function (d) { return D2[d]; });
+      var cold = depts.filter(function (d) { return !D2[d].some(function (m) { return m.wk.slice(0, 3).some(function (v) { return v >= 2; }); }); })[0];
+      var stNow = ACZ_PH[ACZ_PH.length - 1];
+      h += '<div class="acz acz-0"><div class="acz-chg"><span class="vdd-k">Since you last looked · ' + aczDay(7) + '</span><ul>' +
+        '<li><i class="acz-dot" style="background:' + ACZ_ST.sales + '"></i>Moved to <b>' + stNow[0] + '</b> on ' + aczDay(stNow[1]) + '</li>' +
+        fresh.map(function (t) { var w = P[t.w]; return '<li><i class="acz-dot" style="background:' + ACZ_CH[t.ch][1] + '"></i><b>' + esc(w.name) + '</b> <span class="vsm-role">' + esc(w.role) + '</span> ' + esc(t.t.charAt(0).toLowerCase() + t.t.slice(1)) + ' · ' + aczDay(t.d) + '</li>'; }).join('') +
+        (cold ? '<li class="warn"><i class="acz-dot" style="background:#d0822f"></i>No one in <b>' + esc(cold) + '</b> has engaged in 3 weeks</li>' : '') + '</ul></div>';
+      /* Journey strip */
+      var months = [], t0 = new Date(TODAY); for (var m = 0; m < 7; m++) { var dt = new Date(t0.getFullYear(), t0.getMonth() - m, 1), dd = Math.round((TODAY - dt.getTime()) / 864e5); if (dd > 4 && dd < ACZ_H - 4) months.push([dd, dt.toLocaleString('en-US', { month: 'short' })]); }
+      var keys = T.filter(function (t) { return t.key; }).sort(function (x, y) { return y.d - x.d; });
+      h += '<div class="acz-jg"><div class="acz-lab">Stage</div><div class="acz-strip">' + ACZ_PH.map(function (ph, k) { var l = aczX(ph[1] + 1), r = aczX(ph[2]), wks = Math.max(1, Math.round((ph[1] - ph[2] + 1) / 7)); return '<button type="button" class="acz-seg s-' + ph[3] + '" data-acz-ph="' + k + '" style="left:' + l + '%;width:' + (r - l) + '%" title="' + esc(ph[0] + ' · ' + aczDay(ph[1]) + ' – ' + (ph[2] ? aczDay(ph[2]) : 'today')) + '"><b>' + esc(ph[0]) + '</b><small>' + wks + (wks === 1 ? ' wk' : ' wks') + '</small></button>'; }).join('') + keys.map(function (t, k) { var xx = aczX(t.d); return '<span class="acz-mk' + (xx > 92 ? ' edge' : '') + '" style="left:' + xx + '%" data-row="' + (k % 3) + '"><i style="background:' + ACZ_CH[t.ch][1] + '"></i><em>' + esc(t.key) + '</em></span>'; }).join('') + '</div></div>';
+      h += '<div class="acz-jg acz-ticks"><div></div><div class="acz-tk">' + months.map(function (x) { return '<em style="left:' + aczX(x[0]) + '%">' + x[1] + '</em>'; }).join('') + '<em class="r" style="left:100%">Today</em></div></div>';
+      /* Coverage grid: departments × weeks, opening to people */
+      var cell = function (v, k, tip) { var l = aczX(k * 7 + 7), r = aczX(k * 7); return '<i class="acz-c v' + v + '" style="left:' + l + '%;width:calc(' + (r - l) + '% - 2px)" title="' + esc(tip) + '"></i>'; };
+      var wkTip = function (k) { return 'Week of ' + aczDay(k * 7 + 6); };
+      h += '<div class="acz-cov"><div class="acz-covh"><span class="vdd-k">Buying group coverage</span><small>' + M.filter(function (m) { return m.wk.slice(0, 4).some(function (v) { return v >= 2; }); }).length + ' of ' + M.length + ' people engaged in the last 4 weeks · click a team to see its people</small><span class="acz-lg"><i class="acz-c v1"></i>Saw ads <i class="acz-c v2"></i>Engaged <i class="acz-c v3"></i>Very active</span></div>' + depts.map(function (d) {
+        var ms = D2[d], open = st.open[d], eng = ms.filter(function (m) { return m.wk.slice(0, 4).some(function (v) { return v >= 2; }); }).length, row = [];
+        for (var k = 0; k < 24; k++) { var mx = 0, n = 0; ms.forEach(function (m) { mx = Math.max(mx, m.wk[k]); if (m.wk[k] >= 2) n++; }); row.push(cell(mx, k, d + ' · ' + wkTip(k) + ': ' + n + ' of ' + ms.length + ' engaged')); }
+        var out = '<div class="acz-jg acz-dr' + (open ? ' open' : '') + (d === cold ? ' cold' : '') + '"><button type="button" class="acz-lab acz-dn" data-acz-dept="' + esc(d) + '"><span class="acz-car">›</span><b>' + esc(d) + '</b><small>' + eng + ' of ' + ms.length + '</small></button><div class="acz-tr">' + row.join('') + '</div></div>';
+        if (open) out += ms.map(function (m) { var cells = m.wk.map(function (v, k) { return cell(v, k, m.name + ' · ' + wkTip(k)); }).join(''); return '<div class="acz-jg acz-mr">' + (m.w > -1 ? '<button type="button" class="acz-lab acz-mn" data-acz-p="' + m.w + '">' : '<span class="acz-lab acz-mn x">') + '<b>' + esc(m.name) + '</b><small>' + esc(m.role) + '</small>' + (m.w > -1 ? '</button>' : '</span>') + '<div class="acz-tr">' + cells + '</div></div>'; }).join('');
+        return out;
       }).join('') + '</div></div>';
       return h;
     }
@@ -6319,8 +6364,9 @@
     }
     if (st.z === 2) {
       var mineP = T.filter(function (t) { return t.w === st.p; }).sort(function (x, y) { return x.d - y.d; }), sent = (S.acctSent || {})[per.id];
-      h += '<div class="acz acz-2"><div class="acz-ph"><span class="vg-av sm" style="--avc:' + avColor(per.name) + '">' + esc(initials(per.name)) + '</span><span><b>' + esc(per.name) + '</b><small>' + esc(per.role) + ' · ' + ({ hot: 'Very active', warm: 'Some activity', cold: 'Quiet' }[per.lvl] || '') + ' · ' + mineP.length + ' touches in 30 days</small></span><span class="acz-phn">' + P.map(function (q, w) { return '<button type="button" data-acz-p="' + w + '" class="' + (w === st.p ? 'on' : '') + '">' + esc(first(q.name)) + ' · ' + esc(q.role.split(' ').map(function (w) { return /^[A-Z]{2,}$/.test(w) ? w : w.charAt(0); }).join('').slice(0, 4)) + '</button>'; }).join('') + '</span></div>';
-      h += '<div class="acz-cols"><ol class="acz-thread">' + (mineP.length ? mineP.map(function (t) { return '<li><button type="button" data-acz-t="' + t.id + '">' + aczDot(t) + '<span><b>' + esc(t.t) + '</b><small>' + esc(t.what || ACZ_CH[t.ch][0]) + (t.did ? ' · ' + esc(t.did) : '') + '</small></span><time>' + aczDay(t.d) + '</time></button></li>'; }).join('') : '<li class="acz-none">Nothing yet. Mojo hasn’t reached them.</li>') + '</ol>';
+      h += '<div class="acz acz-2"><div class="acz-ph"><span class="vg-av sm" style="--avc:' + avColor(per.name) + '">' + esc(initials(per.name)) + '</span><span><b>' + esc(per.name) + '</b><small>' + esc(per.role) + ' · ' + ({ hot: 'Very active', warm: 'Some activity', cold: 'Quiet' }[per.lvl] || '') + ' · ' + T.filter(function (t) { return t.w === st.p; }).length + ' touches in 6 months</small></span><span class="acz-phn">' + P.map(function (q, w) { return '<button type="button" data-acz-p="' + w + '" class="' + (w === st.p ? 'on' : '') + '">' + esc(first(q.name)) + ' · ' + esc(q.role.split(' ').map(function (w) { return /^[A-Z]{2,}$/.test(w) ? w : w.charAt(0); }).join('').slice(0, 4)) + '</button>'; }).join('') + '</span></div>';
+      var olderN = Math.max(0, mineP.length - 12); mineP = mineP.slice(0, 12);
+      h += '<div class="acz-cols"><ol class="acz-thread">' + (mineP.length ? mineP.map(function (t) { return '<li><button type="button" data-acz-t="' + t.id + '">' + aczDot(t) + '<span><b>' + esc(t.t) + '</b><small>' + esc(t.what || ACZ_CH[t.ch][0]) + (t.did ? ' · ' + esc(t.did) : '') + '</small></span><time>' + aczDay(t.d) + '</time></button></li>'; }).join('') : '<li class="acz-none">Nothing yet. Mojo hasn’t reached them.</li>') + (olderN ? '<li class="acz-none">' + olderN + ' older touches, mostly ads</li>' : '') + '</ol>';
       h += '<div class="acz-next' + (sent ? ' sent' : '') + '"><span class="vdd-k">Next step Mojo drafted</span><p><em>' + esc(per.step[0]) + '</em>' + esc(per.step[1]) + '</p><small>Why: ' + esc(mineP.length ? 'they last ' + mineP[0].t.charAt(0).toLowerCase() + mineP[0].t.slice(1) + ' (' + aczDay(mineP[0].d).toLowerCase() + ').' : 'they haven’t seen anything yet.') + '</small>' + (sent ? '<span class="vacp-ok2">' + I.check + 'Approved</span>' : '<div class="vacp-btns2"><button type="button" class="vacp-ap" data-acct-send="' + per.id + '">Approve</button><button type="button" class="vacp-ed" data-acct-ask="' + esc(per.name + ' (' + per.role + ') at ' + a.name) + '">Change</button></div>') + '</div></div></div>';
       return h;
     }
@@ -6334,6 +6380,7 @@
     var go = function (dir) { save(); box.innerHTML = acctZoom(a); var v = $('.acz', box); if (v) v.classList.add(dir > 0 ? 'vtz-in' : 'vtz-out'); };
     box.addEventListener('click', function (e) {
       var st = S.acz[a.slug], b;
+      if ((b = e.target.closest('[data-acz-dept]'))) { st.open = st.open || {}; var dn = b.getAttribute('data-acz-dept'); st.open[dn] = !st.open[dn]; save(); box.innerHTML = acctZoom(a); return; }
       if ((b = e.target.closest('[data-acct-send]'))) { S.acctSent[b.getAttribute('data-acct-send')] = 1; save(); return rerender(); }
       if ((b = e.target.closest('[data-acct-ask]'))) return askChat('Change the next step for ' + b.getAttribute('data-acct-ask'));
       if ((b = e.target.closest('[data-acz-t]'))) { st.t = +b.getAttribute('data-acz-t'); st.z = 3; return go(1); }
