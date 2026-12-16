@@ -101,3 +101,36 @@ button.mqr-compare-opt:hover,button.mqr-compare-opt:focus-visible{background:#f6
 .mqr-compare-opt.is-disabled{margin-top:4px;border-top:1px solid #f0ecf2;border-radius:0;cursor:not-allowed}
 .mqr-compare-opt.is-disabled span,.mqr-compare-opt.is-disabled small{color:#a59eab}
 .mqr-compare-none{margin:0;padding:8px 10px;color:#7a7180;font:400 12px/1.45 Inter,Arial,sans-serif}
+
+/* What held us back: See why shows Mojo's reasoning in a full-width panel under the blockers. */
+.mso-lb-blockers article.is-why-open h4{color:#5b3fa0}
+.mso-lb-blockers article.is-why-open [data-lb-why]{text-decoration:underline;text-underline-offset:3px}
+.mqr-held-why{margin:0 0 4px;padding:22px 24px 20px;border:1px solid #e7e0ec;border-top:0;border-radius:0 0 14px 14px;background:#fcfbfd;color:#342e39;font:400 12.5px/1.5 Inter,Arial,sans-serif;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4px 32px}
+.mqr-held-why-head,.mqr-held-why-verdict,.mqr-held-why-numbers,.mqr-held-why-actions{grid-column:1/-1}
+.mqr-held-why-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.mqr-held-why-k{display:block;color:#7a6f80;font:600 11px/1.4 Inter,Arial,sans-serif}
+.mqr-held-why-head h4{margin:2px 0 0;color:#302a35;font:600 16px/1.35 Inter,Arial,sans-serif;min-height:0}
+.mqr-held-why-close{border:0;background:none;color:#8a808b;font:400 20px/1 Inter,Arial,sans-serif;cursor:pointer;padding:0 4px}
+.mqr-held-why-close:hover{color:#302a35}
+.mqr-held-why-verdict{margin:8px 0 14px!important;color:#2f2733!important;font:500 13.5px/1.5 Inter,Arial,sans-serif!important}
+.mqr-held-why-reasons{margin:0;padding:0;list-style:none;counter-reset:why}
+.mqr-held-why-reasons li{position:relative;padding:0 0 12px 30px;counter-increment:why}
+.mqr-held-why-reasons li::before{content:counter(why);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:#efe9f6;color:#5b3fa0;font:600 11px/20px Inter,Arial,sans-serif;text-align:center}
+.mqr-held-why-reasons strong{display:block;color:#302a35;font:600 13px/1.4 Inter,Arial,sans-serif}
+.mqr-held-why-reasons p,.mqr-held-why-note p{margin:3px 0 0!important;color:#5d5562!important;font-size:12.5px!important;line-height:1.5!important}
+.mqr-held-why-side{display:flex;flex-direction:column;gap:12px;padding-left:24px;border-left:1px solid #ece6ef}
+.mqr-held-why-note>span{display:block;color:#7a6f80;font:600 11px/1.4 Inter,Arial,sans-serif}
+.mqr-held-why-note.is-caveat p{color:#7a5a2c!important}
+.mqr-held-why-numbers{margin-top:10px;padding-top:12px;border-top:1px solid #ece6ef}
+.mqr-held-why-numbers summary{cursor:pointer;color:#674489;font:600 12px/1.4 Inter,Arial,sans-serif}
+.mqr-held-why-numbers table{width:100%;max-width:560px;margin-top:10px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.mqr-held-why-numbers th,.mqr-held-why-numbers td{padding:5px 0;border-bottom:1px solid #f0ebf2;text-align:left;font:400 12.5px/1.4 Inter,Arial,sans-serif;color:#4a434e}
+.mqr-held-why-numbers th{color:#6c6370;font-weight:500}
+.mqr-held-why-numbers td:last-child{text-align:right;color:#302a35;font-weight:600}
+.mqr-held-why-src{margin:8px 0 0!important;color:#857b88!important;font-size:11.5px!important}
+.mqr-held-why-actions{display:flex;align-items:center;gap:18px;margin-top:14px}
+.mqr-held-why-ask{display:inline-flex;align-items:center;gap:7px;padding:7px 13px!important;border:1px solid #d9cde8!important;border-radius:99px;background:#fff!important;color:#5b3fa0!important;font:600 12.5px/1.2 Inter,Arial,sans-serif!important;cursor:pointer}
+.mqr-held-why-ask:hover{background:#f6f1fb!important;text-decoration:none!important}
+.mqr-held-why-actions a{color:#63429a;font:600 12.5px/1.3 Inter,Arial,sans-serif;text-decoration:none}
+.mqr-held-why-actions a:hover{text-decoration:underline}
+@media (max-width:900px){.mqr-held-why{grid-template-columns:1fr}.mqr-held-why-side{padding-left:0;border-left:0}}

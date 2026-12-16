@@ -134,8 +134,95 @@
     cardNodes.forEach(card => { const t = card.querySelector('.mqr-card-trend'); if (t) t.innerHTML = ''; });
   }
 
+  /* "What held us back": See why explains Mojo's reasoning for calling each one a blocker, not only the numbers behind it. */
+  const held = {
+    pacing: {
+      title: 'CTV spend outpaced pipeline',
+      verdict: 'CTV is here because its spend bought much less pipeline than the money did elsewhere, not just because it was a large line item.',
+      reasons: [
+        ['Spend share was 6× its pipeline share', 'CTV took 33% of Q4 spend (about $100K) and is associated with 5% of provisional pipeline (about $105K). It returned about 1× its spend. Every other channel returned at least 4×.'],
+        ['The same money worked harder elsewhere', 'Enterprise, EMEA and Manufacturing produced $1.43M on $134K. Moving part of the CTV budget there would likely have added pipeline.'],
+        ['It also under-delivered on its own terms', '9 of 22 flights were behind pace, so the spend didn’t buy the reach the plan expected either.']
+      ],
+      notReason: 'High spend alone doesn’t put a channel here. A channel that takes most of the budget is fine if its pipeline keeps up.',
+      rule: 'Mojo flags a channel when its share of spend is at least 2× its share of pipeline for the quarter.',
+      caveat: 'Pipeline is matched at the account level and still provisional. CTV can influence early stages that the match doesn’t capture. Compare against a holdout before cutting it.',
+      numbers: [['CTV spend', '$100K of $304K', '33%'], ['CTV pipeline', '$105K of $2.1M', '5%'], ['Flights behind pace', '9 of 22', '41%'], ['Focused cohorts', '$134K → $1.43M', '10.7×']],
+      source: 'Demandbase Ads delivery, connected ad platform spend and Salesforce opportunities',
+      ask: 'Why is CTV spend holding us back in Q4? Walk me through the reasoning, not just the totals.',
+      next: ['Review the proposed CTV pause', 'Strategy.html#campaign-options']
+    },
+    journey: {
+      title: 'Stalled accounts missed key buyers',
+      verdict: 'Mojo counts this as a blocker because the buyer-role gap lines up with where accounts stopped moving.',
+      reasons: [
+        ['Pipeline stalled at Evaluation', '96 accounts stalled in Evaluation this quarter while 412 moved forward a stage.'],
+        ['Stalled accounts were thinly covered', '61% of stalled accounts had fewer than 3 buyer roles engaged. That was true of 22% of the accounts that moved forward.'],
+        ['The missing roles were the same ones', 'Finance and security were the roles most often missing. They usually sign off at this stage.']
+      ],
+      notReason: 'Low contact counts alone don’t trigger this. It’s flagged because the gap is concentrated in the accounts that stalled.',
+      rule: 'Mojo flags a stage when more accounts stall there than usual and one gap explains most of them.',
+      caveat: 'Buyer roles come from Demandbase buying groups, so roles that engaged outside tracked channels may be missing.',
+      numbers: [['Moved forward a stage', '412 accounts', ''], ['Stalled in Evaluation', '96 accounts', ''], ['Stalled with <3 roles', '59 of 96', '61%'], ['Advanced with <3 roles', '91 of 412', '22%']],
+      source: 'Demandbase buying groups and journey stages',
+      ask: 'Why are stalled accounts with missing buyers holding us back? Which roles are we missing?',
+      next: ['Review the buying-group test', 'Strategy.html#campaign-options']
+    },
+    answers: {
+      title: 'Most AI answers missed Acme',
+      verdict: 'Mojo counts this as a blocker because these answers come at shortlisting, when buyers convert at the highest rate.',
+      reasons: [
+        ['Buyers compare options here', 'The four checked answers are for comparison questions buyers ask while they build a shortlist.'],
+        ['Acme was missing from 3 of 4', 'Competitors appeared in every answer. Acme appeared in one.'],
+        ['This moment converts', 'Comparison visitors who were retargeted had a 2× meeting rate. Missing the answer means missing the people most likely to meet.']
+      ],
+      notReason: 'One missing answer wouldn’t be flagged. It’s here because Acme missed most answers at a stage that drives meetings.',
+      rule: 'Mojo flags answer visibility when Acme is missing from most answers to a question asked at a stage that converts.',
+      caveat: 'Four answers is a small sample, and answers change often. Re-check them after the comparison page is updated.',
+      numbers: [['Comparison answers checked', '4', ''], ['Answers that included Acme', '1 of 4', '25%'], ['Meeting rate, retargeted comparison visitors', '2× baseline', '']],
+      source: 'AI answer checks and website visit data',
+      ask: 'Why does missing AI comparison answers hold us back? Which answers left Acme out?',
+      next: ['Check the answers in AEO', 'AppWorkspace.html?app=aeo&from=campaign#dashboards:best-chatgpt']
+    }
+  };
+
+  function renderHeldWhy(button) {
+    const chapter = button.closest('.mso-lb-chapter');
+    const grid = chapter?.querySelector('.mso-lb-blockers');
+    const item = held[button.dataset.lbWhy];
+    if (!grid || !item) return;
+    const open = button.getAttribute('aria-expanded') === 'true';
+    chapter.querySelector('#mqr-held-why')?.remove();
+    grid.querySelectorAll('[data-lb-why]').forEach(b => { b.setAttribute('aria-expanded', 'false'); b.textContent = 'See why'; b.closest('article')?.classList.remove('is-why-open'); });
+    if (open) { button.focus(); return; }
+    const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const why = document.createElement('section');
+    why.id = 'mqr-held-why';
+    why.className = 'mqr-held-why';
+    why.setAttribute('aria-label', `Why Mojo flagged: ${item.title}`);
+    why.innerHTML = `<div class="mqr-held-why-head"><div><span class="mqr-held-why-k">Why this held us back</span><h4>${esc(item.title)}</h4></div><button type="button" class="mqr-held-why-close" aria-label="Close">×</button></div>
+      <p class="mqr-held-why-verdict">${esc(item.verdict)}</p>
+      <ol class="mqr-held-why-reasons">${item.reasons.map(([h, p]) => `<li><strong>${esc(h)}</strong><p>${esc(p)}</p></li>`).join('')}</ol>
+      <div class="mqr-held-why-side">
+        <div class="mqr-held-why-note"><span>Not the reason</span><p>${esc(item.notReason)}</p></div>
+        <div class="mqr-held-why-note"><span>The rule Mojo used</span><p><span class="mojo-why-kind">Mojo Brain</span>${esc(item.rule)}</p></div>
+        <div class="mqr-held-why-note is-caveat"><span>How sure Mojo is</span><p>${esc(item.caveat)}</p></div>
+      </div>
+      <details class="mqr-held-why-numbers"><summary>The numbers behind it</summary><table><tbody>${item.numbers.map(([a, b, c]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td><td>${esc(c)}</td></tr>`).join('')}</tbody></table><p class="mqr-held-why-src">Source: ${esc(item.source)}</p></details>
+      <div class="mqr-held-why-actions"><button type="button" class="mqr-held-why-ask" data-ask="${esc(item.ask)}"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h12v8H9l-3.5 3v-3H4z"/></svg>Ask Mojo about this</button><a href="${esc(item.next[1])}">${esc(item.next[0])} <span aria-hidden="true">→</span></a></div>`;
+    grid.after(why);
+    button.setAttribute('aria-expanded', 'true');
+    button.textContent = 'Hide why';
+    button.closest('article')?.classList.add('is-why-open');
+    why.querySelector('.mqr-held-why-close').addEventListener('click', () => renderHeldWhy(button));
+    why.querySelector('.mqr-held-why-ask').addEventListener('click', event => window.MojoOpenChat?.(event.currentTarget.dataset.ask, false));
+    why.scrollIntoView({block:'nearest', behavior:'smooth'});
+  }
+
   function bind(panel) {
     panel.addEventListener('click', event => {
+      const heldWhy = event.target.closest('[data-lb-why]');
+      if (heldWhy) { renderHeldWhy(heldWhy); return; }
       const source = event.target.closest('[data-lb-source]');
       if (source) {
         const item = evidence[source.dataset.lbSource];
@@ -189,7 +276,7 @@
     if (!panel) return;
     panel.innerHTML = '<p class="mqr-loading" role="status">Loading Executive Review…</p>';
     try {
-      const response = await fetch(new URL('mojo-strategy-outcome.html?v=20261204brief4', document.baseURI));
+      const response = await fetch(new URL('mojo-strategy-outcome.html?v=20261216why1', document.baseURI));
       if (!response.ok) throw new Error('Quarterly Review unavailable');
       const reportDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
       const report = reportDocument.querySelector('#mso-lookbook');
