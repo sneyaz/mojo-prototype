@@ -78,9 +78,10 @@
         { id: 'omar',   name: 'Omar Haddad',   title: 'Marketing Ops',                seats: ['ops'] }
       ],
       pods: [
-        { name: 'Healthcare', initiatives: ['healthcare'] },
+        { name: 'Healthcare', initiatives: ['healthcare', 'priorauth'] },
         { name: 'Enterprise', initiatives: ['winback'] },
-        { name: 'Brand',      initiatives: ['answers'] }
+        { name: 'Brand',      initiatives: ['answers'] },
+        { name: 'Customers',  initiatives: ['expansion'] }
       ] }
   };
 
@@ -125,10 +126,35 @@
         ['pipeline', 'AI-referred pipeline', '2026-11-15', '2027-03-31', 'active', 'cmo']
       ],
       milestones: [['2026-12-18', 'Test readout'], ['2027-02-01', 'Comparison pages']],
-      learned: ['Pages with a plain FAQ get cited 3× more.'] }
+      learned: ['Pages with a plain FAQ get cited 3× more.'] },
+    { id: 'expansion', name: 'Customer expansion', goal: '$1.5M expansion pipeline from current customers',
+      owner: 'demand', from: '2026-12-01', to: '2027-03-31',
+      metric: { now: 0.5, target: 1.5, unit: '$M', pace: 97 }, share: 0.5,
+      bars: [
+        ['audiences', '1,204 customers · 86 ready to expand', '2026-12-01', '2027-03-31', 'active', 'demand'],
+        ['content', 'Prior auth upgrade guide', '2026-12-07', '2026-12-18', 'decision', 'content', 'd_upgrade'],
+        ['campaigns', 'Expansion play with CSMs', '2026-12-08', '2027-03-15', 'active', 'demand'],
+        ['paid', 'Customer retargeting · $8k', '2027-01-05', '2027-03-31', 'planned', 'paid'],
+        ['pipeline', 'Monthly expansion review', '2026-12-15', '2027-03-31', 'active', 'cmo']
+      ],
+      milestones: [['2026-12-17', 'QBR kit'], ['2027-02-10', 'Customer summit']],
+      learned: ['Customers who hit 90% seat usage expand 4× more often. Now weighted in Audiences.'] },
+    { id: 'priorauth', name: 'Prior auth launch', goal: 'Book 120 demos for Prior Auth Assist in its first quarter',
+      owner: 'content', from: '2026-12-01', to: '2027-03-15',
+      metric: { now: 38, target: 120, unit: 'demos booked', pace: 91 }, share: 0.4,
+      bars: [
+        ['audiences', '640 accounts with prior-auth pain', '2026-12-01', '2026-12-10', 'done', 'demand'],
+        ['content', 'Launch kit: page, video, 5 ads', '2026-12-03', '2026-12-17', 'decision', 'content', 'd_launch'],
+        ['campaigns', 'Launch webinar + sales play', '2026-12-14', '2027-02-28', 'planned', 'demand'],
+        ['paid', 'Launch ads · $30k', '2026-12-15', '2027-03-15', 'planned', 'paid'],
+        ['aeo', 'Prior auth answers', '2026-12-10', '2027-03-15', 'active', 'web'],
+        ['pipeline', 'Demo readout', '2026-12-20', '2027-03-15', 'active', 'cmo']
+      ],
+      milestones: [['2026-12-15', 'Launch day'], ['2027-01-28', 'Launch webinar']],
+      learned: ['Teams already using our denials product book demos at 3× the rate of net-new accounts.'] }
   ];
 
-  var goal = { label: 'Q1 pipeline', now: 7.4, target: 12, pace: 98, other: 3.1 };
+  var goal = { label: 'Q1 pipeline', now: 7.4, target: 12, pace: 98, other: 2.2 };
 
   /* Decisions: written like the Campaigns feed cards. Short. */
   var decisions = [
@@ -224,7 +250,22 @@
       cta: 'Approve rewrites', link: 'See the 4 pages', linkHref: '#w/content?go=a-pricing-page',
       viz: { type: 'share', title: 'AI answers citing these pages', max: 100, rows: [['These 4 pages', 70, '70%', 'warn'], ['All other pages', 30, '30%', 'base']] },
       why: 'Each rewrite links its source. A plain-language FAQ is added to each page.', source: 'AI answer samples',
-      handoff: { seat: 'web', text: '4 pages ready to publish' }, bar: 'done' }
+      handoff: { seat: 'web', text: '4 pages ready to publish' }, bar: 'done' },
+    { id: 'd_upgrade', kind: 'review', mins: 10, seat: 'content', initiative: 'expansion', ws: 'content', type: 'Content',
+      title: 'The prior auth upgrade guide is ready for 86 customers.',
+      body: 'A 6-page guide on adding Prior Auth Assist, with each customer’s own denial numbers filled in.',
+      options: ['Approve and send to CSMs', 'Review the draft first'],
+      cta: 'Approve guide', link: 'See the draft', linkHref: '#i/expansion/content',
+      viz: { type: 'share', title: 'Customers ready to expand', max: 100, rows: [['Above 90% seat usage', 62, '53', 'base'], ['Asked about prior auth', 38, '33', 'base']] },
+      why: 'Customers above 90% seat usage expand 4× more often. 86 are there now.', source: 'Product usage · Gainsight',
+      bar: 'decision' },
+    { id: 'd_launch', kind: 'review', mins: 20, seat: 'content', initiative: 'priorauth', ws: 'content', type: 'Launch kit',
+      title: 'Approve the Prior Auth Assist launch kit before Dec 15.',
+      body: 'Launch page, a 90-second video and 5 ads. Product signed off on the claims Tuesday.',
+      options: ['Approve the kit', 'Approve the page, hold the ads', 'Send back with notes'],
+      cta: 'Approve kit', link: 'See the kit', linkHref: '#i/priorauth/content',
+      why: 'Launch day is Dec 15. Ads need 2 days in LinkedIn review.', source: 'Launch plan · Product sign-off',
+      handoff: { seat: 'paid', text: '5 launch ads ready to traffic' }, bar: 'decision' }
   ];
 
   var receipts = [
@@ -334,6 +375,30 @@
       media: { budget: { spent: 9.6, total: 17 }, channels: [{ logo: 'linkedin.png', name: 'LinkedIn', spend: 6.4, cpo: '$6,400', trend: 'watch' }, { logo: null, name: 'Perplexity sponsored', spend: 3.2, cpo: '1.9% CTR', trend: 'good' }] },
       aeo: { share: 22, target: 40, questions: [['Best denial management software', { chatgpt: 'competitor', perplexity: 'mentioned', gemini: 'competitor' }], ['How to reduce claim denials', { chatgpt: 'cited', perplexity: 'cited', gemini: 'mentioned' }], ['Denial management software pricing', { chatgpt: 'mentioned', perplexity: 'mentioned', gemini: 'missing' }]] },
       results: { funnel: [['AI-referred visits', 1840], ['Demo requests', 31], ['Opportunities', 4]], pipeline: '$0.6M', roi: '3.1×', roiNote: 'AI-referred visits', lift: '2×', liftNote: 'demo rate vs site' }
+    },
+    expansion: {
+      audiences: { stats: [['1,204', 'customers'], ['86', 'ready to expand'], ['410', 'champions']],
+        lists: [['Ready to expand', 'Usage', 86, '410 contacts', 'Expansion play · Upgrade guide', 'Updates daily', 'Above 90% seat usage', '$0.5M pipeline, 9 opps'], ['Asked about prior auth', 'Intent', 33, '96 contacts', 'Upgrade guide', 'Updates daily', 'Support tickets and QBR notes', '4 meetings'], ['Renewing in Q1', 'Renewal', 140, '520 contacts', 'QBR kit', 'Fresh · 1 day', 'From Salesforce renewals', 'QBRs start Dec 17']],
+        accounts: [['Lakeshore Health', 1], ['Northbeam Health', 1], ['Bayside Physicians', 1], ['Clearwater Health', 0]],
+        roles: [['Champion', 86, 'Daily user'], ['CFO', 74, 'Signs the upgrade'], ['CSM', 12, 'Our side']], topics: ['Prior authorization', 'Seat usage', 'Renewal'] },
+      content: { message: { angle: 'You’re already saving on denials. Here’s the next 20%.', line: 'Each customer sees their own numbers.' },
+        items: [{ kind: 'doc', name: 'Prior auth upgrade guide', status: 'decision', stat: 'Ready for review' }, { kind: 'doc', name: 'QBR kit', status: 'planned', stat: 'Dec 17' }, { kind: 'email', name: 'CSM intro email', status: 'live', stat: '44% opened' }] },
+      journey: { programs: [{ name: 'Expansion play', type: 'Sales play', ch: ['salesforce.png'], status: 'live', size: '86 customers', metric: '9 opps' }, { name: 'QBR kit', type: 'Email nurture', ch: [], status: 'building', size: '140 renewals', metric: 'Dec 17' }, { name: 'Customer retargeting', type: 'Paid', ch: ['linkedin.png'], status: 'planned', size: '1,204 customers', metric: 'Jan 5' }],
+        stages: [['Ready', 86], ['Engaged', 41], ['Meeting', 17], ['Opportunity', 9]], handoffs: [{ from: 'Mojo', to: 'CSM', what: 'Ready-to-expand alert', sla: '1d', met: 96, note: '24 sent' }], rules: ['CSM reaches out first, never sales', 'No upsell during an open support escalation'] },
+      media: { budget: { spent: 0.8, total: 8 }, channels: [{ logo: 'linkedin.png', name: 'LinkedIn', spend: 0.8, cpo: '—', trend: 'new' }] },
+      results: { funnel: [['Ready to expand', 86], ['Engaged', 41], ['Meeting', 17], ['Opportunities', 9]], pipeline: '$0.5M', roi: '62×', roiNote: 'pipeline per $1 spent', lift: '94%', liftNote: 'of pace' }
+    },
+    priorauth: {
+      audiences: { stats: [['640', 'target accounts'], ['112', 'denials customers'], ['2,300', 'contacts']],
+        lists: [['Prior-auth pain', 'Intent', 640, '2,300 contacts', 'Launch ads · Launch webinar', 'Updates daily', 'Researching prior authorization', '24 demos'], ['Denials customers', 'Customers', 112, '480 contacts', 'Launch email · CSM play', 'Fresh · 1 day', 'Already use the denials product', '14 demos']],
+        accounts: [['Ridgeway Medical', 1], ['Summit Valley Care', 1], ['Harbor Point Health', 0]],
+        roles: [['VP Revenue Cycle', 410, 'Champion'], ['Dir. Patient Access', 360, 'User'], ['CFO', 300, 'Economic buyer']], topics: ['Prior authorization', 'Payer rules', 'Patient access'] },
+      content: { message: { angle: 'Prior auth in minutes, not days', line: 'Show the before and after on one real request.' },
+        items: [{ kind: 'page', name: 'Launch page', status: 'decision', stat: 'Ready for review' }, { kind: 'doc', name: '90-second video', status: 'decision', stat: 'Ready for review' }, { kind: 'ad', name: '5 launch ads', status: 'decision', stat: 'Ready for review' }, { kind: 'event', name: 'Launch webinar', status: 'planned', stat: 'Jan 28' }] },
+      journey: { programs: [{ name: 'Launch email to customers', type: 'Email nurture', ch: [], status: 'scheduled', size: '480 contacts', metric: 'Dec 15' }, { name: 'Launch ads', type: 'Paid', ch: ['linkedin.png', 'demandbase.png'], status: 'building', size: '640 accounts', metric: 'Dec 15' }, { name: 'Launch webinar', type: 'Event', ch: [], status: 'planned', size: '640 accounts', metric: 'Jan 28' }],
+        stages: [['Target', 640], ['Engaged', 180], ['Demo booked', 38], ['Opportunity', 11]], handoffs: [{ from: 'Mojo', to: 'SDR', what: 'Demo request', sla: '2h', met: 92, note: '38 booked' }], rules: ['Customers hear about it before the public launch'] },
+      media: { budget: { spent: 2.1, total: 30 }, channels: [{ logo: 'linkedin.png', name: 'LinkedIn', spend: 1.4, cpo: '—', trend: 'new' }, { logo: 'demandbase.png', name: 'Demandbase', spend: 0.7, cpo: '—', trend: 'new' }] },
+      results: { funnel: [['Target accounts', 640], ['Engaged', 180], ['Demos booked', 38], ['Opportunities', 11]], pipeline: '$0.4M', roi: '19×', roiNote: 'pipeline per $1 spent', lift: '91%', liftNote: 'of pace' }
     }
   };
 
@@ -351,6 +416,16 @@
       { program: 'Personal recap', type: 'Sales play', items: [['2026-12-04', 'Recap from the AE', 'salesforce.png', 40, 'sent'], ['2026-12-09', 'AE follow-up', 'salesforce.png', 26, 'engaged'], ['2026-12-10', 'Wake-up alerts', 'slack.svg', 17, 're-engaged', 'handoff']] },
       { program: 'Executive dinners', type: 'Event', items: [['2026-12-10', 'Invites to 10 largest', null, 10, 'invited'], ['2026-12-16', 'Dinner', null, null, 'planned', 'event'], ['2026-12-18', 'AE next step', 'salesforce.png', null, 'planned', 'handoff']] },
       { program: 'Buying-group retargeting', type: 'Paid', items: [['2026-12-04', 'LinkedIn + Demandbase', 'linkedin.png', 31, 'reached'], ['2027-01-05', 'New-year refresh', 'demandbase.png', null, 'planned']] }
+    ],
+    expansion: [
+      { program: 'Expansion play', type: 'Sales play', items: [['2026-12-08', 'Ready-to-expand alerts to CSMs', 'slack.svg', 24, 'sent', 'handoff'], ['2026-12-11', 'CSM intro email', 'salesforce.png', 86, 'sent'], ['2026-12-18', 'Upgrade guide from the CSM', 'salesforce.png', null, 'planned'], ['2027-01-12', 'Expansion call', 'gong.svg', null, 'planned', 'handoff']] },
+      { program: 'QBR kit', type: 'Email nurture', items: [['2026-12-17', 'QBR kit to 140 renewals', null, null, 'planned'], ['2027-01-14', 'QBR follow-up', null, null, 'planned']] },
+      { program: 'Customer retargeting', type: 'Paid', items: [['2027-01-05', 'Upgrade ads to customers', 'linkedin.png', null, 'planned']] }
+    ],
+    priorauth: [
+      { program: 'Launch email to customers', type: 'Email nurture', items: [['2026-12-14', 'Early look for customers', null, null, 'planned'], ['2026-12-15', 'Launch email', null, null, 'planned']] },
+      { program: 'Launch ads', type: 'Paid', items: [['2026-12-15', '5 launch ads go live', 'linkedin.png', null, 'planned'], ['2027-01-05', 'Retarget launch-page visitors', 'demandbase.png', null, 'planned']] },
+      { program: 'Launch webinar', type: 'Event', items: [['2026-12-21', 'Webinar invites', 'linkedin.png', null, 'planned'], ['2027-01-28', 'Launch webinar', null, null, 'planned', 'event'], ['2027-01-29', 'Attendees to SDR', 'gong.svg', null, 'planned', 'handoff']] }
     ]
   };
 
@@ -442,7 +517,9 @@
     { seats: ['cmo', 'demand'], initiative: 'healthcare', text: 'Healthcare passed $2.6M, ahead of pace.' },
     { seats: ['web', 'content'], initiative: 'answers', text: 'Perplexity now cites the healthcare FAQ.' },
     { seats: ['content', 'demand'], initiative: 'healthcare', text: 'The Lakeshore case study was read by 3 more accounts.' },
-    { seats: ['paid', 'web'], initiative: 'answers', text: 'Perplexity sponsored answers spent $3.2k at 1.9% CTR.' }
+    { seats: ['paid', 'web'], initiative: 'answers', text: 'Perplexity sponsored answers spent $3.2k at 1.9% CTR.' },
+    { seats: ['demand', 'cmo'], initiative: 'expansion', text: '24 customers crossed 90% seat usage this week. CSMs have the list.' },
+    { seats: ['content', 'demand', 'cmo'], initiative: 'priorauth', text: '38 demos booked for Prior Auth Assist before launch day.' }
   ];
   /* The week's brief, one per role, written by Mojo from last week's results */
   var brief = {
