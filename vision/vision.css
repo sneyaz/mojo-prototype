@@ -8519,3 +8519,4 @@ button.vcu-more{border:0;background:none;padding:0;cursor:pointer}
 .vlp-ft a:first-of-type{margin-left:auto}
 @media (max-width:1000px){.vlp-st{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .vlp-st small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.aud-content>.vlp3{margin-top:24px!important;margin-bottom:24px!important}
