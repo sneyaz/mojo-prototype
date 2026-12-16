@@ -4495,7 +4495,7 @@
     var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '<button type="button" class="v-iedit" data-v-iedit>' + SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>') + 'Edit</button><a class="v-iedit v-ilimits' + (tab === 'approve' ? ' on' : '') + '" href="' + HOME + '#i/' + id + '/approve">' + SV('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>') + 'Plan and limits</a></span><h2>' + esc(i.goal) + '</h2><p>' + ownBtn(id, i.owner, 'this initiative', av(owner, 'xs') + '<span>' + esc(first(owner.name)) + ' owns it</span>') + '<span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span>' + (dn ? '<span class="v-dotsep">·</span><a class="v-idec" href="' + HOME + '#feed/' + (openDecisions(function (d) { return d.initiative === id && mine(d); }).length ? 'you' : 'team') + '?i=' + id + '"><i></i>' + dn + (dn === 1 ? ' decision' : ' decisions') + ' in the Feed →</a>' : '') + ((S.custom || []).some(function (c) { return c.id === id; }) ? '<span class="v-dotsep">·</span><button type="button" class="v-idel" data-v-idel="' + id + '">Delete</button>' : '') + '</p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
     h += iniViews(id, tab);
     var icv = tab === 'plan' ? (S.iniCv === 'board' ? 'board' : 'timeline') : tab === 'campaigns' ? (S.iniCv === 'board' || S.iniCv === 'timeline' ? 'list' : 'list') : '';
-    if (!tab || tab === 'canvas') h += iniStory(i) + needsYou(i) + focusCanvas(i, A, null, 'inline') + iniLoop(i) + learnFor(i);
+    if (!tab || tab === 'canvas') h += iniStory(i) + needsYou(i) + comingUp(i) + focusCanvas(i, A, null, 'inline') + iniLoop(i) + learnFor(i);
     else if (tab === 'plan' || tab === 'campaigns') h += focusCanvas(i, A, 'campaigns', 'tab', '<div class="vtl-views vicv" role="tablist">' + [['list', 'List'], ['timeline', 'Timeline'], ['board', 'Board']].map(function (v) { return '<button type="button" role="tab" aria-selected="' + (icv === v[0]) + '" data-icv="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>' + (icv === 'board' ? canvas(i, A) : icv === 'timeline' ? '<div class="vtz-wrap" data-tz-root>' + timeZoom(i) + '</div>' : iniCampaigns(i)));
     else if (tab === 'audiences' || tab === 'content' || tab === 'aeo') h += focusCanvas(i, A, tab, 'tab');
     else if (tab === 'approve') h += planApprove(i);
@@ -4878,6 +4878,34 @@
     });
     return out.sort(function (a, b) { return a.t - b.t; });
   }
+  /* Overview's sense of time: the next two weeks on one line. Each item opens the full timeline zoomed to its day. */
+  function comingUp(i) {
+    var all; try { all = tzTouches(i); } catch (e) { return ''; }
+    var end = TODAY + 14 * TZ_DAY, next = all.filter(function (x) { return x.t >= TODAY && x.t < end; });
+    var cut = 6, more = Math.max(0, next.length - cut), list = next.slice(0, cut);
+    var pos = function (t) { return ((t - TODAY) / (14 * TZ_DAY) * 100).toFixed(2) + '%'; };
+    var tl = HOME + '#i/' + i.id + '/plan';
+    var h = '<section class="vcu" data-cu="' + i.id + '"><div class="vcu-h"><h3>Coming up <small>The next two weeks' + (next.length ? ' · ' + next.length + (next.length === 1 ? ' touch' : ' touches') : '') + '</small></h3><a href="' + tl + '" data-cu-t="' + TODAY + '">See the full timeline →</a></div>';
+    if (!next.length) {
+      var nx = all.filter(function (x) { return x.t >= end; })[0]; if (!nx) return '';
+      return h + '<p class="vcu-empty">Nothing goes out in the next two weeks.' + (nx ? ' Next: <a href="' + tl + '" data-cu-t="' + nx.t + '">' + esc(nx.title) + ' on ' + fmtDate(nx.d) + ' →</a>' : '') + '</p></section>';
+    }
+    /* amber only for what's close and waiting on someone: a Mojo change to approve, or a review due in the next 3 days */
+    var flag = function (x) { return x.prop || (tzNeeds(i, x) && x.t < TODAY + 3 * TZ_DAY); };
+    /* the two-week axis: today at the left, a tick per day, Mondays labelled, a dot per touch */
+    var tk = ''; for (var d = 0; d < 14; d++) { var t = TODAY + d * TZ_DAY, wd = new Date(t + 12 * 36e5).getUTCDay(); tk += '<i class="' + (wd === 1 ? 'mon' : '') + (wd % 6 === 0 ? ' we' : '') + '" style="left:' + pos(t) + '">' + (wd === 1 || d === 0 ? '<b>' + (d === 0 ? 'Today' : fmtDate(isoDay(t))) + '</b>' : '') + '</i>'; }
+    h += '<div class="vcu-ax" aria-hidden="true">' + tk + next.map(function (x) { return '<a href="' + tl + '" data-cu-t="' + x.t + '" class="vcu-dot' + (flag(x) ? ' warn' : '') + '" style="left:' + pos(x.t + TZ_DAY / 2) + ';background:' + tzCol(x.type) + '" tabindex="-1" title="' + esc(fmtDate(x.d) + ' · ' + x.title) + '"></a>'; }).join('') + '</div>';
+    h += '<div class="vcu-list">' + list.map(function (x) {
+      var dd = Math.round((x.t - TODAY) / TZ_DAY);
+      return '<a class="vcu-it' + (flag(x) ? ' warn' : '') + '" href="' + tl + '" data-cu-t="' + x.t + '"><span class="vcu-when"><b>' + (dd === 0 ? 'Today' : dd === 1 ? 'Tomorrow' : esc(fmtDate(x.d))) + '</b>' + (dd > 1 ? '<small>' + new Date(x.t + 12 * 36e5).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }) + '</small>' : '') + (flag(x) ? '<em class="vcu-flag">' + (x.prop ? 'Approve' : 'Review') + '</em>' : '') + '</span><span class="vcu-ic" style="color:' + tzCol(x.type) + '">' + (tzIc(x.type) || '') + '</span><span class="vcu-n"><b>' + esc(x.title) + '</b><small>' + esc(x.prog || '') + '</small></span></a>';
+    }).join('') + '</div>' + (more ? '<a class="vcu-more" href="' + tl + '" data-cu-t="' + next[cut].t + '">+' + more + ' more in the next two weeks →</a>' : '') + '</section>';
+    return h;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-cu-t]'), root = a && a.closest('[data-cu]'); if (!root) return;
+    var id = root.getAttribute('data-cu'), t = +a.getAttribute('data-cu-t');
+    S.tzk = S.tzk || {}; S.tzk[id] = [110, t + 3 * TZ_DAY]; S.iniCv = 'timeline'; save();
+  });
   function tzIc(tp) { return ((PT[tp] || PT['Sales play'])[2]); }
   function tzCol(tp) { return ((PT[tp] || PT['Sales play'])[1]); }
   function tzState(i) { S.tz = S.tz || {}; return S.tz[i.id] = S.tz[i.id] || { z: 0, wk: tzMon(TODAY), d: TODAY }; }
