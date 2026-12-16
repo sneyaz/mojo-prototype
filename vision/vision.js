@@ -897,7 +897,8 @@
   function ddImpact(o) {
     var m = function (x) { return '<div class="vdi-m"><b>' + x[0] + '</b><span>' + x[1] + '</span>' + (x[3] != null ? '<i class="vcr-bar"><s style="width:' + Math.min(100, x[3] * 100) + '%"></s></i>' : '') + '<small>' + (x[2] || '') + '</small></div>'; };
     var card = function (k, q, ms, note) { return '<section class="vdi-c"><span class="vdi-k">' + k + '</span><h3>' + q + '</h3><div class="vdi-ms">' + ms.map(m).join('') + '</div>' + (note ? '<p class="vdi-note">' + note + '</p>' : '') + '</section>'; };
-    var h = '<div class="vdi">' + card('Influence', 'Did we reach and move the right accounts?', o.reach, o.reachNote) + card('Impact', 'Did it turn into pipeline?', o.out, o.outNote) + '</div>';
+    var h = (o.head ? '<h3 class="vcp-sec">' + o.head + '</h3>' : '') + '<div class="vdi">' + card('Influence', 'Did we reach and move the right accounts?', o.reach, o.reachNote) + card('Impact', 'Did it turn into pipeline?', o.out, o.outNote) + '</div>';
+    h += o.mid || '';
     if (o.found && o.found.length) h += '<section class="vdi-f"><span class="vdd-k">What we found</span><div class="vdi-fs">' + o.found.map(function (f) { return '<div class="vdi-fc">' + crKind(f[1]) + '<p>' + f[0] + '</p>' + (f[2] ? '<a href="' + HOME + f[2] + '">' + (f[3] || 'Look closer') + ' →</a>' : '') + '</div>'; }).join('') + '</div></section>';
     return h;
   }
@@ -1360,6 +1361,7 @@
       var sum = function (k) { return shown.reduce(function (a, r) { return a + (+r.getAttribute('data-v-' + k) || 0); }, 0); };
       $$('[data-fx-sum]', root).forEach(function (e) { var k = e.getAttribute('data-fx-sum'), v = k === 'ctr' ? (sum('i') ? (sum('c') / sum('i') * 100).toFixed(2) + '%' : '—') : sum(k), f = e.getAttribute('data-fx-fmt'); e.textContent = k === 'ctr' ? v : f === 'k$' ? '$' + (v >= 1e3 ? Math.round(v / 1e3) + 'k' : v) : f === 'k' ? (v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : v) : v.toLocaleString(); });
       var empty = $('[data-fx-empty]', root); if (empty) empty.hidden = !!shown.length;
+      $$('[data-fx-grp]', root).forEach(function (g) { g.hidden = !$$('[data-fx-row]', g).some(function (r) { return !r.hidden; }); });
     };
     var sync = function () { if (!bar.hasAttribute('data-fx-url')) return; var parts = location.hash.split('?'), qs = {}; (parts[1] || '').split('&').forEach(function (kv) { if (kv) { var x = kv.split('='); qs[x[0]] = x[1]; } }); Object.keys(sel).forEach(function (k) { if (sel[k]) qs[k] = sel[k]; else delete qs[k]; }); if (qs.ini) delete qs.from; var str = Object.keys(qs).map(function (k) { return k + '=' + qs[k]; }).join('&'); try { history.replaceState(null, '', location.pathname + location.search + parts[0] + (str ? '?' + str : '')); } catch (e2) {} };
     bar.addEventListener('click', function (e) { var b = e.target.closest('.vpz-f'); if (b) { var k = b.getAttribute('data-fk'), v = b.getAttribute('data-fv'); sel[k] = v && sel[k] === v && b.hasAttribute('data-fx-toggle') ? '' : v; apply(); sync(); } if (e.target.closest('[data-fx-clear]')) { sel = {}; apply(); sync(); } });
@@ -1757,15 +1759,23 @@
       h += f[3] === 'watch' || f[3] === 'not' ? ddMove({ drafted: true, title: esc(fix ? fix[0] : 'Mojo drafted changes to the weakest step.'), steps: fix ? fix[2] : nxt, impact: fix ? esc(fix[1]) : '', href: '#w/campaigns/optimize?from=' + i.id, label: 'Review the changes' })
         : ddMove({ calm: true, title: f[3] === 'working' ? 'It’s working. Keep it running.' + (upcoming[0] ? ' Here’s what goes out next.' : '') : 'It hasn’t started. Check the steps before it goes out.', steps: nxt, href: ca2 + '?s=steps', label: 'See every step' });
       if (p.status !== 'live') h += buildChecklist(i, p);
+      var nA = campAssets(i, p).length, n0 = upcoming[0];
+      h += '<h3 class="vcp-sec">What’s in it</h3><div class="vcp-in">' + [
+        [ca2 + '?s=steps', 'Steps', steps.length ? done + ' of ' + steps.length + ' sent' : 'No steps yet', n0 ? 'Next: ' + esc(n0[1]) + ' · ' + esc(fmtDate(n0[0])) : steps.length ? 'Everything has gone out' : 'Add the first step'],
+        [ca2 + '?s=assets', 'Assets', nA + (nA === 1 ? ' piece' : ' pieces'), 'Emails, ads, pages and docs it sends'],
+        ['#w/audiences?from=' + i.id, 'Audience', esc(p.size || '—'), 'Who it reaches, from ' + esc(i.name)],
+        [ca2 + '?s=sales', 'Sales handoff', cc[2] + ' sent to sales', cc[3] + ' accepted by an AE']
+      ].map(function (x) { return '<a href="' + HOME + x[0] + '"><span>' + x[1] + '</span><b>' + x[2] + '</b><small>' + x[3] + '</small></a>'; }).join('') + '</div>';
       var goal = num((String(f[4]).match(/(\d[\d,]*) by/) || [])[1]);
       if (f[0] || num(p.metric)) h += ddImpact({
         reach: [[cc[0].toLocaleString(), 'accounts reached', esc(p.size || ''), null, 'exp'], [cc[1].toLocaleString(), 'engaged', Math.round(cc[1] / Math.max(1, cc[0]) * 100) + '% of those reached', cc[1] / Math.max(1, cc[0]), 'eng'], [esc(p.metric || '—'), 'so far', goal ? 'Goal ' + goal + ' by the date' : '', goal ? num(p.metric) / goal : null, 'eng']],
         reachNote: '<b>' + cc[2] + ' accounts went to sales</b> once they fit, showed intent and had two people engaged.',
         out: [[String(f[0] || cc[4]), 'opportunities', 'Opened after this campaign touched the account', null, 'assoc'], [f[1] ? rfmt(f[1], '$k') : '—', 'in pipeline', '', null, 'assoc'], [esc(f[2] || '—'), 'per opportunity', 'Your goal is $5,000', null, null]],
         outNote: f[0] ? (num(f[2]) && num(f[2]) <= 5000 ? '<b>Under your $5,000 goal</b> at ' + esc(f[2]) + ' per opportunity. Worth more budget before widening the audience.' : '<b>Over your $5,000 goal</b> at ' + esc(f[2]) + ' per opportunity. Check the weakest step before adding budget.') : '<b>No pipeline yet.</b> ' + esc(f[4] || ''),
-        found: (PROG_FIND[p.name] || []).concat([[cc[2] + ' of ' + cc[1] + ' engaged accounts reached sales; ' + cc[3] + ' were accepted by an AE.', 'assoc', ca2 + '?s=sales', 'See the handoffs']])
+        found: (PROG_FIND[p.name] || []).concat([[cc[2] + ' of ' + cc[1] + ' engaged accounts reached sales; ' + cc[3] + ' were accepted by an AE.', 'assoc', ca2 + '?s=sales', 'See the handoffs']]),
+        head: 'How it’s doing', mid: campStages(p)
       });
-      h += campStages(p);
+      else h += campStages(p);
       h += ddAuto(tone === 'idle' ? [['bell', 'Reminds ' + (own ? esc(first(own.name)) : 'the owner') + ' two days before the first step'], ['sf', 'Creates the Salesforce campaign and syncs member status'], ['eye', 'Fills in results once it starts']]
         : [['rot', 'Sends each step on its date to accounts that qualify'], ['acct', 'Adds accounts that start surging, drops ones that go cold'], ['bell', 'Alerts the AE in Slack when an account is ready for sales'], ['sf', 'Syncs member status to the Salesforce campaign']].concat(tone === 'ok' ? [] : [['hold', 'Holds extra spend until you approve the fix']]), i.id);
     } else if (s === 'assets') {
@@ -5677,11 +5687,16 @@
     h += '<div class="vfx-foot"><span data-fx-n></span><button type="button" class="vfx-clear" data-fx-clear hidden>Clear filters</button></div></div>';
     var none = [];
     if (none.length) h += '<p class="vcs-none">' + SV('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>') + '<span><b>' + none.length + ' ad campaigns aren’t in an initiative</b>, so their spend doesn’t count toward a goal. Place each one in the list below.</span></p>';
-    h += '<div class="vcs-list">' + R.map(function (r) {
+    var rowH = function (r, noIni) {
       var chs = r.ch ? r.ch.map(function (c) { return '<img src="assets/' + ADCH[c][1] + '" alt="' + ADCH[c][0] + '">'; }).join('') : '<span class="vcs-ic" style="color:' + r.ic[1] + '">' + r.ic[2] + '</span>';
       var stl = { suggested: 'Suggested', building: 'Building', ready: 'Ready', live: 'Live', needs: 'Needs a look', none: 'No initiative' }[r.st];
-      return '<div class="vcs-r st-' + r.st + '" data-fx-row data-f-st="' + r.st + '" data-f-type="' + r.type + '" data-f-ini="' + (r.i ? r.i.id : '') + '" data-f-ch="' + (r.ch || []).join(' ') + '"><span class="vcs-chs">' + chs + '</span><div class="vcs-n">' + (r.href ? '<a href="' + r.href + '"><b>' + esc(r.name) + '</b></a>' : '<b>' + esc(r.name) + '</b>') + '<span class="vcs-stl">' + stl + '</span><small>' + (r.i ? '<span class="v-nav-dot" style="background:' + hue(r.i.id) + '"></span>' + esc(r.i.name) + '<i>·</i>' : '') + esc(r.tl) + (r.metric ? '<i>·</i>' + esc(r.metric) : '') + '</small><p>' + esc(r.sub) + '</p></div><span class="vcs-go">' + r.act + '</span></div>';
-    }).join('') + '<p class="vie-empty" data-fx-empty hidden>Nothing matches these filters.</p></div>';
+      return '<div class="vcs-r st-' + r.st + '" data-fx-row data-f-st="' + r.st + '" data-f-type="' + r.type + '" data-f-ini="' + (r.i ? r.i.id : '') + '" data-f-ch="' + (r.ch || []).join(' ') + '"><span class="vcs-chs">' + chs + '</span><div class="vcs-n">' + (r.href ? '<a href="' + r.href + '"><b>' + esc(r.name) + '</b></a>' : '<b>' + esc(r.name) + '</b>') + '<span class="vcs-stl">' + stl + '</span><small>' + (r.i && !noIni ? '<span class="v-nav-dot" style="background:' + hue(r.i.id) + '"></span>' + esc(r.i.name) + '<i>·</i>' : '') + esc(r.tl) + (r.metric ? '<i>·</i>' + esc(r.metric) : '') + '</small><p>' + esc(r.sub) + '</p></div><span class="vcs-go">' + r.act + '</span></div>';
+    };
+    var grp = function (title, sub, rows, cls) { return rows.length ? '<section class="vcs-grp ' + (cls || '') + '" data-fx-grp><h3 class="vcs-gh">' + title + '<small>' + sub + '</small></h3><div class="vcs-list">' + rows.map(function (r) { return rowH(r, cls !== 'needs'); }).join('') + '</div></section>' : ''; };
+    var needR = R.filter(function (r) { return r.st === 'needs'; }), onR = R.filter(function (r) { return r.st !== 'needs'; });
+    h += grp('Needs a look', needR.length + (needR.length === 1 ? ' campaign' : ' campaigns') + ' · each has a fix drafted', needR, 'needs');
+    initiatives().concat([null]).forEach(function (ii) { var rs = onR.filter(function (r) { return ii ? (r.i && r.i.id === ii.id) : !r.i; }); if (!rs.length) return; h += grp(ii ? '<span class="v-nav-dot" style="background:' + hue(ii.id) + '"></span>' + esc(ii.name) : 'Not in an initiative', rs.length + (rs.length === 1 ? ' campaign' : ' campaigns') + ' on plan', rs); });
+    h += '<p class="vie-empty" data-fx-empty hidden>Nothing matches these filters.</p>';
     return h + pointer([['What to run next:', '#w/campaigns/plan', 'Plan'], ['Spend and pacing across every ad campaign:', '#w/media', 'Ad spend']]) + '</div>';
   }
   function wireCampAll(root) {
