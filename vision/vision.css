@@ -9976,3 +9976,6 @@ html body .vap-go{white-space:nowrap;flex:none}
 html body .vap-tr b{white-space:nowrap}
 html body .vap-tr em{white-space:nowrap}
 html body .vap-skc .vap-tr{grid-template-columns:auto 1fr auto auto;gap:10px}
+html body .vap-go2{white-space:nowrap;flex:none}
+html body .vap-hero .vap-compose:focus-within{border-color:#b9a8ec;box-shadow:0 0 0 3px rgba(107,75,196,.10)}
+html body .vap-ph::after{background:#6b4bc4}

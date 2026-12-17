@@ -3905,7 +3905,7 @@
       /* The prompt is the hero: type a job, and Mojo sketches the app beside it while you type */
       /* The prompt, grounded in this team: what Mojo saw people doing by hand, and a real app a teammate built from one sentence */
       h += '<section class="vap-hero"><div class="vap-hl"><h2>Describe a job once.<br>Mojo does it every time.</h2><p>It builds the screen you’ll open, runs it on a schedule, and stays inside your rules.</p>' +
-        '<form class="vap-compose" data-app-build><textarea rows="3" aria-label="What should this app do?"></textarea><span class="vap-ph" aria-hidden="true"></span><div class="vap-cf"><span class="vap-g">' + I.lock + 'Reads and drafts only</span><button type="submit" class="vap-go" disabled>Build it</button></div></form>' +
+        '<form class="vap-compose" data-app-build><textarea rows="3" aria-label="What should this app do?"></textarea><span class="vap-ph" aria-hidden="true"></span><div class="vap-cf"><span class="vap-g">' + I.lock + 'Reads and drafts only</span><button type="submit" class="vn2-go vap-go2" disabled>Build it</button></div></form>' +
         '<div class="vap-nt2"><span class="vap-nk">Mojo noticed</span>' + APP_NOTICED.map(function (n) { var p = person(n[0]); return '<button type="button" class="vap-nr2" data-app-ex="' + esc(n[2]) + '">' + (p ? av(p, 'xs') : '') + '<span>' + esc(n[1]) + '</span><em>Try it</em></button>'; }).join('') + '</div></div>' +
         '<div class="vap-hr"><div class="vap-sk">' + appSketch('') + '</div></div></section>';
       h += '<section class="vap-sec"><h3 class="vrs-h">Your team’s apps <small>' + mine.length + ' running · open one to see its screen and what it may do.</small></h3><div class="vir vap-list">' + mine.map(function (a) { return appRow(a, false); }).join('') + '</div></section>';
@@ -3926,7 +3926,7 @@
     }
     $('#v-root').innerHTML = h + '</div>';
     var fm = $('[data-app-build]'); if (fm) {
-      var ta = $('textarea', fm), go = $('.vap-go', fm), sk = $('.vap-sk'), ph = $('.vap-ph', fm), tmr = 0, last = '';
+      var ta = $('textarea', fm), go = $('.vap-go2', fm), sk = $('.vap-sk'), ph = $('.vap-ph', fm), tmr = 0, last = '';
       var draw = function () { var v = ta.value.trim(); go.disabled = v.length < 7; fm.classList.toggle('has', !!v); var k = v.length < 7 ? '' : appGuess(v).kind + appGuess(v).name; if (k === last) { var qq = $('.vap-q2', sk); if (v.length >= 7 && qq) qq.innerHTML = '<b>You</b>“' + esc(v) + '”'; return; } last = k; sk.classList.add('swap'); setTimeout(function () { sk.innerHTML = appSketch(v.length < 7 ? '' : v); sk.classList.toggle('empty', v.length < 7); sk.classList.remove('swap'); }, 160); };
       ta.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(draw, 220); });
       fm.addEventListener('submit', function (e) { e.preventDefault(); if (ta.value.trim().length > 6) appBuild(ta.value.trim()); else ta.focus(); });
