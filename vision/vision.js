@@ -6480,25 +6480,30 @@
     var br = (brainFor(i.id, slot === 'why' ? 'audiences' : w[0]) || [])[0];
     var h = '<span class="v-tip2-k">' + esc(w[1]) + (who ? '<em>' + esc(who.id === me().id ? 'Yours' : first(who.name) + ' owns it') + '</em>' : '') + '</span>';
     if (fact) h += '<span class="v-tip2-f">' + fact.replace(/<[^>]+>/g, '') + '</span>';
-    if (ds.length) h += '<span class="v-tip2-d"><i></i>' + ds.length + (ds.length === 1 ? ' decision waits' : ' decisions wait') + ' on ' + esc(dp.id === me().id ? 'you' : first(dp.name)) + ': ' + esc(ds[0].title) + '</span>';
-    if (br) h += '<span class="v-tip2-b"><b>Mojo Brain</b>' + esc(brText(br)) + '<small>' + esc(br.srcT) + ' · used in ' + br.used + ' recommendations</small></span>';
-    return h + '<span class="v-tip2-go">Click to open</span>';
+    if (ds.length) h += '<button type="button" class="v-tip2-d" data-tt-dec="' + ds[0].id + '"><i></i><span>' + ds.length + (ds.length === 1 ? ' decision waits' : ' decisions wait') + ' on ' + esc(dp.id === me().id ? 'you' : first(dp.name)) + ': ' + esc(ds[0].title) + ' <u>' + (dp.id === me().id ? 'Decide' : 'View') + ' →</u></span></button>';
+    if (br) h += '<a class="v-tip2-b" href="' + HOME + '#brain"><b>Mojo Brain</b>' + esc(brText(br)) + '<small>' + esc(br.srcT) + ' · used in ' + br.used + ' recommendations · <u>See in Brain →</u></small></a>';
+    return h + '<a class="v-tip2-go" data-tt-go>Open ' + esc({ who: 'Audiences', what: 'Content', where: 'Campaigns', why: 'surging accounts', how: 'Results' }[slot]) + ' →</a>';
   }
   (function () {
-    var el = null, cur = null;
+    var el = null, cur = null, tmr = null;
+    var hide = function () { clearTimeout(tmr); if (el) el.style.display = 'none'; cur = null; };
     document.addEventListener('mouseover', function (e) {
-      var a = e.target.closest && e.target.closest('[data-st-tip]'); if (a === cur) return; cur = a;
-      if (!a) { if (el) el.style.display = 'none'; return; }
+      if (el && el.contains(e.target)) { clearTimeout(tmr); return; }
+      var a = e.target.closest && e.target.closest('[data-st-tip]'); if (a === cur) { clearTimeout(tmr); return; }
+      if (!a) { if (cur) { clearTimeout(tmr); tmr = setTimeout(hide, 260); } return; }
+      clearTimeout(tmr); cur = a;
       var k = a.getAttribute('data-st-tip').split('|'), html = stTipHtml(k[0], k[1]); if (!html) return;
-      if (!el) { el = document.createElement('div'); el.className = 'v-tip v-tip2'; el.setAttribute('role', 'tooltip'); document.body.appendChild(el); }
-      el.innerHTML = html; el.style.display = 'flex';
-      var rs = a.getClientRects(), r = rs[0] || a.getBoundingClientRect(), w = el.offsetWidth, hgt = el.offsetHeight, x = Math.max(12, Math.min(innerWidth - w - 12, e.clientX - w / 2)), y = r.bottom + 10;
-      for (var n = 0; n < rs.length; n++) if (e.clientY >= rs[n].top - 2 && e.clientY <= rs[n].bottom + 2) { r = rs[n]; y = r.bottom + 10; }
-      if (y + hgt > innerHeight - 10) y = r.top - hgt - 10;
+      if (!el) { el = document.createElement('div'); el.className = 'v-tip v-tip2'; el.setAttribute('role', 'tooltip'); document.body.appendChild(el);
+        el.addEventListener('mouseleave', function () { clearTimeout(tmr); tmr = setTimeout(hide, 220); });
+        el.addEventListener('click', function (ev) { var d = ev.target.closest('[data-tt-dec]'), g = ev.target.closest('[data-tt-go]'); var anchor = el._a; if (d && anchor) { ev.preventDefault(); hide(); openDecisionPop(anchor, d.getAttribute('data-tt-dec')); return; } if (g && anchor) { ev.preventDefault(); hide(); anchor.click(); return; } if (ev.target.closest('a')) hide(); }); }
+      el._a = a; el.innerHTML = html; el.style.display = 'flex';
+      var rs = a.getClientRects(), r = rs[0] || a.getBoundingClientRect(), w = el.offsetWidth, hgt = el.offsetHeight, x = Math.max(12, Math.min(innerWidth - w - 12, e.clientX - w / 2)), y = r.bottom + 4;
+      for (var n = 0; n < rs.length; n++) if (e.clientY >= rs[n].top - 2 && e.clientY <= rs[n].bottom + 2) { r = rs[n]; y = r.bottom + 4; }
+      if (y + hgt > innerHeight - 10) y = r.top - hgt - 4;
       el.style.left = x + 'px'; el.style.top = y + 'px';
     });
-    document.addEventListener('click', function () { if (el) el.style.display = 'none'; cur = null; }, true);
-    window.addEventListener('scroll', function () { if (el) el.style.display = 'none'; cur = null; }, true);
+    document.addEventListener('click', function (e) { if (el && el.contains(e.target)) return; hide(); }, true);
+    window.addEventListener('scroll', function (e) { if (el && el.contains(e.target)) return; hide(); }, true);
   })();
   function iniStory(i) {
     var A = assetsFor(i.id), o = IST[i.id] || {}, l = ((A.audiences || {}).lists || [])[0], m = (A.content || {}).message || {}, progs = (A.journey || {}).programs || [];

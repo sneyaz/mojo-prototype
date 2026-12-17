@@ -9459,3 +9459,16 @@ html body .v-used-d ul{margin-top:8px}
 html body .v-used-all{margin:8px 0 0;font:500 12.5px Inter,sans-serif}
 html body .v-used-all a{color:#4e3590;text-decoration:none}
 html body .v-used-ics{gap:4px}html body .v-used-ics>*{margin-right:0!important;object-fit:contain;overflow:hidden;flex:none;box-shadow:none!important}
+html body .v-tip.v-tip2{pointer-events:auto}
+html body .v-tip.v-tip2::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
+html body .v-tip.v-tip2 .v-tip2-d{display:flex;gap:8px;align-items:baseline;width:100%;padding:0;border:0;background:none;text-align:left;font:550 13px/1.45 Inter,sans-serif;color:#ffcf9e;cursor:pointer}
+html body .v-tip.v-tip2 .v-tip2-d span{display:inline;color:inherit}
+html body .v-tip.v-tip2 u,html body .v-tip.v-tip2 small u{text-decoration:none;color:#fff;font-weight:600;white-space:nowrap}
+html body .v-tip.v-tip2 .v-tip2-d:hover u,html body .v-tip.v-tip2 a:hover u{text-decoration:underline}
+html body .v-tip.v-tip2 a.v-tip2-b{display:flex;flex-direction:column;gap:3px;padding:9px 10px;border-radius:9px;background:rgba(255,255,255,.07);color:#e9e5ef;text-decoration:none;font-weight:500}
+html body .v-tip.v-tip2 a.v-tip2-b:hover{background:rgba(255,255,255,.12)}
+html body .v-tip.v-tip2 a.v-tip2-b b{font:650 10.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#c9b8ff}
+html body .v-tip.v-tip2 a.v-tip2-b small{font-size:11.5px;color:#a59fae}
+html body .v-tip.v-tip2 a.v-tip2-go{font:600 12.5px Inter,sans-serif;color:#c9b8ff;text-decoration:none;cursor:pointer}
+html body .v-tip.v-tip2 a.v-tip2-go:hover{color:#fff}
+html body .vcu{margin-top:16px}
