@@ -8089,51 +8089,81 @@
     [['kind', g.kindL], ['target', g.target], ['segment', g.segment], ['by', g.by ? fmtDate(g.by) : null]].forEach(function (p) { if (p[1]) got.push('<span class="vn2-h-i"><small>' + LAB[p[0]] + '</small>' + esc(p[1]) + '</span>'); else if (p[0] !== 'kind') miss.push(LAB[p[0]].toLowerCase()); });
     return (got.length ? '<span class="vn2-heard-l">Heard</span>' + got.join('') : '') + (miss.length ? '<span class="vn2-quiet">Mojo will ask: ' + miss.join(', ') + '</span>' : '');
   }
-  /* Seeding: every new initiative starts from the playbook and what Mojo knows */
-  var VN_SEED = [['pl_pricing', 'Campaigns', 'SDR follows up within 4 hours of a second pricing visit'], ['pl_groups', 'Audiences', 'Ads reach finance and engineering, not just the champion'], ['pl_doc', 'Content', 'Document ads for finance buyers'], ['b_cfo', 'Content', 'Lead with cost per workload for CFOs'], ['s_sales', 'Campaigns', 'Accounts go to sales once 2 people engage'], ['p_spend', 'Budget', 'Anything over $5k a month goes to the CMO'], ['p_opt', 'Audiences', 'Opted-out contacts are always left out']];
+  /* Seeding: every new initiative starts from the playbook and what Mojo knows. Plays and learnings are yours to pick; facts and rules always apply. */
+  var VN_FACTS = [['b_cfo', 'Content', 'Lead with cost per workload for CFOs'], ['s_sales', 'Campaigns', 'Accounts go to sales once 2 people engage'], ['p_spend', 'Budget', 'Anything over $5k a month goes to the CMO'], ['p_opt', 'Audiences', 'Opted-out contacts are always left out']];
+  var PB_WHERE = { pricing: 'Campaigns', groups: 'Audiences', exec: 'Campaigns', doc: 'Content', subject: 'Content', faq: 'AEO' };
   var PLAY_PB = [['pricing', 'groups', 'doc'], ['subject'], ['faq'], ['exec', 'subject'], ['groups'], ['faq']];
-  function vnSeedList(noPlays) { return VN_SEED.filter(function (x) { return !(noPlays && /^pl_/.test(x[0])); }).map(function (x) { return { f: brFact(x[0]), where: x[1], what: x[2], play: /^pl_/.test(x[0]) }; }).filter(function (x) { return x.f; }); }
-  function vnKnows() {
-    var proven = PB.filter(function (p) { return !p.early; }), buyers = BR_F.filter(function (f) { return f.g === 'buyers'; }), rules = BR_F.filter(function (f) { return f.g === 'policies'; }), L = LEARN[0];
-    var tile = function (key, ic, k, ex) { return '<button type="button" class="vn-kt" data-kn="' + key + '"><span class="vn-kt-ic">' + ic + '</span><span class="vn-kt-t"><span class="vn-kt-k">' + k + '</span><span class="vn-kt-x">' + esc(ex) + '</span></span><span class="vn-kt-go" aria-hidden="true">›</span></button>'; };
-    return '<section class="vn2-sec vn-knows"><div class="vn2-sec-h"><h3>Mojo starts from what already works</h3><span>Goes into every plan, so you won’t be asked</span></div><div class="vn-kts">' +
-      tile('plays', '✓', proven.length + ' proven plays', proven[0].t) + tile('buyers', '◎', buyers.length + ' buyer insights', buyers[0].t) + tile('rules', '▣', rules.length + ' company rules', rules[0].t) + (L ? tile('learned', '↺', 'Learned this week', L.title) : '') + '</div></section>';
+  function vnPick() { if (!S.vnPick) S.vnPick = { pb: { pricing: 1, groups: 1, doc: 1 }, ln: {} }; return S.vnPick; }
+  function vnNoPlays() { return !!(building && ((building.ans && building.ans.reuse === 'Start fresh') || (building.brief && building.brief.ans && building.brief.ans.reuse === 'Start fresh'))); }
+  function vnSeedList() {
+    var P = vnPick(), out = [], noPlays = vnNoPlays();
+    if (!noPlays) PB.forEach(function (p) { if (P.pb[p.id]) out.push({ key: 'f:pl_' + p.id, what: p.t, where: PB_WHERE[p.id] || 'Campaigns', play: 1, src: p.early ? 'Still testing' : 'Proven play' }); });
+    LEARN.forEach(function (L) { if (P.ln[L.id]) out.push({ key: 'l:' + L.id, what: L.title, where: 'Learned this week', learn: 1, src: L.proof[1] }); });
+    VN_FACTS.forEach(function (x) { var f = brFact(x[0]); if (f) out.push({ key: 'f:' + f.id, f: f, what: x[2], where: x[1], src: f.srcT }); });
+    return out;
   }
-  function vnSeeded(b) {
-    var noPlays = b.brief && b.brief.ans && b.brief.ans.reuse === 'Start fresh', L = vnSeedList(noPlays), np = L.filter(function (x) { return x.play; }).length;
-    return '<section class="vn-seeded"><div class="vn-sd-h"><span class="vn-sd-ic">' + I.brain + '</span><b>' + (b.done ? 'Built on ' : 'Applying ') + (np ? np + ' proven plays and ' : '') + (L.length - np) + ' things Mojo knows</b><button type="button" class="vn-lnk" data-kn="seed">See all</button></div><div class="vn-sd-l">' + L.map(function (x, n) {
-      return '<button type="button" data-kn="f:' + x.f.id + '" class="vn-sd-i' + (x.play ? ' play' : '') + (!b.done && n > b.step + 1 ? ' wait' : '') + '">' + (x.play ? '<i>✓</i>' : brSrc(x.f.src)) + '<span>' + esc(x.what) + '<small>' + esc(x.where) + '</small></span></button>';
-    }).join('') + '</div></section>';
+  function vnIc(x) { return x.play ? '<i class="vn-ic p">✓</i>' : x.learn ? '<i class="vn-ic l">↺</i>' : brSrc(x.f.src); }
+  function vnCounts() { var P = vnPick(), np = vnNoPlays() ? 0 : PB.filter(function (p) { return P.pb[p.id]; }).length, nl = LEARN.filter(function (L) { return P.ln[L.id]; }).length; return [np, nl]; }
+  function vnCountText() { var c = vnCounts(); return '<b>' + c[0] + (c[0] === 1 ? ' play' : ' plays') + (c[1] ? ' and ' + c[1] + (c[1] === 1 ? ' learning' : ' learnings') : '') + '</b> go into your new initiative, plus your rules and buyer facts.'; }
+  var PB_SHORT = { pricing: ['Fast follow-up on pricing visits', '+$1.4M'], groups: ['Ads to the whole buying group', '+$1.1M'], exec: ['New exec into stalled deals', '+$0.6M'], doc: ['Document ads for finance', '15% cheaper opps'], subject: ['Recaps sent from the AE', '38% replies'], faq: ['FAQ sections for AI answers', 'testing'] };
+  function vnBuilds(label) {
+    var P = vnPick(), chips = [], noPlays = vnNoPlays();
+    if (!noPlays) PB.forEach(function (p) { if (!P.pb[p.id]) return; var sh = PB_SHORT[p.id] || [p.t, '']; chips.push('<span class="vnb-c' + (p.early ? ' early' : '') + '"><button type="button" class="vnb-t" data-kn="f:pl_' + p.id + '" title="' + esc(p.t) + '">' + esc(sh[0]) + (sh[1] ? '<em>' + esc(sh[1]) + '</em>' : '') + '</button><button type="button" class="vnb-x" data-kn-use="pb:' + p.id + '" aria-label="Remove ' + esc(sh[0]) + '">×</button></span>'); });
+    LEARN.forEach(function (L) { if (!P.ln[L.id]) return; chips.push('<span class="vnb-c ln"><button type="button" class="vnb-t" data-kn="l:' + L.id + '" title="' + esc(L.title) + '"><i>New</i>' + esc(L.title) + '</button><button type="button" class="vnb-x" data-kn-use="ln:' + L.id + '" aria-label="Remove">×</button></span>'); });
+    var nb = BR_F.filter(function (f) { return f.g === 'buyers'; }).length, nr = BR_F.filter(function (f) { return f.g === 'policies'; }).length;
+    return '<div class="vnb"><span class="vnb-l">' + label + '</span><div class="vnb-cs">' + (chips.length ? chips.join('') : '<span class="vnb-none">' + (noPlays ? 'Starting fresh, no plays.' : 'No plays yet.') + '</span>') + '<button type="button" class="vnb-add" data-kn="pick">' + (chips.length ? 'Add' : 'Pick plays') + '</button></div>' +
+      '<p class="vnb-also">Mojo also follows your <button type="button" data-kn="rules">' + nr + ' company rules</button> and <button type="button" data-kn="buyers">' + nb + ' things it knows about your buyers</button>.</p></div>';
+  }
+  function vnKnows() { return '<div class="vn-knows">' + vnBuilds('Builds on') + '</div>'; }
+  function vnSeeded(b) { return '<section class="vn-seeded">' + vnBuilds(b.done ? 'Built on' : 'Building on') + '</section>'; }
+  function vnAsk() { return '<section class="vn-ak">' + vnBuilds('Builds on') + '</section>'; }
+  function vnRefresh() {
+    var k = $('.vn-knows'); if (k) k.outerHTML = vnKnows();
+    var sd = $('.vn-seeded'); if (sd && building) sd.outerHTML = vnSeeded(building);
+    var ak = $('section.vn-ak'); if (ak) ak.outerHTML = vnAsk();
   }
   /* What Mojo knows, opened in the right panel so you stay where you are */
+  function knUse(kind, id) { var on = !!vnPick()[kind][id]; return '<button type="button" class="vkn-use' + (on ? ' on' : '') + '" data-kn-use="' + kind + ':' + id + '">' + (on ? '✓ In your plan' : '+ Add to plan') + '</button>'; }
   function knFact(f) { return '<div class="vkn-f">' + brSrc(f.src) + '<span><b>' + esc(brText(f)) + '</b><small>' + esc(f.srcT) + ' · shaped ' + f.used + ' recommendations' + (f.lock ? ' · locked' : '') + '</small></span></div>'; }
-  function knPlay(p) {
+  function knPlay(p, pick) {
     var r = PB_RULE[p.id], inis = (p.inis || []).map(function (id) { var x = initiative(id); return x ? x.name : null; }).filter(Boolean);
-    return '<div class="vkn-p' + (p.early ? ' early' : '') + '"><span class="vkn-pt"><i>' + (p.early ? '◐' : '✓') + '</i><b>' + esc(p.t) + '</b></span>' + (r ? '<span class="vkn-rule"><em>When</em>' + esc(r[0]) + '<em>Mojo</em>' + esc(r[1]) + '</span>' : '') + '<span class="vkn-proof"><span class="vkn-chip">' + esc(p.proof) + '</span><b>' + esc(p.add) + '</b>' + (inis.length ? '<small>Running in ' + esc(inis.join(', ')) + '</small>' : '') + '</span></div>';
+    return '<div class="vkn-p' + (p.early ? ' early' : '') + '"><span class="vkn-pt"><i>' + (p.early ? '◐' : '✓') + '</i><b>' + esc(p.t) + '</b>' + (pick ? knUse('pb', p.id) : '') + '</span>' + (r ? '<span class="vkn-rule"><em>When</em>' + esc(r[0]) + '<em>Mojo</em>' + esc(r[1]) + '</span>' : '') + '<span class="vkn-proof"><span class="vkn-chip">' + esc(p.proof) + '</span><b>' + esc(p.add) + '</b>' + (inis.length ? '<small>Running in ' + esc(inis.join(', ')) + '</small>' : '') + '</span></div>';
   }
   var KN_AREA = { audiences: 'Audiences', content: 'Content', campaigns: 'Campaigns', paid: 'Ads', aeo: 'AEO', pipeline: 'Results' };
-  function knLearn(L) {
+  function knLearn(L, pick) {
     var x = initiative(L.ini);
-    return '<div class="vkn-l"><b>' + esc(L.title) + '</b><span class="vkn-proof"><span class="vkn-chip">' + esc(L.proof[1]) + '</span>' + (L.worth ? '<b>' + esc(L.worth) + '</b>' : '') + '</span><span class="vkn-lh">What Mojo changed' + (x ? ' in ' + esc(x.name) : '') + '</span><ul>' + L.changes.map(function (c) { return '<li><em>' + esc(KN_AREA[c[0]] || c[0]) + '</em>' + esc(c[1]) + '</li>'; }).join('') + '</ul></div>';
+    return '<div class="vkn-l"><span class="vkn-pt"><b>' + esc(L.title) + '</b>' + (pick ? knUse('ln', L.id) : '') + '</span><span class="vkn-proof"><span class="vkn-chip">' + esc(L.proof[1]) + '</span>' + (L.worth ? '<b>' + esc(L.worth) + '</b>' : '') + '</span><span class="vkn-lh">What Mojo changed' + (x ? ' in ' + esc(x.name) : '') + '</span><ul>' + L.changes.map(function (c) { return '<li><em>' + esc(KN_AREA[c[0]] || c[0]) + '</em>' + esc(c[1]) + '</li>'; }).join('') + '</ul></div>';
   }
   function knPanel(key) {
-    var t = '', sub = '', body = '', pb = function (id) { return PB.filter(function (p) { return p.id === id; })[0]; };
-    if (key === 'plays') { t = 'Proven plays'; sub = 'Mojo adds these to every plan where they fit, and drops one if it stops working.'; body = PB.map(knPlay).join(''); }
-    else if (key === 'buyers') { t = 'What Mojo knows about your buyers'; sub = 'From won deals, sales calls and your persona docs. Mojo uses these to pick messages and roles.'; body = BR_F.filter(function (f) { return f.g === 'buyers'; }).map(knFact).join(''); }
-    else if (key === 'rules') { t = 'Company rules'; sub = 'Mojo never breaks these. Only an admin can change them.'; body = BR_F.filter(function (f) { return f.g === 'policies'; }).map(knFact).join(''); }
-    else if (key === 'learned') { t = 'Learned this week'; sub = 'What Mojo proved, and what it changed because of it.'; body = LEARN.map(knLearn).join(''); }
-    else if (key === 'seed') { t = 'What this plan starts from'; sub = 'Proven plays and facts Mojo puts into the draft, so you don’t have to.'; body = VN_SEED.map(function (x) { var f = brFact(x[0]); if (!f) return ''; var p = /^pl_/.test(x[0]) ? pb(x[0].slice(3)) : null; return '<span class="vkn-where">' + esc(x[1]) + '</span>' + (p ? knPlay(p) : knFact(f)); }).join(''); }
-    else if (key.indexOf('l:') === 0) { var L = LEARN.filter(function (x) { return x.id === key.slice(2); })[0]; if (!L) return; t = 'What Mojo learned'; sub = ''; body = knLearn(L); }
-    else if (key.indexOf('f:') === 0) { var f = brFact(key.slice(2)); if (!f) return; var p2 = /^pl_/.test(f.id) ? pb(f.id.slice(3)) : null; t = p2 ? 'Proven play' : 'What Mojo knows'; body = p2 ? knPlay(p2) : knFact(f); }
+    var t = '', sub = '', body = '', pick = route().page === 'new', pb = function (id) { return PB.filter(function (p) { return p.id === id; })[0]; };
+    var knP = function (p) { return knPlay(p, pick); }, knL = function (L) { return knLearn(L, pick); };
+    if (key === 'seed') key = 'pick';
+    if (key === 'plays') { t = 'Proven plays'; sub = pick ? 'Add the ones you want in this initiative. Mojo builds them into the campaigns and drops one if it stops working.' : 'Mojo adds these to every plan where they fit, and drops one if it stops working.'; body = PB.map(knP).join(''); }
+    else if (key === 'buyers') { t = 'What Mojo knows about your buyers'; sub = 'From won deals, sales calls and your persona docs. Every new plan uses these to pick messages and roles.'; body = BR_F.filter(function (f) { return f.g === 'buyers'; }).map(knFact).join(''); }
+    else if (key === 'rules') { t = 'Company rules'; sub = 'Every plan follows these. Only an admin can change them.'; body = BR_F.filter(function (f) { return f.g === 'policies'; }).map(knFact).join(''); }
+    else if (key === 'learned') { t = 'Learned this week'; sub = pick ? 'Add a learning and Mojo applies the same change in this initiative from day one.' : 'What Mojo proved, and what it changed because of it.'; body = LEARN.map(knL).join(''); }
+    else if (key === 'pick') { t = 'What goes into this plan'; sub = 'Add or remove plays and learnings. Rules and buyer facts always apply.'; body = '<span class="vkn-where">Proven plays</span>' + PB.map(knP).join('') + '<span class="vkn-where">Learned this week</span>' + LEARN.map(knL).join('') + '<span class="vkn-where">Always applied</span>' + VN_FACTS.map(function (x) { var f = brFact(x[0]); return f ? knFact(f) : ''; }).join(''); }
+    else if (key.indexOf('l:') === 0) { var L = LEARN.filter(function (x) { return x.id === key.slice(2); })[0]; if (!L) return; t = 'What Mojo learned'; body = knL(L); }
+    else if (key.indexOf('f:') === 0) { var f = brFact(key.slice(2)); if (!f) return; var p2 = /^pl_/.test(f.id) ? pb(f.id.slice(3)) : null; t = p2 ? 'Proven play' : 'What Mojo knows'; body = p2 ? knP(p2) : knFact(f); }
     else return;
-    openDrawerHtml('<div class="v-drawer-head vkn-h"><span class="vpv-k">' + I.brain + 'Mojo Brain</span><a class="vpv-open" href="' + HOME + '#brain">Open the Brain →</a><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vkn-b"><h3>' + esc(t) + '</h3>' + (sub ? '<p class="vkn-sub">' + esc(sub) + '</p>' : '') + body + '</div>', function (el) { el.classList.add('vkn-drawer'); $('.vpv-open', el).addEventListener('click', closeDrawer); });
+    var foot = pick && key !== 'buyers' && key !== 'rules' ? '<div class="vkn-foot"><span data-kn-count>' + vnCountText() + '</span><button type="button" class="vkn-done" data-kn-done>Done</button></div>' : '';
+    openDrawerHtml('<div class="v-drawer-head vkn-h"><span class="vpv-k">' + I.brain + 'Mojo Brain</span><a class="vpv-open" href="' + HOME + '#brain">Open the Brain →</a><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vkn-b"><h3>' + esc(t) + '</h3>' + (sub ? '<p class="vkn-sub">' + esc(sub) + '</p>' : '') + body + foot + '</div>', function (el) { el.classList.add('vkn-drawer'); $('.vpv-open', el).addEventListener('click', closeDrawer); });
   }
   document.addEventListener('click', function (e) { var k = e.target.closest && e.target.closest('[data-kn]'); if (!k) return; e.preventDefault(); e.stopPropagation(); knPanel(k.getAttribute('data-kn')); }, true);
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var u = e.target.closest('[data-kn-use]');
+    if (u) {
+      e.preventDefault(); var kv = u.getAttribute('data-kn-use'), sp = kv.split(':'), bag = vnPick()[sp[0]]; bag[sp[1]] = bag[sp[1]] ? 0 : 1; save();
+      var on = !!bag[sp[1]]; $$('[data-kn-use="' + kv + '"]').forEach(function (x) { x.classList.toggle('on', on); x.innerHTML = on ? '✓ In your plan' : '+ Add to plan'; });
+      var c = $('[data-kn-count]'); if (c) c.innerHTML = vnCountText(); vnRefresh(); return;
+    }
+    if (e.target.closest('[data-kn-done]')) { e.preventDefault(); closeDrawer(); }
+  });
   function renderStart() {
     var h = '<div class="vn2"><div class="vn2-main"><span class="vn2-kick">New initiative</span><h2 class="vn2-title">What do you want to achieve?</h2><p class="vn2-sub">One sentence is enough. Mojo asks what it doesn’t know, then drafts the plan with your team.</p>';
     h += '<form class="vn2-compose" autocomplete="off"><div class="vn-field"><textarea rows="2" aria-label="Your goal"></textarea><span class="vn-ghost" aria-hidden="true"></span></div><div class="vn2-foot"><div class="vn2-heard"></div><button type="submit" class="vn2-go" disabled>Continue</button></div></form>';
-    h += '<div class="vn2-tools"><button type="button" data-vn-brief>Paste a brief</button><span>·</span><button type="button" data-vn-with>Plan it with someone</button><span class="vn-with"></span></div></div>';
-    h += vnKnows();
+    h += '<div class="vn2-tools"><button type="button" data-vn-brief>Paste a brief</button><span>·</span><button type="button" data-vn-with>Plan it with someone</button><span class="vn-with"></span></div>' + vnKnows() + '</div>';
     h += '<section class="vn2-sec"><div class="vn2-sec-h"><h3>Worth starting</h3><span>What changed this week in Demandbase, Salesforce and AI answers</span></div><div class="vn3-cards">' + SPOTTED.map(function (o, n) {
       return '<button type="button" class="vn3-card" data-vn-spot="' + n + '"><span class="vn3-meta"><span class="vn3-tag">' + esc(o.sig) + '</span><span class="vn3-src">' + esc(o.src) + '</span></span><b class="vn3-title">' + esc(o.title) + '</b><span class="vn3-viz"><span class="vn3-viz-t">' + esc(o.vizT) + '</span><span class="vn3-viz-b">' + o.viz() + '<span class="vn3-fig"><em>' + esc(o.stat) + '</em>' + esc(o.statL) + '</span></span></span><span class="vn3-foot"><span class="vn-who">' + o.who.map(function (id) { var p = person(id); return p ? av(p, 'xs') : ''; }).join('') + '</span><span class="vn3-whot">' + o.who.map(function (id) { var p = person(id); return p ? first(p.name) : ''; }).filter(Boolean).join(' and ') + ' would run it</span><span class="vn3-use">Start with this →</span></span></button>';
     }).join('') + '</div></section>';
@@ -8158,7 +8188,7 @@
       $$('.vg-pop input[type=checkbox]').forEach(function (c) { c.addEventListener('change', function () { invited = $$('.vg-pop input:checked').map(function (x) { return x.value; }); showWith(); }); });
     });
     $$('[data-vn-spot]').forEach(function (c) { c.addEventListener('click', function () { var o = SPOTTED[+c.getAttribute('data-vn-spot')]; invited = o.who.filter(function (id) { return person(id) && id !== me().id; }); showWith(); typeIn(o.text); $('.canvaspane').scrollTo({ top: 0, behavior: 'smooth' }); }); });
-    $$('[data-vn-play]').forEach(function (c) { c.addEventListener('click', function () { var p = PLAYS[+c.getAttribute('data-vn-play')]; typeIn(p[2], function () { var at = ta.value.indexOf(p[3]); if (at >= 0) ta.setSelectionRange(at, at + p[3].length); }); $('.canvaspane').scrollTo({ top: 0, behavior: 'smooth' }); }); });
+    $$('[data-vn-play]').forEach(function (c) { c.addEventListener('click', function () { var pn = +c.getAttribute('data-vn-play'), p = PLAYS[pn]; vnPick().pb = {}; (PLAY_PB[pn] || []).forEach(function (id) { vnPick().pb[id] = 1; }); save(); vnRefresh(); typeIn(p[2], function () { var at = ta.value.indexOf(p[3]); if (at >= 0) ta.setSelectionRange(at, at + p[3].length); }); $('.canvaspane').scrollTo({ top: 0, behavior: 'smooth' }); }); });
     sync(); setTimeout(function () { ta.focus(); }, 50);
   }
   /* The interview: Mojo asks only what it can't know */
@@ -8244,8 +8274,7 @@
       if (cur && q === cur) h += '<div class="vn4-cur"><span class="vn4-n">' + (n + 1) + '</span><div><b>' + esc(q.q) + '</b><p>' + esc(q.why) + '</p><div class="vn4-opts">' + q.opts.map(function (o) { return '<button type="button" data-vn-ans="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b>' + (o[1] ? '<span>' + esc(o[1]) + '</span>' : '') + '</button>'; }).join('') + '</div><small class="vn4-alt">Or type your own answer in the chat.</small></div></div>';
       else h += '<div class="vn4-row' + (a ? ' done' : '') + '"><span class="vn4-n">' + (a ? '✓' : n + 1) + '</span><span class="vn4-l">' + esc(q.q) + '</span><span class="vn4-a">' + (a ? esc(a) : '') + '</span>' + (a ? '<button type="button" class="vn2-chg" data-vn-chg="' + q.k + '">Change</button>' : '') + '</div>';
     });
-    var known = vnSeedList(b.ans.reuse === 'Start fresh');
-    h += '</section><section class="vn-ak"><div class="vn-ak-h"><b>Mojo won’t ask about these</b><span>It already knows them, and puts them in the draft.</span><button type="button" class="vn-lnk" data-kn="seed">See all</button></div><div class="vn-ak-l">' + known.map(function (x) { return '<button type="button" data-kn="f:' + x.f.id + '">' + (x.play ? '<i class="vn-ak-p">✓</i>' : brSrc(x.f.src)) + '<span><b>' + esc(x.what) + '</b><small>' + (x.play ? 'Proven play' : esc(x.f.srcT)) + ' · ' + esc(x.where) + '</small></span></button>'; }).join('') + '</div></section>';
+    h += '</section>' + vnAsk();
     h += '<div class="vn2-next"><button type="button" class="vn2-go" data-vn-draft' + (ready ? '' : ' disabled') + '>Draft the plan</button><button type="button" class="vn2-skip" data-vn-skip>' + (ready ? 'Start over' : 'Skip the rest, use Mojo’s defaults') + '</button></div></div>';
     h += '<aside class="vn2-side"><span class="vn2-side-h">Then Mojo drafts</span>' + NODES.map(function (n) { return '<div>' + I[n.icon] + '<span><b>' + esc(n.label) + '</b><small>' + esc(({ audiences: 'Accounts and buying groups', content: 'Three angles to pick from', campaigns: 'Campaigns and handoffs to sales', paid: 'Channels and budget split', aeo: 'Questions to win in AI answers', pipeline: 'Measured with a holdout' })[n.id]) + '</small></span></div>'; }).join('') + '<p>From Demandbase intent, Salesforce history, Gong calls and your Rules. Nothing goes live until your team approves.</p></aside></div>';
     $('#v-root').innerHTML = h;
