@@ -10059,3 +10059,5 @@ html body .vc-fc.vc-m-inline>.vc-detail{margin-top:14px!important;border-radius:
 html body[data-page="plan"] #v-root{max-width:980px!important;margin-left:auto!important;margin-right:auto!important}
 html body[data-page="team"] #v-root{max-width:980px!important;margin-left:auto!important;margin-right:auto!important}
 @container (min-width:720px){html body .vbf .vbf-onec{grid-template-columns:minmax(0,1fr) 250px!important;gap:24px!important}html body .vbf .vbf-big .vb-h{font-size:30px}}
+html body .vmx-so{align-self:center;font:400 12.5px Inter,sans-serif;color:#8a8494;margin:0 2px}
+html body .vmx-r.out em{background:#f4f2f6;color:#6d6677}

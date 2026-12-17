@@ -5251,8 +5251,8 @@
     var E = meshOf(i).edge, inn = [], out = [];
     Object.keys(E).forEach(function (k) { var ab = k.split('>'); if (ab[1] === id) inn.push(k); if (ab[0] === id) out.push(k); });
     if (!inn.length && !out.length) return '';
-    var it = function (k, dir) { var ab = k.split('>'), o = dir === 'in' ? ab[0] : ab[1]; return '<button type="button" class="vmx-r" data-mx="' + k + '"><em class="' + o + '">' + (dir === 'in' ? 'From ' : 'To ') + MESH_L[o] + '</em><span><b>' + esc(E[k].n) + '</b> ' + esc(E[k].s) + '</span></button>'; };
-    return '<div class="vc-nx mx"><span class="vc-nk">Connects</span><span class="vc-nt vmx-rs">' + inn.map(function (k) { return it(k, 'in'); }).join('') + out.map(function (k) { return it(k, 'out'); }).join('') + '</span></div>';
+    var it = function (k, dir) { var ab = k.split('>'), o = dir === 'in' ? ab[0] : ab[1]; return '<button type="button" class="vmx-r ' + dir + '" data-mx="' + k + '"><em class="' + o + '">' + (dir === 'out' ? '→ ' : '') + MESH_L[o] + '</em><span><b>' + esc(E[k].n) + '</b> ' + esc(E[k].s) + '</span></button>'; };
+    return '<div class="vc-nx mx"><span class="vc-nk">' + (inn.length ? 'Why' : 'Feeds') + '</span><span class="vc-nt vmx-rs">' + inn.map(function (k) { return it(k, 'in'); }).join('') + (inn.length && out.length ? '<span class="vmx-so">which feeds</span>' : '') + out.map(function (k) { return it(k, 'out'); }).join('') + '</span></div>';
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return; var r = route(); if (r.page !== 'i') return; var i = initiative(r.a); if (!i) return;
