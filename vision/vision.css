@@ -8867,3 +8867,21 @@ details.v-dd .aud-feed-detail .aud-feed-visual{margin:0 0 14px;max-width:none}
 .v-dread .v-dq{margin:0}
 .v-dread .aud-feed-visual{margin:0;max-width:none;width:auto}
 .vacp-more>summary b{white-space:nowrap;flex:none}
+/* Feed card actions are text links: no filled hover, one baseline */
+html body .aud-feed-item .aud-feed-actions .aud-feed-primary:hover,html body .aud-feed-item .aud-feed-actions .aud-feed-primary:focus-visible{background:transparent!important;box-shadow:none!important}
+.aud-feed-item .aud-feed-actions{align-items:center;column-gap:18px}
+.aud-feed-item .aud-feed-actions>*{margin-top:0!important;margin-bottom:0!important}
+.v-dopt-t{height:auto;padding:4px 0;font:500 13.5px/17.55px Inter,sans-serif;color:#69636e;text-decoration:none}
+.v-dopt-t:hover{color:#5b3fa0;text-decoration:underline;text-underline-offset:3px}
+[data-v-decision] .aud-feed-actions{row-gap:6px}
+[data-v-decision] .aud-feed-actions .aud-feed-primary{order:1}
+[data-v-decision] .aud-feed-actions>a{order:2}
+[data-v-decision] .aud-feed-actions::before{content:'';order:3;flex-basis:100%;height:0}
+[data-v-decision] .aud-feed-actions .mojo-see-why{order:4}
+[data-v-decision] .aud-feed-actions .v-dopt-t{order:5}
+[data-v-decision] .aud-feed-actions .mojo-card-tools{order:6;margin-left:auto}
+html body [data-v-decision] .aud-feed-actions{column-gap:20px!important}
+html body [data-v-decision] .aud-feed-actions .mojo-see-why{margin:0!important}
+html body .aud-feed-item .aud-feed-actions .aud-feed-primary:hover,html body .aud-feed-item .aud-feed-actions>a:hover{text-decoration:none!important;color:#3d2a73!important}
+html body .aud-content .aud-feed-item[data-v-decision] .aud-feed-actions.aud-feed-actions{column-gap:20px!important;gap:6px 20px!important}
+html body .aud-app-body .aud-content .mfa-card[data-v-decision] .aud-feed-actions>.mojo-see-why,html body .aud-content .aud-feed-item[data-v-decision] .aud-feed-actions>.mojo-see-why{margin:0!important}
