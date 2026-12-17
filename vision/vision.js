@@ -3902,8 +3902,11 @@
     var h = '<div class="v-ns vap">';
     if (!market) {
       var mine = appsMine();
-      h += wsHead('Apps', 'Describe a job in a sentence. Mojo builds the screen you’ll open, remembers what matters, and runs it on a schedule, inside your rules.');
-      h += '<form class="vap-compose" data-app-build><textarea rows="2" placeholder="e.g. Watch our pipeline for stalled deals and draft a nudge for each owner" aria-label="What should this app do?"></textarea><div class="vap-cf"><span class="vap-g">' + I.lock + 'Guarded: drafts and reads only, until you say otherwise</span><button type="submit" class="vn2-go">Build app</button></div></form>';
+      /* The prompt is the hero: type a job, and Mojo sketches the app beside it while you type */
+      h += '<section class="vap-hero"><div class="vap-hl"><span class="vap-kick">' + I.apps + 'New app</span><h2>What should your next app do?</h2><p>Describe the job. Mojo builds the screen, remembers what matters, and runs it on a schedule.</p>' +
+        '<form class="vap-compose" data-app-build><textarea rows="3" aria-label="What should this app do?"></textarea><span class="vap-ph" aria-hidden="true"></span><div class="vap-cf"><span class="vap-g">' + I.lock + 'Guarded: reads and drafts only</span><button type="submit" class="vap-go" disabled>Build app<span aria-hidden="true">→</span></button></div></form>' +
+        '<div class="vap-ex">' + [['Brief me every morning on my accounts', 'brief'], ['Watch competitor pricing pages', 'watch'], ['Show cost per opportunity by channel every Monday', 'chart']].map(function (x) { return '<button type="button" data-app-ex="' + esc(x[0]) + '"><i style="--c:' + APP_HUE[x[1]] + '"></i>' + esc(x[0]) + '</button>'; }).join('') + '</div></div>' +
+        '<div class="vap-hr"><div class="vap-sk empty">' + appSketch('') + '</div><span class="vap-skn">Mojo sketches it as you type</span></div></section>';
       h += '<section class="vap-sec"><h3 class="vrs-h">Mojo noticed you do these by hand <small>Each one could run on its own.</small></h3><div class="vap-nt">' + APP_NOTICED.map(function (n) { var p = person(n[0]); return '<div class="vap-nr">' + (p ? av(p, 'xs') : '') + '<span>' + esc(n[1]) + '</span><button type="button" class="vap-make" data-app-make="' + esc(n[2]) + '">Make it an app</button></div>'; }).join('') + '</div></section>';
       h += '<section class="vap-sec"><h3 class="vrs-h">Your team’s apps <small>' + mine.length + ' running · open one to see its screen and what it may do.</small></h3><div class="vir vap-list">' + mine.map(function (a) { return appRow(a, false); }).join('') + '</div></section>';
       h += '<a class="vap-more" href="' + HOME + '#apps/market"><span><b>Marketplace</b> ' + MKT.length + ' apps from Demandbase, your company and other Mojo teams</span><span>Browse →</span></a>';
@@ -3922,7 +3925,17 @@
       if (!any) h += '<div class="aud-feed-empty"><strong>No app does that yet.</strong><p>Describe it on <a href="' + HOME + '#apps">Your apps</a> and Mojo will build it.</p></div>';
     }
     $('#v-root').innerHTML = h + '</div>';
-    var fm = $('[data-app-build]'); if (fm) { var ta = $('textarea', fm); fm.addEventListener('submit', function (e) { e.preventDefault(); if (ta.value.trim().length > 6) appBuild(ta.value.trim()); else ta.focus(); }); ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); fm.requestSubmit(); } }); }
+    var fm = $('[data-app-build]'); if (fm) {
+      var ta = $('textarea', fm), go = $('.vap-go', fm), sk = $('.vap-sk'), ph = $('.vap-ph', fm), tmr = 0, last = '';
+      var draw = function () { var v = ta.value.trim(); go.disabled = v.length < 7; fm.classList.toggle('has', !!v); var k = v.length < 7 ? '' : appGuess(v).kind + appGuess(v).name; if (k === last) return; last = k; sk.classList.add('swap'); setTimeout(function () { sk.innerHTML = appSketch(v.length < 7 ? '' : v); sk.classList.toggle('empty', v.length < 7); sk.classList.remove('swap'); }, 160); };
+      ta.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(draw, 220); });
+      fm.addEventListener('submit', function (e) { e.preventDefault(); if (ta.value.trim().length > 6) appBuild(ta.value.trim()); else ta.focus(); });
+      ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); fm.requestSubmit(); } });
+      /* A placeholder that types out real jobs, so the box never looks empty */
+      var EX = ['Watch our pipeline for stalled deals and draft a nudge for each owner', 'Tell me which Tier 1 accounts went quiet this week', 'Turn webinar sign-ups into a follow-up list for each AE'], ei = 0, ci = 0;
+      (function typeit() { if (!document.body.contains(ph)) return; if (ta.value) { ph.textContent = ''; setTimeout(typeit, 600); return; } var t = EX[ei]; ci++; ph.textContent = t.slice(0, ci); if (ci >= t.length) { ci = 0; ei = (ei + 1) % EX.length; setTimeout(typeit, 2200); } else setTimeout(typeit, 38); })();
+      $$('[data-app-ex]').forEach(function (b) { b.addEventListener('click', function () { ta.value = b.getAttribute('data-app-ex'); ta.focus(); draw(); }); });
+    }
     $$('[data-app-make]').forEach(function (b) { b.addEventListener('click', function () { var t = $('[data-app-build] textarea'); t.value = b.getAttribute('data-app-make'); t.focus(); appBuild(t.value); }); });
     $$('[data-app-c]').forEach(function (b) { b.addEventListener('click', function () { S.appF.c = b.getAttribute('data-app-c'); save(); renderApps(); }); });
     var qi = $('[data-app-q]'); if (qi) qi.addEventListener('change', function () { S.appF.q = qi.value; save(); renderApps(); var n = $('[data-app-q]'); if (n) n.focus(); });
@@ -3953,6 +3966,12 @@
       };
       tick();
     });
+  }
+  /* The live sketch beside the prompt: an empty wireframe, then the guessed app's screen with its name and schedule */
+  function appSketch(t) {
+    if (!t) return '<div class="vap-scr ghost"><div class="vap-scr-h"><i></i><i></i><i></i><b>Your app</b></div><div class="vap-scr-b">' + [70, 52, 62].map(function (w) { return '<div class="vap-gl"><i></i><span style="width:' + w + '%"></span></div>'; }).join('') + '</div></div>';
+    var g = appGuess(t), a = { name: g.name, when: g.when, kind: g.kind };
+    return '<div class="vap-skh">' + appIc(a) + '<span><b>' + esc(g.name) + '</b><small>' + esc(g.when) + ' · reads ' + esc(g.reads.join(', ')) + '</small></span></div>' + appScreen(a);
   }
   function appFacts(a) {
     return '<dl class="vap-facts"><div><dt>Runs</dt><dd>' + esc(a.when) + '</dd></div><div><dt>Reads</dt><dd>' + ((a.reads || a.needs || []).length ? esc((a.reads || a.needs).join(', ')) : 'Public AI answers') + '</dd></div><div><dt>On its own</dt><dd>' + esc(a.own) + ' <small>Change it in Rules.</small></dd></div></dl>';
@@ -8286,6 +8305,19 @@
     var x = initiative(L.ini);
     return '<div class="vkn-l"><span class="vkn-pt"><b>' + esc(L.title) + '</b>' + (pick ? knUse('ln', L.id) : '') + '</span><span class="vkn-proof"><span class="vkn-chip">' + esc(L.proof[1]) + '</span>' + (L.worth ? '<b>' + esc(L.worth) + '</b>' : '') + '</span><span class="vkn-lh">What Mojo changed' + (x ? ' in ' + esc(x.name) : '') + '</span><ul>' + L.changes.map(function (c) { return '<li><em>' + esc(KN_AREA[c[0]] || c[0]) + '</em>' + esc(c[1]) + '</li>'; }).join('') + '</ul></div>';
   }
+  /* One learning, read top to bottom: what Mojo learned, how sure it is, what it's worth, what it changed, and a way to say it's wrong */
+  var KN_TAB = { audiences: 'audiences', content: 'content', campaigns: 'campaigns', paid: 'campaigns', aeo: 'aeo', pipeline: 'flow' };
+  function knLearnOne(L) {
+    var x = initiative(L.ini), st = lnState(L), early = L.proof[0] === 'early';
+    var ev = L.proof[1].replace(/^(Proven|Early signal)\s*(in |against |on |from )?/i, '').replace(/^\w/, function (c) { return c.toUpperCase(); });
+    var h = '<div class="vkl"><span class="vkl-k">Mojo learned' + (x ? ' · ' + esc(x.name) : '') + '</span><h3 class="vkl-t">' + esc(L.title) + '</h3>';
+    h += '<div class="vkl-ev"><div><span>' + (early ? 'Early signal' : 'Proven') + '</span><b><i class="' + (early ? 'e' : 'p') + '"></i>' + esc(ev) + '</b></div>' + (L.worth ? '<div><span>Worth</span><b>' + esc(L.worth) + '</b></div>' : '') + '</div>';
+    h += '<span class="vkl-h">' + (st === 'off' ? 'What Mojo would change' : 'What Mojo changed') + (x ? ' in ' + esc(x.name) : '') + '</span><div class="vkl-ch">' + L.changes.map(function (c) { return '<a href="' + HOME + '#i/' + L.ini + '/' + (KN_TAB[c[0]] || '') + '"><em>' + esc(KN_AREA[c[0]] || c[0]) + '</em><span>' + esc(c[1]) + '</span><i aria-hidden="true">›</i></a>'; }).join('') + '</div>';
+    h += '<div class="vkl-ft"><span>' + (st === 'off' ? 'Turned off. Plans don’t use it.' : 'Every plan that fits uses this now.') + '</span><button type="button" class="vkl-off" data-kl-off="' + L.id + '">' + (st === 'off' ? 'Turn it back on' : 'This looks wrong') + '</button></div>';
+    return h + '</div>';
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-kl-off]'); if (!b) return; e.preventDefault(); var id = b.getAttribute('data-kl-off'), L = LEARN.filter(function (x) { return x.id === id; })[0]; if (!L) return; S.learn = S.learn || {}; var was = S.learn[id], off = lnState(L) !== 'off'; S.learn[id] = off ? 'off' : 'ok'; save(); knPanel('l:' + id);
+    vToast(off ? 'Turned off. Mojo put the changes back and will ask before using it again.' : 'Back on. Mojo reapplied the changes.', function () { if (was == null) delete S.learn[id]; else S.learn[id] = was; save(); knPanel('l:' + id); }); });
   function knPanel(key) {
     var t = '', sub = '', body = '', pick = route().page === 'new', pb = function (id) { return PB.filter(function (p) { return p.id === id; })[0]; };
     var knP = function (p) { return knPlay(p, pick); }, knL = function (L) { return knLearn(L, pick); };
@@ -8295,11 +8327,11 @@
     else if (key === 'rules') { t = 'Company rules'; sub = 'Every plan follows these. Only an admin can change them.'; body = BR_F.filter(function (f) { return f.g === 'policies'; }).map(knFact).join(''); }
     else if (key === 'learned') { t = 'Learned this week'; sub = pick ? 'Add a learning and Mojo applies the same change in this initiative from day one.' : 'What Mojo proved, and what it changed because of it.'; body = LEARN.map(knL).join(''); }
     else if (key === 'pick') { t = 'What goes into this plan'; sub = 'Add or remove plays and learnings. Rules and buyer facts always apply.'; body = '<span class="vkn-where">Proven plays</span>' + PB.map(knP).join('') + '<span class="vkn-where">Learned this week</span>' + LEARN.map(knL).join('') + '<span class="vkn-where">Always applied</span>' + VN_FACTS.map(function (x) { var f = brFact(x[0]); return f ? knFact(f) : ''; }).join(''); }
-    else if (key.indexOf('l:') === 0) { var L = LEARN.filter(function (x) { return x.id === key.slice(2); })[0]; if (!L) return; t = 'What Mojo learned'; body = knL(L); }
+    else if (key.indexOf('l:') === 0) { var L = LEARN.filter(function (x) { return x.id === key.slice(2); })[0]; if (!L) return; t = ''; body = pick ? knL(L) : knLearnOne(L); }
     else if (key.indexOf('f:') === 0) { var f = brFact(key.slice(2)); if (!f) return; var p2 = /^pl_/.test(f.id) ? pb(f.id.slice(3)) : null; t = p2 ? 'Proven play' : 'What Mojo knows'; body = p2 ? knP(p2) : knFact(f); }
     else return;
     var foot = pick && (key === 'plays' || key === 'learned' || key === 'pick') ? '<div class="vkn-foot"><span data-kn-count>' + vnCountText() + '</span><button type="button" class="vkn-done" data-kn-done>Done</button></div>' : '';
-    openDrawerHtml('<div class="v-drawer-head vkn-h"><span class="vpv-k">' + I.brain + 'Mojo Brain</span><a class="vpv-open" href="' + HOME + '#brain">Open the Brain →</a><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vkn-b"><h3>' + esc(t) + '</h3>' + (sub ? '<p class="vkn-sub">' + esc(sub) + '</p>' : '') + body + foot + '</div>', function (el) { el.classList.add('vkn-drawer'); $('.vpv-open', el).addEventListener('click', closeDrawer); });
+    openDrawerHtml('<div class="v-drawer-head vkn-h"><span class="vpv-k">' + I.brain + 'Mojo Brain</span><a class="vpv-open" href="' + HOME + '#brain">Open the Brain →</a><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vkn-b">' + (t ? '<h3>' + esc(t) + '</h3>' : '') + (sub ? '<p class="vkn-sub">' + esc(sub) + '</p>' : '') + body + foot + '</div>', function (el) { el.classList.add('vkn-drawer'); $('.vpv-open', el).addEventListener('click', closeDrawer); });
   }
   document.addEventListener('click', function (e) { var k = e.target.closest && e.target.closest('[data-kn]'); if (!k) return; e.preventDefault(); e.stopPropagation(); knPanel(k.getAttribute('data-kn')); }, true);
   document.addEventListener('click', function (e) {
