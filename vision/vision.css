@@ -9979,3 +9979,56 @@ html body .vap-skc .vap-tr{grid-template-columns:auto 1fr auto auto;gap:10px}
 html body .vap-go2{white-space:nowrap;flex:none}
 html body .vap-hero .vap-compose:focus-within{border-color:#b9a8ec;box-shadow:0 0 0 3px rgba(107,75,196,.10)}
 html body .vap-ph::after{background:#6b4bc4}
+/* How the work feeds itself */
+html body .vmx{margin:8px 0 28px}
+html body .vmx-map{position:relative;aspect-ratio:640/300;max-width:820px;margin:8px auto 0}
+html body .vmx-map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+html body .vmx-p{fill:none;stroke:#d5cbef;stroke-width:1.6;stroke-dasharray:5 6;animation:vmxflow 2.4s linear infinite;vector-effect:non-scaling-stroke;transition:stroke .2s}
+html body .vmx-p.c{stroke:#e6e0f2;animation:none}
+html body .vmx-p.hot{stroke:#6b4bc4;stroke-width:2.2}
+@keyframes vmxflow{to{stroke-dashoffset:-22}}
+@media (prefers-reduced-motion:reduce){html body .vmx-p{animation:none}}
+html body .vmx-n{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border:1px solid #e6e1ec;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(30,20,50,.05);text-align:left;font:inherit;color:inherit;cursor:pointer;white-space:nowrap;transition:border-color .15s,box-shadow .15s}
+html body .vmx-n:hover{border-color:#cbbdf0;box-shadow:0 6px 16px -10px rgba(76,50,160,.4)}
+html body .vmx-n b{display:block;font:600 13.5px Inter,sans-serif;color:var(--v-ink)}
+html body .vmx-n small{display:block;font:400 12px Inter,sans-serif;color:#6d6677}
+html body .vmx-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#f3effb;color:#6b4bc4}
+html body .vmx-ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9}
+html body .vmx-n.content{padding:8px 14px;border-style:dashed;background:#fcfbfe;box-shadow:none}
+html body .vmx-n.content b{font-size:12.5px}
+html body .vmx-e{position:absolute;transform:translate(-50%,-50%);padding:5px 11px;border:1px solid #ebe6f3;border-radius:999px;background:#fff;font:400 12.5px Inter,sans-serif;color:#5d5668;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s}
+html body .vmx-e b{font-weight:600;color:#4b2fa3}
+html body .vmx-e:hover{border-color:#6b4bc4;color:var(--v-ink)}
+html body .vc-nx.mx .vc-nk{color:#6b4bc4}
+html body .vmx-rs{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:8px}
+html body .vmx-r{display:inline-flex;align-items:center;gap:8px;padding:5px 11px 5px 5px;border:1px solid #ebe6f3;border-radius:999px;background:#fff;font:400 12.5px Inter,sans-serif;color:#4b4556;cursor:pointer}
+html body .vmx-r:hover{border-color:#cbbdf0}
+html body .vmx-r em{font-style:normal;font-weight:500;font-size:11.5px;padding:2px 8px;border-radius:999px;background:#f3effb;color:#5b3fa0}
+html body .vmx-r b{font-weight:600;color:var(--v-ink)}
+html body .vmx-ft{display:flex;align-items:center;gap:8px;margin:4px 0 12px}
+html body .vmx-ft i{font-style:normal;color:#b3abbd}
+html body .vmx-ft small{margin-left:auto;font:400 12px Inter,sans-serif;color:#8a8494}
+html body .vmx-chip{font:600 12px Inter,sans-serif;padding:4px 10px;border-radius:999px;background:#f3effb;color:#4b2fa3}
+html body .vmx-b h3{margin:0 0 18px}
+html body .vmx-it{display:flex;flex-direction:column;border-top:1px solid #f1edf4;margin:0 0 18px}
+html body .vmx-it div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 0;border-bottom:1px solid #f1edf4}
+html body .vmx-it b{font:600 13.5px Inter,sans-serif;color:var(--v-ink)}
+html body .vmx-it span{grid-column:1;font:400 12.5px Inter,sans-serif;color:#6d6677}
+html body .vmx-it em{grid-column:2;grid-row:1 / span 2;align-self:center;font:500 12px Inter,sans-serif;font-style:normal;color:#1f7a52;text-align:right;max-width:170px}
+html body .vmx-did{display:flex;gap:10px;align-items:flex-start;margin:0 0 18px;font:400 13.5px/1.5 Inter,sans-serif;color:#4b4556}
+html body .vmx-go{display:flex;gap:18px}
+html body .vmx-go a{font:500 13px Inter,sans-serif;color:#6b4bc4;text-decoration:none}
+html body .vmx-go a:hover{text-decoration:underline}
+/* CMO: her day under the brief, as one quiet row */
+html body.vision-body .vmd.lite{display:block!important;margin-top:18px}
+html body.vision-body .vmd.lite>.vmd-day{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;padding:16px 22px}
+html body.vision-body .vmd.lite>.vmd-day>.vp-l{grid-column:1 / -1;margin-bottom:2px}
+html body.vision-body .vmd.lite .vmd-r{border-top:0;padding:8px 0}
+html body.vision-body .vmd.lite .vmd-r p{margin:2px 0 6px}
+@media (max-width:1150px){html body.vision-body .vmd.lite>.vmd-day{grid-template-columns:1fr}}
+/* How the work feeds itself: no icons in the nodes, a dot instead */
+html body .vmx-ic{width:8px;height:8px;border-radius:50%;background:#6b4bc4}
+html body .vmx-ic svg{display:none}
+html body .vmx-n.campaigns .vmx-ic{background:#e0793a}
+html body .vmx-n.aeo .vmx-ic{background:#1f8a70}
+html body .vmx-map{max-width:760px}
