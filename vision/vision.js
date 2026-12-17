@@ -3467,7 +3467,8 @@
     var ch = {}, spent = 0, total = 0, per = [];
     initiatives().forEach(function (i) { var m = assetsFor(i.id).media; if (!m) return; spent += m.budget.spent; total += m.budget.total; per.push({ l: i.name, v: m.budget.spent, t: m.budget.total, dot: hue(i.id) }); m.channels.forEach(function (c) { var k = c.name; if (!ch[k]) ch[k] = { l: c.name, logo: c.logo, v: 0, cpo: c.cpo, trend: c.trend }; ch[k].v = Math.round((ch[k].v + c.spend) * 10) / 10; if (c.trend === 'best') { ch[k].cpo = c.cpo; ch[k].trend = 'best'; } }); });
     var chs = Object.keys(ch).map(function (k) { var c = ch[k]; c.cls = c.trend === 'best' ? 'good' : c.trend === 'worst' || c.trend === 'bad' ? 'bad' : ''; return c; }).filter(function (c) { return c.v; }).sort(function (a, b) { return b.v - a.v; });
-    var h = '<section class="v-tile"><span class="v-tile-k">Spend pacing</span><b class="v-big">$' + spent + 'k <small>of $' + total + 'k</small></b><div class="v-goalbar"><i style="width:' + (spent / total * 100) + '%"></i><em style="left:' + (goalModel().f * 100) + '%" title="Where the quarter is"></em></div>' + (function () { var f = goalModel().f, sp = spent / total, d = Math.round((sp - f) * 100), best = chs.filter(function (c) { return c.cls === 'good'; })[0] || chs[0], worst = chs.filter(function (c) { return c.cls === 'bad'; })[0]; return '<p class="v-pace-say">' + Math.round(sp * 100) + '% spent with ' + Math.round(f * 100) + '% of the quarter gone: ' + (Math.abs(d) <= 5 ? '<b>on pace</b>.' : d > 0 ? '<b class="warn">spending faster than the quarter is passing</b>, so the budget runs out early.' : '<b class="warn">spending slower than the quarter is passing</b>, so budget may go unspent.') + (best ? ' Next dollar: <b>' + esc(best.l) + '</b> (' + esc(best.cpo) + ' per opp)' + (worst ? ', not ' + esc(worst.l) + ' (' + esc(worst.cpo) + ').' : '.') : '') + '</p>'; })() + '<div class="v-split">' + per.map(function (p) { return '<span title="' + esc(p.l) + '"><span class="v-nav-dot" style="background:' + p.dot + '"></span>' + esc(p.l.split(' ')[0]) + ' $' + p.v + 'k<small>/' + p.t + 'k</small></span>'; }).join('') + '</div></section>';
+    var h = '<section class="v-tile"><span class="v-tile-k">Spend pacing</span><b class="v-big">$' + spent + 'k <small>of $' + total + 'k</small></b><div class="v-goalbar"><i style="width:' + (spent / total * 100) + '%"></i><em style="left:' + (goalModel().f * 100) + '%" title="Where the quarter is"></em></div>' + (function () { var f = goalModel().f, sp = spent / total, d = Math.round((sp - f) * 100), best = chs.filter(function (c) { return c.cls === 'good'; })[0] || chs[0], worst = chs.filter(function (c) { return c.cls === 'bad'; })[0]; return '<p class="v-pace-say">' + Math.round(sp * 100) + '% spent with ' + Math.round(f * 100) + '% of the quarter gone: ' + (Math.abs(d) <= 5 ? '<b>on pace</b>.' : d > 0 ? '<b class="warn">spending faster than the quarter is passing</b>, so the budget runs out early.' : '<b class="warn">spending slower than the quarter is passing</b>, so budget may go unspent.') + (best ? ' Next dollar: <b>' + esc(best.l) + '</b> (' + esc(best.cpo) + ' per opp)' + (worst ? ', not ' + esc(worst.l) + ' (' + esc(worst.cpo) + ').' : '.') : '') + '</p>'; })() + (function () { var on = per.filter(function (p) { return p.v > 0; }).sort(function (x, y) { return y.v - x.v; }), off = []; per.forEach(function (p) { if (!(p.v > 0) && off.indexOf(p.l) < 0) off.push(p.l); }); var f = goalModel().f;
+      return '<div class="v-spl2">' + on.map(function (p) { var r = p.v / p.t, st = r > f + .08 ? 'hi' : r < f - .12 ? 'lo' : ''; return '<div class="v-spl2-r ' + st + '" title="' + esc(p.l) + ': $' + p.v + 'k of $' + p.t + 'k' + (st === 'hi' ? ', spending ahead of the quarter' : st === 'lo' ? ', spending behind the quarter' : ', on pace') + '"><span class="v-nav-dot" style="background:' + p.dot + '"></span><span class="v-spl2-n">' + esc(p.l) + '</span><span class="v-spl2-b"><i style="width:' + Math.min(100, r * 100) + '%;background:' + p.dot + '"></i><em style="left:' + (f * 100) + '%"></em></span><span class="v-spl2-v">$' + p.v + 'k <small>of $' + p.t + 'k</small></span></div>'; }).join('') + (off.length ? '<p class="v-spl2-off">Not spending yet: ' + off.map(esc).join(', ') + '</p>' : '') + '</div></section>'; })();
     var mxv = Math.max.apply(null, chs.map(function (c) { return c.v; })) || 1;
     h += '<!--§-->' + '<section class="v-tile vt-quiet vch"><div class="vt-head"><span class="v-tile-k">Where the money goes</span><span class="vt-meta">Spent · cost per opportunity</span></div><div class="vch-rows">' + chs.slice(0, 5).map(function (c) { var ck = /linkedin/i.test(c.l) ? 'linkedin' : /google/i.test(c.l) ? 'google' : /demandbase/i.test(c.l) ? 'demandbase' : '', nAd = ck ? ADS.filter(function (x) { return x[2] === ck; }).length : 0; return (ck ? '<a class="vch-r vch-a ' + c.cls + '" href="' + HOME + '#w/media/list?ch=' + ck + '" title="See the ' + nAd + ' ' + esc(c.l) + ' ad campaigns">' : '<div class="vch-r ' + c.cls + '">') + '<span class="vch-n">' + (c.logo ? '<img src="assets/' + c.logo + '" alt="">' : '<span class="vch-dot"></span>') + '<b>' + esc(c.l) + '</b>' + (c.cls === 'good' ? '<em class="good">Best value</em>' : c.cls === 'bad' ? '<em class="bad">Costly</em>' : '') + '</span><span class="vch-bar"><i style="width:' + Math.max(4, c.v / mxv * 100) + '%"></i></span><span class="vch-v">$' + c.v + 'k</span><span class="vch-c">' + esc(c.cpo) + '</span>' + (ck ? '</a>' : '</div>'); }).join('') + '</div><a class="vch-more" href="' + HOME + '#w/media/list">See the ad campaigns in each channel →</a></section>';
     return h + '<!--§-->' + needsTile();
@@ -5437,6 +5438,9 @@
       if (tc.kind === 'move') { out.forEach(function (x) { if (x.li === li && x.title === tc.title && x.n == null) { x.from = x.t; x.t = day(tc.to); x.d = tc.to; x.why = L.title; x.prop = st === 'ask'; x.chg = 1; } }); }
       else out.push({ t: day(tc.date), d: tc.date, title: tc.title, prog: tc.prog, type: lanes[li].type, li: li, why: L.title, prop: st === 'ask', chg: 1, added: 1 });
     });
+    var te = S.touchEdit || {}, pe = S.progEnd || {};
+    out.forEach(function (x) { var v = te[i.id + '|' + x.prog + '|' + x.title]; if (v) { x.t = day(v); x.d = v; x.moved = 1; } });
+    lanes.forEach(function (l, li) { var end = pe[i.id + '|' + l.program]; if (!end) return; var last = 0; out.forEach(function (x) { if (x.li === li && x.t > last) last = x.t; }); var n = 1; for (var t = last + 7 * TZ_DAY; t <= day(end); t += 7 * TZ_DAY) out.push({ t: t, d: isoOf(t), title: 'Follow-up ' + n++ + ' (Mojo drafts)', prog: l.program, type: l.type, li: li, why: 'you extended ' + l.program + ' to ' + fmtDate(end), prop: 1, chg: 1, added: 1, ext: 1 }); });
     return out.sort(function (a, b) { return a.t - b.t; });
   }
   /* Overview's sense of time: the next week, two weeks or month on one line. Filter by kind, hover to match a dot to its item, click to open it in place. */
@@ -5533,7 +5537,7 @@
     var t0 = Q0 - 3 * TZ_DAY, t1 = Q1 + 4 * TZ_DAY, nd = Math.round((t1 - t0) / TZ_DAY), span = t1 - t0, pct = function (t) { return ((t - t0) / span * 100).toFixed(2) + '%'; };
     S.izFocus = S.izFocus && list.some(function (i) { return i.id === S.izFocus; }) ? S.izFocus : (list[0] || {}).id;
     if (!S.izOpen) S.izOpen = {}; if (!Object.keys(S.izOpen).length && S.izFocus) S.izOpen[S.izFocus] = 1;
-    var h = '<div class="vsz vsz2 viz" data-iz data-t0="' + t0 + '" data-nd="' + nd + '"><div class="vsz-bar"><div class="vsz-ctl"><button type="button" data-iz-step="-1" aria-label="Zoom out">' + SV('<path d="M6 12h12"/>') + '</button><input type="range" min="0" max="100" value="0" data-iz-range aria-label="Zoom"><button type="button" data-iz-step="1" aria-label="Zoom in">' + SV('<path d="M6 12h12M12 6v12"/>') + '</button><span class="vsz-lv" data-iz-lv>Every initiative, and what each team is doing</span><button type="button" class="vsz-back" data-iz-home hidden>Back to the quarter</button></div><small>Click a bar to see who owns it · zoom over an initiative to open its campaigns · Esc to zoom out</small></div>';
+    var h = '<div class="vsz vsz2 viz" data-iz data-t0="' + t0 + '" data-nd="' + nd + '"><div class="vsz-bar"><div class="vsz-ctl"><button type="button" data-iz-step="-1" aria-label="Zoom out">' + SV('<path d="M6 12h12"/>') + '</button><input type="range" min="0" max="100" value="0" data-iz-range aria-label="Zoom"><button type="button" data-iz-step="1" aria-label="Zoom in">' + SV('<path d="M6 12h12M12 6v12"/>') + '</button><span class="vsz-lv" data-iz-lv>Every initiative, and what each team is doing</span><button type="button" class="vsz-back" data-iz-home hidden>Back to the quarter</button></div><small>Drag a bar or a touch to move it · drag an end to extend · click to see who owns it · zoom in to open campaigns</small></div>';
     h += '<div class="vsz-mini viz-mini" data-iz-mini><div class="vsz-mrows">' + list.map(function (i) { return '<div class="viz-mr" style="--c:' + hue(i.id) + '"><i class="span" style="left:' + pct(day(i.from)) + ';width:calc(' + pct(day(i.to)) + ' - ' + pct(day(i.from)) + ')"></i>' + tzTouches(i).map(function (x) { return '<b class="' + (x.t < TODAY ? 'done' : '') + (tzNeeds(i, x) || x.prop ? ' need' : '') + '" style="left:' + pct(x.t + TZ_DAY / 2) + '" title="' + esc(x.title + ' · ' + tzLong(x.t, { month: 'short', day: 'numeric' })) + '"></b>'; }).join('') + (i.milestones || []).map(function (ms) { return '<u style="left:' + pct(day(ms[0]) + TZ_DAY / 2) + '" title="' + esc(ms[1]) + '"></u>'; }).join('') + '</div>'; }).join('') + '</div><div class="vsz-mm">' + ['2026-11-01', '2026-12-01', '2027-01-01', '2027-02-01', '2027-03-01'].map(function (m) { return '<span style="left:' + pct(day(m)) + '">' + tzLong(day(m), { month: 'short' }) + '</span>'; }).join('') + '</div><span class="vsz-mnow" style="left:' + pct(TODAY) + '"></span><span class="vsz-win" data-iz-win></span></div>';
     h += '<div class="viz-body"><div class="viz-vp" data-iz-vp><div class="viz-inner" data-iz-inner>';
     h += '<div class="viz-r viz-axis"><div class="viz-l"><span class="vsz-where" data-iz-where></span></div><div class="viz-t vsz-axis" data-iz-axis>';
@@ -5558,12 +5562,12 @@
       });
       lanes.forEach(function (l, li) {
         var its = all.filter(function (x) { return x.li === li; }); if (!its.length) return;
-        h += '<div class="viz-r viz-camp" data-iz-of="' + i.id + '"><div class="viz-l"><span class="vtz-ic" style="color:' + tzCol(l.type) + '">' + tzIc(l.type) + '</span><span class="viz-lt"><a href="' + campHref(i.id, l.program) + '"><b>' + esc(l.program) + '</b></a><small>' + its.length + ' touches · ' + its.filter(function (x) { return x.t < TODAY; }).length + ' sent</small></span></div><div class="viz-t vsz-row"><span class="vsz-span" data-a="' + its[0].t + '" data-b="' + its[its.length - 1].t + '" style="--c:' + tzCol(l.type) + '"></span>' + its.map(function (x) {
+        h += '<div class="viz-r viz-camp" data-iz-of="' + i.id + '"><div class="viz-l"><span class="vtz-ic" style="color:' + tzCol(l.type) + '">' + tzIc(l.type) + '</span><span class="viz-lt"><a href="' + campHref(i.id, l.program) + '"><b>' + esc(l.program) + '</b></a><small>' + its.length + ' touches · ' + its.filter(function (x) { return x.t < TODAY; }).length + ' sent</small></span></div><div class="viz-t vsz-row"><span class="vsz-span" data-a="' + its[0].t + '" data-b="' + its[its.length - 1].t + '" style="--c:' + tzCol(l.type) + '"></span><span class="vsz-span vdr-end" data-dr-k="' + esc(i.id + '|' + l.program) + '" data-dr-kind="prog" data-a="' + its[0].t + '" data-b="' + its[its.length - 1].t + '" style="--c:' + tzCol(l.type) + '" title="Drag to extend ' + esc(l.program) + '"><i data-dr="r"></i></span>' + its.map(function (x) {
           var past = x.t < TODAY, seat = x.type === 'Paid' ? 'paid' : /Email|Website/.test(x.type) ? 'content' : 'demand', who = holderFor(seat, i.id), nd2 = !x.chg && tzNeeds(i, x);
           var res = x.prop ? 'Proposed by Mojo' : x.chg && !past ? (x.from ? 'Moved up by Mojo' : 'Added by Mojo') : nd2 ? 'Needs your review' : x.n != null ? Number(x.n).toLocaleString() + ' ' + x.lab : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned';
           var rec = x.chg ? lnRec(x) : past ? (x.n != null ? 'Result so far: <b>' + Number(x.n).toLocaleString() + ' ' + esc(x.lab) + '</b>.' : 'Went out as planned.') : nd2 ? 'Mojo’s draft is ready for your review.' : x.flag === 'handoff' ? 'Mojo sends the engaged accounts to their AE.' : 'Mojo drafts it a week ahead for ' + (who ? esc(first(who.name)) + '’s' : 'your') + ' review.';
           var peek = esc(tzLong(x.t)) + '|' + esc(x.title) + '|' + esc(i.name + ' · ' + x.prog) + '|' + esc(who ? first(who.name) : 'Mojo') + '|' + esc(x.prop ? 'Proposed by Mojo' : x.chg ? 'Re-planned by Mojo' : past ? 'Sent' : nd2 ? 'Needs your review' : x.flag === 'handoff' ? 'Handoff to sales' : 'Planned');
-          return (x.from ? lnGhost(x) : '') + '<div class="vsz-it' + (x.prop ? ' prop' : '') + (x.chg ? ' chg' : '') + (past ? ' done' : '') + (x.flag === 'handoff' ? ' hand' : '') + (nd2 ? ' need' : '') + '" data-t="' + x.t + '" style="--c:' + tzCol(x.type) + '"><div class="vsz-m" role="button" tabindex="0" data-iz-go="' + x.t + '" data-peek="' + peek + '"><span class="vsz-fill"></span><div class="vsz-mc"><span class="vsz-ti">' + touchIc(x) + '</span><b>' + esc(x.title) + '</b><small>' + esc(res) + '</small></div><div class="vsz-md"><small>' + esc(tzLong(x.t)) + ' · ' + esc(x.type) + '</small><p>' + rec + '</p><span class="vsz-cf">' + (who ? av(who, 'xs') + esc(first(who.name)) : '') + (x.chg ? '<a href="' + HOME + '#i/' + i.id + '">' + (x.prop ? 'Review the change →' : 'See why →') : '<a href="' + campHref(i.id, x.prog) + '&s=steps">' + (nd2 ? 'Review →' : 'Open →')) + '</a></span></div></div></div>';
+          return (x.from ? lnGhost(x) : '') + '<div class="vsz-it' + (x.prop ? ' prop' : '') + (x.chg ? ' chg' : '') + (past ? ' done' : '') + (x.flag === 'handoff' ? ' hand' : '') + (nd2 ? ' need' : '') + (x.moved ? ' vdr-ed' : '') + (!past && !x.ext ? ' vdr' : '') + '" data-t="' + x.t + '"' + (!past && !x.ext ? ' data-dr-k="' + esc(i.id + '|' + x.prog + '|' + x.title) + '" data-dr-kind="touch"' : '') + ' style="--c:' + tzCol(x.type) + '"><div class="vsz-m" role="button" tabindex="0" data-iz-go="' + x.t + '" data-peek="' + peek + '"><span class="vsz-fill"></span><div class="vsz-mc"><span class="vsz-ti">' + touchIc(x) + '</span><b>' + esc(x.title) + '</b><small>' + esc(res) + '</small></div><div class="vsz-md"><small>' + esc(tzLong(x.t)) + ' · ' + esc(x.type) + '</small><p>' + rec + '</p><span class="vsz-cf">' + (who ? av(who, 'xs') + esc(first(who.name)) : '') + (x.chg ? '<a href="' + HOME + '#i/' + i.id + '">' + (x.prop ? 'Review the change →' : 'See why →') : '<a href="' + campHref(i.id, x.prog) + '&s=steps">' + (nd2 ? 'Review →' : 'Open →')) + '</a></span></div></div></div>';
         }).join('') + '</div></div>';
       });
     });
@@ -5574,6 +5578,7 @@
   function isoOf(t) { return new Date(t).toISOString().slice(0, 10); }
   function dragRail(o, back) {
     $$('.vdr-rail').forEach(function (x) { x.remove(); });
+    if (o.kind === 'touch' || o.kind === 'prog') return dragRail2(o, back);
     var kk = o.key.split(':'), i = initiative(kk[0]); if (!i) { back(); return; }
     var n = o.ini ? -1 : +kk[1], bar = o.ini ? null : i.bars[n], D_ = TZ_DAY, len0 = Math.round((o.b0 - o.a0) / D_) + 1, len1 = Math.round((o.z - o.a) / D_) + 1, dl = len1 - len0, sh = Math.round((o.a - o.a0) / D_);
     var verb = o.ini ? (dl > 0 ? 'Extend' : 'Shorten') : (dl === 0 ? 'Move' : dl > 0 ? 'Extend' : 'Shorten');
@@ -5644,6 +5649,51 @@
       vToast((verb === 'Move' ? 'Moved' : verb === 'Extend' ? 'Extended' : 'Shortened') + ' <b>' + esc(name) + '</b> to ' + f(o.a) + ' – ' + f(o.z) + (told.length && !(told.length === 1 && told[0].id === me().id) ? ' · ' + (told.length === 1 ? esc(first(told[0].name)) : told.length + ' owners') + ' told' + (nt ? ' with your note' : '') : ''), function () { S.barEdit = JSON.parse(prevB); S.iniEdit = JSON.parse(prevI); save(); render(); });
     });
   }
+  function railShell(o, back, c) {
+    var el = document.createElement('aside'); el.className = 'vdr-rail'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', c.verb + ' ' + c.name);
+    var row = function (r) { return '<li class="' + (r[2] || '') + '"><span class="vdr-ic">' + r[0] + '</span><p>' + r[1] + '</p></li>'; }, me0 = me();
+    var told = c.told || [];
+    el.innerHTML = '<div class="vdr-hd"><span>' + c.where + '</span><button type="button" aria-label="Cancel" data-dr-x>×</button></div><h3>' + c.verb + ' <em>' + esc(c.name) + '</em></h3><p class="vdr-sum">' + c.sum + '</p>' + c.strip + '<h4>What changes</h4><ul class="vdr-list">' + c.rows.map(row).join('') + '</ul>' + (c.warn.length ? '<ul class="vdr-warn">' + c.warn.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + (c.opt || '') + (told.length ? '<div class="vdr-who"><span class="vdr-avs">' + told.map(function (p) { return av(p, 'xs'); }).join('') + '</span><p>' + (told[0].id === me0.id ? 'It’s yours. ' : '<b>' + esc(first(told[0].name)) + '</b> gets the change. ') + (c.src ? esc(c.src) + ' updates too.' : '') + '</p></div><input class="vdr-note" placeholder="Add a note (optional)" data-dr-note>' : '') + '<div class="vdr-act"><button type="button" class="vdr-ok" data-dr-ok>' + c.ok + '</button><button type="button" data-dr-x>Cancel</button><small>Esc cancels</small></div>';
+    document.body.appendChild(el); setTimeout(function () { var b = $('[data-dr-ok]', el); if (b) b.focus(); }, 30);
+    var close = function () { el.remove(); document.removeEventListener('keydown', onK); };
+    var onK = function (e) { if (e.key === 'Escape') { close(); back(); } }; document.addEventListener('keydown', onK);
+    $$('[data-dr-x]', el).forEach(function (b) { b.addEventListener('click', function () { close(); back(); }); });
+    $('[data-dr-ok]', el).addEventListener('click', function () {
+      var prev = JSON.stringify({ t: S.touchEdit || {}, p: S.progEnd || {}, i: S.iniEdit || {} }), nt = ($('[data-dr-note]', el) || {}).value;
+      c.apply(el); save(); close(); render();
+      vToast(c.done + (told.length && told[0].id !== me0.id ? ' · ' + esc(first(told[0].name)) + ' told' + (nt ? ' with your note' : '') : ''), function () { var v = JSON.parse(prev); S.touchEdit = v.t; S.progEnd = v.p; S.iniEdit = v.i; save(); render(); });
+    });
+  }
+  function dragRail2(o, back) {
+    var D_ = TZ_DAY, f = function (t) { return tzLong(t, { month: 'short', day: 'numeric' }); }, pl = function (x, u) { x = Math.abs(x); return x + ' ' + u + (x === 1 ? '' : /ch$/.test(u) ? 'es' : 's'); };
+    var parts = o.key.split('|'), i = initiative(parts[0]); if (!i) { back(); return; }
+    var prog = parts[1], all = tzTouches(i), lane = all.filter(function (x) { return x.prog === prog; });
+    var lo = Math.min(o.a0, o.a) - 6 * D_, hi = Math.max(o.b0, o.z) + 6 * D_, X = function (t) { return ((t - lo) / (hi - lo) * 100).toFixed(1) + '%'; };
+    var m = i.metric || {}, perDay = m.unit === '$M' && m.target ? m.target * 1e6 / ((Q1 - Q0) / D_) : 0, money = function (v) { return '$' + Math.round(Math.abs(v) / 1e3) + 'K'; };
+    var where = esc(prog) + ' · <a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a>';
+    if (o.kind === 'touch') {
+      var title = parts.slice(2).join('|'), x = lane.filter(function (y) { return y.title === title; })[0] || { type: '' }, sh = Math.round((o.a - o.a0) / D_);
+      var seat = x.type === 'Paid' ? 'paid' : /Email|Website/.test(x.type) ? 'content' : 'demand', who = holderFor(seat, i.id);
+      var dots = lane.filter(function (y) { return y.title !== title; }).map(function (y) { return '<b style="left:' + X(y.t) + '"></b>'; }).join('');
+      var strip = '<div class="vdr-ba vdr-ba-dots" style="--c:' + tzCol(x.type) + '"><div><small>Before</small><span class="vdr-ba-t">' + dots + '<i class="old dot" style="left:' + X(o.a0) + '"></i></span><b>' + tzLong(o.a0) + '</b></div><div><small>After</small><span class="vdr-ba-t">' + dots + '<i class="dot" style="left:' + X(o.a) + '"></i></span><b>' + tzLong(o.a) + '</b></div></div>';
+      var rows = [['✉', 'Sends <b>' + tzLong(o.a) + '</b> instead of ' + tzLong(o.a0) + '. Mojo redrafts the send for the new date.']], warn = [];
+      var others = lane.filter(function (y) { return y.title !== title && y.t >= TODAY; });
+      others.forEach(function (y) { if ((y.t - o.a0) * (y.t - o.a) < 0) warn.push('Now goes ' + (o.a > o.a0 ? 'after' : 'before') + ' <b>' + esc(y.title) + '</b> (' + f(y.t) + '), so buyers see them in a new order.'); });
+      var near = others.filter(function (y) { return Math.abs(y.t - o.a) < 3 * D_; })[0]; if (near) warn.push('Only ' + pl(Math.round(Math.abs(near.t - o.a) / D_), 'day') + ' from <b>' + esc(near.title) + '</b>. Mojo keeps touches 3 days apart, so it will ask before sending both.');
+      var wd = new Date(o.a + 12 * 36e5).getUTCDay(); if (wd === 0 || wd === 6) warn.push('Lands on a ' + (wd ? 'Saturday' : 'Sunday') + '. Opens drop about 40% on weekends.');
+      if (o.a - TODAY < 3 * D_) rows.push(['✎', (who ? esc(first(who.name)) + '’s' : 'The') + ' review is due <b>' + (o.a - TODAY < D_ ? 'today' : f(o.a - D_)) + '</b>.']);
+      if (o.a > day(i.to)) warn.push('After ' + esc(i.name) + ' ends (' + fmtDate(i.to) + ').');
+      return railShell(o, back, { verb: 'Move', name: title, where: esc(x.type || 'Touch') + ' · ' + where, sum: '<b>' + (sh > 0 ? pl(sh, 'day') + ' later' : pl(sh, 'day') + ' earlier') + '</b> · ' + tzLong(o.a), strip: strip, rows: rows, warn: warn, told: who ? [who] : [], src: x.type === 'Paid' ? 'LinkedIn Ads' : 'Salesforce', ok: 'Move to ' + f(o.a), done: 'Moved <b>' + esc(title) + '</b> to ' + tzLong(o.a), apply: function () { S.touchEdit = S.touchEdit || {}; S.touchEdit[o.key] = isoOf(o.a); } });
+    }
+    var dl = Math.round((o.z - o.b0) / D_), nT = 0; for (var t = o.b0 + 7 * D_; t <= o.z; t += 7 * D_) nT++;
+    var strip2 = '<div class="vdr-ba" style="--c:' + tzCol((lane[0] || {}).type || '') + '"><div><small>Before</small><span class="vdr-ba-t"><i class="old" style="left:' + X(o.a0) + ';width:calc(' + X(o.b0) + ' - ' + X(o.a0) + ')"></i></span><b>ends ' + f(o.b0) + '</b></div><div><small>After</small><span class="vdr-ba-t"><i style="left:' + X(o.a0) + ';width:calc(' + X(o.z) + ' - ' + X(o.a0) + ')"></i></span><b>ends ' + f(o.z) + '</b></div></div>';
+    var rows2 = [['✉', nT ? 'Mojo drafts <b>' + pl(nT, 'more touch') + '</b>, one a week, for the same accounts. You review each before it goes.' : 'No new touches fit. Drag at least a week to add one.']], warn2 = [], opt2 = '';
+    if (perDay && dl > 0) rows2.push(['◆', 'Mojo expects <b>≈ +' + money(perDay * dl * .25) + ' pipeline</b> from the extra ' + pl(dl, 'day') + '.', 'up']);
+    if (o.z > day(i.to)) opt2 = '<label class="vdr-opt"><input type="checkbox" data-dr-ini checked> Extend ' + esc(i.name) + ' to ' + f(o.z) + ' too<small>It ends ' + fmtDate(i.to) + ' now.</small></label>';
+    if (o.z > Q1) warn2.push('Runs into next quarter, so the extra touches count against next quarter’s budget.');
+    var who2 = holderFor('demand', i.id);
+    return railShell(o, back, { verb: 'Extend', name: prog, where: 'Campaign · <a href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a>', sum: '<b>+' + pl(dl, 'day') + '</b> · now ends ' + f(o.z), strip: strip2, rows: rows2, warn: warn2, opt: opt2, told: who2 ? [who2] : [], src: 'Salesforce', ok: 'Extend to ' + f(o.z), done: 'Extended <b>' + esc(prog) + '</b> to ' + f(o.z) + (nT ? ' · ' + pl(nT, 'draft') + ' on the way' : ''), apply: function (el) { S.progEnd = S.progEnd || {}; S.progEnd[o.key] = isoOf(o.z); var ci = $('[data-dr-ini]', el); if (ci && ci.checked) { S.iniEdit = S.iniEdit || {}; S.iniEdit[i.id] = S.iniEdit[i.id] || {}; S.iniEdit[i.id].to = isoOf(o.z); } } });
+  }
   function wireIniZoom() {
     var root = $('[data-iz]'); if (!root || root._iz) return; root._iz = 1;
     var vp = $('[data-iz-vp]', root), inner = $('[data-iz-inner]', root), rng = $('[data-iz-range]', root), lv = $('[data-iz-lv]', root), mini = $('[data-iz-mini]', root), win = $('[data-iz-win]', root), where = $('[data-iz-where]', root), home = $('[data-iz-home]', root), scl = $('[data-iz-scale]', root), peekEl = $('[data-iz-peek]', root);
@@ -5676,6 +5726,7 @@
       its.forEach(function (el) { el.style.left = (xOf(+el.getAttribute('data-t')) + k / 2) + 'px'; });
       spans.forEach(function (el) { var a = xOf(+el.getAttribute('data-a')) + k / 2, z = xOf(+el.getAttribute('data-b')) + k / 2; el.style.left = a + 'px'; el.style.width = Math.max(0, z - a) + 'px'; });
       $$('.vdr-ghost', root).forEach(function (el) { var a = xOf(+el.getAttribute('data-a')), z = xOf(+el.getAttribute('data-b')) + k; el.style.left = a + 'px'; el.style.width = Math.max(8, z - a) + 'px'; });
+      $$('.vdr-g', root).forEach(function (el) { el.style.left = (xOf(+el.getAttribute('data-t')) + k / 2) + 'px'; });
       /* bars in one row never run into each other: a bar whose label would hit the next one drops to its own line */
       wsr.forEach(function (r) {
         var lanesE = [1], bs = r._bs || (r._bs = $$('.viz-wb', r));
@@ -5707,16 +5758,18 @@
     var bd = null, eatClick = false, tip = null, bpaint = null;
     var barDown = function (e) {
       if ($('.vdr-rail')) return;
-      var b = e.target.closest('[data-dr-k]'), hd = e.target.closest('[data-dr]'), ini = b.hasAttribute('data-iz-bar'), a0 = +b.getAttribute('data-a'), b0 = +b.getAttribute('data-b'), mode = hd ? hd.getAttribute('data-dr') : 'm';
-      var lockL = a0 <= TODAY; if (lockL && mode === 'l') mode = 'x'; if (lockL && mode === 'm') mode = 'r';
-      bd = { b: b, ini: ini, key: b.getAttribute('data-dr-k'), x: e.clientX, s0: vp.scrollLeft, a0: a0, b0: b0, a: a0, z: b0, mode: mode, moved: false, lockL: lockL, grab: mode === 'r' && !hd };
+      var b = e.target.closest('[data-dr-k]'), hd = e.target.closest('[data-dr]'), ini = b.hasAttribute('data-iz-bar'), kind = b.getAttribute('data-dr-kind') || (ini ? 'ini' : 'bar'), a0 = +b.getAttribute(kind === 'touch' ? 'data-t' : 'data-a'), b0 = kind === 'touch' ? a0 : +b.getAttribute('data-b'), mode = kind === 'prog' ? 'r' : hd ? hd.getAttribute('data-dr') : 'm';
+      if (kind === 'prog' && !hd) return;
+      var lockL = a0 <= TODAY && kind !== 'prog' && kind !== 'touch'; if (lockL && mode === 'l') mode = 'x'; if (lockL && mode === 'm') mode = 'r';
+      bd = { b: b, ini: ini, kind: kind, key: b.getAttribute('data-dr-k'), x: e.clientX, s0: vp.scrollLeft, a0: a0, b0: b0, a: a0, z: b0, mode: mode, moved: false, lockL: lockL, grab: mode === 'r' && !hd };
       e.preventDefault();
     };
     var tipAt = function () {
       if (!tip) { tip = document.createElement('div'); tip.className = 'vdr-tip'; document.body.appendChild(tip); }
-      var r = bd.b.getBoundingClientRect(), dl = Math.round((bd.z - bd.a - (bd.b0 - bd.a0)) / TZ_DAY), sh = Math.round((bd.a - bd.a0) / TZ_DAY);
+      var r = ($('.vsz-m', bd.b) || bd.b).getBoundingClientRect(), dl = Math.round((bd.z - bd.a - (bd.b0 - bd.a0)) / TZ_DAY), sh = Math.round((bd.a - bd.a0) / TZ_DAY);
       var note = bd.mode === 'x' ? 'Already running: drag the end' : bd.grab ? 'Running since ' + fmt(bd.a0) + ': changing the end' : bd.mode === 'm' ? (sh ? (sh > 0 ? '+' : '−') + Math.abs(sh) + ' day' + (Math.abs(sh) === 1 ? '' : 's') : 'Same dates') : (dl ? (dl > 0 ? '+' : '−') + Math.abs(dl) + ' day' + (Math.abs(dl) === 1 ? '' : 's') : 'Same length');
-      tip.innerHTML = '<b>' + fmt(bd.a) + ' – ' + fmt(bd.z) + '</b><span>' + note + '</span>' + (bd.z > Q1 ? '<em>Into next quarter</em>' : '');
+      if (bd.kind === 'touch') note = sh ? (sh > 0 ? '+' : '−') + Math.abs(sh) + ' day' + (Math.abs(sh) === 1 ? '' : 's') : 'Same day'; if (bd.kind === 'prog') note = dl > 0 ? '+' + dl + ' days · Mojo adds about ' + Math.max(1, Math.round(dl / 7)) + ' touch' + (Math.round(dl / 7) > 1 ? 'es' : '') : 'Drag right to extend';
+      tip.innerHTML = '<b>' + (bd.kind === 'touch' ? tzLong(bd.a) : bd.kind === 'prog' ? 'Ends ' + fmt(bd.z) : fmt(bd.a) + ' – ' + fmt(bd.z)) + '</b><span>' + note + '</span>' + (bd.z > Q1 ? '<em>Into next quarter</em>' : '');
       tip.style.left = Math.max(12, Math.min(innerWidth - tip.offsetWidth - 12, (bd.mode === 'l' ? r.left : bd.mode === 'm' ? r.left + Math.min(r.width, 220) / 2 : r.right) - 90)) + 'px'; tip.style.top = (r.top - 46) + 'px';
     };
     window.addEventListener('pointermove', function (e) {
@@ -5728,16 +5781,18 @@
       var dd = Math.round(px / k) * TZ_DAY, lo = t0, hi = t0 + (nd - 1) * TZ_DAY, len = bd.b0 - bd.a0;
       if (bd.mode === 'm') { var na = Math.max(lo, Math.min(hi - len, bd.a0 + dd)); if (na < TODAY) na = Math.min(bd.a0, TODAY); bd.a = na; bd.z = na + len; }
       else if (bd.mode === 'l') { bd.a = Math.max(lo, Math.max(TODAY, Math.min(bd.z, bd.a0 + dd))); }
-      else bd.z = Math.min(hi, Math.max(Math.max(bd.a, TODAY), bd.b0 + dd));
-      bd.b.setAttribute('data-a', bd.a); bd.b.setAttribute('data-b', bd.z); tipAt();
+      else bd.z = Math.min(hi, Math.max(Math.max(bd.a, bd.kind === 'prog' ? bd.b0 - 0 * TZ_DAY : TODAY), bd.b0 + dd));
+      if (bd.kind === 'touch') bd.b.setAttribute('data-t', bd.a); else { bd.b.setAttribute('data-a', bd.a); bd.b.setAttribute('data-b', bd.z); } tipAt();
       if (!bpaint) bpaint = requestAnimationFrame(function () { bpaint = null; paint(); });
     });
     window.addEventListener('pointerup', function () {
       if (!bd) return; var o = bd; bd = null; if (tip) { tip.remove(); tip = null; } document.body.classList.remove('vdr-drag'); o.b.classList.remove('vdr-on');
       if (!o.moved) return; eatClick = true; setTimeout(function () { eatClick = false; }, 0);
       if (o.a === o.a0 && o.z === o.b0) { paint(); return; }
-      var back = function () { o.b.setAttribute('data-a', o.a0); o.b.setAttribute('data-b', o.b0); o.b.classList.remove('vdr-pend'); $$('.vdr-ghost', root).forEach(function (g) { g.remove(); }); paint(); };
-      var gh = document.createElement('span'); gh.className = 'vdr-ghost' + (o.ini ? ' ini' : ''); gh.setAttribute('data-a', o.a0); gh.setAttribute('data-b', o.b0); o.b.parentNode.insertBefore(gh, o.b); o.b.classList.add('vdr-pend'); paint();
+      var back = function () { if (o.kind === 'touch') o.b.setAttribute('data-t', o.a0); else { o.b.setAttribute('data-a', o.a0); o.b.setAttribute('data-b', o.b0); } o.b.classList.remove('vdr-pend'); $$('.vdr-ghost, .vdr-g', root).forEach(function (g) { g.remove(); }); paint(); };
+      if (o.kind === 'touch') { var tw = document.createElement('div'); tw.innerHTML = lnGhost({ from: o.a0, type: '' }); var g0 = tw.firstChild; g0.classList.add('vdr-g'); g0.style.cssText = o.b.style.cssText; o.b.parentNode.insertBefore(g0, o.b); }
+      else if (o.kind !== 'prog') { var gh = document.createElement('span'); gh.className = 'vdr-ghost' + (o.ini ? ' ini' : ''); gh.setAttribute('data-a', o.a0); gh.setAttribute('data-b', o.b0); o.b.parentNode.insertBefore(gh, o.b); }
+      o.b.classList.add('vdr-pend'); paint();
       dragRail(o, back);
     });
     root.addEventListener('click', function (e) { if (eatClick && e.target.closest('[data-dr-k]')) { e.stopPropagation(); e.preventDefault(); } }, true);
