@@ -750,7 +750,17 @@
     el.innerHTML = '<span><b>All initiatives.</b> For one goal’s ' + sc[0] + ':</span>' + initiatives().map(function (i) { return '<a href="' + HOME + '#i/' + i.id + '/' + sc[1] + '"><i style="background:' + hue(i.id) + '"></i>' + esc(i.name) + '</a>'; }).join('');
     root.insertBefore(el, root.firstChild);
   }
-  function renderSpace(id, sub) { renderSpace0(id, sub); try { wsScope(id); } catch (e) {} }
+  /* Each workspace's Results tab ends with that area's reports, opened in the side panel */
+  var WS_RPT = { campaigns: ['Campaign', ['programs', 'roi', 'handoffs', 'channels', 'creative']], media: ['Ads', ['roi', 'channels', 'creative']], audiences: ['Audiences', ['funnel', 'routing', 'datahealth']], content: ['Content', ['content']], aeo: ['AEO', ['aeo', 'pages']], pipeline: ['Pipeline', ['board', 'attribution', 'funnel', 'mojo']] };
+  function wsReports(id) {
+    var b = route().b, g = WS_RPT[id], root = $('#v-root'); if (!g || !root || $('.vws-rep', root)) return;
+    if (!(b === 'results' || (id === 'campaigns' && b === 'report'))) return;
+    var L = g[1].map(rpt).filter(Boolean); if (!L.length) return;
+    var el = document.createElement('section'); el.className = 'vws-rep';
+    el.innerHTML = '<h3 class="vrs-h">' + g[0] + ' reports <small>Open one to read it here, or see every report in Results › Reports.</small></h3><div class="vir"><div class="vir-l">' + L.map(function (r) { var sc = rSched(r); return '<button type="button" class="vir-r" data-rp="' + r.id + '"><span class="vir-n"><b>' + esc(r.name) + '</b><small>' + esc(r.q) + '</small></span><span class="vir-s">' + (sc.cad !== 'none' ? esc(CAD[sc.cad][0]) : '') + '</span><span class="vir-go" aria-hidden="true">›</span></button>'; }).join('') + '</div></div>';
+    root.appendChild(el);
+  }
+  function renderSpace(id, sub) { renderSpace0(id, sub); try { wsScope(id); } catch (e) {} try { wsReports(id); } catch (e) {} }
   function renderSpace0(id, sub) {
     if (sub == null) sub = route().b;
     var sp = D.spaces[id];
@@ -7965,7 +7975,22 @@
     return '<div class="v-budget"><span>Share of AI answers</span><div class="v-goalbar"><i style="width:' + (d.share / d.target * 100) + '%"></i></div><b>' + d.share + '% · target ' + d.target + '%</b></div><table class="v-aeo"><thead><tr><th>Buyer question</th>' + Object.keys(ENG).map(function (k) { return '<th><img src="assets/' + ENG[k][0] + '" alt=""> ' + ENG[k][1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
       d.questions.map(function (q) { return '<tr class="v-go" data-go-href="' + aeoQHref(GO.from, q[0]) + '" tabindex="0" role="link" title="See “' + esc(q[0]) + '”"><td>' + esc(q[0]) + '</td>' + Object.keys(ENG).map(function (k) { var s = q[1][k]; return '<td><span class="v-ans a-' + s + '">' + AEO_L[s] + '</span></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
   }
-  /* An initiative's Results, in one fixed order: scoreboard, Mojo's read, path to sales, what's driving it, where accounts came from */
+  /* Reports inside an initiative: the same reports as Results › Reports, filtered to it, opened in the side panel */
+  var INI_RPT = [['Pipeline', ['attribution', 'funnel', 'board']], ['Campaigns', ['programs', 'roi', 'handoffs', 'creative']], ['Content', ['content']], ['AEO', ['aeo', 'pages']]];
+  function iniReports(i) {
+    var h = '<section class="vrs-sec" id="vrs-rep"><h3 class="vrs-h">Reports <small>The reports for each part of this initiative. Open one to read it here.</small></h3><div class="vir">';
+    INI_RPT.forEach(function (g) { var L = g[1].map(rpt).filter(Boolean); if (!L.length) return; h += '<div class="vir-g"><span class="vir-k">' + g[0] + '</span><div class="vir-l">' + L.map(function (r) { var sc = rSched(r); return '<button type="button" class="vir-r" data-rp="' + r.id + '" data-rp-i="' + i.id + '"><span class="vir-n"><b>' + esc(r.name) + '</b><small>' + esc(r.q) + '</small></span><span class="vir-s">' + (sc.cad !== 'none' ? esc(CAD[sc.cad][0]) : '') + '</span><span class="vir-go" aria-hidden="true">›</span></button>'; }).join('') + '</div></div>'; });
+    return h + '</div></section>';
+  }
+  function rptPanel(id, iid) {
+    var r = rpt(id), ini = iid ? initiative(iid) : null; if (!r) return;
+    var sc = scopeS(), keep = sc.i, body = ''; if (ini) sc.i = ini.id; try { body = reportBody(r); } catch (e) { body = ''; } sc.i = keep;
+    openDrawerHtml('<div class="v-drawer-head vkn-h"><span class="vpv-k">' + I.brief + 'Report</span><a class="vpv-open" href="' + HOME + '#reports/' + r.id + '">Open full report →</a><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vkn-b vrp-b"><h3>' + esc(r.name) + '</h3><p class="vkn-sub">' + esc(r.q) + '<br>' + esc(r.period) + '' + '</p>' + body + '</div>', function (el) {
+      el.classList.add('vkn-drawer', 'vrp-drawer'); $('.vpv-open', el).addEventListener('click', function () { if (ini) { scopeS().i = ini.id; save(); } closeDrawer(); });
+    });
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-rp]'); if (!b) return; e.preventDefault(); e.stopPropagation(); rptPanel(b.getAttribute('data-rp'), b.getAttribute('data-rp-i')); }, true);
+  /* An initiative's Results, in one fixed order: scoreboard, Mojo's read, path to sales, what's driving it, where accounts came from, reports */
   function iniResults(i, A) {
     var r = A.results, c = iniCounts(i.id);
     if (!r) return focusCanvas(i, A, 'pipeline', 'tab') + iniDrivers(i) + flow(i) + flowLinked(i);
@@ -7976,11 +8001,12 @@
     h += '<div class="vna-kpis vrs-k">' + tiles.map(function (t) { return '<div><b>' + t[0] + '</b><span>' + t[1] + '</span>' + (t[2] ? '<small>' + t[2] + '</small>' : '') + '</div>'; }).join('') + '</div>';
     h += ddRead('ok', '<b>' + esc(r.roi) + ' ' + esc(r.roiNote) + '</b>, and ' + esc(r.lift) + ' ' + esc(r.liftNote) + '.', worst > -1 ? 'Accounts stall most between ' + PZ_ST[worst].toLowerCase().replace(/\bae\b/, 'AE') + ' and ' + PZ_ST[worst + 1].toLowerCase().replace(/\bae\b/, 'AE') + ': ' + pzPct(pzRate(c, worst)) + ' move on, against a typical ' + pzPct(PZ_G[worst][3]) + '.' : 'Every step is at or above typical this quarter.');
     if (ds.length) h += '<div class="vc-decs2 vrs-decs">' + ds.map(function (d) { var p2 = routeTo(d.seat, d.initiative); return '<div class="vc-drow"><span class="vc-dec-dot"></span>' + av(p2, 'xs') + '<span class="vc-dec-who">' + esc(p2.id === me().id ? 'You decide' : first(p2.name) + ' to decide') + '</span><span class="vc-dec-t">' + esc(d.title) + '</span><button type="button" class="vc-dec-go" data-v-dec="' + d.id + '">' + (p2.id === me().id ? 'Decide' : 'View') + '</button></div>'; }).join('') + '</div>';
-    var secs = [['path', 'Path to sales'], ['drv', 'What’s driving it'], ['src', 'Where accounts came from']];
+    var secs = [['path', 'Path to sales'], ['drv', 'What’s driving it'], ['src', 'Where accounts came from'], ['rep', 'Reports']];
     h += '<nav class="vrs-jump" aria-label="On this page">' + secs.map(function (x, k) { return '<button type="button" data-vrs-jump="' + x[0] + '"><em>' + (k + 1) + '</em>' + x[1] + '</button>'; }).join('') + '<a href="' + HOME + '#w/pipeline/path?from=' + i.id + '">Open the full path to sales →</a></nav>';
     h += '<section class="vrs-sec" id="vrs-path">' + salesPath(acctsFor(i.id, ''), { iid: i.id, rows: 5, counts: c }) + '</section>';
     var dr = iniDrivers(i); if (dr) h += '<section class="vrs-sec" id="vrs-drv">' + dr + '</section>';
     h += '<section class="vrs-sec" id="vrs-src"><h3 class="vrs-h">Where accounts came from <small>The source that first reached each target account, and how far it got. Pick a source, a week or a bar to see the accounts behind it.</small></h3>' + flow(i) + flowLinked(i) + '</section>';
+    h += iniReports(i);
     return h + '</div>';
   }
   /* Initiatives whose steps aren't the standard path to sales (e.g. AI visits → demos → opportunities) */
@@ -7996,10 +8022,11 @@
     h += '<div class="vna-kpis vrs-k">' + tiles.map(function (t) { return '<div><b>' + t[0] + '</b><span>' + t[1] + '</span>' + (t[2] ? '<small>' + t[2] + '</small>' : '') + '</div>'; }).join('') + '</div>';
     h += ddRead('ok', '<b>' + esc(r.pipeline) + ' pipeline so far</b>, with ' + esc(r.roi) + ' ' + esc(r.roiNote) + ' and ' + esc(r.lift) + ' ' + esc(r.liftNote) + '.', wk > 0 ? 'The biggest drop is ' + lc(st[wk - 1][0]) + ' to ' + lc(st[wk][0]) + ': ' + pzPct(wr) + ' move on.' : '');
     if (ds.length) h += '<div class="vc-decs2 vrs-decs">' + ds.map(decRow).join('') + '</div>';
-    var dr = iniDrivers(i), secs = [['src', 'Where accounts came from']]; if (dr) secs.unshift(['drv', 'What’s driving it']);
+    var dr = iniDrivers(i), secs = [['src', 'Where accounts came from'], ['rep', 'Reports']]; if (dr) secs.unshift(['drv', 'What’s driving it']);
     h += '<nav class="vrs-jump" aria-label="On this page">' + secs.map(function (x, k) { return '<button type="button" data-vrs-jump="' + x[0] + '"><em>' + (k + 1) + '</em>' + x[1] + '</button>'; }).join('') + '</nav>';
     if (dr) h += '<section class="vrs-sec" id="vrs-drv">' + dr + '</section>';
     h += '<section class="vrs-sec" id="vrs-src"><h3 class="vrs-h">Where accounts came from <small>Each step from the first touch to an opportunity, by the source that started it. Click a source to follow it.</small></h3>' + flow(i) + flowLinked(i) + '</section>';
+    h += iniReports(i);
     return h + '</div>';
   }
   function resultsArea(r, i) {
