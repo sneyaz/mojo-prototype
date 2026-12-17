@@ -5380,7 +5380,7 @@
       var data = A[n.key], p = partsOf(n.id, data), ds = open(n.id), bars = i.bars.filter(function (b) { return b[0] === n.id; }), who = bars.length ? holderFor(bars[0][5], i.id) : null;
       var st = nodeStatus(i, n.id), dp = ds.length ? routeTo(ds[0].seat, i.id) : null;
       if (k) h += '<span class="vc-join" aria-hidden="true">' + (k === 4 ? '+' : '') + '</span>';
-      h += '<button type="button" role="tab" aria-selected="' + (sel === n.id) + '" class="vc-seg' + (sel === n.id ? ' on' : '') + '" data-seg="' + n.id + '"><span class="vc-top">' + I[n.icon] + '<span>' + esc(n.label) + '</span>' + (dp ? '<i class="vc-tdot" title="' + esc(ds.length + (ds.length === 1 ? ' decision' : ' decisions') + ' waiting, ' + (dp.id === me().id ? 'yours' : first(dp.name) + '’s')) + '"></i>' : '') + '</span><small class="vc-line">' + vcShort(n.id, data, p) + '</small></button>';
+      h += '<button type="button" role="tab" aria-selected="' + (sel === n.id) + '" class="vc-seg' + (sel === n.id ? ' on' : '') + '" data-seg="' + n.id + '"><span class="vc-top">' + I[n.icon] + '<span>' + esc(n.label) + '</span>' + (dp ? '<i class="vc-tdot" title="' + esc(ds.length + (ds.length === 1 ? ' decision' : ' decisions') + ' waiting, ' + (dp.id === me().id ? 'yours' : first(dp.name) + '’s')) + '"></i>' : '') + '</span><small class="vc-line">' + vcShort(n.id, data, p) + '</small><span class="vc-need' + (ds.length ? '' : ' ok') + '">' + (ds.length ? ds.length + ' to decide' : 'Running on its own') + '</span></button>';
     });
     h += '</div>';
     if (mode === 'strip' || !sel) return h + '</div>';
@@ -5420,9 +5420,9 @@
   function vcShort(id, d, p) {
     try {
       if (id === 'audiences') return '<b>' + esc(d.stats[1][0]) + ' of ' + esc(d.stats[0][0]) + '</b> surging';
-      if (id === 'content') return '<b>' + d.items.length + '</b> assets · <b>' + d.items.filter(function (x) { return x.status === 'live'; }).length + '</b> live';
+      if (id === 'content') return '<b>' + d.items.length + '</b> assets · ' + d.items.filter(function (x) { return x.status === 'live'; }).length + ' live';
       if (id === 'campaigns') return '<b>' + esc(p.hero) + '</b> running';
-      if (id === 'aeo') return 'In <b>' + d.share + '%</b> of answers';
+      if (id === 'aeo') return '<b>' + d.share + '%</b> of AI answers';
       if (id === 'pipeline') return '<b>' + esc(d.pipeline) + '</b> so far';
     } catch (e) {}
     return 'Not used yet';
