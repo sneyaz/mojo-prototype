@@ -140,7 +140,9 @@
   function feedWrap(cards) { return '<div class="aud-content v-embed"><div class="aud-feed">' + cards + '</div></div>'; }
   function resolve(d, card) {
     var choice = d.options ? d.options[S.picks[d.id] || 0] : d.cta;
+    var p0 = goalModel().proj;
     S.resolved[d.id] = Date.now(); save();
+    var p1 = goalModel().proj;
     var to = d.handoff ? holderFor(d.handoff.seat, d.initiative) : null;
     var title = d.handoff ? (to && to.id === me().id ? 'Next one is yours' : 'Handed to ' + (to ? to.name : 'Mojo')) : 'Done. Mojo is on it';
     var detail = d.handoff ? d.handoff.text + '.' : 'You chose: ' + choice + '.';
@@ -148,6 +150,7 @@
     var main = $('.aud-feed-main', card);
     $$('.aud-feed-choices, .aud-feed-actions, details, .mojo-see-why-panel, .mfa-why, .mojo-see-why', main).forEach(function (n) { n.remove(); });
     main.insertAdjacentHTML('beforeend', window.MojoConfirm ? window.MojoConfirm.html({ title: title, detail: detail, meta: meta, actions: [{ label: 'Undo', kind: 'undo', attrs: 'data-v-undo="' + d.id + '"' }] }) : '<p><b>' + esc(title) + '</b> ' + esc(detail) + '</p>');
+    if (p1 - p0 > 0.001) { main.insertAdjacentHTML('beforeend', '<p class="v-impact"><span>Q1 pipeline forecast</span><s>' + fmtM(p0) + '</s><b data-imp>' + fmtM(p0) + '</b><em>+' + fmtM(p1 - p0).replace('$', '$') + ' from this</em></p>'); var ib = $('[data-imp]', main); setTimeout(function () { countTo(ib, p0, p1, fmtM); }, 250); }
     var u = $('[data-v-undo]', card); if (u) u.addEventListener('click', function () { delete S.resolved[d.id]; save(); closePop(true); render(); });
     chatSay('<b>' + esc(title) + '.</b> ' + esc(detail));
     if (d.handoff && to) { var g0 = HAND_GO[d.handoff.seat] || ['#feed', 'Open feed']; vToast('<b>' + esc(title) + ':</b> ' + esc(d.handoff.text) + '. <a href="' + HOME + g0[0] + '">' + g0[1] + ' →</a>'); }
@@ -284,7 +287,7 @@
     $$('[data-v-lensk]', panel).forEach(function (b) { b.addEventListener('click', function () { if (route().page !== 'plan') location.hash = '#plan'; setLens(b.getAttribute('data-v-lensk')); }); });
     $('[data-v-headless]', panel).addEventListener('click', function () { panel.hidden = true; openHeadless(); });
     $('[data-v-setup]', panel).addEventListener('click', function () { panel.hidden = true; S.setup = null; S.needsSetup = false; save(); location.hash = '#start'; });
-    $('[data-v-reset]', panel).addEventListener('click', function () { S.resolved = {}; S.picks = {}; S.custom = []; S.open = {}; save(); location.reload(); });
+    $('[data-v-reset]', panel).addEventListener('click', function () { S.resolved = {}; S.picks = {}; S.custom = []; S.open = {}; S.sinceSeen = 0; S.winShared = {}; S.winHide = {}; S.liftSeen = 0; save(); location.reload(); });
   }
   function meMenu() {
     var o = org(), p = me(), cur = lens();
@@ -3333,10 +3336,16 @@
   }
   /* charts */
   var Q0 = day('2026-11-01'), Q1 = day('2027-03-31');
+  /* What each decision is worth to the Q1 forecast, in $M. Approving one moves the forecast where you can see it. */
+  var DIMP = { d_track: 0.2, d_angle: 0.05, d_ads: 0.08, d_shift: 0.12, d_journey: 0.15, d_sla: 0.1, d_answers: 0.05, d_claims: 0, d_budget: 0.3, d_split: 0.06, d_aes: 0.4, d_pages: 0.05, d_upgrade: 0.1, d_launch: 0.12 };
+  function liftNow() { return Object.keys(S.resolved || {}).reduce(function (t, id) { return t + (DIMP[id] || 0); }, 0); }
+  function fmtM(v) { return '$' + (Math.round(v * 10) / 10).toFixed(1) + 'M'; }
+  /* Count a number from its old value to its new one, once, only because something you did changed it. */
+  function countTo(el, from, to, fmt) { var t0 = performance.now(); el.classList.add('v-bump'); (function step(now) { var f = Math.min(1, (now - t0) / 800), e = 1 - Math.pow(1 - f, 3); el.textContent = fmt(from + (to - from) * e); if (f < 1) requestAnimationFrame(step); })(t0); setTimeout(function () { el.classList.remove('v-bump'); }, 2400); }
   function goalModel() {
     var g = D.goal, f = (TODAY - Q0) / (Q1 - Q0), exp = g.now / (g.pace / 100), s0 = (exp - g.target * f) / (1 - f);
     var rate = (g.now - s0) / (TODAY - Q0), proj = g.target * g.pace / 100; /* "98% of pace" means finishing near 98% of the goal */
-    return { s0: s0, proj: proj, f: f };
+    proj += liftNow(); return { s0: s0, proj: proj, f: f };
   }
   function trendSvg(o) {
     // o: { w, h, t0, t1, y0, y1, start, now, target, proj, label }
@@ -3604,19 +3613,51 @@
   /* ---------- CMO home: Maya's day. The one call only she can make on top, then what her day holds. ---------- */
   function cmoDay(b, d, n) {
     var open = d && isOpen(d), h = '';
-    h += '<section class="vmd-call' + (open ? '' : ' done') + '">' + (open ? '<span class="vp-l">The one call only you can make</span><h2 class="vb-h">' + esc(d.title) + '</h2><p class="vb-why">' + esc(b.rec[1]) + ' ' + esc((DQ[d.id] || [])[4] ? 'Expected: ' + DQ[d.id][4].charAt(0).toLowerCase() + DQ[d.id][4].slice(1) + '.' : '') + '</p><div class="vmd-acts">' + (d.options || []).map(function (o, k) { return '<button type="button" class="' + (k ? 'vmd-alt' : 'vt-btn primary') + '" data-md-pick="' + k + '">' + esc(o) + '</button>'; }).join('') + '<button type="button" class="vmd-alt" data-v-dec="' + d.id + '">See the evidence →</button></div><p class="vmd-who">Finance (Rob) co-signs anything over $50k. Mojo asks him in Slack the moment you approve.</p>' : '<span class="vp-l">The one call only you can make</span><h2 class="vb-h">' + I.check + 'You decided: ' + esc(d ? d.options[(S.picks || {})[d.id] || 0].replace(/^Approve /, '') : '') + ' more for healthcare</h2><p class="vb-why">Mojo asked Rob in Finance to co-sign and will split the money across LinkedIn, Demandbase and a CTV test inside your limits.</p>') + '</section>';
+    h += '<section class="vmd-call' + (open ? '' : ' done') + '">' + (open ? '<span class="vp-l">The one call only you can make</span>' + feedWrap(decisionCard(d)) + '<p class="vmd-who">Finance (Rob) co-signs anything over $50k. Mojo asks him in Slack the moment you approve.</p>' : '<span class="vp-l">The one call only you can make</span><h2 class="vb-h">' + I.check + 'You decided: ' + esc(d ? d.options[(S.picks || {})[d.id] || 0].replace(/^Approve /, '') : '') + ' more for healthcare</h2><p class="vb-why">Mojo asked Rob in Finance to co-sign and will split the money across LinkedIn, Demandbase and a CTV test inside your limits.</p>') + '</section>';
     var day = [['10:00', 'Pipeline review with Dana Whitfield, VP Sales', 'Mojo prepared one shared revenue view for both of you: pipeline, handoffs accepted, and what sales sent back.', '#reports/attribution', 'Open the shared view'],
       ['Thu', 'Board update', 'The headline, chart and three bullets are drafted, with every number linked to its source.', '#reports/board', 'Review the draft']];
     h += '<section class="vmd-day"><span class="vp-l">Your day</span>' + day.map(function (x) { return '<div class="vmd-r"><span class="vmd-t">' + x[0] + '</span><div><b>' + esc(x[1]) + '</b><p>' + esc(x[2]) + '</p></div>' + (x[3] ? '<a href="' + HOME + x[3] + '">' + x[4] + ' →</a>' : '<button type="button" class="vmd-link" data-v-wrap>' + x[4] + ' →</button>') + '</div>'; }).join('') + '</section>';
-    h += '<a class="vp-card vp-num vmd-num" href="' + HOME + n.href + '"><span class="vp-l">' + esc(n.label) + '</span><span class="vp-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + '<span class="vmd-note">' + esc(n.note || '') + '</span></a>';
+    h += '<a class="vp-card vp-num vmd-num" href="' + HOME + n.href + '"><span class="vp-l">' + esc(n.label) + '</span><span class="vp-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + '<span class="vmd-note">' + esc(n.note || '') + '</span>' + liftChip() + '</a>';
     return '<div class="vmd">' + h + '</div>' + capLine();
   }
   function WRAP_TO() { return lens() === 'cmo' ? 'the CEO and sales leadership' : 'the CMO and sales leadership'; }
   function wrapCard(team, L) { return S.wrapPosted ? joinCard(team, 'Friday wrap sent to ' + WRAP_TO() + '', whoLine(team, team.length === 1 ? 'has seen it' : 'have seen it') + ' Replies show up here.', '<button type="button" class="vjc-btn ghost" data-v-wrap>View it</button>', 'done') : joinCard(team, 'Send your Friday wrap to ' + WRAP_TO() + '', whoLine(team, team.length === 1 ? 'will see it' : 'will see it') + ' Mojo drafted it, leading with your win: ' + esc(WINS[L][0].replace(/^Your /, 'your ').replace(/^You /, 'you ')) + '.', '<span class="vjc-split"><button type="button" class="vjc-btn" data-v-wrap>Review and post</button><button type="button" class="vjc-btn vjc-caret" data-wrap-more aria-label="More ways to share"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button></span>'); }
+  function liftChip() {
+    var l = liftNow(); if (l < 0.001) return '';
+    var fresh = S.liftSeen !== Math.round(l * 100); S.liftSeen = Math.round(l * 100); save();
+    var n = Object.keys(S.resolved || {}).filter(function (id) { return DIMP[id]; }).length;
+    return '<span class="v-liftc' + (fresh ? ' fresh' : '') + '"><b>+' + fmtM(l) + '</b> to the forecast from ' + n + (n === 1 ? ' call' : ' calls') + ' you made</span>';
+  }
+  var SINCE = {
+    demand: [['3 accounts went to sales', '#w/pipeline/path?g=sent'], ['Mojo added 9 surging accounts', '#w/audiences'], ['the pricing-page test finished', '#brain/proven'], ['+$0.2M pipeline', '#reports/attribution']],
+    cmo: [['+$0.3M pipeline', '#reports/board'], ['Dana’s team accepted 12 of 14 handoffs', '#w/pipeline/path?g=sent'], ['win-back slipped to 82% of pace', '#i/winback'], ['1 test finished', '#brain/proven']],
+    ops: [['12 leads failed to sync', '#w/ops'], ['Mojo fixed UTMs on 14 ads', '#w/ops/activity'], ['2 duplicates merged', '#w/ops']],
+    paid: [['Mojo paused 2 Google ad groups', '#w/media/list'], ['LinkedIn held at $2,950 per opp', '#reports/channels'], ['$3.1k saved', '#w/ops/activity']],
+    content: [['3 new drafts are ready', '#w/content'], ['the Lakeshore case study reached 3 more accounts', '#w/content'], ['2 assets passed brand check', '#w/content']],
+    web: [['AI mentions went from 19% to 22%', '#w/aeo'], ['Perplexity cites the healthcare FAQ', '#w/aeo'], ['1 wrong answer fixed', '#w/aeo']]
+  };
+  function sinceLine() {
+    if (S.sinceSeen) return '';
+    var L = SINCE[lens()] || SINCE.demand, mine = Object.keys(S.resolved || {}).length;
+    var parts = L.map(function (x) { return '<a href="' + HOME + x[1] + '">' + esc(x[0]) + '</a>'; });
+    return '<div class="v-since"><span class="v-since-dot" aria-hidden="true"></span><p><b>Since you were here Tuesday:</b> ' + parts.join('<i>·</i>') + (mine ? '<i>·</i>you made ' + mine + (mine === 1 ? ' call' : ' calls') : '') + '</p><button type="button" class="v-since-x" data-since-x>Got it</button></div>';
+  }
+  function winCard() {
+    if ((S.winShared || {}).pricing || (S.winHide || {}).pricing) return '';
+    if (['demand', 'cmo'].indexOf(lens()) < 0) return '';
+    return '<div class="v-win"><span class="v-win-ic" aria-hidden="true">' + I.check + '</span><div class="v-win-t"><span class="v-win-k">Proven this week</span><p><b>Fast follow-up on pricing-page visits adds $1.4M.</b> Accounts that got it booked meetings 2.6× as often as the ones Mojo held back. Jordan’s team set it up in November.</p></div><div class="v-win-a"><button type="button" class="vt-btn" data-win-share>Share with the team</button><a href="' + HOME + '#brain/proven?d=pricing">See the proof</a><button type="button" class="v-win-x" data-win-x aria-label="Dismiss">×</button></div></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-since-x],[data-win-share],[data-win-x]'); if (!t) return;
+    if (t.hasAttribute('data-since-x')) { S.sinceSeen = 1; save(); var b = t.closest('.v-since'); b.classList.add('out'); setTimeout(function () { b.remove(); }, 200); vToast('Marked as seen.', function () { S.sinceSeen = 0; save(); renderPlan(); }); return; }
+    var card = t.closest('.v-win');
+    if (t.hasAttribute('data-win-share')) { S.winShared = S.winShared || {}; S.winShared.pricing = 1; save(); card.classList.add('out'); setTimeout(function () { card.remove(); }, 200); vToast('<b>Posted to #marketing</b> with the proof and a thank-you to Jordan’s team.', function () { delete S.winShared.pricing; save(); renderPlan(); }); return; }
+    S.winHide = S.winHide || {}; S.winHide.pricing = 1; save(); card.remove(); vToast('Dismissed.', function () { delete S.winHide.pricing; save(); renderPlan(); });
+  });
   function briefBlock() {
     var L = lens(), b = (D.brief || {})[L]; if (!b) return '';
     var d = decision(b.rec[2]), done = d && !isOpen(d), mineDec = d && mine(d), n = myNumber();
-    var h = '<div class="vp-top"><header class="vp-kick"><h1>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</h1><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + ' · <button type="button" class="v-briefsend" data-v-briefsend>' + (S.briefCh === 'email' ? 'Emailed to you Mondays' : S.briefCh === 'off' ? 'Get it on Mondays' : 'Sent to you in Slack Mondays') + '</button> · <button type="button" class="v-briefsend v-wrapl" data-v-wrap>' + (S.wrapPosted ? 'Friday wrap sent' : 'Friday wrap is drafted →') + '</button></span>' + periodBtn() + '</header>' + periodNote();
+    var h = '<div class="vp-top"><header class="vp-kick"><h1>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</h1><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + ' · <button type="button" class="v-briefsend" data-v-briefsend>' + (S.briefCh === 'email' ? 'Emailed to you Mondays' : S.briefCh === 'off' ? 'Get it on Mondays' : 'Sent to you in Slack Mondays') + '</button> · <button type="button" class="v-briefsend v-wrapl" data-v-wrap>' + (S.wrapPosted ? 'Friday wrap sent' : 'Friday wrap is drafted →') + '</button></span>' + periodBtn() + '</header>' + periodNote() + sinceLine() + winCard();
     var team = people().filter(function (p) { return p.id !== me().id; });
     if (L === 'cmo') return h + cmoDay(b, d, n) + '</div>';
     h += '<div class="vp-grid">';
@@ -3624,7 +3665,7 @@
     if (done) { h += '<h2 class="vb-h">' + I.check + 'You’ve handled the big one this week.</h2><p class="vb-why"><b>Done:</b> ' + esc(b.rec[0]) + '.</p>'; h += handLine(d); }
     else h += '<h2 class="vb-h">' + esc(b.head || b.rec[0]) + '</h2><p class="vb-why"><b>Why it matters:</b> ' + esc(b.rec[1]) + '</p>' + (d ? '<button type="button" class="vb-go" data-v-dec="' + d.id + '">' + (mineDec ? esc(b.rec[0]) : 'See it, and nudge ' + esc(first(routeTo(d.seat, d.initiative).name))) + ' →</button>' : b.rec[3] ? '<a class="vb-go" href="' + HOME + b.rec[3] + '">' + esc(b.rec[0]) + ' →</a>' : '');
     h += '<details class="vp-lw"><summary><span>What happened last week</span><em>' + b.last.length + ' updates</em><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></summary><ul>' + b.last.map(function (x, k) { return '<li><span class="vb-tag">' + esc((b.tags || [])[k] || '') + '</span><span class="vp-lw-t">' + esc(x) + '</span></li>'; }).join('') + '</ul></details></section>';
-    h += '<a class="vp-card vp-num" href="' + HOME + n.href + '"><span class="vp-l">' + esc(n.label) + '</span><span class="vp-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + '<span class="vp-num-f">' + (n.pace != null ? '<em class="' + (n.pace >= 95 ? 'ok' : 'warn') + '">' + n.pace + '% of pace</em>' : n.delta ? '<em class="ok">' + esc(n.delta) + '</em>' : '') + bspark(n.spark, n.down) + '</span><span class="vp-num-n">' + esc(n.note) + '</span></a>';
+    h += '<a class="vp-card vp-num" href="' + HOME + n.href + '"><span class="vp-l">' + esc(n.label) + '</span><span class="vp-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + '<span class="vp-num-f">' + (n.pace != null ? '<em class="' + (n.pace >= 95 ? 'ok' : 'warn') + '">' + n.pace + '% of pace</em>' : n.delta ? '<em class="ok">' + esc(n.delta) + '</em>' : '') + bspark(n.spark, n.down) + '</span><span class="vp-num-n">' + esc(n.note) + '</span>' + liftChip() + '</a>';
     h += '</div></div>';
     return h;
   }
@@ -3753,7 +3794,7 @@
     var wwp = $('[data-w-wrap]'); if (wwp) wwp.addEventListener('click', function () { S.winWrap = S.winWrap || {}; S.winWrap[lens()] = 1; save(); renderPlan(); });
     $$('[data-nudge]').forEach(function (b) { b.addEventListener('click', function () { var p = person(b.getAttribute('data-nudge')); b.textContent = 'Nudged'; b.disabled = true; chatSay('I nudged <b>' + esc(first(p.name)) + '</b> in Slack with a link to their decisions.'); }); });
     $$('[data-lvl-t]').forEach(function (b) { if (b.disabled) return; b.addEventListener('click', function () { var k = b.getAttribute('data-lvl-t'); S.lvlOpen = S.lvlOpen || {}; S.lvlOpen[k] = !S.lvlOpen[k]; save(); renderPlan(); }); });
-    wireGantt($('#v-root')); wireIniZoom(); wireOvMap();
+    wireCards($('#v-root')); wireGantt($('#v-root')); wireIniZoom(); wireOvMap();
   }
   function lvlStats(k) {
     var g = D.goal, gm = goalModel(), inits = initiatives(), behind = inits.filter(function (i) { return i.metric.pace != null && i.metric.pace < 90; });
