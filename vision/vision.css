@@ -9942,3 +9942,37 @@ html body .vap-skn{font:400 12px Inter,sans-serif;color:#8a8494;font-style:itali
 html body .vap-hl h2{font-size:31px;text-wrap:balance}
 html body .vap-hl > p{text-wrap:pretty}
 html body .vap-sk .vap-skh + .vap-scr .vap-scr-h b,html body .vap-sk .vap-skh + .vap-scr .vap-scr-h span{display:none}
+/* Apps hero, take two: calmer and grounded in the team */
+html body .vap-hero{background:#faf8f5!important;border:1px solid #ece6dd!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:44px;padding:44px 44px 38px;align-items:start}
+html body .vap-hero::before{display:none}
+html body .vap-hl h2{margin:0 0 10px;font:400 32px/1.18 Georgia,'Times New Roman',serif;color:#211d27}
+html body .vap-hl > p{margin:0 0 24px;color:#6a6371;font-size:15px}
+html body .vap-hero .vap-compose{background:#fff;border:1px solid #e4ded6;border-radius:14px;box-shadow:0 1px 2px rgba(40,30,20,.05)}
+html body .vap-hero .vap-compose:focus-within{border-color:#2b2633;box-shadow:0 0 0 3px rgba(43,38,51,.07)}
+html body .vap-ph::after{background:#2b2633}
+html body .vap-go{background:#211d27!important;box-shadow:none!important;border-radius:10px;padding:10px 18px}
+html body .vap-go:hover:not(:disabled){background:#000!important;transform:none}
+html body .vap-go:disabled{background:#c9c3cf!important;opacity:1}
+html body .vap-nt2{display:flex;flex-direction:column;margin-top:22px}
+html body .vap-nk{font:500 12.5px Inter,sans-serif;color:#8a8291;margin:0 0 6px}
+html body .vap-nr2{display:flex;align-items:center;gap:10px;padding:9px 0;border:0;border-top:1px solid #ece6dd;background:none;text-align:left;font:400 13.5px/1.4 Inter,sans-serif;color:#3d3744;cursor:pointer}
+html body .vap-nr2 > span:not(.vg-av){flex:1}
+html body .vap-nr2 em{font-style:normal;font-weight:500;font-size:13px;color:#8a8291;white-space:nowrap}
+html body .vap-nr2:hover em{color:#211d27;text-decoration:underline;text-underline-offset:3px}
+html body .vap-hr{align-items:stretch;gap:0}
+html body .vap-sk{max-width:none;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;transform:none}
+html body .vap-sk.swap{transform:translateY(4px);opacity:0}
+html body .vap-q2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font:400 14px/1.45 Georgia,'Times New Roman',serif;color:#3d3744}
+html body .vap-q2 b{font:500 12px Inter,sans-serif;color:#8a8291}
+html body .vap-arrow{margin:8px 0 8px 10px;color:#c4bcc9;font-size:15px;line-height:1}
+html body .vap-skc{background:#fff;border:1px solid #e4ded6;border-radius:14px;padding:14px;box-shadow:0 12px 28px -18px rgba(40,30,20,.25)}
+html body .vap-skc .vap-scr{box-shadow:none;border-color:#eee9e2}
+html body .vap-skc .vap-skh{margin:0 0 12px}
+html body .vap-skh em{margin-left:auto;font:500 11.5px Inter,sans-serif;font-style:normal;white-space:nowrap;padding:3px 8px;border-radius:999px}
+html body .vap-run{color:#1f7a52;background:#eaf5ee}
+html body .vap-dr{color:#6a6371;background:#f2eff4}
+html body .vap-skc .vap-scr-h b,html body .vap-skc .vap-scr-h span{display:none}
+html body .vap-go{white-space:nowrap;flex:none}
+html body .vap-tr b{white-space:nowrap}
+html body .vap-tr em{white-space:nowrap}
+html body .vap-skc .vap-tr{grid-template-columns:auto 1fr auto auto;gap:10px}

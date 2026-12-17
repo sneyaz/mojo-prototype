@@ -3903,11 +3903,11 @@
     if (!market) {
       var mine = appsMine();
       /* The prompt is the hero: type a job, and Mojo sketches the app beside it while you type */
-      h += '<section class="vap-hero"><div class="vap-hl"><span class="vap-kick">' + I.apps + 'New app</span><h2>What should your next app do?</h2><p>Describe the job. Mojo builds the screen, remembers what matters, and runs it on a schedule.</p>' +
-        '<form class="vap-compose" data-app-build><textarea rows="3" aria-label="What should this app do?"></textarea><span class="vap-ph" aria-hidden="true"></span><div class="vap-cf"><span class="vap-g">' + I.lock + 'Guarded: reads and drafts only</span><button type="submit" class="vap-go" disabled>Build app<span aria-hidden="true">→</span></button></div></form>' +
-        '<div class="vap-ex">' + [['Brief me every morning on my accounts', 'brief'], ['Watch competitor pricing pages', 'watch'], ['Show cost per opportunity by channel every Monday', 'chart']].map(function (x) { return '<button type="button" data-app-ex="' + esc(x[0]) + '"><i style="--c:' + APP_HUE[x[1]] + '"></i>' + esc(x[0]) + '</button>'; }).join('') + '</div></div>' +
-        '<div class="vap-hr"><div class="vap-sk empty">' + appSketch('') + '</div><span class="vap-skn">Mojo sketches it as you type</span></div></section>';
-      h += '<section class="vap-sec"><h3 class="vrs-h">Mojo noticed you do these by hand <small>Each one could run on its own.</small></h3><div class="vap-nt">' + APP_NOTICED.map(function (n) { var p = person(n[0]); return '<div class="vap-nr">' + (p ? av(p, 'xs') : '') + '<span>' + esc(n[1]) + '</span><button type="button" class="vap-make" data-app-make="' + esc(n[2]) + '">Make it an app</button></div>'; }).join('') + '</div></section>';
+      /* The prompt, grounded in this team: what Mojo saw people doing by hand, and a real app a teammate built from one sentence */
+      h += '<section class="vap-hero"><div class="vap-hl"><h2>Describe a job once.<br>Mojo does it every time.</h2><p>It builds the screen you’ll open, runs it on a schedule, and stays inside your rules.</p>' +
+        '<form class="vap-compose" data-app-build><textarea rows="3" aria-label="What should this app do?"></textarea><span class="vap-ph" aria-hidden="true"></span><div class="vap-cf"><span class="vap-g">' + I.lock + 'Reads and drafts only</span><button type="submit" class="vap-go" disabled>Build it</button></div></form>' +
+        '<div class="vap-nt2"><span class="vap-nk">Mojo noticed</span>' + APP_NOTICED.map(function (n) { var p = person(n[0]); return '<button type="button" class="vap-nr2" data-app-ex="' + esc(n[2]) + '">' + (p ? av(p, 'xs') : '') + '<span>' + esc(n[1]) + '</span><em>Try it</em></button>'; }).join('') + '</div></div>' +
+        '<div class="vap-hr"><div class="vap-sk">' + appSketch('') + '</div></div></section>';
       h += '<section class="vap-sec"><h3 class="vrs-h">Your team’s apps <small>' + mine.length + ' running · open one to see its screen and what it may do.</small></h3><div class="vir vap-list">' + mine.map(function (a) { return appRow(a, false); }).join('') + '</div></section>';
       h += '<a class="vap-more" href="' + HOME + '#apps/market"><span><b>Marketplace</b> ' + MKT.length + ' apps from Demandbase, your company and other Mojo teams</span><span>Browse →</span></a>';
     } else {
@@ -3927,7 +3927,7 @@
     $('#v-root').innerHTML = h + '</div>';
     var fm = $('[data-app-build]'); if (fm) {
       var ta = $('textarea', fm), go = $('.vap-go', fm), sk = $('.vap-sk'), ph = $('.vap-ph', fm), tmr = 0, last = '';
-      var draw = function () { var v = ta.value.trim(); go.disabled = v.length < 7; fm.classList.toggle('has', !!v); var k = v.length < 7 ? '' : appGuess(v).kind + appGuess(v).name; if (k === last) return; last = k; sk.classList.add('swap'); setTimeout(function () { sk.innerHTML = appSketch(v.length < 7 ? '' : v); sk.classList.toggle('empty', v.length < 7); sk.classList.remove('swap'); }, 160); };
+      var draw = function () { var v = ta.value.trim(); go.disabled = v.length < 7; fm.classList.toggle('has', !!v); var k = v.length < 7 ? '' : appGuess(v).kind + appGuess(v).name; if (k === last) { var qq = $('.vap-q2', sk); if (v.length >= 7 && qq) qq.innerHTML = '<b>You</b>“' + esc(v) + '”'; return; } last = k; sk.classList.add('swap'); setTimeout(function () { sk.innerHTML = appSketch(v.length < 7 ? '' : v); sk.classList.toggle('empty', v.length < 7); sk.classList.remove('swap'); }, 160); };
       ta.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(draw, 220); });
       fm.addEventListener('submit', function (e) { e.preventDefault(); if (ta.value.trim().length > 6) appBuild(ta.value.trim()); else ta.focus(); });
       ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); fm.requestSubmit(); } });
@@ -3969,9 +3969,10 @@
   }
   /* The live sketch beside the prompt: an empty wireframe, then the guessed app's screen with its name and schedule */
   function appSketch(t) {
-    if (!t) return '<div class="vap-scr ghost"><div class="vap-scr-h"><i></i><i></i><i></i><b>Your app</b></div><div class="vap-scr-b">' + [70, 52, 62].map(function (w) { return '<div class="vap-gl"><i></i><span style="width:' + w + '%"></span></div>'; }).join('') + '</div></div>';
-    var g = appGuess(t), a = { name: g.name, when: g.when, kind: g.kind };
-    return '<div class="vap-skh">' + appIc(a) + '<span><b>' + esc(g.name) + '</b><small>' + esc(g.when) + ' · reads ' + esc(g.reads.join(', ')) + '</small></span></div>' + appScreen(a);
+    var by = t ? null : person('omar'), a0 = MY_APPS[0];
+    var g = t ? appGuess(t) : { name: a0.name, when: a0.when, reads: a0.reads, kind: a0.kind }, a = { name: g.name, when: g.when, kind: g.kind };
+    var q = t ? '<span class="vap-q2"><b>You</b>“' + esc(t) + '”</span>' : '<span class="vap-q2">' + (by ? av(by, 'xs') : '') + '<b>' + (by ? esc(first(by.name)) : '') + ', Oct 14</b>“Watch our pipeline for stalled deals and draft a nudge for each owner”</span>';
+    return q + '<div class="vap-arrow" aria-hidden="true">↓</div><div class="vap-skc"><div class="vap-skh">' + appIc(a) + '<span><b>' + esc(g.name) + '</b><small>' + esc(g.when) + ' · reads ' + esc(g.reads.join(', ')) + '</small></span>' + (t ? '<em class="vap-dr">Draft</em>' : '<em class="vap-run">Running · 6 use it</em>') + '</div>' + appScreen(a) + '</div>';
   }
   function appFacts(a) {
     return '<dl class="vap-facts"><div><dt>Runs</dt><dd>' + esc(a.when) + '</dd></div><div><dt>Reads</dt><dd>' + ((a.reads || a.needs || []).length ? esc((a.reads || a.needs).join(', ')) : 'Public AI answers') + '</dd></div><div><dt>On its own</dt><dd>' + esc(a.own) + ' <small>Change it in Rules.</small></dd></div></dl>';
