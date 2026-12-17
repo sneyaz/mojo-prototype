@@ -8146,7 +8146,7 @@
     else if (key.indexOf('l:') === 0) { var L = LEARN.filter(function (x) { return x.id === key.slice(2); })[0]; if (!L) return; t = 'What Mojo learned'; body = knL(L); }
     else if (key.indexOf('f:') === 0) { var f = brFact(key.slice(2)); if (!f) return; var p2 = /^pl_/.test(f.id) ? pb(f.id.slice(3)) : null; t = p2 ? 'Proven play' : 'What Mojo knows'; body = p2 ? knP(p2) : knFact(f); }
     else return;
-    var foot = pick && key !== 'buyers' && key !== 'rules' ? '<div class="vkn-foot"><span data-kn-count>' + vnCountText() + '</span><button type="button" class="vkn-done" data-kn-done>Done</button></div>' : '';
+    var foot = pick && (key === 'plays' || key === 'learned' || key === 'pick') ? '<div class="vkn-foot"><span data-kn-count>' + vnCountText() + '</span><button type="button" class="vkn-done" data-kn-done>Done</button></div>' : '';
     openDrawerHtml('<div class="v-drawer-head vkn-h"><span class="vpv-k">' + I.brain + 'Mojo Brain</span><a class="vpv-open" href="' + HOME + '#brain">Open the Brain →</a><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vkn-b"><h3>' + esc(t) + '</h3>' + (sub ? '<p class="vkn-sub">' + esc(sub) + '</p>' : '') + body + foot + '</div>', function (el) { el.classList.add('vkn-drawer'); $('.vpv-open', el).addEventListener('click', closeDrawer); });
   }
   document.addEventListener('click', function (e) { var k = e.target.closest && e.target.closest('[data-kn]'); if (!k) return; e.preventDefault(); e.stopPropagation(); knPanel(k.getAttribute('data-kn')); }, true);

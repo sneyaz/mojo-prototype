@@ -9698,3 +9698,14 @@ html body .vnb-also{grid-column:2;margin:0;font-size:12.5px;color:#8a8396}
 html body .vnb-also button{all:unset;cursor:pointer;color:#6b6478;text-decoration:underline dotted;text-underline-offset:3px}
 html body .vnb-also button:hover{color:#6147ad}
 html body .vkn-foot{padding-right:96px}
+/* Brain panel: one quiet set of actions */
+html body .vkn-drawer .vpv-open{background:none!important;color:#6147ad!important;border:0!important;box-shadow:none!important;padding:0!important;font-weight:500!important;font-size:13px!important}
+html body .vkn-drawer .vpv-open:hover{text-decoration:underline}
+html body .vkn-drawer .vpv-k{color:#8a8396}
+html body .vkn-drawer .vpv-k svg{color:#8a8396}
+html body .vkn-use{border:1px solid #e1dbe9;color:#2f2a38;font-weight:500;padding:4px 11px}
+html body .vkn-use:hover{background:#f6f3fa;border-color:#cfc4e2}
+html body .vkn-use.on{background:#eef8f1;border-color:#cfe8d8;color:#1f6b40}
+html body .vkn-use.on:hover{background:#e3f3e9;border-color:#b9dfc8}
+html body .vkn-done{background:#fff;color:#2f2a38;border:1px solid #e1dbe9;font-weight:500;padding:7px 16px}
+html body .vkn-done:hover{background:#f6f3fa}
