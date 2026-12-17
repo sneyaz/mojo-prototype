@@ -9415,3 +9415,21 @@ html body .vcu-open .vcu-tg{padding-bottom:14px;margin-bottom:12px;border-bottom
 html body .vcu-open .vcu-h{justify-content:flex-end}
 html body .vcu.vcu-shut{padding-top:18px;padding-bottom:18px}
 html body .vcu-tg .v-lst small{white-space:nowrap}html body .vcu-tg .v-lvl-tt{flex:1}
+/* the richer black tooltip */
+html body .v-tip.v-tip2{flex-direction:column;align-items:stretch;gap:8px;transform:none;width:300px;padding:12px 14px;border-radius:12px;background:#231d2e;white-space:normal;font:400 13px/1.45 Inter,sans-serif;box-shadow:0 12px 32px rgba(20,10,40,.3)}
+.v-tip2-k{display:flex;align-items:center;justify-content:space-between;gap:10px;font:650 10.5px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#b9acdf}
+.v-tip2-k em{font:500 11.5px Inter,sans-serif;letter-spacing:0;text-transform:none;color:#a59fae;font-style:normal}
+.v-tip2-f{font-weight:550;color:#fff}
+.v-tip2-d{display:flex;gap:8px;align-items:baseline;color:#ffcf9e}
+.v-tip2-d i{flex:none;width:6px;height:6px;border-radius:50%;background:#f0923a;transform:translateY(-1px)}
+.v-tip2-b{display:flex;flex-direction:column;gap:3px;padding:9px 10px;border-radius:9px;background:rgba(255,255,255,.07);color:#e9e5ef}
+.v-tip2-b b{font:650 10.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#c9b8ff}
+.v-tip2-b small{font-size:11.5px;color:#a59fae}
+.v-tip2-go{font-size:11.5px;color:#a59fae}
+body.vdr-drag .vhv,body:has(.vdr-rail) .vhv{display:none!important}
+html body .v-tip.v-tip2 span{background:none;padding:0;border-radius:0;min-width:0;height:auto;font-size:inherit;color:inherit;margin:0;line-height:inherit;display:flex}
+html body .v-tip.v-tip2 span.v-tip2-k{font:650 10.5px Inter,sans-serif;color:#b9acdf}
+html body .v-tip.v-tip2 span.v-tip2-f{font-weight:550;color:#fff}
+html body .v-tip.v-tip2 span.v-tip2-d{color:#ffcf9e}
+html body .v-tip.v-tip2 span.v-tip2-b{flex-direction:column;padding:9px 10px;border-radius:9px;background:rgba(255,255,255,.07);color:#e9e5ef}
+html body .v-tip.v-tip2 span.v-tip2-go{font-size:11.5px;color:#a59fae}

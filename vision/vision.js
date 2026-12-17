@@ -5583,6 +5583,7 @@
   function isoOf(t) { return new Date(t).toISOString().slice(0, 10); }
   function dragRail(o, back) {
     $$('.vdr-rail').forEach(function (x) { x.remove(); });
+    if (typeof closePop === 'function') closePop(); $$('.v-tip').forEach(function (x) { x.style.display = 'none'; });
     if (o.kind === 'touch' || o.kind === 'prog') return dragRail2(o, back);
     var kk = o.key.split(':'), i = initiative(kk[0]); if (!i) { back(); return; }
     var n = o.ini ? -1 : +kk[1], bar = o.ini ? null : i.bars[n], D_ = TZ_DAY, len0 = Math.round((o.b0 - o.a0) / D_) + 1, len1 = Math.round((o.z - o.a) / D_) + 1, dl = len1 - len0, sh = Math.round((o.a - o.a0) / D_);
@@ -5792,7 +5793,7 @@
     });
     window.addEventListener('pointerup', function () {
       if (!bd) return; var o = bd; bd = null; if (tip) { tip.remove(); tip = null; } document.body.classList.remove('vdr-drag'); o.b.classList.remove('vdr-on');
-      if (!o.moved) return; eatClick = true; setTimeout(function () { eatClick = false; }, 0);
+      if (!o.moved) return; eatClick = true; setTimeout(function () { eatClick = false; }, 450);
       if (o.a === o.a0 && o.z === o.b0) { paint(); return; }
       var back = function () { if (o.kind === 'touch') o.b.setAttribute('data-t', o.a0); else { o.b.setAttribute('data-a', o.a0); o.b.setAttribute('data-b', o.b0); } o.b.classList.remove('vdr-pend'); $$('.vdr-ghost, .vdr-g', root).forEach(function (g) { g.remove(); }); paint(); };
       if (o.kind === 'touch') { var tw = document.createElement('div'); tw.innerHTML = lnGhost({ from: o.a0, type: '' }); var g0 = tw.firstChild; g0.classList.add('vdr-g'); g0.style.cssText = o.b.style.cssText; o.b.parentNode.insertBefore(g0, o.b); }
@@ -5800,7 +5801,7 @@
       o.b.classList.add('vdr-pend'); paint();
       dragRail(o, back);
     });
-    root.addEventListener('click', function (e) { if (eatClick && e.target.closest('[data-dr-k]')) { e.stopPropagation(); e.preventDefault(); } }, true);
+    root.addEventListener('click', function (e) { if (eatClick) { eatClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
     kFit = Math.max(3, vw() / nd); k = kFit; paint();
     if (S.izk) place(S.izk[0], S.izk[1], vw() / 2);
     vp.addEventListener('scroll', function () { if (!raf) view(); }, { passive: true });
@@ -6439,7 +6440,7 @@
     o = o || {};
     var h = '<div class="vst' + (o.cls ? ' ' + o.cls : '') + '"><p>';
     ST_SLOTS.forEach(function (s, n) {
-      var x = v[s[0]] || {}, txt = x.t, k = ' data-st-k="' + n + '" title="' + s[2] + '"';
+      var x = v[s[0]] || {}, txt = x.t, k = ' data-st-k="' + n + '"' + (o.iid ? ' data-st-tip="' + s[0] + '|' + o.iid + '"' : ' title="' + s[2] + '"');
       h += s[3];
       if (txt) h += x.href ? '<a class="vst-v" href="' + HOME + x.href + '"' + k + '>' + esc(txt) + '</a>' : x.field ? '<button type="button" class="vst-v" data-st-field="' + x.field + '"' + k + '>' + esc(txt) + '</button>' : '<b class="vst-v"' + k + '>' + esc(txt) + '</b>';
       else h += '<button type="button" class="vst-v is-missing" data-st-field="' + (x.field || s[0]) + '"' + k + '>' + esc(x.empty || s[4]) + '</button>';
@@ -6452,12 +6453,43 @@
     $$('.vst .is-hl').forEach(function (x) { if (!box || !box.contains(x) || x.getAttribute('data-st-k') !== t.getAttribute('data-st-k')) x.classList.remove('is-hl'); });
     if (t) $$('[data-st-k="' + t.getAttribute('data-st-k') + '"]', box).forEach(function (x) { x.classList.add('is-hl'); });
   });
+  /* the black tooltip on the story's parts: the fact, who owns it, what's waiting, and what Mojo's Brain says */
+  var ST_WS = { who: ['audiences', 'Audience'], what: ['content', 'Message'], where: ['campaigns', 'Channels'], why: ['audiences', 'Why now'], how: ['pipeline', 'Results'] };
+  function stTipHtml(slot, iid) {
+    var i = initiative(iid), w = ST_WS[slot]; if (!i || !w) return '';
+    var A = assetsFor(i.id), nd = NODES_ALL.filter(function (n) { return n.id === w[0]; })[0] || {}, p = {}; try { p = safeParts(w[0], A[nd.key], i) || {}; } catch (e) {}
+    var fact = slot === 'how' ? (function () { var m = i.metric || {}; return metricText(m) + (m.pace != null ? ' · ' + m.pace + '% of pace' : ''); })() : slot === 'why' ? ((IST[i.id] || {}).why ? 'Mojo reads Demandbase intent every night and flags accounts that start researching.' : '') : (p.hero ? (p.quote ? 'Lead message ' + p.hero : p.hero + ' ' + (p.unit || '')) + (p.sub ? ' · ' + p.sub : '') : '');
+    var bar = (i.bars || []).filter(function (b) { return b[0] === w[0]; })[0], who = bar ? holderFor(bar[5], i.id) : null;
+    var ds = openDecisions(function (d) { return d.initiative === i.id && (w[0] === 'campaigns' ? ['campaigns', 'paid', 'media'] : [w[0]]).indexOf(d.ws) > -1; }), dp = ds.length ? routeTo(ds[0].seat, i.id) : null;
+    var br = (brainFor(i.id, slot === 'why' ? 'audiences' : w[0]) || [])[0];
+    var h = '<span class="v-tip2-k">' + esc(w[1]) + (who ? '<em>' + esc(who.id === me().id ? 'Yours' : first(who.name) + ' owns it') + '</em>' : '') + '</span>';
+    if (fact) h += '<span class="v-tip2-f">' + fact.replace(/<[^>]+>/g, '') + '</span>';
+    if (ds.length) h += '<span class="v-tip2-d"><i></i>' + ds.length + (ds.length === 1 ? ' decision waits' : ' decisions wait') + ' on ' + esc(dp.id === me().id ? 'you' : first(dp.name)) + ': ' + esc(ds[0].title) + '</span>';
+    if (br) h += '<span class="v-tip2-b"><b>Mojo Brain</b>' + esc(brText(br)) + '<small>' + esc(br.srcT) + ' · used in ' + br.used + ' recommendations</small></span>';
+    return h + '<span class="v-tip2-go">Click to open</span>';
+  }
+  (function () {
+    var el = null, cur = null;
+    document.addEventListener('mouseover', function (e) {
+      var a = e.target.closest && e.target.closest('[data-st-tip]'); if (a === cur) return; cur = a;
+      if (!a) { if (el) el.style.display = 'none'; return; }
+      var k = a.getAttribute('data-st-tip').split('|'), html = stTipHtml(k[0], k[1]); if (!html) return;
+      if (!el) { el = document.createElement('div'); el.className = 'v-tip v-tip2'; el.setAttribute('role', 'tooltip'); document.body.appendChild(el); }
+      el.innerHTML = html; el.style.display = 'flex';
+      var rs = a.getClientRects(), r = rs[0] || a.getBoundingClientRect(), w = el.offsetWidth, hgt = el.offsetHeight, x = Math.max(12, Math.min(innerWidth - w - 12, e.clientX - w / 2)), y = r.bottom + 10;
+      for (var n = 0; n < rs.length; n++) if (e.clientY >= rs[n].top - 2 && e.clientY <= rs[n].bottom + 2) { r = rs[n]; y = r.bottom + 10; }
+      if (y + hgt > innerHeight - 10) y = r.top - hgt - 10;
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+    });
+    document.addEventListener('click', function () { if (el) el.style.display = 'none'; cur = null; }, true);
+    window.addEventListener('scroll', function () { if (el) el.style.display = 'none'; cur = null; }, true);
+  })();
   function iniStory(i) {
     var A = assetsFor(i.id), o = IST[i.id] || {}, l = ((A.audiences || {}).lists || [])[0], m = (A.content || {}).message || {}, progs = (A.journey || {}).programs || [];
     var who = o.who || (l ? l[2] + ' ' + lowerFirst(l[0].replace(/\s*ICP$/, '')) + ' accounts' : '');
     var ws_ = progs.map(progWhere).join(', ').split(/, | and /).filter(Boolean); ws_.sort(function (a, b) { return (a === 'their AE') - (b === 'their AE'); }); var where = o.where || listWords(ws_);
     var mt = i.metric, how = o.how || (mt ? metricText(mt) + (mt.unit === '$M' ? ' pipeline' : '') + ', ' + (mt.pace >= 100 ? 'ahead of pace' : mt.pace >= 90 ? 'on pace' : 'behind pace') : '');
-    return storyLine({ who: { t: who, href: '#w/audiences?from=' + i.id }, what: { t: m.angle ? '“' + m.angle + '”' : '', href: '#w/content?from=' + i.id }, where: { t: where, href: '#w/campaigns/channels?from=' + i.id }, why: { t: o.why || '', href: '#w/audiences/accounts?from=' + i.id + '&af=surging' }, how: { t: how, href: '#i/' + i.id + '/flow' } }, { cls: 'vst-ini' });
+    return storyLine({ who: { t: who, href: '#w/audiences?from=' + i.id }, what: { t: m.angle ? '“' + m.angle + '”' : '', href: '#w/content?from=' + i.id }, where: { t: where, href: '#w/campaigns/channels?from=' + i.id }, why: { t: o.why || '', href: '#w/audiences/accounts?from=' + i.id + '&af=surging' }, how: { t: how, href: '#i/' + i.id + '/flow' } }, { cls: 'vst-ini', iid: i.id });
   }
   function progStory(iid, p, edit) {
     var i = initiative(iid) || {}, m = ((rawAssetsFor(iid).content || {}).message || {});
