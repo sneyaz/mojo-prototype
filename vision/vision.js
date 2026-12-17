@@ -591,6 +591,22 @@
     setTimeout(function () { var card = b.closest('[data-mins]'), ans = b.parentElement && b.parentElement.nextElementSibling; var host = b.closest('article,.aud-feed-item'), sm = ans && ans.classList.contains('mojo-why-answer') && $('.mojo-why-summary', ans); if (host && sm) { var norm = function (t) { return (t || '').replace(/\s+/g, ' ').trim().toLowerCase(); }, st = norm(sm.textContent); if (st && [].some.call(host.querySelectorAll('p,h3'), function (q) { return !ans.contains(q) && norm(q.textContent).indexOf(st.slice(0, 60)) > -1; })) sm.remove(); } var dmo = host && $('template.v-dmore', host); if (dmo && ans && ans.classList.contains('mojo-why-answer') && !$('.v-dread', ans)) { var dl0 = $('dl', ans), wrap = document.createElement('div'); wrap.className = 'v-dread'; wrap.appendChild(dmo.content.cloneNode(true)); if (dl0) ans.insertBefore(wrap, dl0); else ans.insertBefore(wrap, ans.firstChild); }
     if (ans && ans.classList.contains('mojo-why-answer') && !$('.v-used', ans)) { var dId = host && host.getAttribute('data-v-decision'), dd = dId && D.decisions.filter(function (x) { return x.id === dId; })[0], rq = b.getAttribute('data-v-rwhy') && requests().filter(function (x) { return x.id === b.getAttribute('data-v-rwhy'); })[0], src = dd || rq || {}, rr = route(), ini0 = src.initiative || (rr.page === 'i' ? rr.a : (rr.q || {}).from || ''), ws0 = src.ws || (rr.page === 'w' ? rr.a : ''); ans.insertAdjacentHTML('beforeend', brUsedHtml(ini0, ws0)); var ub = $('.v-used', ans); if (ub) { ub.setAttribute('data-ini', ini0 || ''); ub.setAttribute('data-ws', ws0 || ''); } } if (!card || !ans || !ans.classList.contains('mojo-why-answer') || $('.v-why-time', ans)) return; var dl = $('dl:not(.v-dq)', ans); if (dl) dl.insertAdjacentHTML('beforeend', '<dt class="v-why-time">Your time</dt><dd>About ' + mins(+card.getAttribute('data-mins')) + '</dd>'); }, 30);
   }, false);
+  /* See why, made scannable: payoff first, four short facts, one line of sources, and the Brain facts folded */
+  function whyTidy(ans) {
+    if (!ans || ans.getAttribute('data-tidy')) return; ans.setAttribute('data-tidy', '1');
+    var dl = $('dl.mojo-why-rows', ans), dq = $('.v-dq', ans), meta = [], trig = '';
+    if (dl) { var dts = $$('dt', dl); dts.forEach(function (dt) { var k = dt.textContent.trim(), dd = dt.nextElementSibling; if (!dd) return; var txt = dd.textContent.replace(/\s+/g, ' ').trim();
+      if (/^Source/.test(k)) meta.push('<span class="v-wm-src">' + esc(txt) + '</span>');
+      else if (/^Your time/.test(k)) meta.push('<span class="v-wm-time">' + esc(txt) + ' of your time</span>');
+      else if (/^Triggered/.test(k)) { var kind = $('.mojo-why-kind', dd), sig = txt.replace(kind ? kind.textContent : '', '').trim(); if (!dq && sig) trig = '<p class="v-why-trig"><b>' + esc(kind ? kind.textContent.trim() : 'Mojo') + ' noticed</b>' + esc(sig) + '</p>'; } });
+      dl.insertAdjacentHTML('afterend', trig + (meta.length ? '<div class="v-why-meta">' + meta.join('') + '</div>' : '')); dl.remove(); }
+    var used = $('.v-used', ans);
+    if (used && !$('details', used)) { var lis = $$('li', used), ic = lis.map(function (li) { var im = li.firstElementChild; return im ? im.outerHTML : ''; }).join(''), ul = $('ul', used), lnk = $('.v-used-h a', used);
+      var d = document.createElement('details'); d.className = 'v-used-d'; d.innerHTML = '<summary><span class="v-used-ics">' + ic + '</span><span>Built on <b>' + lis.length + ' thing' + (lis.length === 1 ? '' : 's') + ' Mojo knows</b></span><i class="v-used-chev"></i></summary>';
+      if (ul) d.appendChild(ul); if (lnk) { var pl = document.createElement('p'); pl.className = 'v-used-all'; pl.appendChild(lnk); d.appendChild(pl); }
+      var hh = $('.v-used-h', used); if (hh) hh.remove(); used.appendChild(d); }
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.mojo-see-why'); if (!b) return; setTimeout(function () { var ans = b.parentElement && b.parentElement.nextElementSibling; if (ans && ans.classList.contains('mojo-why-answer')) whyTidy(ans); }, 40); });
   function queuePage(tab, filt) {
     filt = filt || {};
     var items = queueItems(filt), sum = queueSummary(items), base = HOME + '#feed';
