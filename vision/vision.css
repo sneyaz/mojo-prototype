@@ -9404,3 +9404,14 @@ html body .viz-camp:hover .vsz-span.vdr-end i,html body .vsz-span.vdr-end.vdr-on
 html body .vsz-span.vdr-end.vdr-on,html body .vsz-span.vdr-end.vdr-pend{border-top:2px dashed var(--c);height:0!important;margin-top:1px}
 html body .vdr-ba-t i.dot{width:12px;height:12px;top:1px;margin-left:-6px;border-radius:50%}
 html body .vdr-ba-t b{position:absolute;top:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#c9c1cf}
+html body .vc-tdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e0802a;margin-left:2px;flex:none}
+/* Coming up: folded like the Home levels */
+html body .vcu-tg{display:flex;align-items:center;gap:24px;width:100%;padding:2px 0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+html body .vcu-tg .v-lvl-tt b{font:400 21px Lora,Georgia,serif;color:var(--v-ink,#221c2a)}
+html body .vcu-tg .v-lvl-tt small{font:400 12.5px Inter,sans-serif;color:var(--v-muted,#8a8494)}
+html body .vcu-tg:hover .v-lvl-chev{background:#e9e1f5}
+html body .vcu-open .vcu-tg .v-lvl-chev{transform:rotate(180deg)}
+html body .vcu-open .vcu-tg{padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid #f0edea}
+html body .vcu-open .vcu-h{justify-content:flex-end}
+html body .vcu.vcu-shut{padding-top:18px;padding-bottom:18px}
+html body .vcu-tg .v-lst small{white-space:nowrap}html body .vcu-tg .v-lvl-tt{flex:1}

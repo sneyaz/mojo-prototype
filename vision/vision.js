@@ -5126,7 +5126,7 @@
       var data = A[n.key], p = partsOf(n.id, data), ds = open(n.id), bars = i.bars.filter(function (b) { return b[0] === n.id; }), who = bars.length ? holderFor(bars[0][5], i.id) : null;
       var st = nodeStatus(i, n.id), dp = ds.length ? routeTo(ds[0].seat, i.id) : null;
       if (k) h += '<span class="vc-join" aria-hidden="true">' + (k === 4 ? '+' : '') + '</span>';
-      h += '<button type="button" role="tab" aria-selected="' + (sel === n.id) + '" class="vc-seg' + (sel === n.id ? ' on' : '') + '" data-seg="' + n.id + '"><span class="vc-top">' + I[n.icon] + '<span>' + esc(n.label) + '</span></span><b class="vc-num' + (p.quote ? ' q' : '') + '">' + (p.quote ? p.hero : p.hero) + '</b><small class="vc-unit">' + (p.quote ? '' : esc(p.unit || '')) + '</small><span class="vc-who">' + av(who, 'xs') + (dp ? '<em class="vc-dec">' + esc(dp.id === me().id ? 'You decide' : first(dp.name) + ' to decide') + '</em>' : '<span class="vc-st s-' + st + '">' + esc(barWordFor(st).replace(/^./, function (c) { return c.toUpperCase(); })) + '</span>') + '</span></button>';
+      h += '<button type="button" role="tab" aria-selected="' + (sel === n.id) + '" class="vc-seg' + (sel === n.id ? ' on' : '') + '" data-seg="' + n.id + '"><span class="vc-top">' + I[n.icon] + '<span>' + esc(n.label) + '</span>' + (dp ? '<i class="vc-tdot" title="' + esc(ds.length + (ds.length === 1 ? ' decision' : ' decisions') + ' waiting, ' + (dp.id === me().id ? 'yours' : first(dp.name) + '’s')) + '"></i>' : '') + '</span><b class="vc-num' + (p.quote ? ' q' : '') + '">' + (p.quote ? p.hero : p.hero) + '</b><small class="vc-unit">' + (p.quote ? '' : esc(p.unit || '')) + '</small></button>';
     });
     h += '</div>';
     if (mode === 'strip' || !sel) return h + '</div>';
@@ -5455,7 +5455,11 @@
     var tl = HOME + '#i/' + i.id + '/plan';
     var flag = function (x) { return x.prop || (tzNeeds(i, x) && x.t < TODAY + 3 * TZ_DAY); };
     var seg = '<span class="vcu-seg" role="tablist" aria-label="How far ahead">' + CU_R.map(function (r) { return '<button type="button" role="tab" data-cu-r="' + r[0] + '" aria-selected="' + (span === r[0]) + '">' + r[1] + '</button>'; }).join('') + '</span>';
-    var h = '<section class="vcu" data-cu="' + i.id + '"><div class="vcu-h"><h3>Coming up <small>' + spanTxt + (win.length ? ' · ' + win.length + (win.length === 1 ? ' touch' : ' touches') : '') + '</small></h3>' + seg + '<a href="' + tl + '" data-cu-t="' + TODAY + '">See the full timeline →</a></div>';
+    S.cuOpen = S.cuOpen || {}; var cuOn = !!S.cuOpen[i.id], nNeed0 = win.filter(flag).length, nx0 = win[0] || all.filter(function (x) { return x.t >= TODAY; })[0];
+    var cst = function (v, l, cls) { return '<span class="v-lst' + (cls ? ' ' + cls : '') + '"><b>' + v + '</b><small>' + l + '</small></span>'; };
+    var hd = '<button type="button" class="vcu-tg" data-cu-open aria-expanded="' + cuOn + '"><span class="v-lvl-tt"><b>Coming up</b><small>' + spanTxt + ' · what goes out</small></span><span class="v-lvl-stats">' + cst(win.length, win.length === 1 ? 'touch goes out' : 'touches go out') + (nNeed0 ? cst(nNeed0, 'need' + (nNeed0 === 1 ? 's' : '') + ' you', 'warn') : cst('None', 'need you', 'ok')) + (nx0 ? cst(Math.abs(nx0.t - TODAY) < TZ_DAY / 2 ? 'Today' : nx0.t - TODAY < 1.5 * TZ_DAY ? 'Tomorrow' : fmtDate(nx0.d), 'next touch') : '') + '</span><span class="v-lvl-chev"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></span></button>';
+    if (!cuOn) return '<section class="vcu vcu-shut" data-cu="' + i.id + '">' + hd + '</section>';
+    var h = '<section class="vcu vcu-open" data-cu="' + i.id + '">' + hd + '<div class="vcu-h">' + seg + '<a href="' + tl + '" data-cu-t="' + TODAY + '">See the full timeline →</a></div>';
     if (!win.length) {
       var nx = all.filter(function (x) { return x.t >= end; })[0]; if (!nx && span === 14) return '';
       return h + '<p class="vcu-empty">Nothing goes out ' + (span === 7 ? 'this week' : 'in this window') + '.' + (nx ? ' Next: <a href="' + tl + '" data-cu-t="' + nx.t + '">' + esc(nx.title) + ' on ' + fmtDate(nx.d) + ' →</a>' : '') + '</p></section>';
@@ -5496,6 +5500,7 @@
   document.addEventListener('click', function (e) {
     var root = e.target.closest && e.target.closest('[data-cu]'); if (!root) return;
     var id = root.getAttribute('data-cu');
+    if (e.target.closest('[data-cu-open]')) { S.cuOpen = S.cuOpen || {}; S.cuOpen[id] = !S.cuOpen[id]; save(); cuRedraw(root); return; }
     var r = e.target.closest('[data-cu-r]'); if (r) { S.cuR = S.cuR || {}; S.cuR[id] = +r.getAttribute('data-cu-r'); CU_ALL[id] = 0; save(); cuRedraw(root); return; }
     var f = e.target.closest('[data-cu-f]'); if (f) { S.cuF = S.cuF || {}; var fk = f.getAttribute('data-cu-f'); S.cuF[id] = S.cuF[id] === fk ? 'all' : fk; save(); cuRedraw(root); return; }
     if (e.target.closest('[data-cu-all]')) { CU_ALL[id] = !CU_ALL[id]; cuRedraw(root); return; }
