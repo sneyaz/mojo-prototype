@@ -8975,15 +8975,13 @@ html body .aud-app-body .aud-content .mfa-card[data-v-decision] .aud-feed-action
 .vpv-n small .vlm-tag{margin-top:1px}
 .vpv-n small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .vpv-n small .vlm-tag{display:inline-block;margin-right:6px;vertical-align:1px}
-.vmd-call .aud-content.v-embed{margin:8px -4px 0}
+/* CMO's one call: the standard Feed card, at its own height, under a small label */
+html body.vision-body .vmd>.vmd-call:not(.done){align-self:start;padding:0;border:0;background:none;border-radius:0}
+.vmd-call:not(.done)>.vp-l{display:block;margin:0 0 10px 2px}
+.vmd-call .aud-content.v-embed{margin:0}
 .vmd-call .aud-feed{padding:0}
-.vmd-call .aud-feed-item{box-shadow:none;border:0;padding:0;background:none}
-.vmd-call .aud-feed-meta{display:none}
-.vmd-call .aud-feed-item h3{margin-top:4px}
-html body .vmd-call article.aud-feed-item{display:block!important;grid-template-columns:none!important;width:auto!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
-html body .vmd-call article.aud-feed-item .aud-feed-meta{display:none!important}
-html body .vmd-call article.aud-feed-item h3{margin:6px 0 8px!important}
-html body .vmd-call article.aud-feed-item h3 a{font-size:26px!important;line-height:1.2!important}
+html body .vmd-call article.aud-feed-item{width:auto!important;max-width:none!important;margin:0!important}
+.vmd-call .vmd-who{margin:10px 2px 0;font:400 12.5px/1.45 Inter,sans-serif;color:#8a8494}
 
 /* Effects you can see: the forecast moves when you make a call */
 .v-impact{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#f3f9f5;border:1px solid #d6ecdf;font:400 13px Inter,sans-serif;color:#4a5a50}
@@ -9136,3 +9134,32 @@ html body .vnx:not(.vnx-only) .vnx-acts{padding:4px 18px 6px 58px}
 html body .vnx:not(.vnx-only) .vnx-acts>.vnx-k{display:none!important}
 html body .vnx:not(.vnx-only) .vnx-a{grid-template-columns:76px minmax(0,1fr) auto!important;padding:10px 0;border-top:1px solid #f4f1f7}
 html body .vnx:not(.vnx-only) .vnx-acts>.vnx-k+.vnx-a{border-top:0}
+/* Feed cards, Strategy look: meta pills, serif title, the evidence in a warm panel, one quiet action row */
+html body .aud-feed-item[data-v-decision] .aud-feed-main>h3,html body .aud-feed-item[data-v-decision] h3 .aud-feed-title{font:500 20px/1.27 Lora,Georgia,serif!important;color:#2c2730!important}
+html body .aud-feed-item[data-v-decision] h3{margin:0 0 8px!important}
+html body .aud-feed-item[data-v-decision] .aud-feed-main>p{margin:0!important;font:400 14px/1.5 Inter,sans-serif!important;color:#5c5660!important}
+html body .aud-feed-item[data-v-decision] .aud-feed-meta{margin-bottom:12px!important}
+.v-dvis{order:3;margin:16px 0 4px;width:100%}
+html body .v-dvis .aud-feed-visual{width:auto!important;max-width:none!important;margin:0!important;padding:16px 18px 14px!important;border:1px solid #ebe4dd!important;border-radius:15px!important;background:#fbf9f7!important;box-shadow:none!important}
+html body .aud-feed-item[data-v-decision] .aud-feed-actions.aud-feed-actions{flex-wrap:nowrap!important;gap:0 18px!important;margin-top:16px!important;padding:12px 0!important;border-top:1px solid #f0edea!important}
+html body .aud-feed-item[data-v-decision] .aud-feed-actions::before{display:none!important}
+html body .aud-feed-item[data-v-decision] .aud-feed-actions>.aud-feed-primary,html body .aud-feed-item[data-v-decision] .aud-feed-actions>a,html body .aud-feed-item[data-v-decision] .aud-feed-actions .v-nudge{font:650 12px/14.4px Inter,sans-serif!important;color:#5b3fa0!important;white-space:nowrap}
+html body .aud-feed-item[data-v-decision] .aud-feed-actions>.mojo-see-why,html body .aud-feed-item[data-v-decision] .aud-feed-actions>.v-dopt-t{font:650 12px/14.4px Inter,sans-serif!important;color:#69636e!important;white-space:nowrap}
+html body .aud-feed-item[data-v-decision] .aud-feed-actions>.v-dopt-t{order:5}
+html body .aud-feed-item[data-v-decision] .aud-feed-actions>.mojo-see-why{order:4}
+/* the CMO's one call is the same card, at its own height */
+html body .vmd-call article.aud-feed-item{display:block!important;padding:21px 23px 0!important;border:1px solid rgba(65,52,70,.055)!important;border-radius:19px!important;background:#fff!important;box-shadow:0 2px 5px rgba(42,31,46,.024),0 12px 30px rgba(42,31,46,.067)!important}
+html body .vmd-call article.aud-feed-item>.aud-feed-main{display:flex!important;flex-direction:column;width:auto!important}
+html body .vmd-call article.aud-feed-item .aud-feed-meta{display:flex!important}
+html body .vmd-call article.aud-feed-item h3 a{font-size:24px!important}
+html body .aud-feed-item[data-v-decision] .aud-feed-actions.aud-feed-actions{flex-wrap:wrap!important;row-gap:8px!important}
+html body .aud-feed-item[data-v-decision] .aud-feed-actions>.mojo-card-tools{order:6;margin-left:auto!important}
+html body .vmd-call article.aud-feed-item>.aud-feed-main>.aud-feed-meta{order:0}
+html body .vmd-call article.aud-feed-item>.aud-feed-main>h3{order:1}
+html body .vmd-call article.aud-feed-item>.aud-feed-main>p{order:2}
+html body .vmd-call article.aud-feed-item>.aud-feed-main>.v-dvis{order:3}
+html body .vmd-call article.aud-feed-item>.aud-feed-main>*{order:4}
+html body .vmd-call article.aud-feed-item>.aud-feed-main>.aud-feed-actions{order:5;display:flex!important;align-items:center}
+html body .vmd-call article.aud-feed-item>.aud-feed-main>.mojo-why-answer,html body .vmd-call article.aud-feed-item>.aud-feed-main>.mojo-see-why-panel{order:6}
+html body .v-dvis .aud-feed-visual{display:block!important}
+html body .v-dvis .aud-feed-visual{width:100%!important;box-sizing:border-box}
