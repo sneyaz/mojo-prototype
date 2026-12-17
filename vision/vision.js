@@ -124,6 +124,7 @@
     return '<div class="aud-feed-visual aud-viz" role="img" aria-label="' + esc(v.title) + '"><div class="aud-viz-title">' + esc(v.title) + '</div><div class="aud-viz-bars">' +
       v.rows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><progress max="' + v.max + '" value="' + r[1] + '" class="' + (r[3] || '') + '">' + esc(r[2]) + '</progress><b>' + esc(r[2]) + '</b></div>'; }).join('') + '</div></div>';
   }
+  function nudgeSwap(btn, who) { var sp = document.createElement('span'); sp.className = 'v-nudged'; sp.textContent = '✓ Nudged ' + who + ' in Slack'; btn.replaceWith(sp); vToast('Nudged <b>' + esc(who) + '</b> in Slack.', function () { sp.replaceWith(btn); btn.disabled = false; vToast('Pulled back. ' + esc(who) + ' won’t see it.'); }); }
   function decisionCard(d) {
     var owner = routeTo(d.seat, d.initiative), i = initiative(d.initiative), w = ws(d.ws);
     var forMe = owner.id === me().id, pick = S.picks[d.id] || 0;
@@ -164,7 +165,7 @@
       var go = $('[data-v-do]', card); if (go) go.addEventListener('click', function () { resolve(d, card); });
       var ot = $('[data-v-dopt]', card), fs = $('.aud-feed-choices', card); if (ot && fs) ot.addEventListener('click', function () { fs.hidden = !fs.hidden; ot.setAttribute('aria-expanded', !fs.hidden); ot.textContent = fs.hidden ? ot.getAttribute('data-l') || ot.textContent : 'Hide options'; });
       if (ot) ot.setAttribute('data-l', ot.textContent);
-      var n = $('[data-v-nudge]', card); if (n) n.addEventListener('click', function () { n.outerHTML = '<span class="v-nudged">✓ Nudged ' + esc(first(routeTo(d.seat, d.initiative).name)) + ' in Slack</span>'; });
+      var n = $('[data-v-nudge]', card); if (n) n.addEventListener('click', function () { nudgeSwap(n, first(routeTo(d.seat, d.initiative).name)); });
     });
   }
 
@@ -586,7 +587,7 @@
     var h = '<div class="mojo-feed-rail"><nav class="aud-feed-tabs" aria-label="Feed sections">' + tabs.map(function (t) { return '<a href="' + base + '/' + t[0] + qs(filt) + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[2] ? ' <span class="v-count">' + t[2] + '</span>' : '') + '</a>'; }).join('') + '</nav></div>';
     var title = tab === 'waiting' ? 'Waiting on others' : tab === 'team' ? 'What’s on each person’s plate' : tab === 'done' ? 'Done' : 'Your feed';
     var sub = tab === 'waiting' ? 'What you asked for, and decisions sitting with teammates. Nudge anyone holding you up.' : tab === 'team' ? 'How much is on each person’s plate, and anything overdue.' : tab === 'done' ? 'What you finished, and what Mojo did on its own.' : (sum.text || '');
-    h += '<div class="aud-section-head aud-feed-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub) + '</p></div>' + (tab !== 'team' ? feedFilters(tab, filt) : '') + '</div><div class="aud-feed v-queue">';
+    h += '<div class="aud-section-head aud-feed-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub) + (tab === 'you' && items.length > 1 ? ' <span class="fk-hint"><kbd>J</kbd><kbd>K</kbd> to move, <kbd>Enter</kbd> to do it</span>' : '') + '</p></div>' + (tab !== 'team' ? feedFilters(tab, filt) : '') + '</div><div class="aud-feed v-queue">';
     if (tab === 'you') {
       if (lens() === 'ops') { var ow = []; Object.keys(OPS_AREA).forEach(function (k) { OPS_AREA[k].forEach(function (r) { if (r[0] === 'warn') ow.push([k, r]); }); }); h += '<section class="vpp-card vopc vopc-feed"><h3 class="v-sub-h">Ops checks across every area <small>' + ow.length + ' need a look. Mojo fixes what it’s sure about and lists the rest here.</small><a href="' + HOME + '#w/ops">Data health →</a></h3>' + ow.slice(0, 5).map(function (x) { var r = x[1]; return '<div class="vopc-r"><i class="warn"></i><span><small>' + esc(D.spaces[x[0]].label) + '</small>' + esc(r[1]) + '</span><a href="' + HOME + r[3] + '">' + esc(r[2]) + ' →</a></div>'; }).join('') + (ow.length > 5 ? '<a class="vopc-more" href="' + HOME + '#w/ops">' + (ow.length - 5) + ' more in Data health →</a>' : '') + '</section>'; }
       if (!items.length) h += '<div class="v-clear"><span class="v-clear-ic">' + I.check + '</span><strong>You’re clear.</strong><p>Mojo is running everything else inside your rules.' + (nextDue() ? ' Next thing due: ' + esc(nextDue()) + '.' : '') + '</p></div>';
@@ -621,18 +622,35 @@
     $$('[data-v-req]').forEach(function (card) {
       var r = (D.requests || []).filter(function (x) { return x.id === card.getAttribute('data-v-req'); })[0]; if (!r) return;
       $$('[data-v-rdo]', card).forEach(function (b) { b.addEventListener('click', function () {
-        var a = b.getAttribute('data-v-rdo'), st = (S.rq = S.rq || {}), from = rqFrom(r);
+        var a = b.getAttribute('data-v-rdo'), st = (S.rq = S.rq || {}), from = rqFrom(r), prev = st[r.id];
         if (a === 'accept') { st[r.id] = { st: 'accepted' }; chatSay('Accepted. I told ' + esc(first(from.name)) + ' it’s on your list for ' + esc(fmtDate(r.due)) + '.'); }
         if (a === 'done') { st[r.id] = { st: 'done' }; chatSay('Marked done. ' + esc(first(from.name)) + ' has it now.'); }
         if (a === 'decline') { st[r.id] = { st: 'declined' }; chatSay('Declined. I let ' + esc(first(from.name)) + ' know and offered to draft it myself.'); }
         if (a === 'move') { var nd = isoDay(day(r.due) + 3 * 864e5); st[r.id] = { st: 'moved', due: nd }; chatSay('I asked ' + esc(first(from.name)) + ' if ' + esc(fmtDate(nd)) + ' works instead. It’s on your list for that day.'); }
         save(); dirty = true; render();
+        vToast({ accept: 'Accepted.', done: 'Marked done.', decline: 'Declined.', move: 'Asked for another date.' }[a] + ' ' + esc(first(from.name)) + ' knows.', function () { if (prev) st[r.id] = prev; else delete st[r.id]; save(); render(); });
       }); });
-      var nb = $('[data-v-rnudge]', card); if (nb) nb.addEventListener('click', function () { nb.outerHTML = '<span class="v-nudged">✓ Nudged ' + esc(first(rqTo(r).name)) + ' in Slack</span>'; });
+      var nb = $('[data-v-rnudge]', card); if (nb) nb.addEventListener('click', function () { nudgeSwap(nb, first(rqTo(r).name)); });
     });
     $$('[data-fyi]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); S.fyiDone = S.fyiDone || {}; S.fyiDone[b.getAttribute('data-fyi')] = 1; save(); b.closest('li').remove(); var c = $('.v-fyi .v-count'); if (c) c.textContent = $$('.v-fyi li').length; }); });
-    $$('.vq-team [data-nudge]').forEach(function (b) { b.addEventListener('click', function () { var p = person(b.getAttribute('data-nudge')); b.textContent = 'Nudged'; b.disabled = true; chatSay('I nudged <b>' + esc(first(p.name)) + '</b> in Slack with a link to their Feed.'); }); });
+    $$('.vq-team [data-nudge]').forEach(function (b) { b.addEventListener('click', function () { var p = person(b.getAttribute('data-nudge')), t0 = b.textContent; b.textContent = 'Nudged'; b.disabled = true; vToast('Nudged <b>' + esc(first(p.name)) + '</b> in Slack with a link to their Feed.', function () { b.textContent = t0; b.disabled = false; }); }); });
   }
+  /* Feed keyboard: J/K to move, Enter for Mojo's pick, W for See why, O for other options. Press ? for the list. */
+  function fkCards() { return $$('.v-queue .aud-feed-item').filter(function (c) { return c.offsetParent && !c.querySelector('.mojo-confirm, .mc-confirm') && ($('[data-v-do],[data-v-rdo],[data-v-nudge],[data-v-rnudge]', c)); }); }
+  function fkFocus(c) { $$('.v-queue .fk-on').forEach(function (x) { x.classList.remove('fk-on'); }); if (!c) return; c.classList.add('fk-on'); c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  document.addEventListener('keydown', function (e) {
+    if (route().page !== 'feed' || e.metaKey || e.ctrlKey || e.altKey) return;
+    var tg = e.target, tn = tg && tg.tagName; if (tn === 'INPUT' || tn === 'TEXTAREA' || tn === 'SELECT' || (tg && tg.isContentEditable)) return;
+    if ($('.vg-pop')) return;
+    var k = e.key.toLowerCase(), cs = fkCards(), cur = $('.v-queue .fk-on'), n = cs.indexOf(cur);
+    if (k === 'j' || k === 'arrowdown' && e.shiftKey) { e.preventDefault(); fkFocus(cs[Math.min(cs.length - 1, n + 1)] || cs[0]); return; }
+    if (k === 'k') { e.preventDefault(); fkFocus(cs[Math.max(0, n - 1)] || cs[0]); return; }
+    if (k === '?') { e.preventDefault(); vToast('<b>Feed keys</b> &nbsp;J / K move · Enter does Mojo’s pick · W see why · O other options'); return; }
+    if (!cur) return;
+    var b = k === 'enter' ? $('[data-v-do], [data-v-rdo="accept"], [data-v-rdo="done"], [data-v-nudge], [data-v-rnudge]', cur) : k === 'w' ? $('.mojo-see-why', cur) : k === 'o' ? $('[data-v-dopt]', cur) : null;
+    if (!b) return; e.preventDefault(); b.click();
+    if (k === 'enter') setTimeout(function () { var nx = fkCards(); fkFocus(nx[Math.min(nx.length - 1, Math.max(0, n))] || null); }, 350);
+  });
   function feedFilters(tab, filt) {
     var i = filt.i ? initiative(filt.i) : null, w = filt.ws ? D.spaces[filt.ws] : null;
     return '<div class="v-fdrops"><button type="button" class="v-fdrop' + (i ? ' on' : '') + '" data-fdrop="i">' + (i ? '<span class="v-nav-dot" style="background:' + hue(i.id) + '"></span>' + esc(i.name) : 'All initiatives') + I.chev + '</button><button type="button" class="v-fdrop' + (w ? ' on' : '') + '" data-fdrop="ws">' + (w ? esc(w.label) : 'All workspaces') + I.chev + '</button>' + (i || w ? '<a class="v-fclear" href="' + HOME + '#feed/' + tab + '">Clear</a>' : '') + '</div>';
@@ -1395,10 +1413,10 @@
     if ((id = t.getAttribute('data-uf-fix'))) { e.preventDefault(); var li = t.closest('li'), f = brFact(id); if (!li || !f) return; var keep = li.innerHTML; li.classList.add('ed'); li.innerHTML = brEditForm(f); li._keep = keep; $('textarea', li).focus(); return; }
     if ((id = t.getAttribute('data-bf-fix'))) { e.preventDefault(); var row = t.closest('[data-bf]'), f2 = brFact(id); row.classList.add('ed'); row.insertAdjacentHTML('beforeend', brEditForm(f2)); t.disabled = true; $('textarea', row).focus(); return; }
     if (t.hasAttribute('data-bf-cancel')) { e.preventDefault(); var fm = t.closest('form'), li2 = fm.closest('li[data-uf]'); if (li2) { li2.classList.remove('ed'); li2.innerHTML = li2._keep; } else { var r2 = fm.closest('[data-bf]'); r2.classList.remove('ed'); fm.remove(); var bb = $('[data-bf-fix]', r2); if (bb) bb.disabled = false; } return; }
-    if ((id = t.getAttribute('data-bf-lock'))) { e.preventDefault(); var f3 = brFact(id), on = !brLocked(f3); S.brainLock = S.brainLock || {}; S.brainLock[id] = on ? 1 : 0; save(); brRedraw(); vToast(on ? '<b>Locked.</b> Mojo won’t change this from what it learns. It asks you first.' : 'Unlocked. Mojo can update this when it learns something new, and tells you when it does.'); return; }
+    if ((id = t.getAttribute('data-bf-lock'))) { e.preventDefault(); var f3 = brFact(id), on = !brLocked(f3); S.brainLock = S.brainLock || {}; S.brainLock[id] = on ? 1 : 0; save(); brRedraw(); var lid = id; vToast(on ? '<b>Locked.</b> Mojo won’t change this from what it learns. It asks you first.' : 'Unlocked. Mojo can update this when it learns something new, and tells you when it does.', function () { S.brainLock[lid] = on ? 0 : 1; save(); brRedraw(); }); return; }
     if ((id = t.getAttribute('data-brg'))) { e.preventDefault(); S.brG = S.brG === id ? '' : id; save(); brRedraw(); return; }
-    if ((id = t.getAttribute('data-brc'))) { e.preventDefault(); var p = id.split(':'); S.brainCf = S.brainCf || {}; S.brainCf[p[0]] = +p[1]; save(); var c = BR_NIGHT.filter(function (x) { return x.id === p[0]; })[0]; brRedrawNight(); vToast(esc(brCfDone(c))); return; }
-    if ((id = t.getAttribute('data-brm'))) { e.preventDefault(); S.brainMap = S.brainMap || {}; S.brainMap[id] = 1; save(); brRedraw(); return; }
+    if ((id = t.getAttribute('data-brc'))) { e.preventDefault(); var p = id.split(':'); S.brainCf = S.brainCf || {}; S.brainCf[p[0]] = +p[1]; save(); var c = BR_NIGHT.filter(function (x) { return x.id === p[0]; })[0]; brRedrawNight(); vToast(esc(brCfDone(c)), function () { delete S.brainCf[p[0]]; save(); brRedrawNight(); }); return; }
+    if ((id = t.getAttribute('data-brm'))) { e.preventDefault(); S.brainMap = S.brainMap || {}; S.brainMap[id] = 1; save(); brRedraw(); var mid = id; vToast('Confirmed <code>' + esc(BR_MAP[+mid][0]) + '</code>.', function () { delete S.brainMap[mid]; save(); brRedraw(); }); return; }
     if ((id = t.getAttribute('data-brm-alt'))) { e.preventDefault(); var mr = t.closest('.vbr-mr'); mr.innerHTML = '<form class="vbr-ed in" data-brm-form="' + id + '"><label>What does <code>' + esc(BR_MAP[+id][0]) + '</code> mean?</label><textarea rows="1"></textarea><div><button type="submit" class="vt-btn">Save</button><button type="button" class="vbr-cx" data-brm-x>Cancel</button></div></form>'; $('textarea', mr).focus(); return; }
     if ((id = t.getAttribute('data-ag-f'))) { e.preventDefault(); S.agF = id; save(); var box = t.closest('.vag'); if (box) box.outerHTML = aeoSignals(); return; }
     if ((id = t.getAttribute('data-ho-do'))) { e.preventDefault(); var sp = id.split(':'); S.hand = S.hand || {}; S.hoWhy = S.hoWhy || {}; if (sp[1] === 'back') { var bx = $('.vhf-back'); if (bx) bx.hidden = !bx.hidden; return; } S.hand[sp[0]] = 'accepted'; save(); renderHandoff(sp[0]); vToast('<b>Accepted.</b> Mojo logged it in Salesforce, keeps the buying group warm, and tells marketing.', function () { delete S.hand[sp[0]]; save(); renderHandoff(sp[0]); }); return; }
@@ -1607,8 +1625,8 @@
     var sg = e.target.closest('[data-drvmap] [data-seg]'); if (sg) { drvPick(sg.getAttribute('data-seg'), 1); return; }
     var nb = e.target.closest('[data-tst-nudge]'); if (nb) { e.preventDefault(); nb.textContent = 'Nudged'; vToast('Nudged them in Slack with the test plan.'); return; }
     var b = e.target.closest('[data-tst]'); if (!b) return; e.preventDefault();
-    var t = TESTS.filter(function (x) { return x.id === b.getAttribute('data-tst-id'); })[0], k = b.getAttribute('data-tst'); S.tests = S.tests || {}; S.tests[t.id] = k; save(); render();
-    vToast(k === 'run' ? '<b>Test started.</b> Mojo set up the held-back group and will report back by ' + esc(t.by) + '.' : k === 'off' ? 'Okay. Mojo won’t run it. You can bring it back here.' : 'It’s back on the list.');
+    var t = TESTS.filter(function (x) { return x.id === b.getAttribute('data-tst-id'); })[0], k = b.getAttribute('data-tst'); S.tests = S.tests || {}; var tPrev = S.tests[t.id]; S.tests[t.id] = k; save(); render();
+    vToast(k === 'run' ? '<b>Test started.</b> Mojo set up the held-back group and will report back by ' + esc(t.by) + '.' : k === 'off' ? 'Okay. Mojo won’t run it.' : 'It’s back on the list.', function () { if (tPrev == null) delete S.tests[t.id]; else S.tests[t.id] = tPrev; save(); render(); });
   });
   document.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; var dg = e.target.closest && e.target.closest('[data-drv]'); if (dg && dg.tagName !== 'BUTTON') { e.preventDefault(); drvPick(dg.getAttribute('data-drv')); } });
   function renderSystem() {
@@ -3792,7 +3810,7 @@
     var wm = $('[data-wrap-more]'); if (wm) wm.addEventListener('click', function () { openPop(wm, '<div class="vn-popl vr-pop"><button type="button" class="vr-menu" data-wm="copy">Copy the text</button><button type="button" class="vr-menu" data-wm="dg">Post to #demand-gen instead</button><button type="button" class="vr-menu" data-wm="dm">Send to ' + esc(lens() === 'cmo' ? 'the exec team' : first(routeTo('cmo').name)) + ' only</button></div>', 260); $$('.vg-pop [data-wm]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-wm'); if (k === 'copy') { try { navigator.clipboard.writeText(wrapText()); } catch (x) {} b.textContent = 'Copied'; return; } closePop(true); S.wrapPosted = 1; save(); renderPlan(); chatSay(k === 'dg' ? 'Posted your Friday wrap to <b>#demand-gen</b>.' : 'Sent your Friday wrap as a direct message.'); }); }); });
     var wsd = $('[data-w-send]'); if (wsd) wsd.addEventListener('click', function () { S.winSent = S.winSent || {}; S.winSent[lens()] = 1; save(); renderPlan(); var bo = routeTo('cmo'); chatSay('Shared your win with ' + esc(lens() === 'cmo' ? 'the exec team' : bo.id === me().id ? '#marketing' : first(bo.name)) + ' in Slack, with the numbers and a link.'); });
     var wwp = $('[data-w-wrap]'); if (wwp) wwp.addEventListener('click', function () { S.winWrap = S.winWrap || {}; S.winWrap[lens()] = 1; save(); renderPlan(); });
-    $$('[data-nudge]').forEach(function (b) { b.addEventListener('click', function () { var p = person(b.getAttribute('data-nudge')); b.textContent = 'Nudged'; b.disabled = true; chatSay('I nudged <b>' + esc(first(p.name)) + '</b> in Slack with a link to their decisions.'); }); });
+    $$('[data-nudge]').forEach(function (b) { b.addEventListener('click', function () { var p = person(b.getAttribute('data-nudge')), t0 = b.textContent; b.textContent = 'Nudged'; b.disabled = true; vToast('Nudged <b>' + esc(first(p.name)) + '</b> in Slack with a link to their decisions.', function () { b.textContent = t0; b.disabled = false; }); }); });
     $$('[data-lvl-t]').forEach(function (b) { if (b.disabled) return; b.addEventListener('click', function () { var k = b.getAttribute('data-lvl-t'); S.lvlOpen = S.lvlOpen || {}; S.lvlOpen[k] = !S.lvlOpen[k]; save(); renderPlan(); }); });
     wireCards($('#v-root')); wireGantt($('#v-root')); wireIniZoom(); wireOvMap();
   }
@@ -4110,6 +4128,49 @@
   }
   function acctBy(slug) { return acctAll().filter(function (a) { return a.slug === slug; })[0]; }
   function acctLogo(a) { return window.MojoAcctLogo ? window.MojoAcctLogo(a.name) : ''; }
+  /* Hover previews: rest on an account or initiative name to see the essentials without leaving the page */
+  var hvT = null, hvBox = null, hvFor = null;
+  function hvHtml(href, txt) {
+    var m = href.match(/#acct\/([\w-]+)$/);
+    if (m) {
+      var a = acctBy(m[1]); if (!a || (txt && txt.indexOf(a.name) < 0)) return '';
+      var act = a.people.filter(function (p) { return p.lvl !== 'cold'; }).length, hs = handState(a);
+      return '<div class="vhv-h">' + acctLogo(a) + '<div class="vhv-t"><b>' + esc(a.name) + '</b><small>' + stagePill(a.stage) + '<span>' + esc(a.i.name) + '</span></small></div><span class="vhv-sc"><b>' + a.score + '</b><small class="t-' + a.trend + '">' + (a.trend === 'up' ? '↑ rising' : a.trend === 'cooling' ? '↓ cooling' : 'steady') + '</small></span></div>' +
+        (a.why ? '<p class="vhv-p">' + esc(a.why) + '.</p>' : '') +
+        '<div class="vhv-f"><span><b>' + act + ' of ' + a.people.length + '</b> in the buying group active</span><span>AE <b>' + esc(a.ae) + '</b></span>' + (hs ? '<span>' + esc({ waiting: 'With sales, waiting', accepted: 'Accepted by sales', rejected: 'Sent back by sales', nurture: 'Back in nurture' }[hs] || '') + '</span>' : '') + '</div>';
+    }
+    m = href.match(/#i\/([\w-]+)$/);
+    if (m) {
+      var i = initiative(m[1]); if (!i || (txt && txt.indexOf(i.name) < 0)) return '';
+      var mt = i.metric || {}, own = holderFor((i.bars && i.bars[0] && i.bars[0][5]) || 'demand', i.id), dn = openDecisions(function (d) { return d.initiative === i.id; }).length;
+      var nx = null; ((D.touches || {})[i.id] || []).forEach(function (l) { l.items.forEach(function (it) { var t = day(it[0]); if (t >= TODAY && (!nx || t < nx[0])) nx = [t, it[0], it[1]]; }); });
+      var val = mt.unit === '$M' ? '$' + mt.now + 'M of $' + mt.target + 'M' : (mt.now != null ? mt.now + ' of ' + mt.target : '');
+      return '<div class="vhv-h"><span class="v-ini" style="--c:' + hue(i.id) + '">' + esc(i.name.charAt(0).toUpperCase()) + '</span><div class="vhv-t"><b>' + esc(i.name) + '</b><small><span>' + (own ? esc(own.name) + ' owns it' : '') + '</span></small></div></div>' +
+        (val ? '<p class="vhv-p"><b>' + esc(val) + '</b>' + (mt.pace != null ? ' · <em class="' + (mt.pace >= 95 ? 'ok' : 'warn') + '">' + mt.pace + '% of pace</em>' : '') + '</p>' : '') +
+        '<div class="vhv-f">' + (dn ? '<span><b>' + dn + '</b> ' + (dn === 1 ? 'decision' : 'decisions') + ' open</span>' : '<span>Nothing waiting</span>') + (nx ? '<span>Next: <b>' + esc(fmtDate(nx[1])) + '</b> ' + esc(nx[2]) + '</span>' : '') + '</div>';
+    }
+    return '';
+  }
+  function hvHide() { clearTimeout(hvT); if (hvBox) hvBox.classList.remove('on'); hvFor = null; }
+  document.addEventListener('mouseover', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="#acct/"], a[href*="#i/"]');
+    if (hvBox && e.target.closest && e.target.closest('.vhv')) { clearTimeout(hvT); return; }
+    if (a && (a.closest('nav') || a.closest('[role=tablist]') || a.offsetHeight > 64 || (location.hash && (a.getAttribute('href') || '').split('#')[1] === location.hash.slice(1)))) a = null;
+    if (!a || a.closest('.rail') || a.closest('.vg-pop') || a.closest('.vhv')) { if (hvFor) { clearTimeout(hvT); hvT = setTimeout(hvHide, 180); } return; }
+    if (a === hvFor) { clearTimeout(hvT); return; }
+    clearTimeout(hvT);
+    hvT = setTimeout(function () {
+      var html = hvHtml(a.getAttribute('href') || '', a.textContent || ''); if (!html) return;
+      if (!hvBox) { hvBox = document.createElement('div'); hvBox.className = 'vhv'; hvBox.setAttribute('role', 'tooltip'); document.body.appendChild(hvBox); }
+      hvBox.innerHTML = html; hvFor = a;
+      var r = a.getBoundingClientRect(), w = 320, x = Math.min(window.innerWidth - w - 12, Math.max(12, r.left)), below = r.bottom + 8, h = hvBox.offsetHeight || 140;
+      hvBox.style.left = x + 'px'; hvBox.style.top = (below + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 8) : below) + 'px';
+      hvBox.classList.add('on');
+    }, 380);
+  });
+  document.addEventListener('scroll', hvHide, true);
+  document.addEventListener('click', hvHide, true);
+  window.addEventListener('hashchange', hvHide);
   function stagePill(st) { return '<span class="vac-st s-' + slugify(st) + '">' + esc(st) + '</span>'; }
   function accountsList(q, limit) {
     var aud = q && q.n ? audByslug(q.n) : null;
@@ -4165,7 +4226,7 @@
     duo += '<section class="vpp-card vacp-tailor"><h3 class="v-sub-h">Tailored for them <small>Running now, inside your rules</small></h3>' + [['linkedin.png', 'LinkedIn ads that name their claim volume', 'Shown to 11 people there'], ['moj-mdot.svg', 'A landing page at /for/' + a.slug, (2 + hsh(a.slug) % 6) + ' visits this week'], ['salesforce.png', 'AE talking points in Salesforce', 'Updated after every touch']].map(function (x) { return '<div class="vopt-r"><img src="assets/' + x[0] + '" alt=""><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></span></div>'; }).join('') + '</section></div>';
     h += '<details class="v-fold vacp-more"' + (S.acMore ? ' open' : '') + '><summary data-acmore><b>More on ' + esc(a.name) + '</b><small>' + [fired.length ? fired.length + ' signals sent to sales' : '', 'what’s tailored for them', agH ? 'AI agents researching them' : '', bf.length ? 'what Mojo knows' : ''].filter(Boolean).join(' · ') + '</small></summary>' + more + duo + '</details>';
     $('#v-root').innerHTML = h + '</div>';
-    $$('.vacp-bg2 [data-acct-send]').forEach(function (b) { b.addEventListener('click', function () { S.acctSent[b.getAttribute('data-acct-send')] = 1; save(); renderAccount(slug); }); });
+    $$('.vacp-bg2 [data-acct-send]').forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-acct-send'), pp = a.people.filter(function (x) { return x.id === id; })[0]; S.acctSent[id] = 1; save(); renderAccount(slug); vToast('Approved. Mojo sends ' + esc(pp ? first(pp.name) : 'them') + ' the next step.', function () { delete S.acctSent[id]; save(); renderAccount(slug); }); }); });
     $$('.vacp-bg2 [data-acct-ask]').forEach(function (b) { b.addEventListener('click', function () { askChat('Change the next step for ' + b.getAttribute('data-acct-ask')); }); });
     wireAcctZoom($('#v-root'), a, function () { renderAccount(slug); });
     $$('[data-acz-jump]').forEach(function (b) { b.addEventListener('click', function () { S.acz = S.acz || {}; var st = S.acz[a.slug] = S.acz[a.slug] || { z: 0, ph: 4, p: 0, t: 0 }; st.p = +b.getAttribute('data-acz-jump'); st.z = 2; save(); var box = $('[data-acz-root]'); box.innerHTML = acctZoom(a); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
@@ -5211,8 +5272,8 @@
     if (!b) return; e.preventDefault();
     var L = LEARN.filter(function (x) { return x.id === b.getAttribute('data-ln-id'); })[0]; if (!L) return;
     var k = b.getAttribute('data-ln'); S.learn = S.learn || {};
-    S.learn[L.id] = k === 'ok' ? 'ok' : k === 'off' ? 'off' : (L.auto ? null : 'ok'); save(); render();
-    vToast(k === 'off' ? 'Undone. Mojo put the plan back and won’t make this change unless you bring it back.' : '<b>Approved.</b> Mojo made ' + L.changes.length + ' changes. <a href="' + HOME + '#w/ops/activity">See them in Activity →</a>');
+    var lPrev = S.learn[L.id]; S.learn[L.id] = k === 'ok' ? 'ok' : k === 'off' ? 'off' : (L.auto ? null : 'ok'); save(); render();
+    vToast(k === 'off' ? 'Mojo put the plan back and won’t make this change unless you bring it back.' : '<b>Approved.</b> Mojo made ' + L.changes.length + ' changes. <a href="' + HOME + '#w/ops/activity">See them in Activity →</a>', function () { if (lPrev === undefined) delete S.learn[L.id]; else S.learn[L.id] = lPrev; save(); render(); });
   });
   var TI = {
     mail: '<path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/>', call: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
@@ -7148,7 +7209,7 @@
     box.addEventListener('click', function (e) {
       var st = S.acz[a.slug], b;
       if ((b = e.target.closest('[data-acz-dept]'))) { st.open = st.open || {}; var dn = b.getAttribute('data-acz-dept'); st.open[dn] = !st.open[dn]; save(); box.innerHTML = acctZoom(a); return; }
-      if ((b = e.target.closest('[data-acct-send]'))) { S.acctSent[b.getAttribute('data-acct-send')] = 1; save(); return rerender(); }
+      if ((b = e.target.closest('[data-acct-send]'))) { var sid = b.getAttribute('data-acct-send'); S.acctSent[sid] = 1; save(); vToast('Approved. Mojo sends the next step.', function () { delete S.acctSent[sid]; save(); rerender(); }); return rerender(); }
       if ((b = e.target.closest('[data-acct-ask]'))) return askChat('Change the next step for ' + b.getAttribute('data-acct-ask'));
       if ((b = e.target.closest('[data-acz-t]'))) { st.t = +b.getAttribute('data-acz-t'); st.z = 3; return go(1); }
       if ((b = e.target.closest('[data-acz-p]'))) { var up = st.z > 2; st.p = +b.getAttribute('data-acz-p'); st.z = 2; return go(up ? -1 : 1); }

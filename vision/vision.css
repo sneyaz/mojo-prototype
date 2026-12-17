@@ -9021,3 +9021,25 @@ html body .vmd-call article.aud-feed-item h3 a{font-size:26px!important;line-hei
 .v-win-a a{font:500 13px Inter,sans-serif;color:#2f7a52;text-decoration:none}
 .v-win-x{width:26px;height:26px;border:0;background:none;font-size:18px;color:#9a93a3;cursor:pointer}
 @media (max-width:1100px){.v-win{flex-wrap:wrap}.v-win-a{width:100%;padding-left:48px}}
+
+/* Hover previews */
+.vhv{position:fixed;z-index:9000;width:320px;box-sizing:border-box;padding:14px 16px;border:1px solid #e6e0ec;border-radius:14px;background:#fff;box-shadow:0 14px 40px rgba(40,25,70,.16);opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .14s,transform .14s}
+.vhv.on{opacity:1;transform:none;pointer-events:auto}
+.vhv-h{display:flex;align-items:center;gap:10px}
+.vhv-h .v-ini{width:28px;height:28px;border-radius:8px;font-size:13px}
+.vhv-h>img,.vhv-h>span:first-child:not(.v-ini){width:28px;height:28px;flex:none}
+.vhv-t{flex:1;min-width:0}
+.vhv-t b{display:block;font:600 14px Inter,sans-serif;color:var(--v-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vhv-t small{display:flex;align-items:center;gap:6px;margin-top:3px;font:400 12px Inter,sans-serif;color:#8a8494}
+.vhv-sc{text-align:right}
+.vhv-sc b{display:block;font:500 22px/1 Lora,Georgia,serif;color:var(--v-ink)}
+.vhv-sc small{font:500 11px Inter,sans-serif;color:#8a8494}.vhv-sc .t-up{color:#1d7a4c}.vhv-sc .t-cooling{color:#b4581a}
+.vhv-p{margin:10px 0 0;font:400 13px/1.45 Inter,sans-serif;color:#4a4453}
+.vhv-p em{font-style:normal;font-weight:600}.vhv-p em.ok{color:#1d7a4c}.vhv-p em.warn{color:#b4581a}
+.vhv-f{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;padding-top:10px;border-top:1px solid #f1edf4;font:400 12px Inter,sans-serif;color:#6d6677}
+.vhv-f b{font-weight:600;color:var(--v-ink)}
+/* Feed keyboard */
+.v-queue .aud-feed-item.fk-on{box-shadow:0 0 0 2px #6d52dc,0 8px 24px rgba(91,63,160,.12)!important}
+.fk-hint{margin-left:8px;color:#a29ba8;white-space:nowrap}
+.fk-hint kbd{display:inline-block;min-width:16px;margin:0 2px;padding:0 4px;border:1px solid #e3dde8;border-bottom-width:2px;border-radius:4px;background:#fff;font:600 10.5px/16px Inter,sans-serif;color:#6d6677;text-align:center}
+.vhv-t small{min-width:0}.vhv-t small>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.vhv-t small .vac-st{flex:none}
