@@ -475,6 +475,7 @@
     var feedish = r.page === 'feed' || (r.page === 'i' && r.b === 'decisions');
     document.body.classList.toggle('v-feedpage', feedish);
     document.body.classList.toggle('v-spacepage', r.page === 'w');
+    document.body.setAttribute('data-page', r.page === 'system' ? 'plan' : r.page);
     if (r.page === 'start') renderSetup();
     else if (r.page === 'i' && initiative(r.a) && r.b === 'c' && r.c) renderSpine(r);
     else if (r.page === 'i' && initiative(r.a) && r.b === 'ad' && r.c) renderSpineAd(r);
@@ -620,7 +621,7 @@
     var h = '<div class="mojo-feed-rail"><nav class="aud-feed-tabs" aria-label="Feed sections">' + tabs.map(function (t) { return '<a href="' + base + '/' + t[0] + qs(filt) + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[2] ? ' <span class="v-count">' + t[2] + '</span>' : '') + '</a>'; }).join('') + '</nav></div>';
     var title = tab === 'waiting' ? 'Waiting on others' : tab === 'team' ? 'What’s on each person’s plate' : tab === 'done' ? 'Done' : 'Your feed';
     var sub = tab === 'waiting' ? 'What you asked for, and decisions sitting with teammates. Nudge anyone holding you up.' : tab === 'team' ? 'How much is on each person’s plate, and anything overdue.' : tab === 'done' ? 'What you finished, and what Mojo did on its own.' : (sum.text || '');
-    h += '<div class="aud-section-head aud-feed-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub) + (tab === 'you' && items.length > 1 ? ' <span class="fk-hint"><kbd>J</kbd><kbd>K</kbd> to move, <kbd>Enter</kbd> to do it</span>' : '') + '</p></div>' + (tab !== 'team' ? feedFilters(tab, filt) : '') + '</div><div class="aud-feed v-queue">';
+    h += '<div class="aud-section-head aud-feed-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub) + '</p></div>' + (tab !== 'team' ? feedFilters(tab, filt) : '') + '</div><div class="aud-feed v-queue">';
     if (tab === 'you') {
       if (lens() === 'ops') { var ow = []; Object.keys(OPS_AREA).forEach(function (k) { OPS_AREA[k].forEach(function (r) { if (r[0] === 'warn') ow.push([k, r]); }); }); h += '<section class="vpp-card vopc vopc-feed"><h3 class="v-sub-h">Ops checks across every area <small>' + ow.length + ' need a look. Mojo fixes what it’s sure about and lists the rest here.</small><a href="' + HOME + '#w/ops">Data health →</a></h3>' + ow.slice(0, 5).map(function (x) { var r = x[1]; return '<div class="vopc-r"><i class="warn"></i><span><small>' + esc(D.spaces[x[0]].label) + '</small>' + esc(r[1]) + '</span><a href="' + HOME + r[3] + '">' + esc(r[2]) + ' →</a></div>'; }).join('') + (ow.length > 5 ? '<a class="vopc-more" href="' + HOME + '#w/ops">' + (ow.length - 5) + ' more in Data health →</a>' : '') + '</section>'; }
       if (!items.length) h += mojoDid({ title: 'You’re clear.', sub: 'Nothing needs you right now.', mine: true, iid: filt.i, cls: 'v-did-big' });
