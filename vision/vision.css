@@ -9227,3 +9227,85 @@ html body .vpc-wrap .vpr-dr{grid-column:auto;border-top:0;background:#fff}
 @media (max-width:1100px){html body .vpr-body.vpc-wrap{grid-template-columns:1fr}html body .vpc-wrap .vpr-dl{border-right:0;border-bottom:1px solid #f1edf4}.vpc-n{font-size:20px}.vpc-rate b{font-size:15px}}
 .vpc-g{padding-top:26px}
 html body .vpc-wrap .vpr-ini{grid-template-columns:minmax(0,1fr) 84px 40px}
+/* Home brief: one card, read top to bottom. Since Tuesday → Mojo did → Your one thing. */
+.vbf{margin:18px 0 30px;padding:6px 28px;border:1px solid #ebe5f1;border-radius:20px;background:#fff;box-shadow:0 2px 5px rgba(42,31,46,.02),0 14px 34px rgba(42,31,46,.05)}
+.vbf-r{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) auto;align-items:start;gap:0 18px;padding:18px 0;border-top:1px solid #f3eff6}
+.vbf-r:first-child{border-top:0}
+.vbf-r::before{content:'';position:absolute;left:4px;top:0;bottom:0;width:1px;background:#e6dff0}
+.vbf-r:first-child::before{top:26px}
+.vbf-r:last-child::before{bottom:auto;height:26px}
+.vbf-r:only-child::before{display:none}
+.vbf-k{position:relative;display:flex;align-items:center;gap:12px;padding-top:3px;font:600 11px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#8a8494;white-space:nowrap}
+.vbf-k i{position:relative;z-index:1;flex:none;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #cbbfe8}
+.vbf-mojo .vbf-k i{background:#2b2240;box-shadow:0 0 0 2px #2b2240}
+.vbf-one .vbf-k{color:#5b3fa0}
+.vbf-one .vbf-k i{background:#6d52dc;box-shadow:0 0 0 3px #e4dcfb}
+.vbf-c{min-width:0}
+.vbf-c>p{margin:0;font:400 14.5px/1.6 Inter,sans-serif;color:#4a4453}
+.vbf-c>p a{color:var(--v-ink);font-weight:500;text-decoration:none;border-bottom:1px solid #ddd3ec}
+.vbf-c>p a:hover{color:#5b3fa0;border-color:#5b3fa0}
+.vbf-sep{margin:0 8px;color:#c4bccd}
+.vbf-x{align-self:start;padding:4px 10px;border:1px solid #e6e0ec;border-radius:8px;background:#fff;font:500 12.5px Inter,sans-serif;color:#6d6677;cursor:pointer}
+.vbf-x:hover{border-color:#cbbfe8;color:#5b3fa0}
+html body .vbf .v-since{display:grid;margin:0;padding:18px 0;border-radius:0;background:none;border-left:0;border-right:0;border-bottom:0;box-shadow:none}
+.vbf-lw{margin-top:6px}
+.vbf-lw>summary{display:inline-flex;align-items:center;gap:4px;list-style:none;cursor:pointer;font:500 12.5px Inter,sans-serif;color:#8a8494}
+.vbf-lw>summary::-webkit-details-marker{display:none}
+.vbf-lw>summary svg{width:12px;height:12px;transition:transform .15s}
+.vbf-lw[open]>summary svg{transform:rotate(180deg)}
+.vbf-lw ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.vbf-lw li{display:flex;gap:10px;align-items:baseline;font:400 13.5px/1.45 Inter,sans-serif;color:#4a4453}
+.vbf-lw .vb-tag{flex:none;min-width:64px;font:600 11px Inter,sans-serif;color:#8a8494}
+/* Mojo did: the re-plan line and any proven win, without their own boxes */
+html body .vbf-mojo .vlr2{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+html body .vbf-mojo .vlr2-sum{display:flex;align-items:baseline;gap:12px;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+html body .vbf-mojo .vlr2-sum>.vops-mojo{display:none}
+html body .vbf-mojo .vlr2-sum .t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;flex:1;min-width:0}
+html body .vbf-mojo .vlr2-sum .t b{font:500 14.5px Inter,sans-serif;color:var(--v-ink)}
+html body .vbf-mojo .vlr2-sum .t small{font:400 13.5px Inter,sans-serif;color:#6d6677}
+html body .vbf-mojo .vlr2-sum .t small em{font-style:normal;font-weight:600;color:#b4581a}
+html body .vbf-mojo .vlr2-sum .more{flex:none;display:inline-flex;align-items:center;gap:4px;font:500 13px Inter,sans-serif;color:#5b3fa0}
+html body .vbf-mojo .vlr2-sum .more svg{width:13px;height:13px}
+html body .vbf-mojo .vlr2.open .vlr2-body{margin-top:12px}
+.vbf-win{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:#f1f8f4}
+html body .vbf-win .v-win-ic{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2f8a5c;color:#fff}
+html body .vbf-win .v-win-ic svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.6}
+.vbf-win p{flex:1;min-width:0;margin:0;font:400 13.5px/1.45 Inter,sans-serif;color:#2f4a3b}
+.vbf-win p b{font-weight:600}
+.vbf-win p a{color:#1d7a4c;font-weight:500;text-decoration:none}
+.vbf-share{flex:none;padding:5px 10px;border:1px solid #cfe5d8;border-radius:8px;background:#fff;font:500 12.5px Inter,sans-serif;color:#1d7a4c;cursor:pointer}
+html body .vbf-win .v-win-x{flex:none;width:24px;height:24px;border:0;background:none;color:#7c9a88;font-size:16px;cursor:pointer}
+/* Your one thing: the headline, why, and the move, with the number that backs it beside it */
+.vbf-one{grid-template-columns:150px minmax(0,1fr);padding:22px 0 24px}
+.vbf-onec{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:28px;align-items:start}
+html body .vbf .vbf-big{margin:0;padding:0;border:0;background:none;box-shadow:none}
+html body .vbf .vbf-big .vb-h{margin:0 0 10px;font:400 32px/1.15 Lora,Georgia,serif;color:var(--v-ink)}
+html body .vbf .vbf-big .vb-why{margin:0 0 18px;font:400 15px/1.55 Inter,sans-serif;color:#4a4453}
+html body .vbf .vbf-big .vb-go{display:inline-flex;align-items:center;padding:10px 18px;border:0;border-radius:12px;background:#5b3fa0;color:#fff;font:600 14px Inter,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 6px 16px rgba(91,63,160,.22)}
+html body .vbf .vbf-big .vb-go:hover{background:#4e3590}
+html body .vbf .vbf-num{display:flex;flex-direction:column;gap:8px;margin:0;padding:18px 20px;border:1px solid #ece6f3;border-radius:16px;background:#faf8fd;color:var(--v-ink);text-decoration:none;box-shadow:none}
+html body .vbf .vbf-num:hover{border-color:#d9cfee}
+html body .vbf .vbf-num .vp-l{font:600 12px Inter,sans-serif;letter-spacing:0;text-transform:none;color:#6d6677}
+html body .vbf .vbf-num .vp-num-v b{font:500 34px/1 Lora,Georgia,serif;color:var(--v-ink)}
+html body .vbf .vbf-num .vp-num-v small{margin-left:6px;font:400 13px Inter,sans-serif;color:#8a8494}
+html body .vbf .vbf-num .vp-num-f{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html body .vbf .vbf-num .vp-num-f em{padding:2px 8px;border-radius:999px;background:#e7f5ec;font:600 11.5px Inter,sans-serif;font-style:normal;color:#1d7a4c}
+html body .vbf .vbf-num .vp-num-f em.warn{background:#fdf1e6;color:#b4581a}
+html body .vbf .vbf-num .vt-spark polyline{stroke:#6d52dc}
+html body .vbf .vbf-num .vt-spark circle{fill:#6d52dc}
+html body .vbf .vbf-num .vp-num-n{font:400 12.5px/1.45 Inter,sans-serif;color:#6d6677}
+html body .vbf .vbf-num .vb-num-bar{height:5px;border-radius:3px;background:#ece6f3}
+html body .vbf .vbf-num .vb-num-bar i{background:#6d52dc}
+.vbf-cmo{margin-bottom:22px}
+@media (max-width:1100px){.vbf-r,.vbf-one{grid-template-columns:1fr}.vbf-r::before,.vbf-k i{display:none}.vbf-k{margin-bottom:8px}.vbf-x{justify-self:start;margin-top:8px}.vbf-onec{grid-template-columns:1fr}}
+html body .vbf .vbf-num .vp-num-v{display:flex;align-items:baseline;flex-wrap:wrap}
+html body .vbf-mojo .vlr2-sum{margin:0}
+html body .vbf .vbf-c>p{max-width:none}
+html body .vbf .vbf-num .vb-num-bar{display:block!important;flex:none;width:100%;height:5px!important;margin:2px 0 0;border-radius:3px;background:#ece6f3;overflow:hidden}
+html body .vbf .vbf-num .vb-num-bar i{display:block;height:100%;border-radius:3px;background:#6d52dc}
+html body .vbf .vbf-num .vp-num-v b{color:var(--v-ink)!important}
+html body .vbf .vbf-num .vp-num-n{color:#6d6677!important}
+html body .vbf .vbf-num .vp-num-f em.ok{background:#e7f5ec!important;color:#1d7a4c!important}
+.vbf{container-type:inline-size}
+@container (max-width:900px){.vbf-r{grid-template-columns:118px minmax(0,1fr) auto}.vbf-one{grid-template-columns:118px minmax(0,1fr)}.vbf-onec{grid-template-columns:1fr;gap:18px}html body .vbf .vbf-big .vb-h{font-size:28px}}
+html body .vbf-mojo .vlr2-sum{padding:0!important;margin:0!important}html body .vbf-mojo .vlr2{padding:0!important}

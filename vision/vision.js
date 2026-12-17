@@ -3695,19 +3695,27 @@
     if (t.hasAttribute('data-win-share')) { S.winShared = S.winShared || {}; S.winShared.pricing = 1; save(); card.classList.add('out'); setTimeout(function () { card.remove(); }, 200); vToast('<b>Posted to #marketing</b> with the proof and a thank-you to Jordan’s team.', function () { delete S.winShared.pricing; save(); renderPlan(); }); return; }
     S.winHide = S.winHide || {}; S.winHide.pricing = 1; save(); card.remove(); vToast('Dismissed.', function () { delete S.winHide.pricing; save(); renderPlan(); });
   });
+  /* Home's brief is one card, read top to bottom: what changed since you were here, what Mojo did, then your one thing. Everything else sits below it. */
+  function catchRows(b) {
+    var h = '', L = SINCE[lens()] || SINCE.demand, mine = Object.keys(S.resolved || {}).length;
+    if (!S.sinceSeen) h += '<div class="vbf-r v-since"><span class="vbf-k"><i></i>Since Tuesday</span><div class="vbf-c"><p>' + L.map(function (x) { return '<a href="' + HOME + x[1] + '">' + esc(x[0]) + '</a>'; }).join('<span class="vbf-sep">·</span>') + (mine ? '<span class="vbf-sep">·</span>you made ' + mine + (mine === 1 ? ' call' : ' calls') : '') + '</p>' +
+      (b && b.last ? '<details class="vbf-lw"><summary>Last week in ' + b.last.length + ' lines' + I.chev + '</summary><ul>' + b.last.map(function (x, k) { return '<li><span class="vb-tag">' + esc((b.tags || [])[k] || '') + '</span>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : '') + '</div><button type="button" class="vbf-x v-since-x" data-since-x>Got it</button></div>';
+    var win = !((S.winShared || {}).pricing || (S.winHide || {}).pricing) && ['demand', 'cmo'].indexOf(lens()) > -1;
+    h += '<div class="vbf-r vbf-mojo"><span class="vbf-k"><i></i>Mojo did</span><div class="vbf-c">' + learnHome() + (win ? '<div class="v-win vbf-win"><span class="v-win-ic" aria-hidden="true">' + I.check + '</span><p><b>Proven:</b> fast follow-up on pricing-page visits adds $1.4M. <a href="' + HOME + '#brain/proven?d=pricing">See the proof</a></p><button type="button" class="vbf-share" data-win-share>Share with the team</button><button type="button" class="v-win-x" data-win-x aria-label="Dismiss">×</button></div>' : '') + '</div></div>';
+    return h;
+  }
   function briefBlock() {
     var L = lens(), b = (D.brief || {})[L]; if (!b) return '';
     var d = decision(b.rec[2]), done = d && !isOpen(d), mineDec = d && mine(d), n = myNumber();
-    var h = '<div class="vp-top"><header class="vp-kick"><h1>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</h1><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + ' · <button type="button" class="v-briefsend" data-v-briefsend>' + (S.briefCh === 'email' ? 'Emailed to you Mondays' : S.briefCh === 'off' ? 'Get it on Mondays' : 'Sent to you in Slack Mondays') + '</button> · <button type="button" class="v-briefsend v-wrapl" data-v-wrap>' + (S.wrapPosted ? 'Friday wrap sent' : 'Friday wrap is drafted →') + '</button></span>' + periodBtn() + '</header>' + periodNote() + sinceLine() + winCard();
+    var h = '<div class="vp-top"><header class="vp-kick"><h1>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</h1><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + ' · <button type="button" class="v-briefsend" data-v-briefsend>' + (S.briefCh === 'email' ? 'Emailed to you Mondays' : S.briefCh === 'off' ? 'Get it on Mondays' : 'Sent to you in Slack Mondays') + '</button> · <button type="button" class="v-briefsend v-wrapl" data-v-wrap>' + (S.wrapPosted ? 'Friday wrap sent' : 'Friday wrap is drafted →') + '</button></span>' + periodBtn() + '</header>' + periodNote();
     var team = people().filter(function (p) { return p.id !== me().id; });
-    if (L === 'cmo') return h + cmoDay(b, d, n) + '</div>';
-    h += '<div class="vp-grid">';
-    h += '<section class="vp-card vp-big"><span class="vp-l">The big thing this week</span>';
+    if (L === 'cmo') return h + '<section class="vbf vbf-cmo">' + catchRows(b) + '</section>' + cmoDay(b, d, n) + '</div>';
+    h += '<section class="vbf">' + catchRows(b) + '<div class="vbf-r vbf-one"><span class="vbf-k"><i></i>Your one thing</span><div class="vbf-onec"><div class="vbf-big">';
     if (done) { h += '<h2 class="vb-h">' + I.check + 'You’ve handled the big one this week.</h2><p class="vb-why"><b>Done:</b> ' + esc(b.rec[0]) + '.</p>'; h += handLine(d); }
     else h += '<h2 class="vb-h">' + esc(b.head || b.rec[0]) + '</h2><p class="vb-why"><b>Why it matters:</b> ' + esc(b.rec[1]) + '</p>' + (d ? '<button type="button" class="vb-go" data-v-dec="' + d.id + '">' + (mineDec ? esc(b.rec[0]) : 'See it, and nudge ' + esc(first(routeTo(d.seat, d.initiative).name))) + ' →</button>' : b.rec[3] ? '<a class="vb-go" href="' + HOME + b.rec[3] + '">' + esc(b.rec[0]) + ' →</a>' : '');
-    h += '<details class="vp-lw"><summary><span>What happened last week</span><em>' + b.last.length + ' updates</em><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></summary><ul>' + b.last.map(function (x, k) { return '<li><span class="vb-tag">' + esc((b.tags || [])[k] || '') + '</span><span class="vp-lw-t">' + esc(x) + '</span></li>'; }).join('') + '</ul></details></section>';
-    h += '<a class="vp-card vp-num" href="' + HOME + n.href + '"><span class="vp-l">' + esc(n.label) + '</span><span class="vp-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + '<span class="vp-num-f">' + (n.pace != null ? '<em class="' + (n.pace >= 95 ? 'ok' : 'warn') + '">' + n.pace + '% of pace</em>' : n.delta ? '<em class="ok">' + esc(n.delta) + '</em>' : '') + bspark(n.spark, n.down) + '</span><span class="vp-num-n">' + esc(n.note) + '</span>' + liftChip() + '</a>';
-    h += '</div></div>';
+    h += '</div>';
+    h += '<a class="vbf-num" href="' + HOME + n.href + '"><span class="vp-l">' + esc(n.label) + '</span><span class="vp-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + '<span class="vp-num-f">' + (n.pace != null ? '<em class="' + (n.pace >= 95 ? 'ok' : 'warn') + '">' + n.pace + '% of pace</em>' : n.delta ? '<em class="ok">' + esc(n.delta) + '</em>' : '') + bspark(n.spark, n.down) + '</span><span class="vp-num-n">' + esc(n.note) + '</span>' + liftChip() + '</a>';
+    h += '</div></div></section></div>';
     return h;
   }
   function wrapText() {
@@ -3809,7 +3817,7 @@
     var ta = $('#v-topacts'); if (!ta) { ta = document.createElement('span'); ta.id = 'v-topacts'; ta.className = 'v-topacts'; var sh = $('#aud-share'); sh.parentNode.insertBefore(ta, sh); }
     ta.innerHTML = '<button type="button" class="v-custom" data-v-custom>' + I.layout + 'Customize homepage</button><button type="button" class="mojo-create-cta aud-create-cta" onclick="location.hash=\'#new\'">' + I.plus + 'New initiative</button>';
     var L = lens(), info = LENSES[L];
-    var h = briefBlock() + learnHome();
+    var h = briefBlock();
     var grid = [], list = homeList();
     var flush = function () { if (grid.length) { h += '<div class="v-home-grid">' + grid.join('') + '</div>'; grid = []; } };
     LEVELS.forEach(function (lv) {
