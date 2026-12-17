@@ -9309,3 +9309,68 @@ html body .vbf .vbf-num .vp-num-f em.ok{background:#e7f5ec!important;color:#1d7a
 .vbf{container-type:inline-size}
 @container (max-width:900px){.vbf-r{grid-template-columns:118px minmax(0,1fr) auto}.vbf-one{grid-template-columns:118px minmax(0,1fr)}.vbf-onec{grid-template-columns:1fr;gap:18px}html body .vbf .vbf-big .vb-h{font-size:28px}}
 html body .vbf-mojo .vlr2-sum{padding:0!important;margin:0!important}html body .vbf-mojo .vlr2{padding:0!important}
+
+/* timeline: drag to move, drag an edge to change length */
+html body .viz-wb.vdr{cursor:grab;touch-action:pan-y}
+html body .viz-wb.vdr .vdr-h,html body .viz-bar .vdr-h{position:absolute;top:0;bottom:0;width:10px;z-index:3;cursor:ew-resize;display:block}
+html body .vdr-h.l{left:0}
+html body .vdr-h.r{right:0}
+html body .vdr-h::after{content:"";position:absolute;top:50%;width:3px;height:12px;margin-top:-6px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px rgba(80,60,140,.35);opacity:0;transition:opacity .12s}
+html body .vdr-h.l::after{left:3px}
+html body .vdr-h.r::after{right:3px}
+html body .viz-wb.vdr:hover .vdr-h::after,html body .viz-bar:hover .vdr-h::after,html body .vdr-on .vdr-h::after{opacity:1}
+html body .viz-wb.vdr:hover{box-shadow:0 0 0 1.5px #8b72e0,0 4px 12px rgba(90,60,180,.16)!important}
+html body .vdr-on{cursor:grabbing!important;box-shadow:0 0 0 2px #6b4fd8,0 10px 24px rgba(90,60,180,.28)!important;z-index:30!important;transition:none!important}
+html body .vdr-pend{box-shadow:0 0 0 2px #6b4fd8,0 8px 20px rgba(90,60,180,.22)!important;z-index:30!important;animation:vdrp 1.4s ease-in-out infinite}
+@keyframes vdrp{50%{box-shadow:0 0 0 4px rgba(107,79,216,.35),0 8px 20px rgba(90,60,180,.22)}}
+html body .vdr-ed:not(.vdr-pend){box-shadow:inset 0 0 0 1px #b9a8ee!important}
+html body .vdr-ghost{position:absolute;top:9px;height:26px;border:1.5px dashed #b6a6e6;border-radius:8px;background:repeating-linear-gradient(135deg,rgba(150,130,220,.08) 0 6px,transparent 6px 12px);pointer-events:none;z-index:0}
+html body .vdr-ghost.ini{top:14px;height:36px;border-radius:12px}
+body.vdr-drag,body.vdr-drag *{cursor:grabbing!important;user-select:none!important}
+.vdr-tip{position:fixed;z-index:400;display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:10px;background:#231d2e;color:#fff;font:500 12px/1.2 Inter,sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 8px 20px rgba(20,10,40,.25)}
+.vdr-tip span{color:#c9bdf3}
+.vdr-tip em{font-style:normal;color:#ffc58a}
+/* the confirm rail */
+.vdr-rail{position:fixed;top:84px;right:22px;z-index:300;width:376px;max-height:calc(100vh - 108px);overflow:auto;padding:18px 20px 16px;border-radius:18px;background:#fff;border:1px solid #ebe4dd;box-shadow:0 24px 60px rgba(40,25,70,.22),0 2px 6px rgba(40,25,70,.06);font:400 13.5px/1.45 Inter,sans-serif;color:#2c2633;animation:vdrin .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes vdrin{from{opacity:0;transform:translateX(24px)}}
+.vdr-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;font:500 11.5px Inter,sans-serif;color:#8a8292;letter-spacing:.02em}
+.vdr-hd a{color:#5b45c2;text-decoration:none}
+.vdr-hd button{border:0;background:#f4f1ee;width:26px;height:26px;border-radius:8px;font-size:17px;line-height:1;color:#6b6472;cursor:pointer}
+.vdr-rail h3{margin:8px 0 2px;font:500 21px/1.2 Lora,Georgia,serif;color:#221c2a}
+.vdr-rail h3 em{font-style:normal}
+.vdr-sum{margin:0 0 14px;color:#6b6472}
+.vdr-sum b{color:#5b45c2;font-weight:650}
+.vdr-ba{display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:#fbf9f7;border:1px solid #ebe4dd;margin-bottom:16px}
+.vdr-ba>div{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px}
+.vdr-ba small{font:600 10.5px Inter,sans-serif;color:#9a929f;text-transform:uppercase;letter-spacing:.05em}
+.vdr-ba b{font:600 12px Inter,sans-serif;color:#3a3442;min-width:104px;text-align:right}
+.vdr-ba-t{position:relative;height:14px;border-radius:7px;background:#efeae5}
+.vdr-ba-t i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--c)}
+.vdr-ba-t i.old{background:#c9c1cf}
+.vdr-ba-t u{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.5px dashed #d88a3a}
+.vdr-rail h4{margin:0 0 8px;font:650 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#9a929f}
+.vdr-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.vdr-list li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}
+.vdr-list p{margin:3px 0 0}
+.vdr-list b{font-weight:650}
+.vdr-ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#f2eefb;color:#5b45c2;font:600 13px Inter,sans-serif}
+.vdr-list li.up .vdr-ic{background:#e7f5ec;color:#1f7a45}
+.vdr-list li.up b{color:#1f7a45}
+.vdr-warn{list-style:none;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff6ec;border:1px solid #f6dfc4;display:grid;gap:6px;color:#7a4a17;font-size:13px}
+.vdr-warn li{padding-left:16px;position:relative}
+.vdr-warn li::before{content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:50%;background:#e08a2e}
+.vdr-opt{display:grid;grid-template-columns:18px 1fr;gap:2px 8px;align-items:start;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid #e6dff5;background:#faf8ff;cursor:pointer;font-weight:500}
+.vdr-opt input{margin:2px 0 0;accent-color:#6b4fd8}
+.vdr-opt small{grid-column:2;color:#8a8292;font-weight:400;font-size:12px}
+.vdr-who{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px solid #f0edea}
+.vdr-who p{margin:0;color:#4a4352}
+.vdr-avs{display:flex}
+.vdr-avs>*+*{margin-left:-6px}
+.vdr-note{width:100%;box-sizing:border-box;margin:10px 0 0;padding:8px 11px;border:1px solid #e6e0da;border-radius:10px;font:400 13px Inter,sans-serif;background:#fff}
+.vdr-note:focus{outline:0;border-color:#8b72e0;box-shadow:0 0 0 3px rgba(107,79,216,.12)}
+.vdr-act{display:flex;align-items:center;gap:8px;margin-top:14px}
+.vdr-act button{border:1px solid #e6e0da;background:#fff;border-radius:10px;padding:9px 14px;font:600 13px Inter,sans-serif;color:#3a3442;cursor:pointer}
+.vdr-act .vdr-ok{background:#5b45c2;border-color:#5b45c2;color:#fff}
+.vdr-act .vdr-ok:hover{background:#4c37ad}
+.vdr-act small{margin-left:auto;color:#a39ba8;font-size:11.5px}
+html body .vdr-opt input[type=checkbox]{-webkit-appearance:checkbox!important;appearance:auto!important;width:15px!important;height:15px!important;margin:2px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
