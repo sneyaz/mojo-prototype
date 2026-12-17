@@ -724,7 +724,7 @@
     if (t[1] === id && t[2] === here && file === 'AppWorkspace.html') return null;
     return '#w/' + t[1] + (t[2] ? '/' + t[2] : '') + '?' + (t[3] ? 's=' + t[3] + '&' : '') + (/#feed/.test(href) || file === 'HomeSystem.html' ? '' : enc(href));
   }
-  function wsScope(id, fromI) { var tb = route().b; return SPACE_WS[id] ? scopeBar({ fromI: fromI || null, noRange: tb === 'optimize', note: tb === 'optimize' ? 'What’s waiting is always as of today.' : fromI ? '' : 'Pick one initiative to narrow everything on this page.' }) : ''; }
+  function wsScope(id, fromI) { var tb = route().b; return SPACE_WS[id] ? scopeBar({ fromI: fromI || null, noRange: tb === 'optimize', note: tb === 'optimize' ? 'What’s waiting is always as of today.' : '' }) : ''; }
   function renderSpace(id, sub) {
     if (sub == null) sub = route().b;
     var sp = D.spaces[id];
@@ -1063,11 +1063,19 @@
     }).join('') + '</section>';
     if (part === 'overview') h += iniH;
     if (part === 'results') h += chH;
-    if (mix.funnel && part === 'results') {
+    if (part === 'results') h += '<p class="vpp-pt">Where accounts drop between target and won is on <a href="' + HOME + '#w/pipeline/path">Path to sales →</a></p>';
+    if (false && mix.funnel && part === 'results') {
       var f0 = mix.funnel[0][1];
       h += '<section class="vpp-card"><h3 class="v-sub-h">From target account to won</h3><div class="vpp-fun">' + mix.funnel.map(function (s2, n) { var prev = n ? mix.funnel[n - 1][1] : null; return '<div class="vpp-fs"><span>' + esc(s2[0]) + '</span><b>' + Number(s2[1]).toLocaleString() + '</b><i style="height:' + Math.max(6, Math.sqrt(s2[1] / f0) * 100) + '%"></i><small>' + (prev ? Math.round(s2[1] / prev * 100) + '% of previous' : '&nbsp;') + '</small></div>'; }).join('') + '</div></section>';
     }
-    if (part === 'improve') h += '<section class="vpp-card"><h3 class="v-sub-h">What to fund next</h3><ol class="vpp-fund">' + (mix.fund || []).map(function (f, n) { return '<li><span class="vpp-fn">' + (n + 1) + '</span><span><b>' + esc(f[0]) + '</b><small>' + esc(f[1]) + '</small></span>' + (f[3] && decision(f[3]) && isOpen(decision(f[3])) ? '<button type="button" class="vt-btn" data-v-dec="' + f[3] + '">Review</button>' : '<a class="vt-btn" href="' + HOME + '#w/' + (f[2] === 'paid' ? 'media' : f[2]) + '">Open ' + esc(D.spaces[f[2] === 'paid' ? 'media' : f[2]].label) + '</a>') + '</li>'; }).join('') + '</ol></section>';
+    if (part === 'improve') {
+      var FI = [0.3, 0.35, 0.1], gm0 = goalModel(), fl = mix.fund || [], st = fl.map(function (f, n) { var dd = f[3] && decision(f[3]); return { f: f, imp: dd ? (DIMP[f[3]] || FI[n]) : FI[n], done: !!(dd && !isOpen(dd)), open: !!(dd && isOpen(dd)) }; });
+      var left = st.filter(function (x) { return !x.done; }).reduce(function (t, x) { return t + x.imp; }, 0), fmx = Math.max.apply(null, st.map(function (x) { return x.imp; }));
+      h += '<section class="vpp-card vfn"><header class="vfn-h"><div><span class="vfn-k">Forecast for the quarter</span><p><b>' + fmtM(gm0.proj) + '</b> today' + (left > 0.04 ? '<span class="vfn-ar">→</span><b class="vfn-to">' + fmtM(gm0.proj + left) + '</b> if you make ' + (st.filter(function (x) { return !x.done; }).length === fl.length ? 'all ' + fl.length + ' moves' : 'the rest') : '') + '</p></div><small>Goal $' + D.goal.target + 'M</small></header><ol class="vfn-l">' + st.map(function (x, n) {
+        var f = x.f, w = f[2] === 'paid' ? 'media' : f[2];
+        return '<li class="' + (x.done ? 'done' : '') + '"><span class="vfn-n">' + (x.done ? I.check : n + 1) + '</span><span class="vfn-t"><b>' + esc(f[0]) + '</b><small>' + esc(f[1]) + '</small></span><span class="vfn-i"><i><s style="width:' + Math.round(x.imp / fmx * 100) + '%"></s></i><em>' + (x.done ? 'Added ' : '+') + fmtM(x.imp).replace('$0.', '$0.') + '</em></span>' + (x.done ? '<span class="vfn-dn">Done</span>' : x.open ? '<button type="button" class="vt-btn primary" data-v-dec="' + f[3] + '">Review</button>' : '<a class="vt-btn" href="' + HOME + '#w/' + w + '">Open ' + esc(D.spaces[w].label) + '</a>') + '</li>';
+      }).join('') + '</ol><p class="vfn-f">Mojo’s estimate, from what each change did for similar accounts this quarter. It updates as results come in.</p></section>';
+    }
     return h + '</div>';
   }
   function programTable() {
@@ -1190,7 +1198,7 @@
     var inis = initiatives(), proven = PB.filter(function (x) { return !x.early; }), gaps = 0, runs = 0;
     PB.forEach(function (x) { var on = pbOnIn(x); runs += x.used; if (!x.early) gaps += pbFits(x).filter(function (i) { return on.indexOf(i.id) < 0; }).length; });
     var h = '<p class="vlm-lead">Mojo has proven <b>' + proven.length + ' plays</b> for your buyers and follows them in <b>' + runs + ' campaigns</b>. ' + (gaps ? '<b>' + gaps + '</b> places could use a proven play and don’t yet.' : 'Every initiative is using every proven play.') + '</p>';
-    h += '<ol class="vpb-how"><li><b>Mojo proves it</b><small>A test holds some accounts back, so a play only lands here when it caused the result. <a href="' + HOME + '#brain/proven">See what’s driving pipeline →</a></small></li><li><b>It becomes a rule</b><small>When this happens, do that. Mojo follows it on its own in every campaign where it’s on.</small></li><li><b>You switch it on where it’s missing</b><small>Add a play to any initiative below. New initiatives start with all of them.</small></li></ol>';
+    h += '<details class="vpb-howd"><summary>How a play gets here' + I.chev + '</summary><ol class="vpb-how"><li><b>Mojo proves it</b><small>A test holds some accounts back, so a play only lands here when it caused the result. <a href="' + HOME + '#brain/proven">See what’s driving pipeline →</a></small></li><li><b>It becomes a rule</b><small>When this happens, do that. Mojo follows it on its own in every campaign where it’s on.</small></li><li><b>You switch it on where it’s missing</b><small>Add a play to any initiative below. New initiatives start with all of them.</small></li></ol></details>';
     h += '<div class="vpb-g">' + PB.map(function (x) {
       var r = PB_RULE[x.id] || [x.t, ''], on = pbOnIn(x), add = (S.pbOn || {})[x.id] || [];
       var chips = pbFits(x).map(function (i) { var isOn = on.indexOf(i.id) > -1, mine = add.indexOf(i.id) > -1; return isOn ? '<button type="button" class="vpb-i on" data-pb-off="' + x.id + '|' + i.id + '"' + (mine ? '' : ' disabled') + ' title="' + (mine ? 'You added this. Click to remove.' : 'On since ' + esc(x.since)) + '"><i style="background:' + hue(i.id) + '"></i>' + esc(i.name) + '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></button>' : '<button type="button" class="vpb-i" data-pb-on="' + x.id + '|' + i.id + '"><span>+</span>' + esc(i.name) + '</button>'; }).join('');
@@ -1523,7 +1531,7 @@
     } else if (sub === 'tests') {
       var ask = TESTS.filter(function (t) { return tstState(t) === 'ask'; }).length, run = TESTS.filter(function (t) { return tstState(t) === 'run'; }).length;
       h += wsHead('Tests', 'When Mojo can’t prove something yet, it designs a test with accounts held back, so the answer shows cause, not coincidence.');
-      h += mojoBrief('Mojo has <b>' + run + (run === 1 ? ' test' : ' tests') + ' running</b>' + (ask ? ' and <b>' + ask + ' waiting for approval</b>' : '') + '. Pipeline takes months to show, so each test is measured on an early number that predicts it. What it learns goes into the playbook and the next plan.', '');
+      h += mojoBrief('Mojo has <b>' + run + (run === 1 ? ' test' : ' tests') + ' running</b>' + (ask ? ' and <b>' + ask + ' waiting for approval</b>' : '') + '. Each one is measured on an early number that predicts pipeline.', ask ? '<a href="#" data-tst-first>Review the ' + (ask === 1 ? 'one' : ask) + ' waiting →</a>' : '');
       h += '<div class="vlr-g vwk-tg">' + TESTS.map(testCard).join('') + '</div>';
     } else {
       h += wsHead('Playbook', '', '<a class="vwk-new" href="' + HOME + '#new">Start an initiative from it →</a>') + playbookPage(q);
@@ -1539,7 +1547,7 @@
     var open = !!S.capOpen;
     return '<details class="vcap-d"' + (open ? ' open' : '') + '><summary data-cap-t><span class="vcap-dl"><b>1,240 hours</b> of work Mojo took on this quarter</span><span class="vcap-dot">·</span><span class="vcap-dl"><b>$3.1M</b> pipeline it proved it added</span><em>' + (open ? 'Hide' : 'See the proof') + I.chev + '</em></summary>' + capProof() + '</details>';
   }
-  document.addEventListener('toggle', function (e) { var d = e.target; if (d.classList && d.classList.contains('vacp-more')) { S.acMore = d.open; save(); return; } if (!d.classList || !d.classList.contains('vcap-d')) return; S.capOpen = d.open; save(); var em = $('summary em', d); if (em) em.innerHTML = (d.open ? 'Hide' : 'See the proof') + I.chev; }, true);
+  document.addEventListener('toggle', function (e) { var d = e.target; if (d.classList && d.classList.contains('vacp-more')) { S.acMore = d.open; save(); return; } if (d.classList && d.classList.contains('vag-more')) { S.agMore = d.open; save(); return; } if (!d.classList || !d.classList.contains('vcap-d')) return; S.capOpen = d.open; save(); var em = $('summary em', d); if (em) em.innerHTML = (d.open ? 'Hide' : 'See the proof') + I.chev; }, true);
   function capProof() {
     var cat = [['Building and launching campaigns', 410, '#6b5bd6'], ['Watching spend and fixing ads', 310, '#d9822b'], ['Finding and scoring accounts', 300, '#16a3a3'], ['Reports and board prep', 220, '#c0507a']], tot = cat.reduce(function (s, c) { return s + c[1]; }, 0);
     var pv = DRV.filter(function (d) { return d.st === 'proven'; }), sum = Math.round(pv.reduce(function (s, d) { return s + d.eff; }, 0) * 10) / 10, mx = Math.max.apply(null, pv.map(function (d) { return d.eff; })), early = DRV.filter(function (d) { return d.st === 'early'; }).reduce(function (s, d) { return s + d.eff; }, 0);
@@ -1564,10 +1572,11 @@
     var h = '<section class="vpp-card vag"><h3 class="v-sub-h">What AI traffic set off <small>Each signal, and what Mojo did about it. Nothing here waits on you.</small></h3>';
     h += '<div class="vag-split"><div><span><b>' + ppl + '</b> people arrived from an AI answer</span><span class="vag-a"><b>' + ag.toLocaleString() + '</b> visits were AI agents researching for a buyer</span></div><div class="vag-bar"><i style="flex:' + ppl + '"></i><s style="flex:' + ag + '"></s></div><p>Agents are counted apart from people. In account scores, an agent’s research counts about a third as much as a person’s visit, and only when it’s tied to an account.</p></div>';
     h += '<nav class="vag-f">' + [['all', 'All', AG_SIG.length], ['people', 'People from AI answers'], ['agent', 'AI agents'], ['answer', 'Answer changes']].map(function (x) { var n = x[2] != null ? x[2] : AG_SIG.filter(function (s) { return s.k === x[0]; }).length; return '<button type="button" data-ag-f="' + x[0] + '"' + (f === x[0] ? ' aria-pressed="true"' : '') + '>' + x[1] + ' <span>' + n + '</span></button>'; }).join('') + '</nav>';
-    h += '<div class="vag-l">' + list.map(function (x) {
+    var agRow = function (x) {
       var a = x.acct ? acctBy(slugify(x.acct)) : null, ae = a ? first(a.ae) : 'the AE';
       return '<div class="vag-r k-' + x.k + '"><span class="vag-ic"><img src="assets/' + x.eng + '" alt="">' + (x.k === 'agent' ? '<i>' + I.agent + '</i>' : '') + '</span><div class="vag-s"><small>' + esc(x.t) + ' · ' + (x.k === 'agent' ? 'AI agent' + (x.why ? ', ' + esc(x.why.toLowerCase()) : '') : x.k === 'people' ? 'People' : 'Answer changed') + '</small><b>' + esc(x.sig) + '</b></div><span class="vag-to">→</span><ul class="vag-d">' + x.did.map(function (d) { return '<li>' + I.check + esc(d.replace('{ae}', ae)) + '</li>'; }).join('') + '</ul>' + (a ? '<a class="vag-go" href="' + HOME + (x.k === 'agent' ? '#acct/' : '#handoff/') + a.slug + '">' + (x.k === 'agent' ? 'See the account →' : 'What ' + esc(ae) + ' sees →') + '</a>' : x.go ? '<a class="vag-go" href="' + HOME + x.go + '">Review the fix →</a>' : '<span></span>') + '</div>';
-    }).join('') + '</div></section>';
+    };
+    h += '<div class="vag-l">' + list.slice(0, 3).map(agRow).join('') + (list.length > 3 ? '<details class="vag-more"' + (S.agMore ? ' open' : '') + '><summary>' + (list.length - 3) + ' more signals' + I.chev + '</summary>' + list.slice(3).map(agRow).join('') + '</details>' : '') + '</div></section>';
     return h;
   }
   /* AI agents doing research on behalf of an account's buyers: part of the buying group, but never mixed in with people */
@@ -4181,6 +4190,7 @@
       hvBox.classList.add('on');
     }, 380);
   });
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-tst-first]'); if (!a) return; e.preventDefault(); var c = $$('#v-root .vlr-g > *').filter(function (x) { return /Needs you|Waiting on/.test(x.textContent); })[0]; if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('v-flash'); setTimeout(function () { c.classList.remove('v-flash'); }, 1600); } });
   document.addEventListener('scroll', hvHide, true);
   document.addEventListener('click', hvHide, true);
   window.addEventListener('hashchange', hvHide);
@@ -6566,7 +6576,7 @@
     var fq = q && q.from ? '?from=' + q.from : '';
     return '<div class="v-iview" role="tablist" aria-label="View">' + [['list', '#w/campaigns' + fq, 'All campaigns', 'Suggested, building, live and slipping'], ['res', '#w/campaigns/report' + fq, 'Results', 'What turned into pipeline, and why']].map(function (x) { return '<a role="tab" aria-selected="' + (v === x[0]) + '" class="' + (v === x[0] ? 'on' : '') + '" href="' + HOME + x[1] + '"><b>' + x[2] + '</b><small>' + x[3] + '</small></a>'; }).join('') + '</div>';
   }
-  function mojoBrief(did, next) { return '<section class="vbr2"><div class="vbr2-read"><span class="vdd-k">Mojo’s read</span><p>' + did + '</p></div>' + (next ? '<div class="vbr2-next"><span class="vdd-k">Do this next</span><div class="vbr2-a">' + next + '</div></div>' : '') + '</section>'; }
+  function mojoBrief(did, next) { return '<section class="vbr2 vbr3"><span class="vops-mojo" aria-label="Mojo’s read">M</span><div class="vbr2-read"><p>' + did + '</p></div>' + (next ? '<div class="vbr2-next"><div class="vbr2-a">' + next + '</div></div>' : '') + '</section>'; }
   function campAll(q) {
     var ALL = campRows(), n = function (st) { return ALL.filter(function (r) { return r.st === st; }).length; }, R = ALL.filter(function (r) { return r.st === 'live' || r.st === 'needs'; });
     var rdy = R.filter(function (r) { return r.st === 'ready'; }), sel = { st: q.st || '', type: q.type || '', ini: q.ini || q.from || '', ch: q.ch || '' };

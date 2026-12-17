@@ -9071,3 +9071,68 @@ html body .vmd-call article.aud-feed-item h3 a{font-size:26px!important;line-hei
 .v-did-tile .v-did-h .v-did-ic svg,.v-did-ny .v-did-h .v-did-ic svg{width:14px;height:14px}
 .v-did-ic{display:grid;place-items:center;border-radius:50%;background:#e8f3ec;color:#2f7a52}
 .v-did-ic svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* Mojo's read: one line, the move beside it */
+html body .vbr2.vbr3{display:flex!important;flex-direction:row;align-items:center;gap:14px;margin:4px 0 22px;padding:14px 18px!important;border:1px solid #ebe5f1;border-left:1px solid #ebe5f1;border-radius:14px;background:#fff;overflow:visible}
+html body .vbr2.vbr3>.vops-mojo{flex:none;width:26px;height:26px;font-size:11.5px;background:#2b2240}
+html body .vbr2.vbr3 .vbr2-read{flex:1;min-width:0;padding:0;background:none;border:0}
+html body .vbr2.vbr3 .vbr2-read p{margin:0;font:400 15px/1.45 Inter,sans-serif;color:#3d3747}
+html body .vbr2.vbr3 .vbr2-read p b{font-weight:600;color:var(--v-ink)}
+html body .vbr2.vbr3 .vbr2-next{flex:none;max-width:44%;padding:0 0 0 16px;border-left:1px solid #f1edf4}
+html body .vbr2.vbr3 .vbr2-a{margin:0;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+html body .vbr2.vbr3 .vbr2-a a,html body .vbr2.vbr3 .vbr2-a .vbr2-btn{font:500 13.5px/1.35 Inter,sans-serif;color:#5b3fa0}
+html body .vbr2.vbr3 .vbr2-a small{display:none}
+@media (max-width:900px){html body .vbr2.vbr3{flex-wrap:wrap}html body .vbr2.vbr3 .vbr2-next{max-width:none;padding:0;border:0;flex-basis:100%}html body .vbr2.vbr3 .vbr2-a{align-items:flex-start;text-align:left}}
+.v-flash{animation:v-ring 1.6s ease}
+@keyframes v-ring{0%,50%{box-shadow:0 0 0 3px rgba(109,82,220,.35)}}
+/* By channel: point to the funnel instead of repeating it */
+.vpp-pt{margin:4px 0 0;font:400 13px Inter,sans-serif;color:var(--v-muted)}.vpp-pt a{color:#5b3fa0;font-weight:500;text-decoration:none}.vpp-pt a:hover{text-decoration:underline}
+/* What to fund next: the forecast each move adds */
+.vfn{padding:0!important;overflow:hidden}
+.vfn-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:20px 24px;background:#faf8fd;border-bottom:1px solid #f1edf4}
+.vfn-k{display:block;font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a8494}
+.vfn-h p{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin:6px 0 0;font:400 14px Inter,sans-serif;color:var(--v-muted)}
+.vfn-h p b{font:500 26px/1 Lora,Georgia,serif;color:var(--v-ink)}
+.vfn-h p b.vfn-to{color:#1d7a4c}
+.vfn-ar{margin:0 4px;color:#b3acbd;font-size:18px}
+.vfn-h>small{font:400 12.5px Inter,sans-serif;color:#8a8494;white-space:nowrap}
+.vfn-l{list-style:none;margin:0;padding:4px 24px}
+.vfn-l li{display:grid;grid-template-columns:28px minmax(0,1fr) 150px 130px;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #f4f1f7}
+.vfn-l li:last-child{border-bottom:0}
+.vfn-n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#f1ecfb;color:#5b3fa0;font:600 12px Inter,sans-serif}
+.vfn-n svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4}
+.vfn-t b{display:block;font:600 14px/1.35 Inter,sans-serif;color:var(--v-ink)}
+.vfn-t small{display:block;margin-top:3px;font:400 12.5px/1.4 Inter,sans-serif;color:var(--v-muted)}
+.vfn-i{display:flex;flex-direction:column;gap:5px}
+.vfn-i i{display:block;height:6px;border-radius:3px;background:#eef6f1}
+.vfn-i s{display:block;height:100%;border-radius:3px;background:#3a9a68}
+.vfn-i em{font:600 13px Inter,sans-serif;font-style:normal;color:#1d7a4c}
+.vfn-l li>.vt-btn{justify-self:end}
+.vfn-dn{justify-self:end;font:500 12.5px Inter,sans-serif;color:#1d7a4c}
+.vfn-l li.done .vfn-n{background:#e8f3ec;color:#2f7a52}
+.vfn-l li.done .vfn-t b{color:#6d6677}
+.vfn-f{margin:0;padding:12px 24px 16px;border-top:1px solid #f4f1f7;font:400 12px Inter,sans-serif;color:#8a8494}
+/* AEO: three signals, the rest folded */
+.vag-more>summary{display:flex;align-items:center;gap:6px;padding:12px 0 2px;list-style:none;cursor:pointer;font:500 13px Inter,sans-serif;color:#5b3fa0}
+.vag-more>summary::-webkit-details-marker{display:none}
+.vag-more>summary svg{width:14px;height:14px;transition:transform .15s}
+.vag-more[open]>summary svg{transform:rotate(180deg)}
+.vag-more[open]>summary{padding-bottom:8px}
+/* Playbook: how a play gets here, folded */
+.vpb-howd{margin:-4px 0 18px}
+.vpb-howd>summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font:500 13px Inter,sans-serif;color:#5b3fa0}
+.vpb-howd>summary::-webkit-details-marker{display:none}
+.vpb-howd>summary svg{width:14px;height:14px;transition:transform .15s}
+.vpb-howd[open]>summary svg{transform:rotate(180deg)}
+.vpb-howd[open] .vpb-how{margin-top:12px}
+/* Results read + next moves: the read is one line on top, the moves a short list under it */
+html body .vnx:not(.vnx-only){display:block!important;border:1px solid #ebe5f1!important;border-left:1px solid #ebe5f1!important;border-radius:14px!important;background:#fff}
+html body .vnx:not(.vnx-only) .vnx-read{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:14px 18px 14px 58px!important;position:relative;background:#fff!important;border-right:0!important;border-bottom:1px solid #f1edf4!important}
+html body .vnx:not(.vnx-only) .vnx-read::before{content:"M";position:absolute;left:18px;top:13px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#2b2240;color:#fff;font:700 11.5px Inter,sans-serif}
+html body .vnx:not(.vnx-only) .vnx-read>.vnx-k{display:none}
+html body .vnx:not(.vnx-only) .vnx-read p{margin:0!important;font:600 15px/1.45 Inter,sans-serif!important;color:var(--v-ink)!important}
+html body .vnx:not(.vnx-only) .vnx-read p.vnx-more{display:block!important;-webkit-line-clamp:unset;flex-basis:100%;font:400 13.5px/1.45 Inter,sans-serif!important;color:#6f6878!important}
+html body .vnx:not(.vnx-only) .vnx-read p.vsrc{display:none!important}
+html body .vnx:not(.vnx-only) .vnx-acts{padding:4px 18px 6px 58px}
+html body .vnx:not(.vnx-only) .vnx-acts>.vnx-k{display:none!important}
+html body .vnx:not(.vnx-only) .vnx-a{grid-template-columns:76px minmax(0,1fr) auto!important;padding:10px 0;border-top:1px solid #f4f1f7}
+html body .vnx:not(.vnx-only) .vnx-acts>.vnx-k+.vnx-a{border-top:0}
