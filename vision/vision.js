@@ -1235,7 +1235,7 @@
   }
   function drvDraw() {}
   function drvPick(id, fromBar) {
-    var m = $('[data-drvmap]'); if (m && !fromBar && $('.vlm-c.on[data-drvc="' + id + '"]', m)) id = 'none'; S.drv = id; save(); if (!m) return renderLearn('drivers', {});
+    var m = $('[data-drvmap]'); if (m && !fromBar && $('.vlm-c.on[data-drvc="' + id + '"], .vpv-r.on[data-drvc="' + id + '"]', m)) id = 'none'; S.drv = id; save(); if (!m) return renderLearn('drivers', {});
     var tmp = document.createElement('div'); tmp.innerHTML = drvMagic(id, 1); m.parentNode.replaceChild(tmp.firstChild, m);
     var c = $('.vlm-c[data-drvc="' + id + '"]'); if (c && fromBar) c.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
@@ -1248,25 +1248,34 @@
     search: [11, 10, 'booked a meeting', 'Saw broad search ads', 'Held back']
   };
   function drvDots(pct, cls, n, d0) { var on = Math.round(pct / 100 * n), h = ''; for (var k = 0; k < n; k++) h += '<i class="' + (k < on ? 'y ' + cls : '') + '" style="animation-delay:' + (d0 + k * 12) + 'ms"></i>'; return h; }
+  /* What's proven, as one ranked table: what your team did, the proof (got it vs held back), and what it added. Open a row for the detail. */
+  function drvLc(so) { return /^[A-Z][a-z]+\b/.test(so) && !/^(LinkedIn|Google|Slack|Demandbase|Salesforce|Perplexity|ChatGPT|Gemini|SDR)\b/.test(so) ? so.charAt(0).toLowerCase() + so.slice(1) : so; }
+  function drvSo(d) {
+    var t = d.test && TESTS.filter(function (x) { return x.id === d.test; })[0], so = d.extra[0] ? d.extra[0][1] : '';
+    if (d.st === 'unknown' || (d.st === 'early' && t)) return 'Testing it' + (t ? ', answer by ' + t.by : '');
+    if (d.st === 'weak') return 'Moved money away: ' + drvLc(so);
+    return 'Now the default: ' + drvLc(so);
+  }
   function drvMagic(sel, quiet) {
-    var g = D.goal || { now: 7.4, target: 12, pace: 98 }, live = DRV.filter(function (d) { return d.eff; });
-    var traced = live.reduce(function (t, d) { return t + d.eff; }, 0), proven = DRV.filter(function (d) { return d.st === 'proven'; }).reduce(function (t, d) { return t + d.eff; }, 0), base = Math.max(0, g.now - traced), top = DRV.slice().sort(function (a, b) { return b.eff - a.eff; })[0];
-    var h = '<div class="vlm' + (quiet ? ' quiet' : '') + '" data-drvmap>';
-    h += '<p class="vlm-lead">Of your <b>$' + g.now + 'M</b> in pipeline, Mojo can trace <b>$' + traced.toFixed(1) + 'M</b> to things your team did, and prove <b>$' + proven.toFixed(1) + 'M</b> of it against accounts it held back. <b>' + esc(top.name) + '</b> is worth the most.</p>';
-    /* the quarter as one bar: each cause a block, then what would have come anyway */
-    h += '<div class="vlm-bar">' + live.map(function (d, k) { var w = d.eff / g.now * 100; return '<button type="button" class="vlm-seg ' + d.st + (d.id === sel ? ' on' : '') + '" data-seg="' + d.id + '" style="flex:' + d.eff + ';--c:' + DRV_COL[d.id] + ';animation-delay:' + (k * 90) + 'ms" title="' + esc(DRV_SHORT[d.id]) + '">' + (w > 9 ? '<b>+$' + d.eff + 'M</b><small>' + esc(DRV_SHORT[d.id]) + '</small>' : '') + '</button>'; }).join('') + '<span class="vlm-seg base" style="flex:' + base + '"><b>$' + base.toFixed(1) + 'M</b><small>would have come anyway</small></span></div>';
-    h += '<p class="vlm-key"><span><i class="c"></i>Proven by a holdout</span><span><i class="e"></i>Early signal</span><span><i class="b"></i>Would have come anyway</span><span class="r">$' + Math.max(0, g.target - g.now).toFixed(1) + 'M still to go to $' + g.target + 'M</span></p>';
-    h += '<div class="vlm-g">' + DRV.map(function (d) {
-      var on = d.id === sel, ab = DRV_AB[d.id], tag = { proven: 'Proven', early: 'Testing', weak: 'Adds little', unknown: 'Not proven yet' }[d.st], t = d.test && TESTS.filter(function (x) { return x.id === d.test; })[0];
+    var g = D.goal || { now: 7.4, target: 12, pace: 98 };
+    var proven = DRV.filter(function (d) { return d.st === 'proven'; }).reduce(function (t, d) { return t + d.eff; }, 0);
+    var early = DRV.filter(function (d) { return d.st === 'early' || d.st === 'weak'; }).reduce(function (t, d) { return t + d.eff; }, 0);
+    var traced = proven + early, base = Math.max(0, g.now - traced), top = DRV.slice().sort(function (a, b) { return b.eff - a.eff; })[0];
+    var f1 = function (v) { return '$' + (Math.round(v * 10) / 10) + 'M'; };
+    var h = '<div class="vpv' + (quiet ? ' quiet' : '') + '" data-drvmap>';
+    h += '<div class="vpv-sum"><p class="vpv-lead">Mojo proved <b>' + f1(proven) + '</b> of your ' + f1(g.now) + ' pipeline against accounts it held back. <b>' + esc(top.name) + '</b> is worth the most.</p>';
+    h += '<div class="vpv-bar"><i class="p" style="flex:' + proven + '"></i><i class="e" style="flex:' + early + '"></i><i class="b" style="flex:' + base + '"></i></div>';
+    h += '<p class="vpv-key"><span><i class="p"></i><b>' + f1(proven) + '</b> proven</span><span><i class="e"></i><b>' + f1(early) + '</b> early or small</span><span><i class="b"></i><b>' + f1(base) + '</b> would have come anyway</span></p></div>';
+    var mxp = 40;
+    h += '<div class="vpv-t" role="table"><div class="vpv-hd" role="row"><span>What your team did</span><span>Accounts that got it vs held back</span><span>Pipeline added</span><span></span></div>';
+    h += DRV.map(function (d) {
+      var on = d.id === sel, ab = DRV_AB[d.id], tag = { proven: 'Proven', early: 'Testing', weak: 'Adds little', unknown: 'Not proven yet' }[d.st];
       var lift = ab ? Math.round(ab[0] / Math.max(1, ab[1]) * 10) / 10 : null;
-      var c = '<article class="vlm-c ' + d.st + (on ? ' on' : '') + '" data-drvc="' + d.id + '" style="--c:' + DRV_COL[d.id] + '"><header><span class="vlm-tag ' + d.st + '">' + tag + '</span><b class="vlm-amt">' + (d.st === 'unknown' ? '?' : (d.st === 'early' ? '~' : '+') + '$' + d.eff + 'M') + '</b></header><h4>' + esc(d.name) + '</h4>';
-      if (ab) c += '<div class="vlm-ab"><div><div class="vlm-dots">' + drvDots(ab[0], 'a', 40, 0) + '</div><p><b>' + ab[0] + '%</b> ' + esc(ab[2]) + '</p><small>' + esc(ab[3]) + '</small></div><span class="vlm-x">' + (d.st === 'weak' ? '≈' : lift + '×') + '</span><div><div class="vlm-dots">' + drvDots(ab[1], 'b', 40, 200) + '</div><p><b>' + ab[1] + '%</b> ' + esc(ab[2]) + '</p><small>' + esc(ab[4]) + '</small></div></div>';
-      else c += '<div class="vlm-ab unk"><div class="vlm-dots q">' + drvDots(0, '', 80, 0) + '</div><p>' + esc(d.proof) + '</p></div>';
-      var so = d.extra[0] ? d.extra[0][1] : t ? (t.short || t.plan) : '';
-      c += '<p class="vlm-so"><span class="vops-mojo">M</span><span>' + (d.st === 'unknown' || (d.st === 'early' && t) ? 'Mojo is testing it' + (t ? ': ' + esc(t.short || t.plan) + '. Answer by ' + esc(t.by) + '.' : '.') : d.st === 'weak' ? 'So Mojo moved money away: ' + esc(/^[A-Z][a-z]+\b/.test(so) && !/^(LinkedIn|Google|Slack|Demandbase|Salesforce|Perplexity|ChatGPT|Gemini)\b/.test(so) ? so.charAt(0).toLowerCase() + so.slice(1) : so) + '.' : 'So Mojo made it the default: ' + esc(/^[A-Z][a-z]+\b/.test(so) && !/^(LinkedIn|Google|Slack|Demandbase|Salesforce|Perplexity|ChatGPT|Gemini)\b/.test(so) ? so.charAt(0).toLowerCase() + so.slice(1) : so) + '.') + '</span></p>';
-      c += '<button type="button" class="vlm-more" data-drv="' + d.id + '" aria-expanded="' + on + '">' + (on ? 'Hide the proof' : 'See the proof and every change') + '</button>' + (on ? drvX(d) : '') + '</article>';
-      return c;
+      var cmp = ab ? '<span class="vpv-ab"><span class="r a"><i style="width:' + (ab[0] / mxp * 100) + '%"></i><b>' + ab[0] + '%</b></span><span class="r b"><i style="width:' + (ab[1] / mxp * 100) + '%"></i><b>' + ab[1] + '%</b></span><small>' + esc(ab[2]) + '</small></span><span class="vpv-x' + (d.st === 'weak' ? ' flat' : '') + '">' + (d.st === 'weak' ? 'no real lift' : lift + '×') + '</span>' : '<span class="vpv-ab none"><small>' + esc(d.proof.replace(/^Not proven yet\.\s*/, '')) + '</small></span><span class="vpv-x flat"></span>';
+      var amt = d.st === 'unknown' ? '?' : (d.st === 'early' ? '~' : '+') + '$' + d.eff + 'M';
+      return '<div class="vpv-r ' + d.st + (on ? ' on' : '') + '" data-drvc="' + d.id + '" role="row"><button type="button" class="vpv-rb" data-drv="' + d.id + '" aria-expanded="' + on + '"><span class="vpv-n"><b>' + esc(d.name) + '</b><small><em class="vlm-tag ' + d.st + '">' + tag + '</em>' + esc(drvSo(d)) + '</small></span>' + cmp + '<span class="vpv-amt ' + d.st + '">' + amt + '</span><span class="vpv-chev">' + I.chev + '</span></button>' + (on ? drvX(d) : '') + '</div>';
     }).join('') + '</div>';
+    h += '<p class="vpv-note">Each comparison is between accounts that got it and matched accounts Mojo held back, so it shows what caused pipeline, not who touched a deal last.</p>';
     return h + '</div>';
   }
   function drvPanel(d) {
@@ -1475,7 +1484,7 @@
       h += wsHead('Brain', '') + brainKnows();
     } else if (sub === 'proven') {
       var sel = { id: q.d || S.drv || 'none' };
-      h += wsHead('What’s proven', 'What actually caused pipeline, measured against accounts Mojo held back. Not who touched a deal last.');
+      h += wsHead('What’s proven', '');
       h += drvMagic(sel.id);
     } else if (sub === 'tests') {
       var ask = TESTS.filter(function (t) { return tstState(t) === 'ask'; }).length, run = TESTS.filter(function (t) { return tstState(t) === 'run'; }).length;
