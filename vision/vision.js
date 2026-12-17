@@ -128,11 +128,13 @@
     var owner = routeTo(d.seat, d.initiative), i = initiative(d.initiative), w = ws(d.ws);
     var forMe = owner.id === me().id, pick = S.picks[d.id] || 0;
     var h = '<article class="aud-feed-item aud-decision-row" data-v-decision="' + d.id + '" data-mojo-owner="' + esc(owner.name) + '"><div class="aud-feed-main"><div class="aud-feed-meta"><span class="aud-decision-tag">Decision</span><span class="aud-feed-type">' + esc(d.type) + '</span><a class="aud-feed-byline v-byline" href="' + HOME + '#i/' + i.id + '">' + esc(i.name) + '</a>' + ownerChip(owner) + '</div>';
-    h += '<h3><a class="aud-feed-title" href="' + HOME + '#i/' + i.id + '">' + esc(d.title) + '</a></h3><p>' + esc(d.body) + '</p>' + dqHtml(d);
-    if (forMe && d.options) h += '<fieldset class="aud-feed-choices"><legend>What should happen next?</legend>' + d.options.map(function (c, n) { return '<label><input type="radio" name="v-' + d.id + '" value="' + n + '"' + (n === pick ? ' checked' : '') + '><span>' + esc(c) + '</span>' + (n === 0 ? '<em>Mojo recommends</em>' : '') + '</label>'; }).join('') + '</fieldset>';
-    h += '<div class="aud-feed-actions">' + (forMe ? '<button type="button" class="aud-feed-primary" data-v-do="' + d.id + '">' + esc(d.cta) + '</button>' : '<button type="button" class="aud-feed-primary v-nudge" data-v-nudge="' + d.id + '">Nudge ' + esc(first(owner.name)) + '</button>') + '<a href="' + (d.linkHref ? HOME + d.linkHref + (d.initiative && /^#w\//.test(d.linkHref) ? (d.linkHref.indexOf('?') > -1 ? '&' : '?') + 'from=' + d.initiative : '') : w.href + (d.initiative ? '?from=' + d.initiative : '')) + '">' + esc(d.link) + ' →</a></div>';
+    h += '<h3><a class="aud-feed-title" href="' + HOME + '#i/' + i.id + '">' + esc(d.title) + '</a></h3><p>' + esc(d.body) + '</p>';
+    var nOpt = forMe && d.options ? d.options.length - 1 : 0;
+    if (forMe && d.options) h += '<fieldset class="aud-feed-choices" hidden><legend>What should happen next?</legend>' + d.options.map(function (c, n) { return '<label><input type="radio" name="v-' + d.id + '" value="' + n + '"' + (n === pick ? ' checked' : '') + '><span>' + esc(c) + '</span>' + (n === 0 ? '<em>Mojo recommends</em>' : '') + '</label>'; }).join('') + '</fieldset>';
+    h += '<div class="aud-feed-actions">' + (forMe ? '<button type="button" class="aud-feed-primary" data-v-do="' + d.id + '">' + esc(d.cta) + '</button>' : '<button type="button" class="aud-feed-primary v-nudge" data-v-nudge="' + d.id + '">Nudge ' + esc(first(owner.name)) + '</button>') + (nOpt ? '<button type="button" class="v-dopt-t" data-v-dopt aria-expanded="false">' + nOpt + ' other ' + (nOpt === 1 ? 'option' : 'options') + '</button>' : '') + '<a href="' + (d.linkHref ? HOME + d.linkHref + (d.initiative && /^#w\//.test(d.linkHref) ? (d.linkHref.indexOf('?') > -1 ? '&' : '?') + 'from=' + d.initiative : '') : w.href + (d.initiative ? '?from=' + d.initiative : '')) + '">' + esc(d.link) + ' →</a></div>';
     h += '<details><summary><span>Details</span>' + I.chev + '</summary><div class="aud-feed-detail"><strong>Why this is here</strong>' + esc(d.why) + '<span class="aud-feed-quiet">Source: ' + esc(d.source) + '</span></div></details>';
-    h += '</div>' + viz(d.viz) + '</article>';
+    var dm = dqHtml(d) + viz(d.viz); if (dm) h += '<template class="v-dmore">' + dm + '</template>';
+    h += '</div></article>';
     return h;
   }
   function feedWrap(cards) { return '<div class="aud-content v-embed"><div class="aud-feed">' + cards + '</div></div>'; }
@@ -157,6 +159,8 @@
       var d = decision(card.getAttribute('data-v-decision'));
       $$('input[type=radio]', card).forEach(function (r) { r.addEventListener('change', function () { S.picks[d.id] = +r.value; save(); }); });
       var go = $('[data-v-do]', card); if (go) go.addEventListener('click', function () { resolve(d, card); });
+      var ot = $('[data-v-dopt]', card), fs = $('.aud-feed-choices', card); if (ot && fs) ot.addEventListener('click', function () { fs.hidden = !fs.hidden; ot.setAttribute('aria-expanded', !fs.hidden); ot.textContent = fs.hidden ? ot.getAttribute('data-l') || ot.textContent : 'Hide options'; });
+      if (ot) ot.setAttribute('data-l', ot.textContent);
       var n = $('[data-v-nudge]', card); if (n) n.addEventListener('click', function () { n.outerHTML = '<span class="v-nudged">✓ Nudged ' + esc(first(routeTo(d.seat, d.initiative).name)) + ' in Slack</span>'; });
     });
   }
@@ -567,7 +571,8 @@
     if (rb) { e.preventDefault(); var r = requests().filter(function (x) { return x.id === rb.getAttribute('data-v-rwhy'); })[0]; if (r && window.MojoSeeWhy) { var f = rqFrom(r), to = rqTo(r), i = initiative(r.initiative); window.MojoSeeWhy.open({ title: r.title, reason: r.body, source: 'Asked by ' + f.name + ' for ' + (i ? i.name : 'this initiative') + ', ' + dueText(rqDue(r)), triggerType: 'Mojo Brain', triggerReason: first(f.name) + ' asked ' + (to.id === me().id ? 'you' : first(to.name)) + ' for this', nextStep: to.id === me().id ? 'Accept it, suggest another date, or decline' : 'Nudge ' + first(to.name) + ' if it’s holding things up' }, rb); } }
     var b = e.target.closest && e.target.closest('.mojo-see-why');
     if (!b) return;
-    setTimeout(function () { var card = b.closest('[data-mins]'), ans = b.parentElement && b.parentElement.nextElementSibling; var host = b.closest('article,.aud-feed-item'), sm = ans && ans.classList.contains('mojo-why-answer') && $('.mojo-why-summary', ans); if (host && sm) { var norm = function (t) { return (t || '').replace(/\s+/g, ' ').trim().toLowerCase(); }, st = norm(sm.textContent); if (st && [].some.call(host.querySelectorAll('p,h3'), function (q) { return !ans.contains(q) && norm(q.textContent).indexOf(st.slice(0, 60)) > -1; })) sm.remove(); } if (ans && ans.classList.contains('mojo-why-answer') && !$('.v-used', ans)) { var dId = host && host.getAttribute('data-v-decision'), dd = dId && D.decisions.filter(function (x) { return x.id === dId; })[0], rq = b.getAttribute('data-v-rwhy') && requests().filter(function (x) { return x.id === b.getAttribute('data-v-rwhy'); })[0], src = dd || rq || {}, rr = route(), ini0 = src.initiative || (rr.page === 'i' ? rr.a : (rr.q || {}).from || ''), ws0 = src.ws || (rr.page === 'w' ? rr.a : ''); ans.insertAdjacentHTML('beforeend', brUsedHtml(ini0, ws0)); var ub = $('.v-used', ans); if (ub) { ub.setAttribute('data-ini', ini0 || ''); ub.setAttribute('data-ws', ws0 || ''); } } if (!card || !ans || !ans.classList.contains('mojo-why-answer') || $('.v-why-time', ans)) return; var dl = $('dl', ans); if (dl) dl.insertAdjacentHTML('beforeend', '<dt class="v-why-time">Your time</dt><dd>About ' + mins(+card.getAttribute('data-mins')) + '</dd>'); }, 30);
+    setTimeout(function () { var card = b.closest('[data-mins]'), ans = b.parentElement && b.parentElement.nextElementSibling; var host = b.closest('article,.aud-feed-item'), sm = ans && ans.classList.contains('mojo-why-answer') && $('.mojo-why-summary', ans); if (host && sm) { var norm = function (t) { return (t || '').replace(/\s+/g, ' ').trim().toLowerCase(); }, st = norm(sm.textContent); if (st && [].some.call(host.querySelectorAll('p,h3'), function (q) { return !ans.contains(q) && norm(q.textContent).indexOf(st.slice(0, 60)) > -1; })) sm.remove(); } var dmo = host && $('template.v-dmore', host); if (dmo && ans && ans.classList.contains('mojo-why-answer') && !$('.v-dread', ans)) { var dl0 = $('dl', ans), wrap = document.createElement('div'); wrap.className = 'v-dread'; wrap.appendChild(dmo.content.cloneNode(true)); if (dl0) ans.insertBefore(wrap, dl0); else ans.insertBefore(wrap, ans.firstChild); }
+    if (ans && ans.classList.contains('mojo-why-answer') && !$('.v-used', ans)) { var dId = host && host.getAttribute('data-v-decision'), dd = dId && D.decisions.filter(function (x) { return x.id === dId; })[0], rq = b.getAttribute('data-v-rwhy') && requests().filter(function (x) { return x.id === b.getAttribute('data-v-rwhy'); })[0], src = dd || rq || {}, rr = route(), ini0 = src.initiative || (rr.page === 'i' ? rr.a : (rr.q || {}).from || ''), ws0 = src.ws || (rr.page === 'w' ? rr.a : ''); ans.insertAdjacentHTML('beforeend', brUsedHtml(ini0, ws0)); var ub = $('.v-used', ans); if (ub) { ub.setAttribute('data-ini', ini0 || ''); ub.setAttribute('data-ws', ws0 || ''); } } if (!card || !ans || !ans.classList.contains('mojo-why-answer') || $('.v-why-time', ans)) return; var dl = $('dl:not(.v-dq)', ans); if (dl) dl.insertAdjacentHTML('beforeend', '<dt class="v-why-time">Your time</dt><dd>About ' + mins(+card.getAttribute('data-mins')) + '</dd>'); }, 30);
   }, false);
   function queuePage(tab, filt) {
     filt = filt || {};
@@ -1397,16 +1402,27 @@
     });
   });
   function brCfDone(c) { var k = (S.brainCf || {})[c.id]; if (k == null) return ''; var own = c.vs ? brOwner(brFact(c.vs)) : routeTo(c.seat, c.ini); return k === 0 ? (c.vs ? 'Asked ' + first(own.name) + ' to update the persona. Mojo flags it in their feed.' : 'Done. LinkedIn for Prior auth now starts Feb 10.') : (c.vs ? 'Kept the persona. Mojo won’t flag this again unless it keeps coming up.' : 'Kept the plan. Mojo told ' + first(own.name) + ' in Slack.'); }
+  function brMapRow(m, n) { var ok = (S.brainMap || {})[n]; return '<div class="vbr-mr' + (ok ? ' ok' : '') + '"><code>' + esc(m[0]) + '</code><span class="vbr-ar">→</span><span>' + esc(ok && ok !== 1 ? ok : m[1]) + (ok ? '' : '<small>Mojo’s guess</small>') + '</span>' + (ok ? '<em>' + I.check + 'Confirmed</em>' : '<span class="vbr-ma"><button type="button" class="vt-btn" data-brm="' + n + '">Confirm</button><button type="button" class="vbr-q" data-brm-alt="' + n + '">It means something else</button></span>') + '</div>'; }
+  /* Needs you: only what Mojo can't settle on its own. Conflicts, fields it isn't sure about, tests to approve. */
   function brNight() {
     var cf = BR_NIGHT.filter(function (x) { return x.opts; }), open = cf.filter(function (x) { return (S.brainCf || {})[x.id] == null; });
-    var h = '<section class="vbr-card vbr-night" data-br-night><header><span class="vbr-k">Learned last night</span><h3>' + BR_NIGHT.length + ' new things' + (open.length ? ', <em>' + open.length + ' disagree with what you told Mojo</em>' : '') + '</h3></header>';
+    var ts = TESTS.filter(function (t) { return tstState(t) === 'ask'; }), mp = BR_MAP.filter(function (m, n) { return !(S.brainMap || {})[n]; }), nN = open.length + mp.length + ts.length;
+    var h = '<section class="vbr-card vbr-night vbr-needs" data-br-night><header><span class="vbr-k">Needs you</span><h3>' + (nN ? nN + (nN === 1 ? ' thing' : ' things') + ' Mojo can’t settle on its own' : 'Nothing to check. Mojo is sure about everything it’s using.') + '</h3></header>';
     h += cf.map(function (c) {
       var own = c.vs ? brOwner(brFact(c.vs)) : routeTo(c.seat, c.ini), done = brCfDone(c);
       return '<div class="vbr-cf' + (done ? ' done' : '') + '"><div class="vbr-cfn">' + brSrc(c.src) + '<div><small>New</small><p>' + esc(c.t) + '</p></div></div><div class="vbr-cfo">' + I.lock + '<div><small>' + (c.vs ? 'What you told Mojo, locked by ' + esc(first(own.name)) : 'Your plan') + '</small><p>' + esc(c.vs ? brText(brFact(c.vs)) : c.vsT) + '</p></div></div>' + (done ? '<p class="vbr-cfd">' + I.check + esc(done) + '</p>' : '<div class="vbr-cfa">' + c.opts.map(function (o, n) { return '<button type="button" class="' + (n ? 'vbr-q' : 'vt-btn') + '" data-brc="' + c.id + ':' + n + '">' + esc(o.replace('{owner}', first(own.name))) + '</button>'; }).join('') + '</div>') + '</div>';
     }).join('');
-    h += '<details class="vbr-all"><summary>The other ' + (BR_NIGHT.length - cf.length) + ', nothing to do' + I.chev + '</summary><ul>' + BR_NIGHT.filter(function (x) { return !x.opts; }).map(function (x) { return '<li>' + brSrc(x.src) + esc(x.t) + '</li>'; }).join('') + '</ul></details>';
+    var mDone = BR_MAP.some(function (m, n) { return (S.brainMap || {})[n]; });
+    if (mp.length) h += '<details class="vbr-nrow" data-nrow="m"' + ((S.brNr || {}).m ? ' open' : '') + '><summary>' + brSrc('sf') + '<span>Mojo isn’t sure what <b>' + mp.length + ' Salesforce ' + (mp.length === 1 ? 'field means' : 'fields mean') + '</b>. Confirm them so reports read them right.</span><em>Check them' + I.chev + '</em></summary><div class="vbr-map vbr-nmap">' + BR_MAP.map(brMapRow).join('') + '</div></details>';
+    else if (mDone) h += '<p class="vbr-nok">' + I.check + 'All 214 Salesforce fields confirmed.</p>';
+    if (ts.length) h += '<details class="vbr-nrow" data-nrow="t"' + ((S.brNr || {}).t ? ' open' : '') + '><summary><span class="vbr-si l" style="--c:#7a64b0">?</span><span><b>' + ts.length + (ts.length === 1 ? ' test' : ' tests') + '</b> waiting for your OK. Mojo can’t prove ' + (ts.length === 1 ? 'this' : 'these') + ' yet.</span><em>Review' + I.chev + '</em></summary>' + ts.map(function (t) {
+      var su = TST_SUR[t.id];
+      return '<div class="vbr-u"><b>' + esc(t.q) + '</b><p>' + esc(t.plan) + (su ? ' Measured on ' + esc(su[0]) + ', which stands in for ' + esc(su[1]) + '.' : '') + '</p><div class="vbr-ua"><button type="button" class="vt-btn" data-tst="run" data-tst-id="' + t.id + '">Approve the test</button><span>' + t.weeks + ' weeks · ' + esc(t.cost) + '</span></div></div>';
+    }).join('') + '</details>';
+    h += '<details class="vbr-all"><summary>Also learned last night: ' + (BR_NIGHT.length - cf.length) + ' things, nothing to do' + I.chev + '</summary><ul>' + BR_NIGHT.filter(function (x) { return !x.opts; }).map(function (x) { return '<li>' + brSrc(x.src) + esc(x.t) + '</li>'; }).join('') + '</ul></details>';
     return h + '</section>';
   }
+  document.addEventListener('toggle', function (e) { var d = e.target; if (!d.getAttribute || !d.getAttribute('data-nrow')) return; S.brNr = S.brNr || {}; S.brNr[d.getAttribute('data-nrow')] = d.open; save(); }, true);
   function brRedrawNight() { var n = $('[data-br-night]'); if (n) n.outerHTML = brNight(); }
   function brUnsure() {
     var ts = TESTS.filter(function (t) { return tstState(t) === 'ask'; });
@@ -1417,32 +1433,36 @@
     }).join('');
     return h + '<a class="vbr-more" href="' + HOME + '#brain/tests">All tests →</a></section>';
   }
-  function brGroups() {
-    var sel = S.brG == null ? 'buyers' : S.brG;
-    var h = '<div class="vbr-gw" data-br-groups><div class="vbr-g">' + BR_G.map(function (g) {
-      var fs = BR_F.filter(function (f) { return f.g === g[0]; }), used = fs.reduce(function (s, f) { return s + f.used; }, 0), lk = fs.filter(brLocked).length, fx = fs.filter(function (f) { return (S.brainFix || {})[f.id]; }).length, un = g[0] === 'data' ? BR_MAP.filter(function (m, n) { return !(S.brainMap || {})[n]; }).length : 0;
-      return '<button type="button" class="vbr-t' + (sel === g[0] ? ' on' : '') + '" data-brg="' + g[0] + '" aria-expanded="' + (sel === g[0]) + '"><span class="vbr-ti">' + (I[g[4]] || '') + '</span><b>' + g[1] + '</b><small>' + g[3] + '</small><span class="vbr-tu"><i style="width:' + Math.min(100, used / 1.2) + '%"></i></span><em>Used ' + used + ' times this week</em>' + (un ? '<span class="vbr-tn">' + un + ' to confirm</span>' : fx ? '<span class="vbr-tn ok">' + fx + ' corrected</span>' : '') + '</button>';
-    }).join('') + '</div>';
-    var g = BR_G.filter(function (x) { return x[0] === sel; })[0];
-    if (g) {
-      h += '<section class="vbr-p"><header><div><h3>' + g[1] + '</h3><p>' + g[2] + ' The ones Mojo leans on most.</p></div></header>';
-      if (g[0] === 'data') {
-        var left = BR_MAP.filter(function (m, n) { return !(S.brainMap || {})[n]; }).length;
-        h += '<div class="vbr-map"><p>' + brSrc('sf') + '<span>Mojo mapped <b>214 Salesforce fields</b> overnight.' + (left ? ' It isn’t sure about <b>' + left + '</b>. Confirm or correct them so reports read them right.' : ' All confirmed.') + '</span></p>' + BR_MAP.map(function (m, n) { var ok = (S.brainMap || {})[n]; return '<div class="vbr-mr' + (ok ? ' ok' : '') + '"><code>' + esc(m[0]) + '</code><span class="vbr-ar">→</span><span>' + esc(ok && ok !== 1 ? ok : m[1]) + (ok ? '' : '<small>Mojo’s guess</small>') + '</span>' + (ok ? '<em>' + I.check + 'Confirmed</em>' : '<span class="vbr-ma"><button type="button" class="vt-btn" data-brm="' + n + '">Confirm</button><button type="button" class="vbr-q" data-brm-alt="' + n + '">It means something else</button></span>') + '</div>'; }).join('') + '</div>';
-      }
-      h += BR_F.filter(function (f) { return f.g === g[0]; }).map(function (f) {
-        var own = brOwner(f), lk = brLocked(f), fix = (S.brainFix || {})[f.id], sug = (S.brainSug || {})[f.id], canLock = own.id === me().id || lens() === 'cmo' || !f.lock;
-        return '<div class="vbr-f' + (lk ? ' lk' : '') + (fix ? ' fx' : '') + '" data-bf="' + f.id + '"><div class="vbr-ft"><p>' + (lk ? '<span class="vbr-lk" title="Locked">' + I.lock + '</span>' : '') + esc(brText(f)) + '</p><small>' + brSrc(f.src) + esc(f.srcT) + ' · ' + av(own, 'xs') + esc(first(own.name)) + ' · ' + esc(f.upd) + (fix ? ' · <em>corrected by you</em>' : '') + (sug ? ' · <em>your change is with ' + esc(first(own.name)) + '</em>' : '') + (f.play ? ' · <a href="' + HOME + '#brain/playbook?p=' + f.play + '">In the playbook →</a>' : '') + '</small></div><span class="vbr-use"><b>' + f.used + '</b><small>recommendations used it</small></span><span class="vbr-fa"><button type="button" class="vbr-q" data-bf-fix="' + f.id + '">' + (lk && own.id !== me().id ? 'Suggest a fix' : 'Correct') + '</button>' + (canLock ? '<button type="button" class="vbr-q" data-bf-lock="' + f.id + '">' + (lk ? 'Unlock' : 'Lock') + '</button>' : '') + '</span></div>';
-      }).join('') + '</section>';
-    }
-    return h + '</div>';
+  function brFactRow(f) {
+    var own = brOwner(f), lk = brLocked(f), fix = (S.brainFix || {})[f.id], sug = (S.brainSug || {})[f.id], canLock = own.id === me().id || lens() === 'cmo' || !f.lock;
+    return '<div class="vbr-f' + (lk ? ' lk' : '') + (fix ? ' fx' : '') + '" data-bf="' + f.id + '"><div class="vbr-ft"><p>' + (lk ? '<span class="vbr-lk" title="Locked">' + I.lock + '</span>' : '') + esc(brText(f)) + '</p><small>' + brSrc(f.src) + esc(f.srcT) + ' · ' + av(own, 'xs') + esc(first(own.name)) + ' · ' + esc(f.upd) + (fix ? ' · <em>corrected by you</em>' : '') + (sug ? ' · <em>your change is with ' + esc(first(own.name)) + '</em>' : '') + (f.play ? ' · <a href="' + HOME + '#brain/playbook?p=' + f.play + '">In the playbook →</a>' : '') + '</small></div><span class="vbr-use"><b>' + f.used + '</b><small>recommendations used it</small></span><span class="vbr-fa"><button type="button" class="vbr-q" data-bf-fix="' + f.id + '">' + (lk && own.id !== me().id ? 'Suggest a fix' : 'Correct') + '</button>' + (canLock ? '<button type="button" class="vbr-q" data-bf-lock="' + f.id + '">' + (lk ? 'Unlock' : 'Lock') + '</button>' : '') + '</span></div>';
   }
-  function brRedraw() { var g = $('[data-br-groups]'); if (g) g.outerHTML = brGroups(); }
+  function brMatches() {
+    var sel = S.brG || '', q = (S.brQ || '').trim().toLowerCase();
+    if (!sel && !q) return { l: 'What Mojo leaned on most this week', fs: BR_F.slice().sort(function (a, b) { return b.used - a.used; }).slice(0, 5) };
+    var gT = function (f) { var g = BR_G.filter(function (x) { return x[0] === f.g; })[0]; return g ? g[1] + ' ' + g[2] : ''; };
+    var fs = BR_F.filter(function (f) { return (!sel || f.g === sel) && (!q || (brText(f) + ' ' + f.srcT + ' ' + gT(f)).toLowerCase().indexOf(q) > -1); });
+    var g = BR_G.filter(function (x) { return x[0] === sel; })[0];
+    return { l: (fs.length ? fs.length + (fs.length === 1 ? ' thing' : ' things') : 'Nothing') + (q ? ' about “' + esc(S.brQ.trim()) + '”' : '') + (g ? ' in ' + esc(g[1].toLowerCase()) : ''), fs: fs };
+  }
+  function brResults() {
+    var m = brMatches();
+    return '<div data-br-res><p class="vbr-res">' + m.l + '</p>' + (m.fs.length ? m.fs.map(brFactRow).join('') : '<p class="vbr-none">Mojo doesn’t know this yet. <button type="button" class="vbr-q" data-br-tell>Tell Mojo</button></p>') + '</div>';
+  }
+  function brGroups() {
+    var sel = S.brG || '';
+    var h = '<div class="vbr-gw vbr-ask" data-br-groups><label class="vbr-sb">' + I.search + '<input type="search" data-br-q placeholder="What does Mojo know about… try CFO, LinkedIn or Northbeam" value="' + esc(S.brQ || '') + '" aria-label="Search what Mojo knows"></label>';
+    h += '<div class="vbr-chips">' + BR_G.map(function (g) { var n = BR_F.filter(function (f) { return f.g === g[0]; }).length; return '<button type="button" class="vbr-chip' + (sel === g[0] ? ' on' : '') + '" data-brg="' + g[0] + '">' + esc(g[1]) + '<em>' + n + '</em></button>'; }).join('') + '</div>';
+    return h + brResults() + '</div>';
+  }
+  document.addEventListener('input', function (e) { var q = e.target.closest && e.target.closest('[data-br-q]'); if (!q) return; S.brQ = q.value; var r = $('[data-br-res]'); if (r) r.outerHTML = brResults(); });
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-br-tell]'); if (!t) return; e.preventDefault(); askChat('Remember this about ' + (S.brQ || 'our buyers') + ': '); });
+  function brRedraw() { var g = $('[data-br-res]'); if (g) g.outerHTML = brResults(); $$('[data-br-groups] [data-brg]').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-brg') === (S.brG || '')); }); brRedrawNight(); }
   function brainKnows() {
-    var h = '<div class="vbr">';
-    h += '<section class="vbr-feed"><div class="vbr-fl"><span class="vbr-k">Where Mojo learns from</span><p>Mojo reads these every night and keeps what it learns here. Every recommendation shows what it used, so you can check it and correct it.</p></div><div class="vbr-src">' + BR_FEED.map(function (s) { return '<span class="vbr-s">' + brSrc(s[0]) + '<span><b>' + esc(s[1]) + '</b><small>' + esc(s[2]) + '</small></span></span>'; }).join('') + '</div><span class="vbr-last">' + I.check + 'Last read today, 2:10am</span></section>';
-    h += '<div class="vbr-duo">' + brNight() + brUnsure() + '</div>';
-    h += '<h3 class="v-sub-h vbr-h">What Mojo knows <small>Open an area to check it. Correct anything, or lock what shouldn’t change.</small></h3>' + brGroups();
+    var h = '<div class="vbr vbr-v2">';
+    h += '<p class="vbr-line"><span class="vbr-lsrc">' + BR_FEED.map(function (x) { return '<span title="' + esc(x[1] + ' · ' + x[2]) + '">' + brSrc(x[0]) + '</span>'; }).join('') + '</span><span>Mojo reads ' + BR_FEED.length + ' sources every night, last at 2:10am. Every recommendation shows what it used.</span></p>';
+    h += brNight();
+    h += '<h3 class="v-sub-h vbr-h">What Mojo knows</h3>' + brGroups();
     return h + '</div>';
   }
   function renderBrain(sub, q) {
@@ -1472,6 +1492,11 @@
   }
 
   /* ---------- CMO home: the work Mojo took on, next to the pipeline it proved it added. Efficiency alone won't convince a board. ---------- */
+  function capLine() {
+    var open = !!S.capOpen;
+    return '<details class="vcap-d"' + (open ? ' open' : '') + '><summary data-cap-t><span class="vcap-dl"><b>1,240 hours</b> of work Mojo took on this quarter</span><span class="vcap-dot">·</span><span class="vcap-dl"><b>$3.1M</b> pipeline it proved it added</span><em>' + (open ? 'Hide' : 'See the proof') + I.chev + '</em></summary>' + capProof() + '</details>';
+  }
+  document.addEventListener('toggle', function (e) { var d = e.target; if (d.classList && d.classList.contains('vacp-more')) { S.acMore = d.open; save(); return; } if (!d.classList || !d.classList.contains('vcap-d')) return; S.capOpen = d.open; save(); var em = $('summary em', d); if (em) em.innerHTML = (d.open ? 'Hide' : 'See the proof') + I.chev; }, true);
   function capProof() {
     var cat = [['Building and launching campaigns', 410, '#6b5bd6'], ['Watching spend and fixing ads', 310, '#d9822b'], ['Finding and scoring accounts', 300, '#16a3a3'], ['Reports and board prep', 220, '#c0507a']], tot = cat.reduce(function (s, c) { return s + c[1]; }, 0);
     var pv = DRV.filter(function (d) { return d.st === 'proven'; }), sum = Math.round(pv.reduce(function (s, d) { return s + d.eff; }, 0) * 10) / 10, mx = Math.max.apply(null, pv.map(function (d) { return d.eff; })), early = DRV.filter(function (d) { return d.st === 'early'; }).reduce(function (s, d) { return s + d.eff; }, 0);
@@ -3570,21 +3595,20 @@
   /* ---------- CMO home: Maya's day. The one call only she can make on top, then what her day holds. ---------- */
   function cmoDay(b, d, n) {
     var open = d && isOpen(d), h = '';
-    h += '<section class="vmd-call' + (open ? '' : ' done') + '">' + (open ? '<span class="vp-l">The one call only you can make</span><h2 class="vb-h">' + esc(d.title) + '</h2><p class="vb-why">' + esc(b.rec[1]) + ' ' + esc((DQ[d.id] || [])[4] ? 'Expected: ' + DQ[d.id][4].charAt(0).toLowerCase() + DQ[d.id][4].slice(1) + '.' : '') + '</p>' + dqHtml(d) + '<div class="vmd-acts">' + (d.options || []).map(function (o, k) { return '<button type="button" class="' + (k ? 'vmd-alt' : 'vt-btn primary') + '" data-md-pick="' + k + '">' + esc(o) + '</button>'; }).join('') + '<button type="button" class="vmd-alt" data-v-dec="' + d.id + '">See the evidence →</button></div><p class="vmd-who">Finance (Rob) co-signs anything over $50k. Mojo asks him in Slack the moment you approve.</p>' : '<span class="vp-l">The one call only you can make</span><h2 class="vb-h">' + I.check + 'You decided: ' + esc(d ? d.options[(S.picks || {})[d.id] || 0].replace(/^Approve /, '') : '') + ' more for healthcare</h2><p class="vb-why">Mojo asked Rob in Finance to co-sign and will split the money across LinkedIn, Demandbase and a CTV test inside your limits.</p>') + '</section>';
+    h += '<section class="vmd-call' + (open ? '' : ' done') + '">' + (open ? '<span class="vp-l">The one call only you can make</span><h2 class="vb-h">' + esc(d.title) + '</h2><p class="vb-why">' + esc(b.rec[1]) + ' ' + esc((DQ[d.id] || [])[4] ? 'Expected: ' + DQ[d.id][4].charAt(0).toLowerCase() + DQ[d.id][4].slice(1) + '.' : '') + '</p><div class="vmd-acts">' + (d.options || []).map(function (o, k) { return '<button type="button" class="' + (k ? 'vmd-alt' : 'vt-btn primary') + '" data-md-pick="' + k + '">' + esc(o) + '</button>'; }).join('') + '<button type="button" class="vmd-alt" data-v-dec="' + d.id + '">See the evidence →</button></div><p class="vmd-who">Finance (Rob) co-signs anything over $50k. Mojo asks him in Slack the moment you approve.</p>' : '<span class="vp-l">The one call only you can make</span><h2 class="vb-h">' + I.check + 'You decided: ' + esc(d ? d.options[(S.picks || {})[d.id] || 0].replace(/^Approve /, '') : '') + ' more for healthcare</h2><p class="vb-why">Mojo asked Rob in Finance to co-sign and will split the money across LinkedIn, Demandbase and a CTV test inside your limits.</p>') + '</section>';
     var day = [['10:00', 'Pipeline review with Dana Whitfield, VP Sales', 'Mojo prepared one shared revenue view for both of you: pipeline, handoffs accepted, and what sales sent back.', '#reports/attribution', 'Open the shared view'],
       ['Thu', 'Board update', 'The headline, chart and three bullets are drafted, with every number linked to its source.', '#reports/board', 'Review the draft']];
     h += '<section class="vmd-day"><span class="vp-l">Your day</span>' + day.map(function (x) { return '<div class="vmd-r"><span class="vmd-t">' + x[0] + '</span><div><b>' + esc(x[1]) + '</b><p>' + esc(x[2]) + '</p></div>' + (x[3] ? '<a href="' + HOME + x[3] + '">' + x[4] + ' →</a>' : '<button type="button" class="vmd-link" data-v-wrap>' + x[4] + ' →</button>') + '</div>'; }).join('') + '</section>';
     h += '<a class="vp-card vp-num vmd-num" href="' + HOME + n.href + '"><span class="vp-l">' + esc(n.label) + '</span><span class="vp-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + '<span class="vmd-note">' + esc(n.note || '') + '</span></a>';
-    return '<div class="vmd">' + h + '</div>' + capProof() + salesLoopStrip();
+    return '<div class="vmd">' + h + '</div>' + capLine();
   }
   function WRAP_TO() { return lens() === 'cmo' ? 'the CEO and sales leadership' : 'the CMO and sales leadership'; }
   function wrapCard(team, L) { return S.wrapPosted ? joinCard(team, 'Friday wrap sent to ' + WRAP_TO() + '', whoLine(team, team.length === 1 ? 'has seen it' : 'have seen it') + ' Replies show up here.', '<button type="button" class="vjc-btn ghost" data-v-wrap>View it</button>', 'done') : joinCard(team, 'Send your Friday wrap to ' + WRAP_TO() + '', whoLine(team, team.length === 1 ? 'will see it' : 'will see it') + ' Mojo drafted it, leading with your win: ' + esc(WINS[L][0].replace(/^Your /, 'your ').replace(/^You /, 'you ')) + '.', '<span class="vjc-split"><button type="button" class="vjc-btn" data-v-wrap>Review and post</button><button type="button" class="vjc-btn vjc-caret" data-wrap-more aria-label="More ways to share"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button></span>'); }
   function briefBlock() {
     var L = lens(), b = (D.brief || {})[L]; if (!b) return '';
     var d = decision(b.rec[2]), done = d && !isOpen(d), mineDec = d && mine(d), n = myNumber();
-    var h = '<div class="vp-top"><header class="vp-kick"><h1>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</h1><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + ' · <button type="button" class="v-briefsend" data-v-briefsend>' + (S.briefCh === 'email' ? 'Emailed to you Mondays' : S.briefCh === 'off' ? 'Get it on Mondays' : 'Sent to you in Slack Mondays') + '</button></span>' + periodBtn() + '</header>' + periodNote();
+    var h = '<div class="vp-top"><header class="vp-kick"><h1>' + esc(greeting()) + ', ' + esc(first(me().name)) + '</h1><span>Your brief for the ' + esc(D.brief.week.replace('Week', 'week')) + ' · <button type="button" class="v-briefsend" data-v-briefsend>' + (S.briefCh === 'email' ? 'Emailed to you Mondays' : S.briefCh === 'off' ? 'Get it on Mondays' : 'Sent to you in Slack Mondays') + '</button> · <button type="button" class="v-briefsend v-wrapl" data-v-wrap>' + (S.wrapPosted ? 'Friday wrap sent' : 'Friday wrap is drafted →') + '</button></span>' + periodBtn() + '</header>' + periodNote();
     var team = people().filter(function (p) { return p.id !== me().id; });
-    h += wrapCard(team, L);
     if (L === 'cmo') return h + cmoDay(b, d, n) + '</div>';
     h += '<div class="vp-grid">';
     h += '<section class="vp-card vp-big"><span class="vp-l">The big thing this week</span>';
@@ -3592,7 +3616,7 @@
     else h += '<h2 class="vb-h">' + esc(b.head || b.rec[0]) + '</h2><p class="vb-why"><b>Why it matters:</b> ' + esc(b.rec[1]) + '</p>' + (d ? '<button type="button" class="vb-go" data-v-dec="' + d.id + '">' + (mineDec ? esc(b.rec[0]) : 'See it, and nudge ' + esc(first(routeTo(d.seat, d.initiative).name))) + ' →</button>' : b.rec[3] ? '<a class="vb-go" href="' + HOME + b.rec[3] + '">' + esc(b.rec[0]) + ' →</a>' : '');
     h += '<details class="vp-lw"><summary><span>What happened last week</span><em>' + b.last.length + ' updates</em><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></summary><ul>' + b.last.map(function (x, k) { return '<li><span class="vb-tag">' + esc((b.tags || [])[k] || '') + '</span><span class="vp-lw-t">' + esc(x) + '</span></li>'; }).join('') + '</ul></details></section>';
     h += '<a class="vp-card vp-num" href="' + HOME + n.href + '"><span class="vp-l">' + esc(n.label) + '</span><span class="vp-num-v"><b>' + esc(n.val) + '</b><small>' + esc(n.of) + '</small></span>' + (n.pct != null ? '<span class="vb-num-bar"><i style="width:' + Math.min(100, n.pct * 100) + '%"></i></span>' : '') + '<span class="vp-num-f">' + (n.pace != null ? '<em class="' + (n.pace >= 95 ? 'ok' : 'warn') + '">' + n.pace + '% of pace</em>' : n.delta ? '<em class="ok">' + esc(n.delta) + '</em>' : '') + bspark(n.spark, n.down) + '</span><span class="vp-num-n">' + esc(n.note) + '</span></a>';
-    h += '</div>' + (L === 'cmo' ? salesLoopStrip() : '') + '</div>';
+    h += '</div></div>';
     return h;
   }
   function wrapText() {
@@ -3683,10 +3707,11 @@
     cwork: { label: 'What’s working', note: 'Content verdicts and what to fix', lens: 'content', html: function () { return cworkTile(); } },
     system: { label: 'How it all fits together', note: 'The five areas as one flow, and the bottleneck', size: 'full', html: function () { return '<section class="v-tile vsys-tile"><span class="v-tile-k">How it all fits together</span>' + systemFlow(true) + '</section>'; } }
   };
-  var HOME_DEFAULT = { ops: ['queue', 'datahealth', 'handoffs', 'system', 'plan'], cmo: ['queue', 'blockers', 'risks', 'spend', 'system', 'goal', 'fund', 'plan'], demand: ['queue', 'accounts', 'handoffs', 'goingout', 'system', 'myinits', 'plan'], paid: ['queue', 'spend', 'due', 'channels', 'system', 'plan'], content: ['queue', 'due', 'assetboard', 'cwork', 'messages', 'system'], web: ['queue', 'due', 'questions', 'aishare', 'engines', 'system'] };
+  var HOME_DEFAULT = { ops: ['queue', 'datahealth', 'plan'], cmo: ['risks', 'fund', 'plan'], demand: ['queue', 'accounts', 'goingout', 'plan'], paid: ['queue', 'spend', 'channels', 'plan'], content: ['queue', 'due', 'assetboard'], web: ['queue', 'due', 'questions'] };
   function homeList() { var L = lens(); S.home = S.home || {}; return (S.home[L] || HOME_DEFAULT[L]).filter(function (k, n, arr) { return MODS[k] && arr.indexOf(k) === n; }); }
   function setHome(list) { S.home = S.home || {}; S.home[lens()] = list; save(); renderPlan(); }
   function renderPlan() {
+    if (S.homeV !== 3) { S.home = {}; S.homeV = 3; save(); }
     $('.wtitle').innerHTML = zoomBar([['Q1 2027', null, 'Home']]);
     document.title = 'Home · Mojo';
     setTabs([], 'plan');
@@ -4080,12 +4105,15 @@
         '<span class="vacp-step"><em>' + esc(p.step[0]) + '</em>' + esc(p.step[1]) + '</span>' +
         '<span class="vacp-btns2">' + (sent ? '<span class="vacp-ok2">' + I.check + (p.step[0] === 'AE call' ? 'Brief sent to ' + esc(first(a.ae)) : 'Goes out tomorrow, 9am') + '</span>' : '<button type="button" class="vacp-ap" data-acct-send="' + p.id + '">Approve</button><button type="button" class="vacp-ed" data-acct-ask="' + esc(p.name + ' (' + p.role + ') at ' + a.name) + '">Change</button>') + '</span></div>';
     }).join('') + (a2miss(a) ? '<div class="vacp-r miss"><span class="vacp-who2"><span class="vg-av sm vacp-q">?</span><span><b>No ' + esc(a2miss(a)) + ' yet</b><small>Missing from the buying group</small></span></span><span class="vacp-last"><small>—</small></span><span class="vacp-step">Find the ' + esc(a2miss(a)) + ' in Demandbase and add them</span><span class="vacp-btns2"><button type="button" class="vacp-ed" data-acct-ask="' + esc('the missing ' + a2miss(a) + ' at ' + a.name) + '">Find them</button></span></div>' : '') + '</div></section>';
-    h += acctAgents(a);
     var fired = sigAll().filter(function (g) { return g.live && g.fired; }).filter(function (g, n) { return (hsh(a.slug + g.id) % 3) !== 0; }).slice(0, a.surging ? 3 : 1);
     h += '<section class="vpp-card vtl acz-card"><h3 class="v-sub-h">What’s happened with ' + esc(a.name) + ' <small>Zoom from the account to a stage, a person and one touch</small></h3><div data-acz-root>' + acctZoom(a) + '</div></section>';
-    h += '<div class="vacp-duo">';
-    if (fired.length) h += '<section class="vpp-card vacp-sigs"><h3 class="v-sub-h">Sent to sales <small>Signals and why</small><a href="' + HOME + '#signals">Routines →</a></h3>' + fired.map(function (g, n) { return '<a class="vopt-r" href="' + HOME + '#signals/s/' + g.id + '"><span class="vsig-ic">' + I.signal + '</span><span><b>' + esc(g.name) + '</b><small>' + ['Today', 'Tuesday', 'Last week'][n] + ' · to ' + esc(g.who === 'AE' ? a.ae : g.who) + ' in ' + g.to.map(function (k) { return SIG_TO[k][1]; }).join(' and ') + '</small></span></a>'; }).join('') + '</section>';
-    h += '<section class="vpp-card vacp-tailor"><h3 class="v-sub-h">Tailored for them <small>Running now, inside your rules</small></h3>' + [['linkedin.png', 'LinkedIn ads that name their claim volume', 'Shown to 11 people there'], ['moj-mdot.svg', 'A landing page at /for/' + a.slug, (2 + hsh(a.slug) % 6) + ' visits this week'], ['salesforce.png', 'AE talking points in Salesforce', 'Updated after every touch']].map(function (x) { return '<div class="vopt-r"><img src="assets/' + x[0] + '" alt=""><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></span></div>'; }).join('') + '</section></div>';
+    var bf = BR_F.filter(function (f) { return f.g === 'accounts' && brText(f).toLowerCase().indexOf(a.name.toLowerCase().split(' ')[0]) > -1; });
+    var agH = acctAgents(a), more = agH + (bf.length ? '<section class="vpp-card vacp-knows"><h3 class="v-sub-h">What Mojo knows about ' + esc(a.name) + ' <a href="' + HOME + '#brain">Brain →</a></h3>' + bf.map(brFactRow).join('') + '</section>' : '');
+    var duo = '';
+    duo += '<div class="vacp-duo">';
+    if (fired.length) duo += '<section class="vpp-card vacp-sigs"><h3 class="v-sub-h">Sent to sales <small>Signals and why</small><a href="' + HOME + '#signals">Routines →</a></h3>' + fired.map(function (g, n) { return '<a class="vopt-r" href="' + HOME + '#signals/s/' + g.id + '"><span class="vsig-ic">' + I.signal + '</span><span><b>' + esc(g.name) + '</b><small>' + ['Today', 'Tuesday', 'Last week'][n] + ' · to ' + esc(g.who === 'AE' ? a.ae : g.who) + ' in ' + g.to.map(function (k) { return SIG_TO[k][1]; }).join(' and ') + '</small></span></a>'; }).join('') + '</section>';
+    duo += '<section class="vpp-card vacp-tailor"><h3 class="v-sub-h">Tailored for them <small>Running now, inside your rules</small></h3>' + [['linkedin.png', 'LinkedIn ads that name their claim volume', 'Shown to 11 people there'], ['moj-mdot.svg', 'A landing page at /for/' + a.slug, (2 + hsh(a.slug) % 6) + ' visits this week'], ['salesforce.png', 'AE talking points in Salesforce', 'Updated after every touch']].map(function (x) { return '<div class="vopt-r"><img src="assets/' + x[0] + '" alt=""><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></span></div>'; }).join('') + '</section></div>';
+    h += '<details class="v-fold vacp-more"' + (S.acMore ? ' open' : '') + '><summary data-acmore><b>More on ' + esc(a.name) + '</b><small>' + [fired.length ? fired.length + ' signals sent to sales' : '', 'what’s tailored for them', agH ? 'AI agents researching them' : '', bf.length ? 'what Mojo knows' : ''].filter(Boolean).join(' · ') + '</small></summary>' + more + duo + '</details>';
     $('#v-root').innerHTML = h + '</div>';
     $$('.vacp-bg2 [data-acct-send]').forEach(function (b) { b.addEventListener('click', function () { S.acctSent[b.getAttribute('data-acct-send')] = 1; save(); renderAccount(slug); }); });
     $$('.vacp-bg2 [data-acct-ask]').forEach(function (b) { b.addEventListener('click', function () { askChat('Change the next step for ' + b.getAttribute('data-acct-ask')); }); });
@@ -4837,7 +4865,7 @@
     ];
     var inner = (waits.length ? '<div class="vlp-wt"><span class="vlp-k2">Waiting on you</span>' + waits.map(function (a) { return '<a class="vlp-wi" href="' + HOME + '#feed/you?i=' + i.id + '"><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span><em>Review →</em></a>'; }).join('') + '</div>' : '') +
       '<span class="vlp-k2">How Mojo runs this</span><div class="vlp-st" role="tablist">' + ST.map(function (x, k) { return '<button type="button" role="tab" class="' + (x[0] === sel ? 'on' : '') + '" data-lp-s="' + x[0] + '" aria-selected="' + (x[0] === sel) + '"><i>' + (k + 1) + '</i><span><b>' + x[1] + '</b><small>' + esc(x[2]) + '</small></span></button>'; }).join('') + '</div>' +
-      ST.map(function (x) { return '<div class="vlp-sd" data-lp-d="' + x[0] + '"' + (x[0] === sel ? '' : ' hidden') + '>' + x[3] + '</div>'; }).join('') +
+      ST.map(function (x) { return '<div class="vlp-sd" data-lp-d="' + x[0] + '"' + (x[0] === sel ? '' : ' hidden') + '>' + x[3] + '</div>'; }).join('') + learnFor(i) +
       '<p class="vlp-ft">The plan updates every night on what actually turned into pipeline. <a href="' + HOME + '#w/ops/activity?ini=' + i.id + '">Everything Mojo did →</a><a href="' + HOME + '#w/team">Your apps →</a></p>';
     return '<section class="vlp vlp2 vlp3"><details class="vlp-d"' + (S.loopOpen ? ' open' : '') + '><summary data-loop-t>' + line + '<em>' + (S.loopOpen ? 'Hide' : 'How Mojo runs this') + '</em></summary><div class="vlp-in">' + inner + '</div></details></section>';
   }
@@ -4867,7 +4895,7 @@
     var h = '<div class="v-ihead"><div><span class="v-ikick"><span class="v-nav-dot" style="background:' + hue(id) + '"></span>Initiative · due ' + fmtDate(i.to) + '<button type="button" class="v-iedit" data-v-iedit>' + SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>') + 'Edit</button><a class="v-iedit v-ilimits' + (tab === 'approve' ? ' on' : '') + '" href="' + HOME + '#i/' + id + '/approve">' + SV('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>') + 'Plan and limits</a></span><h2>' + esc(i.goal) + '</h2><p>' + ownBtn(id, i.owner, 'this initiative', av(owner, 'xs') + '<span>' + esc(first(owner.name)) + ' owns it</span>') + '<span class="v-dotsep">·</span><span class="v-team">' + team.map(function (p) { return av(p, 'xs'); }).join('') + av(null, 'xs') + '</span><span>' + team.length + (team.length === 1 ? ' person' : ' people') + ' + Mojo</span>' + (dn ? '<span class="v-dotsep">·</span><a class="v-idec" href="' + HOME + '#feed/' + (openDecisions(function (d) { return d.initiative === id && mine(d); }).length ? 'you' : 'team') + '?i=' + id + '"><i></i>' + dn + (dn === 1 ? ' decision' : ' decisions') + ' in the Feed →</a>' : '') + ((S.custom || []).some(function (c) { return c.id === id; }) ? '<span class="v-dotsep">·</span><button type="button" class="v-idel" data-v-idel="' + id + '">Delete</button>' : '') + '</p></div><div class="v-imetric"><b>' + esc(metricText(m)) + '</b><div class="v-goalbar"><i style="width:' + pct(m) + '%"></i></div><span class="vg-pace ' + paceCls(m.pace) + '">' + paceText(m.pace) + '</span></div></div>';
     h += iniViews(id, tab);
     var icv = tab === 'plan' ? (S.iniCv === 'board' ? 'board' : 'timeline') : tab === 'campaigns' ? (S.iniCv === 'board' || S.iniCv === 'timeline' ? 'list' : 'list') : '';
-    if (!tab || tab === 'canvas') h += iniStory(i) + needsYou(i) + comingUp(i) + focusCanvas(i, A, null, 'inline') + iniLoop(i) + learnFor(i);
+    if (!tab || tab === 'canvas') h += iniStory(i) + needsYou(i) + comingUp(i) + focusCanvas(i, A, null, 'inline') + iniLoop(i);
     else if (tab === 'plan' || tab === 'campaigns') h += focusCanvas(i, A, 'campaigns', 'tab', '<div class="vtl-views vicv" role="tablist">' + [['list', 'List'], ['timeline', 'Timeline'], ['board', 'Board']].map(function (v) { return '<button type="button" role="tab" aria-selected="' + (icv === v[0]) + '" data-icv="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>' + (icv === 'board' ? canvas(i, A) : icv === 'timeline' ? '<div class="vtz-wrap" data-tz-root>' + timeZoom(i) + '</div>' : iniCampaigns(i)));
     else if (tab === 'audiences' || tab === 'content' || tab === 'aeo') h += focusCanvas(i, A, tab, 'tab');
     else if (tab === 'approve') h += planApprove(i);
@@ -4928,10 +4956,10 @@
     var adsI = ADS.filter(function (a) { return a[1] === i.id; }), progsI = ((A.journey || {}).programs || []), adSp = adsI.reduce(function (t, a) { return t + a[3]; }, 0), adBu = adsI.reduce(function (t, a) { return t + a[4]; }, 0);
     var partsOf = function (id, data) { var p0 = safeParts(id, data, i); if (id !== 'campaigns' || !(progsI.length + adsI.length)) return p0; var o = {}; Object.keys(p0).forEach(function (k) { o[k] = p0[k]; }); o.hero = String(progsI.length + adsI.length); o.unit = progsI.length + adsI.length === 1 ? 'campaign' : 'campaigns'; o.sub = progsI.length + (progsI.length === 1 ? ' program · ' : ' programs · ') + adsI.length + (adsI.length === 1 ? ' ad campaign' : ' ad campaigns') + (function () { var pp = safeParts('paid', A.media, i); return pp.hero && pp.hero !== '—' ? ', ' + pp.hero + ' ' + (pp.unit || '') + ' spent' : ''; })(); return o; };
     var partsOf0 = partsOf; partsOf = function (id, data) { var o = partsOf0(id, data); if (id === 'content' && o.quote) { var n0 = ((data || {}).items || []).length; if (n0) { var o2 = {}; Object.keys(o).forEach(function (k) { o2[k] = o[k]; }); o2.sub = 'Lead message ' + o.hero; o2.hero = String(n0); o2.unit = n0 === 1 ? 'asset' : 'assets'; o2.quote = false; return o2; } } return o; };
-    var sel = forced || (S.seg[i.id] === 'paid' ? 'campaigns' : S.seg[i.id]);
-    if (!sel) { var firstMine = NODES.filter(function (n) { return open(n.id).some(mine); })[0]; sel = firstMine ? firstMine.id : 'audiences'; }
+    var sel = forced || (mode === 'inline' ? (S.segI || {})[i.id] || '' : S.seg[i.id] === 'paid' ? 'campaigns' : S.seg[i.id]);
+    if (!sel && mode !== 'inline') { var firstMine = NODES.filter(function (n) { return open(n.id).some(mine); })[0]; sel = firstMine ? firstMine.id : 'audiences'; }
     if (mode === 'strip') sel = '';
-    var h = '<div class="vc-fc' + (mode ? ' vc-m-' + mode : '') + '">' + (mode === 'strip' || mode === 'inline' ? '<h3 class="v-sub-h vc-strip-h">The work <small>Each area, who owns it, and what’s waiting. Click one to see what’s in it.</small></h3>' : '') + '<div class="vc-strip" role="tablist" aria-label="The rest of the initiative"' + (mode === 'tab' ? ' hidden' : '') + '>';
+    var h = '<div class="vc-fc' + (mode ? ' vc-m-' + mode : '') + '">' + (mode === 'strip' || mode === 'inline' ? '<h3 class="v-sub-h vc-strip-h">The work <small>Click an area to open it</small></h3>' : '') + '<div class="vc-strip" role="tablist" aria-label="The rest of the initiative"' + (mode === 'tab' ? ' hidden' : '') + '>';
     NODES.forEach(function (n, k) {
       var data = A[n.key], p = partsOf(n.id, data), ds = open(n.id), bars = i.bars.filter(function (b) { return b[0] === n.id; }), who = bars.length ? holderFor(bars[0][5], i.id) : null;
       var st = nodeStatus(i, n.id), dp = ds.length ? routeTo(ds[0].seat, i.id) : null;
@@ -4939,7 +4967,7 @@
       h += '<button type="button" role="tab" aria-selected="' + (sel === n.id) + '" class="vc-seg' + (sel === n.id ? ' on' : '') + '" data-seg="' + n.id + '"><span class="vc-top">' + I[n.icon] + '<span>' + esc(n.label) + '</span></span><b class="vc-num' + (p.quote ? ' q' : '') + '">' + (p.quote ? p.hero : p.hero) + '</b><small class="vc-unit">' + (p.quote ? '' : esc(p.unit || '')) + '</small><span class="vc-who">' + av(who, 'xs') + (dp ? '<em class="vc-dec">' + esc(dp.id === me().id ? 'You decide' : first(dp.name) + ' to decide') + '</em>' : '<span class="vc-st s-' + st + '">' + esc(barWordFor(st).replace(/^./, function (c) { return c.toUpperCase(); })) + '</span>') + '</span></button>';
     });
     h += '</div>';
-    if (mode === 'strip') return h + '</div>';
+    if (mode === 'strip' || !sel) return h + '</div>';
     var n = NODES.filter(function (x) { return x.id === sel; })[0], data = A[n.key], ds = open(sel), w = ws(n.id), bars = i.bars.filter(function (b) { return b[0] === n.id; }), who = bars.length ? holderFor(bars[0][5], i.id) : null;
     var body = '';
     if (data) {
@@ -5045,7 +5073,7 @@
     $$('[data-seg]').forEach(function (b) { b.addEventListener('click', function () {
       var sg = b.getAttribute('data-seg');
       /* On Overview the strip opens each area in place; inside a tab it moves to that tab */
-      if (b.closest('.vc-m-inline')) { S.seg = S.seg || {}; S.seg[i.id] = sg; save(); var c = $('.canvaspane'), sc = c ? c.scrollTop : 0; renderWorkspace(i.id, 'canvas'); if (c) c.scrollTop = sc; return; }
+      if (b.closest('.vc-m-inline')) { S.segI = S.segI || {}; S.segI[i.id] = S.segI[i.id] === sg ? '' : sg; save(); var c = $('.canvaspane'), sc = c ? c.scrollTop : 0; renderWorkspace(i.id, 'canvas'); if (c) c.scrollTop = sc; return; }
       location.hash = '#i/' + i.id + '/' + (sg === 'pipeline' ? 'flow' : sg); }); });
     $$('[data-vrs-jump]').forEach(function (b) { b.addEventListener('click', function () { var t = document.getElementById('vrs-' + b.getAttribute('data-vrs-jump')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
     $$('[data-ny-tab]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); location.hash = '#i/' + i.id + '/' + b.getAttribute('data-ny-tab'); }); });
