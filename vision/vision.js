@@ -1486,7 +1486,8 @@
   }
   function brFactRow(f) {
     var own = brOwner(f), lk = brLocked(f), fix = (S.brainFix || {})[f.id], sug = (S.brainSug || {})[f.id], canLock = own.id === me().id || lens() === 'cmo' || !f.lock;
-    return '<div class="vbr-f' + (lk ? ' lk' : '') + (fix ? ' fx' : '') + '" data-bf="' + f.id + '"><div class="vbr-ft"><p>' + (lk ? '<span class="vbr-lk" title="Locked">' + I.lock + '</span>' : '') + esc(brText(f)) + '</p><small>' + brSrc(f.src) + esc(f.srcT) + ' · ' + av(own, 'xs') + esc(first(own.name)) + ' · ' + esc(f.upd) + (fix ? ' · <em>corrected by you</em>' : '') + (sug ? ' · <em>your change is with ' + esc(first(own.name)) + '</em>' : '') + (f.play ? ' · <a href="' + HOME + '#brain/playbook?p=' + f.play + '">In the playbook →</a>' : '') + '</small></div><span class="vbr-use"><b>' + f.used + '</b><small>recommendations used it</small></span><span class="vbr-fa"><button type="button" class="vbr-q" data-bf-fix="' + f.id + '">' + (lk && own.id !== me().id ? 'Suggest a fix' : 'Correct') + '</button>' + (canLock ? '<button type="button" class="vbr-q" data-bf-lock="' + f.id + '">' + (lk ? 'Unlock' : 'Lock') + '</button>' : '') + '</span></div>';
+    var mx = Math.max.apply(null, BR_F.map(function (x) { return x.used; })) || 1;
+    return '<div class="vbr-f vbr-f2' + (lk ? ' lk' : '') + (fix ? ' fx' : '') + '" data-bf="' + f.id + '"><span class="vbr-f2-i" title="' + (lk ? 'Locked: only ' + esc(first(own.name)) + ' can change it' : esc(f.srcT)) + '">' + (lk ? I.lock : brSrc(f.src)) + '</span><div class="vbr-ft"><p>' + esc(brText(f)) + '</p><small><span>' + esc(f.srcT) + ' · ' + esc(first(own.name)) + ' · ' + esc(f.upd) + '</span>' + (fix ? '<em>Corrected by you</em>' : '') + (sug ? '<em>Your change is with ' + esc(first(own.name)) + '</em>' : '') + (f.play ? '<a href="' + HOME + '#brain/playbook?p=' + f.play + '">In the playbook →</a>' : '') + '</small></div><span class="vbr-u2" title="' + f.used + ' recommendations used this"><b>' + f.used + '</b><i><s style="width:' + Math.round(f.used / mx * 100) + '%"></s></i><small>uses</small></span><span class="vbr-fa"><button type="button" class="vbr-q" data-bf-fix="' + f.id + '">' + (lk && own.id !== me().id ? 'Suggest a fix' : 'Correct') + '</button>' + (canLock ? '<button type="button" class="vbr-q" data-bf-lock="' + f.id + '">' + (lk ? 'Unlock' : 'Lock') + '</button>' : '') + '</span></div>';
   }
   function brMatches() {
     var sel = S.brG || '', q = (S.brQ || '').trim().toLowerCase();
@@ -4302,7 +4303,7 @@
   function pzAdj(c, fc) { if (fc.s === 1 && fc.f === 1) return c; var o = [Math.round(c[0] * fc.s)]; for (var k = 1; k < 5; k++) o.push(Math.min(o[k - 1], Math.round(c[k] * fc.s * Math.pow(fc.f, Math.min(k, 2) / 2)))); return o; }
   function pzModel(F) {
     F = F || {}; var t = [0, 0, 0, 0, 0];
-    var inis = initiatives().filter(function (i) { return !F.ini || i.id === F.ini; }).map(function (i) { var c0 = iniCounts(i.id); if (!c0) return null; var fc = pzFac(i.id, F), c = pzAdj(c0, fc); if (!c[0]) return null; c.forEach(function (v, k) { t[k] += v; }); var progs = ((assetsFor(i.id).journey || {}).programs || []).filter(function (p) { return p.status === 'live'; }).map(function (p) { return { p: p, c: pzAdj(campCounts(i.id, p, (D.programPerf || {})[p.name] || [0, 0, '—', 'new', '']), fc), slug: slugify(p.name) }; }).filter(function (x) { return x.c[0] > 0; }); return { i: i, c: c, progs: progs }; }).filter(Boolean);
+    var cust = (S.custom || []).map(function (c) { return c.id; }); var inis = initiatives().filter(function (i) { return (!F.ini || i.id === F.ini) && (F.ini === i.id || cust.indexOf(i.id) < 0); }).map(function (i) { var c0 = iniCounts(i.id); if (!c0) return null; var fc = pzFac(i.id, F), c = pzAdj(c0, fc); if (!c[0]) return null; c.forEach(function (v, k) { t[k] += v; }); var progs = ((assetsFor(i.id).journey || {}).programs || []).filter(function (p) { return p.status === 'live'; }).map(function (p) { return { p: p, c: pzAdj(campCounts(i.id, p, (D.programPerf || {})[p.name] || [0, 0, '—', 'new', '']), fc), slug: slugify(p.name) }; }).filter(function (x) { return x.c[0] > 0; }); return { i: i, c: c, progs: progs }; }).filter(Boolean);
     return { t: t, inis: inis };
   }
   function pzFacets(F) {
@@ -4365,13 +4366,23 @@
     var h = '<div class="v-ns vpz vpx2 vpr">' + wsHead('Path to sales', '', pzFacetSel(F));
     h += '<p class="vpr-lead">' + lead + '</p>';
     /* A funnel you can read: each step's bar is what actually arrived; the dashed part is what typical rates would have added. Click a step to see who's stuck there. */
-    h += '<div class="vpr-body"><div class="vpf"><div class="vpf-h"><span>Accounts at each step</span><span class="vpf-lg"><s></s>missing vs typical</span></div>';
+    /* Columns you can read at a glance: each step is a bar, and the gap between two steps shows what leaked (orange)
+       and how much of that typical rates would have kept (the dashed line). Pick a gap to open it underneath. */
+    var CH = 176, sc = function (v) { return Math.max(4, Math.round(Math.sqrt(Math.max(0, v) / n0) * CH)); };
+    var ex2 = []; if (shk[g]) { ex2[g + 1] = shk[g]; for (k = g + 1; k < 4; k++) ex2[k + 1] = ex2[k] * pzRate(t, k); }
+    h += '<div class="vpr-body vpc-wrap"><div class="vpc"><div class="vpc-h"><span class="vpc-k">Accounts at each step</span><span class="vpc-lg"><span><i class="a"></i>Moved on</span><span><i class="l"></i>Left at this step</span><span><i class="t"></i>Where typical rates would be</span></span></div><div class="vpc-g">';
     for (k = 0; k < 5; k++) {
-      var miss = k ? shk[k - 1] : 0;
-      h += '<div class="vpf-st' + (k === 4 ? ' end' : '') + '"><span class="vpf-n">' + esc(PZ_ST[k]) + '</span><span class="vpf-bar"><i style="width:' + (t[k] / n0 * 100) + '%"></i>' + (miss ? '<s style="left:' + (t[k] / n0 * 100) + '%;width:' + (miss / n0 * 100) + '%"></s>' : '') + '</span><b>' + Number(t[k]).toLocaleString() + '</b></div>';
-      if (k < 4) { var rk = pzRate(t, k), lowk = pzLow(rk, PZ_G[k][3]); h += '<button type="button" class="vpf-g' + (k === g ? ' on' : '') + (k === worst ? ' worst' : '') + (lowk ? ' low' : '') + '" data-ps-g="' + PZ_G[k][0] + '" aria-pressed="' + (k === g) + '"><span class="vpf-ar" aria-hidden="true"></span><span class="vpf-r"><b>' + pzPct(rk) + '</b> move on</span><small>typical ' + pzPct(PZ_G[k][3]) + '</small>' + (shk[k] ? '<em' + (k === worst ? ' class="worst" title="Biggest leak"' : '') + '>' + shk[k] + ' short</em>' : '<em class="ok">on track</em>') + '</button>'; }
+      var hk = sc(t[k]), add = k > g && ex2[k] ? Math.round(ex2[k]) : 0;
+      h += '<div class="vpc-col' + (k === 4 ? ' end' : '') + (k === g || k === g + 1 ? ' near' : '') + '" style="grid-column:' + (k * 2 + 1) + '"><b class="vpc-n">' + Number(t[k]).toLocaleString() + (add ? '<em title="If the chosen step ran at typical">+' + add + '</em>' : '') + '</b><span class="vpc-bar" style="height:' + hk + 'px">' + (add ? '<s style="height:' + Math.max(3, sc(t[k] + add) - hk) + 'px"></s>' : '') + '</span><span class="vpc-sn">' + esc(PZ_ST[k]) + '</span></div>';
+      if (k < 4) {
+        var rk = pzRate(t, k), lowk = pzLow(rk, PZ_G[k][3]), h0 = sc(t[k]), h1 = sc(t[k + 1]), ht = sc(t[k] * PZ_G[k][3]);
+        var poly = function (y0, y1, y2, y3) { return 'polygon(0 ' + (CH - y0) + 'px, 100% ' + (CH - y1) + 'px, 100% ' + (CH - y2) + 'px, 0 ' + (CH - y3) + 'px)'; };
+        h += '<button type="button" class="vpc-gate' + (k === g ? ' on' : '') + (k === worst ? ' worst' : '') + (lowk ? ' low' : '') + '" style="grid-column:' + (k * 2 + 2) + '" data-ps-g="' + PZ_G[k][0] + '" aria-pressed="' + (k === g) + '" aria-label="' + esc(PZ_ST[k] + ' to ' + PZ_ST[k + 1]) + ': ' + pzPct(rk) + ' move on, typical ' + pzPct(PZ_G[k][3]) + '">' +
+          '<span class="vpc-flow"><i class="l" style="clip-path:' + poly(h0, h1, h1, h1) + '"></i><i class="a" style="clip-path:' + poly(h1, h1, 0, 0) + '"></i>' + (shk[k] ? '<i class="t" style="bottom:' + ht + 'px"></i>' : '') + '</span>' +
+          '<span class="vpc-rate"><b>' + pzPct(rk) + '</b><small>typical ' + pzPct(PZ_G[k][3]) + '</small>' + (shk[k] ? '<em>' + shk[k] + ' short</em>' : '<em class="ok">on track</em>') + '</span></button>';
+      }
     }
-    h += '</div>';
+    h += '</div><p class="vpc-note">Bar heights use a square-root scale so the later steps stay readable. Pick the gap between two steps to see who’s stuck there.</p></div>';
     /* the chosen step, opened underneath: who's stuck, and what to do */
     var G0 = PZ_G[g], r0 = pzRate(t, g), sh = Math.max(0, Math.round(t[g] * G0[3] - t[g + 1])), seen = {}, stuck = [];
     M.inis.forEach(function (x) { x.progs.forEach(function (pp) { pzStuck(x.i, { p: pp.p }, g).forEach(function (a) { if (seen[a[0].name]) return; seen[a[0].name] = 1; stuck.push({ a: a, i: x.i, p: pp.p }); }); }); });
