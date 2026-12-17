@@ -8114,7 +8114,10 @@
     return '<div class="vnb"><span class="vnb-l">' + label + '</span><div class="vnb-cs">' + (chips.length ? chips.join('') : '<span class="vnb-none">' + (noPlays ? 'Starting fresh, no plays.' : 'No plays yet.') + '</span>') + '<button type="button" class="vnb-add" data-kn="pick">' + (chips.length ? 'Add' : 'Pick plays') + '</button></div>' +
       '<p class="vnb-also">Mojo also follows your <button type="button" data-kn="rules">' + nr + ' company rules</button> and <button type="button" data-kn="buyers">' + nb + ' things it knows about your buyers</button>.</p></div>';
   }
-  function vnKnows() { return '<div class="vn-knows">' + vnBuilds('Builds on') + '</div>'; }
+  function vnKnows() {
+    var P = vnPick(), c = vnCounts(), names = PB.filter(function (p) { return P.pb[p.id]; }).map(function (p) { return (PB_SHORT[p.id] || [p.t])[0]; });
+    return '<button type="button" class="vn-knows vnk" data-kn="pick" title="' + esc(names.join(' · ') || 'Pick plays to build on') + '">' + (c[0] || c[1] ? '<i>✓</i>Builds on ' + (c[0] ? c[0] + ' proven play' + (c[0] === 1 ? '' : 's') : '') + (c[0] && c[1] ? ' + ' : '') + (c[1] ? c[1] + ' learning' + (c[1] === 1 ? '' : 's') : '') : 'Pick plays to build on') + '</button>';
+  }
   function vnSeeded(b) { return '<section class="vn-seeded">' + vnBuilds(b.done ? 'Built on' : 'Building on') + '</section>'; }
   function vnAsk() { return '<section class="vn-ak">' + vnBuilds('Builds on') + '</section>'; }
   function vnRefresh() {
@@ -8163,8 +8166,8 @@
   function renderStart() {
     var h = '<div class="vn2 vn6"><div class="vn2-main"><span class="vn2-kick">New initiative</span><h2 class="vn2-title">What do you want to achieve?</h2><p class="vn2-sub">One sentence is enough. Mojo asks what it doesn’t know, then drafts the plan with your team.</p>';
     /* One card holds everything about the goal: the sentence, what it builds on, and how to continue */
-    h += '<form class="vn2-compose vn6-card" autocomplete="off"><div class="vn-field"><textarea rows="2" aria-label="Your goal"></textarea><span class="vn-ghost" aria-hidden="true"></span></div>' + vnKnows() +
-      '<div class="vn2-foot vn6-foot"><div class="vn2-heard"></div><span class="vn6-tools"><button type="button" data-vn-brief>Paste a brief</button><button type="button" data-vn-with>Invite someone</button><span class="vn-with"></span></span><button type="submit" class="vn2-go" disabled>Continue</button></div></form>';
+    h += '<form class="vn2-compose vn6-card" autocomplete="off"><div class="vn-field"><textarea rows="2" aria-label="Your goal"></textarea><span class="vn-ghost" aria-hidden="true"></span></div><div class="vn2-heard"></div>' +
+      '<div class="vn2-foot vn6-foot"><button type="button" class="vn6-ic" data-vn-brief data-tip="Paste a brief" aria-label="Paste a brief">' + I.brief + '</button><button type="button" class="vn6-ic" data-vn-with data-tip="Plan it with someone" aria-label="Plan it with someone">' + I.person + '</button><span class="vn-with"></span>' + vnKnows() + '<button type="submit" class="vn2-go" disabled>Continue</button></div></form>';
     /* Starting points: one calm list. What changed this week, then plays your team has run. */
     h += '<section class="vn6-ideas"><h3 class="vn6-h">Or start from</h3><div class="vn6-list"><span class="vn6-g">Changed this week</span>' + SPOTTED.map(function (o, n) {
       return '<button type="button" class="vn6-r" data-vn-spot="' + n + '"><span class="vn6-tx"><span class="vn6-t">' + esc(o.title) + '</span><span class="vn6-m">' + esc(o.sig) + ' · ' + esc(o.src) + ' · ' + o.who.map(function (id) { var p = person(id); return p ? first(p.name) : ''; }).filter(Boolean).join(' and ') + ' would run it</span></span><span class="vn6-s"><b>' + esc(o.stat) + '</b><small>' + esc(o.statL) + '</small></span><span class="vn6-go" aria-hidden="true">Use</span></button>';
