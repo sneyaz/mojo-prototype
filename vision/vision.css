@@ -9043,3 +9043,31 @@ html body .vmd-call article.aud-feed-item h3 a{font-size:26px!important;line-hei
 .fk-hint{margin-left:8px;color:#a29ba8;white-space:nowrap}
 .fk-hint kbd{display:inline-block;min-width:16px;margin:0 2px;padding:0 4px;border:1px solid #e3dde8;border-bottom-width:2px;border-radius:4px;background:#fff;font:600 10.5px/16px Inter,sans-serif;color:#6d6677;text-align:center}
 .vhv-t small{min-width:0}.vhv-t small>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.vhv-t small .vac-st{flex:none}
+/* Empty states that say what Mojo did */
+.v-did{display:flex;flex-direction:column;gap:12px;padding:20px 22px;border:1px solid #ece7f1;border-radius:16px;background:#fcfbfe}
+.v-did-h{display:flex;align-items:center;gap:12px}
+.v-did-h .v-did-ic{flex:none;width:34px;height:34px}
+.v-did-h .v-did-ic svg{width:17px;height:17px}
+.v-did-h strong{display:block;font:400 20px/1.2 Lora,Georgia,serif;color:var(--v-ink)}
+.v-did-h small{display:block;margin-top:2px;font:400 13px Inter,sans-serif;color:var(--v-muted)}
+.v-did-k{margin:0;font:400 13.5px/1.45 Inter,sans-serif;color:#4a4453}
+.v-did-k b{font-weight:600;color:var(--v-ink)}
+.v-did-l{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;border-top:1px solid #f1edf4}
+.v-did-l li{display:grid;grid-template-columns:8px 1fr auto;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1edf4}
+.v-did-l li>span:nth-child(2){min-width:0;font:400 13.5px/1.35 Inter,sans-serif;color:var(--v-ink)}
+.v-did-l small{display:block;margin-top:1px;font:400 12px Inter,sans-serif;color:#8a8494}
+.v-did-l a{font:500 12.5px Inter,sans-serif;color:#5b3fa0;text-decoration:none;white-space:nowrap}
+.v-did-l a:hover,.v-did-f a:hover{text-decoration:underline}
+.v-did-f{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:0;font:400 12.5px/1.4 Inter,sans-serif;color:var(--v-muted)}
+.v-did-f b{font-weight:500;color:var(--v-ink)}
+.v-did-f a{font:500 12.5px Inter,sans-serif;color:#5b3fa0;text-decoration:none;white-space:nowrap}
+.v-did-big{padding:26px 28px}
+.v-did-big .v-did-h strong{font-size:24px}
+.v-did-tile,.v-did-ny{padding:0;border:0;background:none;gap:10px}
+.v-did-tile{margin-top:8px}
+.v-did-ny{margin-top:14px;padding-top:14px;border-top:1px solid #f1edf4}
+.v-did-tile .v-did-h strong,.v-did-ny .v-did-h strong{font:600 14.5px Inter,sans-serif}
+.v-did-tile .v-did-h .v-did-ic,.v-did-ny .v-did-h .v-did-ic{width:26px;height:26px}
+.v-did-tile .v-did-h .v-did-ic svg,.v-did-ny .v-did-h .v-did-ic svg{width:14px;height:14px}
+.v-did-ic{display:grid;place-items:center;border-radius:50%;background:#e8f3ec;color:#2f7a52}
+.v-did-ic svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}

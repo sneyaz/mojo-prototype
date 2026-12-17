@@ -62,7 +62,7 @@
     return i.bars.some(function (b) { return routeTo(b[5], i.id).id === p.id; });
   }
   function childOpen(id) { return D.decisions.filter(function (x) { return x.hidden && parentOf(x) && parentOf(x).id === id && isOpen(x); })[0] || null; }
-  function barStatus(b) { if (b[6]) { var d = decision(b[6]); if (!S.resolved[b[6]] || childOpen(b[6])) return 'decision'; return (d && d.bar) || 'active'; } return b[4]; }
+  function barStatus(b) { if (b[6]) { var d = decision(b[6]); if ((!S.resolved[b[6]] && d) || childOpen(b[6])) return 'decision'; return (d && d.bar && d.bar !== 'decision' ? d.bar : 'active'); } return b[4]; }
   function barDecision(b) { if (!b[6]) return null; return S.resolved[b[6]] ? childOpen(b[6]) : decision(b[6]); }
   function unitFmt(m, v) { return m.unit === '$M' ? '$' + v + 'M' : m.unit === '%' ? v + '%' : v + ' ' + m.unit; }
   function metricText(m) { return (m.unit === '$M' || m.unit === '%') ? unitFmt(m, m.now) + ' of ' + unitFmt(m, m.target) : m.now + ' of ' + m.target + ' ' + m.unit; }
@@ -550,9 +550,22 @@
     var parts = []; if (c.decide) parts.push(c.decide + ' to decide'); if (c['do']) parts.push(c['do'] + ' to do'); if (c.review) parts.push(c.review + ' to review');
     return { c: c, m: m, text: parts.length ? parts.join(', ') + '. About ' + mins(m) + '.' : '' };
   }
-  function nextDue() {
-    var mineReq = requests(function (r) { return rqTo(r).id === me().id; }).map(function (r) { return [day(rqDue(r)), r.title]; });
-    var touches = []; Object.keys(D.touches || {}).forEach(function (iid) { (D.touches[iid] || []).forEach(function (l) { l.items.forEach(function (it) { if (day(it[0]) > TODAY) touches.push([day(it[0]), it[1] + ' (' + initiative(iid).name + ')']); }); }); });
+  /* Empty states say what Mojo did instead: a count, the latest few things, and what's next */
+  var HANDLED = { healthcare: 96, winback: 41, answers: 38, expansion: 22, priorauth: 15 };
+  function handledN(iid) { return iid ? (HANDLED[iid] || 12) : Object.keys(HANDLED).reduce(function (s, k) { return s + HANDLED[k]; }, 0); }
+  function mojoDid(o) {
+    o = o || {};
+    var rec = D.receipts.filter(function (r) { return (!o.iid || r.initiative === o.iid) && (!o.mine || routeTo(r.seat, r.initiative).id === me().id); });
+    if (!rec.length && o.mine) rec = D.receipts.filter(function (r) { return !o.iid || r.initiative === o.iid; });
+    var nx = nextDue(o.iid), n = handledN(o.iid);
+    var h = '<div class="v-did' + (o.cls ? ' ' + o.cls : '') + '">' + (o.title ? '<div class="v-did-h"><span class="v-did-ic">' + I.check + '</span><span><strong>' + o.title + '</strong>' + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</span></div>' : '');
+    h += '<p class="v-did-k">Meanwhile Mojo did <b>' + n + ' things</b> this week inside your rules. The latest:</p><ul class="v-did-l">' + rec.slice(0, o.max || 3).map(function (r) { var i = initiative(r.initiative); return '<li><span class="v-nav-dot" style="background:' + hue(i.id) + '"></span><span>' + esc(r.title) + '<small>' + esc(r.type) + (o.iid ? '' : ' · ' + esc(i.name)) + '</small></span><a href="' + ws(r.ws).href + '">See it</a></li>'; }).join('') + '</ul>';
+    h += '<p class="v-did-f">' + (nx ? '<span>Next up: <b>' + esc(nx) + '</b></span>' : '') + '<a href="' + HOME + '#feed/done' + (o.iid ? '?i=' + o.iid : '') + '">Everything Mojo did →</a></p>';
+    return h + '</div>';
+  }
+  function nextDue(iid) {
+    var mineReq = requests(function (r) { return rqTo(r).id === me().id && (!iid || r.initiative === iid); }).map(function (r) { return [day(rqDue(r)), r.title]; });
+    var touches = []; Object.keys(D.touches || {}).filter(function (k) { return !iid || k === iid; }).forEach(function (k) { (D.touches[k] || []).forEach(function (l) { l.items.forEach(function (it) { if (day(it[0]) > TODAY) touches.push([day(it[0]), it[1] + (iid ? '' : ' (' + initiative(k).name + ')')]); }); }); });
     var all = mineReq.concat(touches).sort(function (a, b) { return a[0] - b[0]; });
     return all[0] ? fmtDate(isoDay(all[0][0])) + ': ' + all[0][1] : '';
   }
@@ -590,7 +603,7 @@
     h += '<div class="aud-section-head aud-feed-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub) + (tab === 'you' && items.length > 1 ? ' <span class="fk-hint"><kbd>J</kbd><kbd>K</kbd> to move, <kbd>Enter</kbd> to do it</span>' : '') + '</p></div>' + (tab !== 'team' ? feedFilters(tab, filt) : '') + '</div><div class="aud-feed v-queue">';
     if (tab === 'you') {
       if (lens() === 'ops') { var ow = []; Object.keys(OPS_AREA).forEach(function (k) { OPS_AREA[k].forEach(function (r) { if (r[0] === 'warn') ow.push([k, r]); }); }); h += '<section class="vpp-card vopc vopc-feed"><h3 class="v-sub-h">Ops checks across every area <small>' + ow.length + ' need a look. Mojo fixes what it’s sure about and lists the rest here.</small><a href="' + HOME + '#w/ops">Data health →</a></h3>' + ow.slice(0, 5).map(function (x) { var r = x[1]; return '<div class="vopc-r"><i class="warn"></i><span><small>' + esc(D.spaces[x[0]].label) + '</small>' + esc(r[1]) + '</span><a href="' + HOME + r[3] + '">' + esc(r[2]) + ' →</a></div>'; }).join('') + (ow.length > 5 ? '<a class="vopc-more" href="' + HOME + '#w/ops">' + (ow.length - 5) + ' more in Data health →</a>' : '') + '</section>'; }
-      if (!items.length) h += '<div class="v-clear"><span class="v-clear-ic">' + I.check + '</span><strong>You’re clear.</strong><p>Mojo is running everything else inside your rules.' + (nextDue() ? ' Next thing due: ' + esc(nextDue()) + '.' : '') + '</p></div>';
+      if (!items.length) h += mojoDid({ title: 'You’re clear.', sub: 'Nothing needs you right now.', mine: true, iid: filt.i, cls: 'v-did-big' });
       ['decide', 'do', 'review'].forEach(function (k) {
         var list = items.filter(function (x) { return x.kind === k; }); if (!list.length) return;
         h += '<section class="v-qsec">' + kindHead(k, list) + list.map(function (x) { return x.r ? requestCard(x.r, 'you') : withMins(decisionCard(x.d), x); }).join('') + '</section>';
@@ -600,7 +613,7 @@
     } else if (tab === 'waiting') {
       if (waitReq.length) h += '<section class="v-qsec"><div class="v-qh"><b>Your requests</b><span class="v-count">' + waitReq.length + '</span><small>What you asked teammates for</small></div>' + waitReq.map(function (r) { return requestCard(r, 'waiting'); }).join('') + '</section>';
       if (waitDec.length) h += '<section class="v-qsec"><div class="v-qh"><b>Decisions with teammates</b><span class="v-count">' + waitDec.length + '</span><small>Holding up shared work</small></div>' + waitDec.map(decisionCard).join('') + '</section>';
-      if (!waitReq.length && !waitDec.length) h += '<div class="v-clear"><strong>No one is holding you up.</strong></div>';
+      if (!waitReq.length && !waitDec.length) h += '<div class="v-clear"><span class="v-clear-ic">' + I.check + '</span><strong>No one is holding you up.</strong><p>When you ask a teammate for something or hand them a decision, it waits here with a Nudge button and the date it’s due.</p></div>';
     } else if (tab === 'team') {
       h += '<div class="vq-team">' + people().map(function (p) {
         var ds = D.decisions.filter(function (d) { return isOpen(d) && routeTo(d.seat, d.initiative).id === p.id; }), rs = requests(function (r) { return rqTo(r).id === p.id; });
@@ -614,7 +627,7 @@
       var rqDone = (D.requests || []).filter(function (r) { return rqState(r).st === 'done' && rqTo(r).id === me().id; });
       var rec = D.receipts.filter(function (r) { return routeTo(r.seat, r.initiative).id === me().id && (!filt.i || r.initiative === filt.i); });
       h += done.map(function (d) { return receiptCard(d.type, 'Approved', d.title, initiative(d.initiative), d.ws); }).join('') + rqDone.map(function (r) { return receiptCard('Request', 'Done', r.title, initiative(r.initiative), r.ws); }).join('') + rec.map(function (r) { return receiptCard(r.type, 'Done by Mojo', r.title, initiative(r.initiative), r.ws); }).join('');
-      if (!done.length && !rec.length && !rqDone.length) h += '<div class="aud-feed-empty"><strong>Nothing yet.</strong></div>';
+      if (!done.length && !rec.length && !rqDone.length) h += mojoDid({ title: 'Nothing you finished yet this week.', iid: filt.i });
     }
     return h + '</div>';
   }
@@ -3732,7 +3745,7 @@
     var q = queueItems(), sum = queueSummary(q), wait = requests(function (r) { return rqFrom(r).id === me().id; }).length;
     var row = function (x) { var t = x.d ? x.d.title : x.r.title, k = QKINDS[x.kind][0], ini = initiative(x.d ? x.d.initiative : x.r.initiative), sub = x.d ? (ini ? ini.name : '') + (x.d.type ? ' · ' + x.d.type : '') : 'From ' + first(rqFrom(x.r).name) + ' · ' + dueText(rqDue(x.r)); return (x.d ? '<button type="button" class="v-qrow v-qrow2" data-v-dec="' + x.d.id + '">' : '<a class="v-qrow v-qrow2" href="' + HOME + '#feed">') + '<span class="v-qdot" style="background:' + (ini ? hue(ini.id) : '#a58ce8') + '"></span><span class="v-qmain"><span class="v-qt">' + esc(t.replace(/\.$/, '')) + '</span><small>' + esc(sub) + '</small></span><span class="v-qm">' + mins(x.mins) + '</span><span class="v-qgo">' + k + ' →</span>' + (x.d ? '</button>' : '</a>'); };
     var total = q.reduce(function (a, x) { return a + (x.mins || 0); }, 0);
-    return '<section class="v-tile vt-quiet"><div class="vt-head"><span class="v-tile-k">Your feed</span>' + (q.length ? '<span class="vt-meta">' + q.length + (q.length === 1 ? ' item' : ' items') + (total ? ' · about ' + mins(total) : '') + '</span>' : '') + '</div>' + (q.length ? '<div class="v-qrows">' + q.slice(0, 4).map(row).join('') + '</div>' : '<p class="v-calm">You’re clear.' + (nextDue() ? ' Next: ' + esc(nextDue()) + '.' : '') + '</p>') + '<p class="v-tile-foot"><a class="v-tile-link" href="' + HOME + '#feed">Open your Feed →</a>' + (wait ? '<a class="v-tile-link quiet" href="' + HOME + '#feed/waiting">' + wait + ' waiting on others</a>' : '') + '</p></section>';
+    return '<section class="v-tile vt-quiet"><div class="vt-head"><span class="v-tile-k">Your feed</span>' + (q.length ? '<span class="vt-meta">' + q.length + (q.length === 1 ? ' item' : ' items') + (total ? ' · about ' + mins(total) : '') + '</span>' : '') + '</div>' + (q.length ? '<div class="v-qrows">' + q.slice(0, 4).map(row).join('') + '</div>' : mojoDid({ title: 'You’re clear.', mine: true, max: 2, cls: 'v-did-tile' })) + '<p class="v-tile-foot"><a class="v-tile-link" href="' + HOME + '#feed">Open your Feed →</a>' + (wait ? '<a class="v-tile-link quiet" href="' + HOME + '#feed/waiting">' + wait + ' waiting on others</a>' : '') + '</p></section>';
   }
   function dueTile() {
     var list = requests(function (r) { return rqTo(r).id === me().id; }).sort(function (a, b) { return day(rqDue(a)) - day(rqDue(b)); });
@@ -4973,7 +4986,7 @@
     var flow = h.slice(flowStart); h = h.slice(0, flowStart);
     h2 = '<div class="vlp-score"><span class="vlp-sk">Today</span>' + L.score.map(function (s) { var v = s[1] || (i.metric ? (i.metric.unit === '$M' ? '$' + i.metric.now + 'M / $' + i.metric.target + 'M' : i.metric.now + ' / ' + i.metric.target) : '—'); return '<div' + (/Waiting/.test(s[0]) ? ' class="wait"' : '') + '><b>' + esc(v) + '</b><small>' + esc(s[0]) + '</small></div>'; }).join('') + '<a href="' + HOME + '#w/ops/activity?ini=' + i.id + '">Everything Mojo did →</a></div>';
     /* Expanded, it stays simple: what needs you first, then the loop as four one-line steps. Pick a step to see what's in it. */
-    var line = '<div class="vlp-one"><span class="vops-mojo">M</span><span>Mojo handled <b>212 things</b> for this initiative this week' + (wait ? '. <b class="w">' + wait + ' wait' + (wait === 1 ? 's' : '') + ' on you</b>' : '') + '.</span></div>';
+    var line = '<div class="vlp-one"><span class="vops-mojo">M</span><span>Mojo handled <b>' + handledN(i.id) + ' things</b> for this initiative this week' + (wait ? '. <b class="w">' + wait + ' wait' + (wait === 1 ? 's' : '') + ' on you</b>' : '') + '.</span></div>';
     var waits = L.act.filter(function (a) { return a[2] === 'review'; }), sel = S.lpStep || 'act';
     var ul = function (xs) { return '<ul>' + xs.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>'; };
     var ST = [
@@ -5122,7 +5135,7 @@
     var h = '<section class="vpp-card vny2"><p class="vny2-wk"><span class="vdd-k">This week</span>' + wk + '</p>';
     if (mineD.length) h += '<div class="vny2-me"><span class="vny2-h">For you <em>' + mineD.length + '</em></span>' + mineD.map(function (d) {
       return '<div class="vny2-d"><span class="vny2-t">' + esc(d.title) + '<small>' + esc(area(d)) + '</small></span><button type="button" class="vc-dec-go vny2-go" data-v-dec="' + d.id + '">Decide</button></div>'; }).join('') + '</div>';
-    else h += '<p class="vny2-none">' + I.check + 'Nothing needs you right now. Mojo is running it inside your rules.</p>';
+    else h += mojoDid({ title: 'Nothing needs you here.', iid: i.id, max: 2, cls: 'v-did-ny' });
     if (team.length) {
       var who = []; team.forEach(function (d) { var p = routeTo(d.seat, i.id); if (who.indexOf(p) < 0) who.push(p); });
       h += '<details class="vny2-team"' + (S.nyOpen ? ' open' : '') + '><summary><span class="vny2-avs">' + who.slice(0, 5).map(function (p) { return av(p, 'xs'); }).join('') + '</span><span><b>' + team.length + ' waiting on your team</b><small>' + who.map(function (p) { return first(p.name); }).join(', ') + '</small></span><span class="vny2-sh">Show</span></summary><div class="vny2-tl">' + team.map(function (d) {
