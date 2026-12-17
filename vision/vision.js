@@ -249,6 +249,7 @@
     h += item(HOME + '#plan', 'Home', I.plan, r.page === 'plan' || r.page === 'system');
     h += item(HOME + '#feed', 'Feed', I.feed, r.page === 'feed', n ? '<span class="v-nav-count">' + n + '</span>' : '');
     h += item(HOME + '#brain', 'Brain', I.brain, r.page === 'brain' || r.page === 'learn');
+    h += item(HOME + '#apps', 'Apps', I.apps, r.page === 'apps');
  h += '<span class="v-nav-sec"><a class="v-nav-seclink' + (r.page === 'inits' ? ' on' : '') + '" href="' + HOME + '#inits" data-tip="All initiatives">Initiatives</a><a class="v-nav-secadd" href="' + HOME + '#new" aria-label="New initiative" data-tip="New initiative">' + I.plus + '</a></span><div class="mojo-pinned-apps">';
     var inis = initiatives().filter(function (i) { return iniPinned(i.id) || (r.page === 'i' && r.a === i.id); }), iniTop = inis.slice(0, 3), iniRest = inis.slice(3);
     if (r.page === 'i' && iniRest.some(function (i) { return i.id === r.a; })) { iniTop.push(iniRest.filter(function (i) { return i.id === r.a; })[0]); iniRest = iniRest.filter(function (i) { return i.id !== r.a; }); }
@@ -314,7 +315,7 @@
   var SRCH_L = { ini: 'Initiative', prog: 'Campaign', content: 'Content', aud: 'Audience', acct: 'Account', person: 'Person', dec: 'Decision', report: 'Report', page: 'Page' };
   function srchIndex() {
     var out = [], add = function (t, name, meta, go, extra) { out.push({ t: t, name: name, meta: meta || '', go: go, x: extra || [] }); };
-    [['Home', '#plan', 'Your week and what needs you'], ['Initiatives', '#inits', 'The quarter’s goal, every initiative and what’s working toward it'], ['Feed', '#feed', 'What needs you'], ['Agents', '#w/team', 'Settings: Mojo’s agents and what each may do'], ['Brain', '#brain', 'What Mojo knows, what’s proven, tests and the playbook'], ['What’s driving pipeline', '#brain/proven', 'Brain: what actually adds pipeline'], ['Tests', '#brain/tests', 'Brain: what Mojo is testing next'], ['Playbook', '#brain/playbook', 'Brain: everything Mojo has proven about your buyers'], ['Results', '#w/pipeline', 'Pipeline and reports'], ['Routines', '#w/ops/rules', 'Ops: what runs on a signal or a schedule'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Settings', '#w/team', 'Agents, rules, activity, company and connected tools'], ['Rules', '#w/rules', 'Settings: what Mojo may do on its own'], ['Data health', '#w/ops', 'Ops: sync, stages, scoring, email health, consent'], ['Activity', '#w/audit', 'Settings: every change Mojo or your team made'], ['Bring campaigns in', '#w/import', 'Settings: move campaigns, lists and forms into Mojo'], ['Connected tools', '#w/connections', 'Settings: every tool Mojo reads']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Ad campaigns', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
+    [['Home', '#plan', 'Your week and what needs you'], ['Initiatives', '#inits', 'The quarter’s goal, every initiative and what’s working toward it'], ['Feed', '#feed', 'What needs you'], ['Agents', '#w/team', 'Settings: Mojo’s agents and what each may do'], ['Brain', '#brain', 'What Mojo knows, what’s proven, tests and the playbook'], ['Apps', '#apps', 'Your team’s apps, and build a new one'], ['Marketplace', '#apps/market', 'Apps from Demandbase and other Mojo teams'], ['What’s driving pipeline', '#brain/proven', 'Brain: what actually adds pipeline'], ['Tests', '#brain/tests', 'Brain: what Mojo is testing next'], ['Playbook', '#brain/playbook', 'Brain: everything Mojo has proven about your buyers'], ['Results', '#w/pipeline', 'Pipeline and reports'], ['Routines', '#w/ops/rules', 'Ops: what runs on a signal or a schedule'], ['Follow-up jobs', '#signals/jobs', 'Scoring, routing and nurture, done by signals'], ['Weekly wraps', '#reports/wraps', 'Friday updates'], ['Settings', '#w/team', 'Agents, rules, activity, company and connected tools'], ['Rules', '#w/rules', 'Settings: what Mojo may do on its own'], ['Data health', '#w/ops', 'Ops: sync, stages, scoring, email health, consent'], ['Activity', '#w/audit', 'Settings: every change Mojo or your team made'], ['Bring campaigns in', '#w/import', 'Settings: move campaigns, lists and forms into Mojo'], ['Connected tools', '#w/connections', 'Settings: every tool Mojo reads']].concat([['Audiences', 'audiences'], ['Content', 'content'], ['Campaigns', 'campaigns'], ['Ad campaigns', 'media'], ['AEO', 'aeo'], ['Pipeline', 'pipeline']].map(function (w) { return [w[0], '#w/' + w[1], 'Workspace']; })).forEach(function (x) { add('page', x[0], x[2], x[1]); });
     initiatives().forEach(function (i) {
       var A = assetsFor(i.id), own = holderFor(i.owner, i.id);
       add('ini', i.name, metricText(i.metric) + ' · ' + paceText(i.metric.pace), '#i/' + i.id, [['Owner', own ? own.name : 'Mojo'], ['Due', fmtDate(i.to)], ['Open decisions', String(openDecisions(function (d) { return d.initiative === i.id; }).length)]]);
@@ -485,6 +486,7 @@
     else if (r.page === 'learn') { location.replace(HOME + '#brain/' + (r.a === 'tests' || r.a === 'playbook' ? r.a : 'proven') + (location.hash.split('?')[1] ? '?' + location.hash.split('?')[1] : '')); return; }
     else if (r.page === 'brain') renderBrain(r.a, r.q);
     else if (r.page === 'team') renderTeam();
+    else if (r.page === 'apps') renderApps();
     else if (r.page === 'handoff') renderHandoff(r.a);
     else if (r.page === 'inits') renderInits(r.a, r.q);
     else if (r.page === 'goals') { location.replace(HOME + '#inits'); return; }
@@ -3847,6 +3849,126 @@
   function homeList() { var L = lens(); S.home = S.home || {}; return (S.home[L] || HOME_DEFAULT[L]).filter(function (k, n, arr) { return MODS[k] && arr.indexOf(k) === n; }); }
   function setHome(list) { S.home = S.home || {}; S.home[lens()] = list; save(); renderPlan(); }
   var SEAT_OWNS = { cmo: 'Goals, budget and sign-off', demand: 'Audiences and campaigns', paid: 'Ads and media budget', content: 'Messages and assets', web: 'Website and AI answers', ops: 'Data, routing and handoffs to sales' };
+  /* ---------- Apps: describe a job, Mojo builds the screen and runs it. Your team's apps, plus a marketplace ---------- */
+  I.apps = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>';
+  var APP_SRC = { co: 'From your company', db: 'From Demandbase', com: 'From other Mojo teams' };
+  var APP_CATS = ['Pipeline', 'Campaigns', 'AEO', 'Content', 'Sales handoff', 'Reporting'];
+  var APP_HUE = { table: '#e0793a', brief: '#6b4bc4', watch: '#1f8a70', chart: '#2f6fd6', list: '#c2417a' };
+  var APP_GLYPH = { table: '<path d="M4 6h16M4 12h16M4 18h16"/>', brief: '<path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M18 12h3M16.3 7.7l2.1-2.1"/><circle cx="12" cy="14" r="4"/>', watch: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', chart: '<path d="M5 20V11M12 20V5M19 20v-7"/>', list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>' };
+  var MY_APPS = [
+    { id: 'stall', name: 'Stalled deal nudger', job: 'Finds open deals with no activity in 14 days and drafts a nudge for each owner.', by: 'omar', when: 'Every weekday, 8:00am', last: 'This morning: 4 deals quiet, 4 nudges drafted', reads: ['Salesforce', 'Gong'], own: 'Drafts the nudge. The owner sends it.', kind: 'table', users: 6, from: 'Built in chat, Oct 14' },
+    { id: 'brief', name: 'Morning account brief', job: 'What changed overnight on my 40 Tier 1 accounts, in two minutes.', by: 'jordan', when: 'Every weekday, 7:30am', last: 'Today: 11 accounts changed, 3 worth a call', reads: ['Demandbase', 'Salesforce'], own: 'Reads only.', kind: 'brief', users: 2, from: 'Built in chat, Nov 2' },
+    { id: 'spend', name: 'Monday spend check', job: 'Cost per opportunity by channel, with the one shift worth making this week.', by: 'priya', when: 'Every Monday, 8:00am', last: 'Monday: LinkedIn $2,950 per opp, Google $7,100', reads: ['LinkedIn Ads', 'Google Ads', 'Salesforce'], own: 'Suggests a shift. Pam approves it.', kind: 'chart', users: 4, from: 'Shared to your company', pub: 1 },
+    { id: 'price', name: 'Competitor pricing watch', job: 'Checks six competitor pricing pages and flags anything that changed.', by: 'ava', when: 'Every day, 6:00am', last: 'Dec 14: Veritas Cloud added a free tier', reads: ['The web'], own: 'Reads only.', kind: 'watch', users: 3, from: 'From the marketplace', mkt: 'm-price' }
+  ];
+  var MKT = [
+    { id: 'm-stall', name: 'Stalled deal rescue', maker: 'Demandbase', src: 'db', cat: 'Pipeline', job: 'Spots open deals that went quiet and drafts the right next touch for each owner.', used: '2,140 teams', proof: 'Teams revive about 9% of stalled pipeline', needs: ['Salesforce', 'Gong'], kind: 'table', when: 'Every weekday', own: 'Drafts only. The owner sends.', feat: 1 },
+    { id: 'm-board', name: 'Board slide builder', maker: 'Demandbase', src: 'db', cat: 'Reporting', job: 'Turns the quarter’s numbers into five board slides, with the story written.', used: '1,810 teams', proof: 'Saves about 6 hours a quarter', needs: ['Salesforce'], kind: 'chart', when: 'End of each quarter', own: 'Drafts only.' },
+    { id: 'm-aeo', name: 'AI answer tracker', maker: 'Demandbase', src: 'db', cat: 'AEO', job: 'Asks ChatGPT, Perplexity and Gemini your buyers’ questions each week and shows where you’re missing.', used: '1,390 teams', proof: 'Teams gain about 4 citations a month', needs: [], kind: 'watch', when: 'Every week', own: 'Reads only.' },
+    { id: 'm-price', name: 'Competitor pricing watch', maker: 'RevOps at Helio Data', src: 'com', cat: 'Campaigns', job: 'Checks competitor pricing pages daily and drafts a counter message when one changes.', used: '860 teams', proof: 'Rated 4.7 by 212 teams', needs: [], kind: 'watch', when: 'Every day', own: 'Drafts only.' },
+    { id: 'm-event', name: 'Event follow-up in a day', maker: 'Field marketing at Brightpath', src: 'com', cat: 'Sales handoff', job: 'Matches badge scans to accounts and gives each AE a follow-up list the next morning.', used: '640 teams', proof: 'Follow-up in 1 day instead of 6', needs: ['Salesforce'], kind: 'list', when: 'After each event', own: 'Drafts only.' },
+    { id: 'm-win', name: 'Win-story miner', maker: 'Marketing at Lumen Labs', src: 'com', cat: 'Content', job: 'Pulls the reasons buyers chose you from won-deal calls and turns them into proof points.', used: '510 teams', proof: 'Rated 4.6 by 98 teams', needs: ['Gong'], kind: 'brief', when: 'Every month', own: 'Drafts only.' },
+    { id: 'm-spend', name: 'Monday spend check', maker: 'Pam Nair', src: 'co', cat: 'Campaigns', job: 'Cost per opportunity by channel every Monday, with the one shift worth making.', used: '4 people here', proof: 'Moved $18k to LinkedIn last month', needs: ['LinkedIn Ads', 'Google Ads'], kind: 'chart', when: 'Every Monday', own: 'Suggests a shift. A person approves.', mine: 'spend' },
+    { id: 'm-handoff', name: 'AE morning list', maker: 'Omar Haddad', src: 'co', cat: 'Sales handoff', job: 'Each AE gets their sales-ready accounts at 8am, with why now and who to call.', used: '9 people here', proof: 'Follow-up time down from 3 days to 1', needs: ['Salesforce'], kind: 'list', when: 'Every weekday', own: 'Sends to AEs in Slack.' },
+    { id: 'm-ads', name: 'Tired ad finder', maker: 'Demandbase', src: 'db', cat: 'Campaigns', job: 'Finds ads whose click rate is sliding and drafts two fresh angles from your won deals.', used: '2,020 teams', proof: 'Click rate back up 22% on refreshed ads', needs: ['LinkedIn Ads'], kind: 'table', when: 'Every week', own: 'Drafts only.' }
+  ];
+  var APP_NOTICED = [
+    ['jordan', 'Jordan copies the surging accounts into #demand-gen every Tuesday.', 'Post the surging accounts to #demand-gen every Tuesday, with why each one is surging'],
+    ['sam', 'Sam rebuilds the win-story slide from Gong calls each month.', 'Turn this month’s won-deal calls into three proof points for the win-story slide']
+  ];
+  function appsMine() { return MY_APPS.concat(S.appsMine || []); }
+  function appIc(a, big) { return '<span class="vap-ic' + (big ? ' big' : '') + '" style="--c:' + (APP_HUE[a.kind] || '#6b4bc4') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (APP_GLYPH[a.kind] || APP_GLYPH.list) + '</svg></span>'; }
+  function appOf(id) { return appsMine().filter(function (a) { return a.id === id; })[0] || MKT.filter(function (a) { return a.id === id; })[0]; }
+  function mktAdded(m) { return !!(m.mine || (S.appsAdd || {})[m.id] || MY_APPS.some(function (a) { return a.mkt === m.id; })); }
+  /* A small picture of the screen the app opens to: what you'd see on a normal morning */
+  function appScreen(a) {
+    var k = a.kind, h = '<div class="vap-scr"><div class="vap-scr-h"><i></i><i></i><i></i><b>' + esc(a.name) + '</b><span>' + esc(a.when || '') + '</span></div><div class="vap-scr-b">';
+    if (k === 'table') h += [['Acme Data', 'Proposal', '18 days quiet', 'Nudge drafted'], ['Northbeam', 'Evaluation', '15 days quiet', 'Nudge drafted'], ['Kestrel AI', 'Proposal', '21 days quiet', 'Owner asked']].map(function (r) { return '<div class="vap-tr"><b>' + r[0] + '</b><span>' + r[1] + '</span><span>' + r[2] + '</span><em>' + r[3] + '</em></div>'; }).join('');
+    else if (k === 'brief') h += [['Acme Data', '4 people read the pricing page', 'g'], ['Northbeam', 'New VP Engineering started Monday', 'p'], ['Ridgeway', 'Asked ChatGPT about you and two competitors', 'o']].map(function (r) { return '<div class="vap-br"><i class="' + r[2] + '"></i><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('');
+    else if (k === 'watch') h += [['Veritas Cloud', 'Added a free tier', 'Changed', 1], ['Cloudwise', 'No change', '', 0], ['Spendline', 'No change', '', 0]].map(function (r) { return '<div class="vap-tr w"><b>' + r[0] + '</b><span>' + r[1] + '</span><em' + (r[3] ? ' class="hot"' : ' class="off"') + '>' + (r[2] || 'Same') + '</em></div>'; }).join('');
+    else if (k === 'chart') h += '<div class="vap-bars">' + [['LinkedIn', 42, '$2,950'], ['Email', 30, '$3,400'], ['Google', 12, '$7,100'], ['Events', 18, '$5,200']].map(function (r) { return '<div><span>' + r[0] + '</span><i style="width:' + r[1] * 2 + '%"></i><b>' + r[2] + '</b></div>'; }).join('') + '</div><p class="vap-scr-n">Shift $6k from Google to LinkedIn</p>';
+    else h += [['Priya at Acme Data', 'Call today: 3 visits since the event'], ['Leo at Northbeam', 'Email: asked for the ROI guide'], ['Kim at Ridgeway', 'Wait: no activity yet']].map(function (r) { return '<div class="vap-br"><i class="p"></i><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('');
+    return h + '</div></div>';
+  }
+  function appRow(a, market) {
+    var p = market ? null : person(a.by);
+    var meta = market ? '<span class="vap-mk">' + (mktAdded(a) ? '<em class="vap-in">✓ In your apps</em>' : esc(a.maker) + ' · ' + esc(a.used)) + '</span><span class="vap-pr">' + esc(a.proof) + '</span>' : '<span class="vap-mk">' + (p ? av(p, 'xs') + esc(first(p.name)) + ' · ' : '') + esc(a.when) + '</span><span class="vap-pr">' + esc(a.last) + '</span>';
+    return '<button type="button" class="vap-row" data-app="' + a.id + '">' + appIc(a) + '<span class="vap-n"><b>' + esc(a.name) + (!market && a.isNew ? '<em class="vap-in new">New</em>' : '') + '</b><small>' + esc(a.job) + '</small></span><span class="vap-meta">' + meta + '</span><span class="vir-go" aria-hidden="true">›</span></button>';
+  }
+  function renderApps() {
+    var r = route(), market = r.a === 'market';
+    $('.wtitle').innerHTML = zoomBar([['Q1 2027', '#plan'], ['Apps', null, market ? 'Marketplace' : 'Your team’s apps']]); document.title = (market ? 'Marketplace' : 'Apps') + ' · Mojo';
+    document.body.classList.add('v-hastabs'); setTabs([[HOME + '#apps', 'mine', 'Your apps'], [HOME + '#apps/market', 'market', 'Marketplace']], market ? 'market' : 'mine');
+    var h = '<div class="v-ns vap">';
+    if (!market) {
+      var mine = appsMine();
+      h += wsHead('Apps', 'Describe a job in a sentence. Mojo builds the screen you’ll open, remembers what matters, and runs it on a schedule, inside your rules.');
+      h += '<form class="vap-compose" data-app-build><textarea rows="2" placeholder="e.g. Watch our pipeline for stalled deals and draft a nudge for each owner" aria-label="What should this app do?"></textarea><div class="vap-cf"><span class="vap-g">' + I.lock + 'Guarded: drafts and reads only, until you say otherwise</span><button type="submit" class="vn2-go">Build app</button></div></form>';
+      h += '<section class="vap-sec"><h3 class="vrs-h">Mojo noticed you do these by hand <small>Each one could run on its own.</small></h3><div class="vap-nt">' + APP_NOTICED.map(function (n) { var p = person(n[0]); return '<div class="vap-nr">' + (p ? av(p, 'xs') : '') + '<span>' + esc(n[1]) + '</span><button type="button" class="vap-make" data-app-make="' + esc(n[2]) + '">Make it an app</button></div>'; }).join('') + '</div></section>';
+      h += '<section class="vap-sec"><h3 class="vrs-h">Your team’s apps <small>' + mine.length + ' running · open one to see its screen and what it may do.</small></h3><div class="vir vap-list">' + mine.map(function (a) { return appRow(a, false); }).join('') + '</div></section>';
+      h += '<a class="vap-more" href="' + HOME + '#apps/market"><span><b>Marketplace</b> ' + MKT.length + ' apps from Demandbase, your company and other Mojo teams</span><span>Browse →</span></a>';
+    } else {
+      var f = S.appF || (S.appF = { c: 'all', q: '' }), feat = MKT.filter(function (m) { return m.feat; })[0];
+      var hit = function (m) { return (f.c === 'all' || m.cat === f.c) && (!f.q || (m.name + ' ' + m.job + ' ' + m.maker).toLowerCase().indexOf(f.q.toLowerCase()) > -1); };
+      h += wsHead('Marketplace', 'Apps other teams built and proved. Add one and Mojo fits it to your data, your stages and your rules before it runs.');
+      h += '<div class="vap-fb"><label class="vap-q">' + I.search + '<input type="search" placeholder="Find an app for a job" value="' + esc(f.q) + '" data-app-q></label><div class="vap-cats">' + ['all'].concat(APP_CATS).map(function (c) { return '<button type="button" data-app-c="' + c + '"' + (f.c === c ? ' class="on"' : '') + '>' + (c === 'all' ? 'All' : c) + '</button>'; }).join('') + '</div></div>';
+      var showFeat = !!(feat && hit(feat) && !f.q);
+      if (showFeat) h += '<button type="button" class="vap-feat" data-app="' + feat.id + '"><span class="vap-ft"><span class="vap-k">Most used this month</span>' + appIc(feat, 1) + '<b>' + esc(feat.name) + '</b><p>' + esc(feat.job) + '</p><span class="vap-fm">' + esc(feat.maker) + ' · ' + esc(feat.used) + ' · ' + esc(feat.proof) + '</span></span>' + appScreen(feat) + '</button>';
+      var any = 0;
+      ['co', 'db', 'com'].forEach(function (s) {
+        var L = MKT.filter(function (m) { return m.src === s && hit(m) && !(m.feat && showFeat); }); if (!L.length) return; any = 1;
+        h += '<section class="vap-sec"><h3 class="vrs-h">' + APP_SRC[s] + ' <small>' + (s === 'co' ? 'Built by your team and shared. Already fit to your data.' : s === 'db' ? 'Built and kept up to date by Demandbase.' : 'Built by marketing teams like yours. Rated by the teams that use them.') + '</small></h3><div class="vir vap-list">' + L.map(function (m) { return appRow(m, true); }).join('') + '</div></section>';
+      });
+      if (!any) h += '<div class="aud-feed-empty"><strong>No app does that yet.</strong><p>Describe it on <a href="' + HOME + '#apps">Your apps</a> and Mojo will build it.</p></div>';
+    }
+    $('#v-root').innerHTML = h + '</div>';
+    var fm = $('[data-app-build]'); if (fm) { var ta = $('textarea', fm); fm.addEventListener('submit', function (e) { e.preventDefault(); if (ta.value.trim().length > 6) appBuild(ta.value.trim()); else ta.focus(); }); ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); fm.requestSubmit(); } }); }
+    $$('[data-app-make]').forEach(function (b) { b.addEventListener('click', function () { var t = $('[data-app-build] textarea'); t.value = b.getAttribute('data-app-make'); t.focus(); appBuild(t.value); }); });
+    $$('[data-app-c]').forEach(function (b) { b.addEventListener('click', function () { S.appF.c = b.getAttribute('data-app-c'); save(); renderApps(); }); });
+    var qi = $('[data-app-q]'); if (qi) qi.addEventListener('change', function () { S.appF.q = qi.value; save(); renderApps(); var n = $('[data-app-q]'); if (n) n.focus(); });
+  }
+  /* What Mojo would build from one sentence */
+  function appGuess(t) {
+    var s = t.toLowerCase(), g = { kind: 'list', when: 'When something changes', reads: ['Salesforce'], own: 'Drafts only. A person sends.' };
+    if (/stall|quiet|stuck|deal/.test(s)) g = { name: 'Stalled deal nudger', kind: 'table', when: 'Every weekday, 8:00am', reads: ['Salesforce', 'Gong'], own: 'Drafts the nudge. The owner sends it.' };
+    else if (/brief|morning|what changed/.test(s)) g = { name: 'Morning brief', kind: 'brief', when: 'Every weekday, 7:30am', reads: ['Demandbase', 'Salesforce'], own: 'Reads only.' };
+    else if (/compet|pricing|price/.test(s)) g = { name: 'Competitor watch', kind: 'watch', when: 'Every day, 6:00am', reads: ['The web'], own: 'Reads only.' };
+    else if (/spend|cost|budget|channel/.test(s)) g = { name: 'Spend check', kind: 'chart', when: 'Every Monday, 8:00am', reads: ['LinkedIn Ads', 'Google Ads', 'Salesforce'], own: 'Suggests a shift. A person approves.' };
+    else if (/surg|slack|post/.test(s)) g = { name: 'Surging accounts post', kind: 'brief', when: 'Every Tuesday, 9:00am', reads: ['Demandbase'], own: 'Posts to #demand-gen.' };
+    else if (/meeting|notes|follow|call|gong|win/.test(s)) g = { name: /win|proof/.test(s) ? 'Win-story proof points' : 'Meeting follow-ups', kind: 'list', when: /month/.test(s) ? 'First of the month' : 'After each meeting', reads: ['Gong', 'Salesforce'], own: 'Drafts only. A person sends.' };
+    if (!g.name) g.name = t.replace(/[^\w\s’']/g, '').split(/\s+/).slice(0, 4).join(' ').replace(/^\w/, function (c) { return c.toUpperCase(); });
+    if (/every (mon|tue|wed|thu|fri)\w*/.test(s)) g.when = 'Every ' + s.match(/every (\w+)/)[1].replace(/^\w/, function (c) { return c.toUpperCase(); });
+    g.job = t.charAt(0).toUpperCase() + t.slice(1).replace(/\.?$/, '.'); return g;
+  }
+  function appBuild(t) {
+    var g = appGuess(t), steps = ['Reading ' + g.reads.join(' and '), 'Drawing the screen you’ll open', 'Setting it to run ' + g.when.toLowerCase().replace(/^every/, 'every'), 'Checking it against your rules', 'Naming it'];
+    openDrawerHtml('<div class="v-drawer-head vkn-h"><span class="vpv-k">' + I.apps + 'New app</span><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vkn-b vap-b"><p class="vap-ask">“' + esc(t) + '”</p><ol class="vap-steps">' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol><div class="vap-out"></div></div>', function (el) {
+      el.classList.add('vkn-drawer', 'vap-drawer'); var li = $$('.vap-steps li', el), k = 0;
+      var tick = function () { if (!document.body.contains(el)) return; if (k) li[k - 1].className = 'done'; if (k < li.length) { li[k].className = 'on'; k++; setTimeout(tick, 520); return; }
+        var a = { id: 'u' + Date.now().toString(36), name: g.name, job: g.job, by: me().id, when: g.when, last: 'First run tomorrow', reads: g.reads, own: g.own, kind: g.kind, users: 1, from: 'Built in chat just now', isNew: 1 };
+        $('.vap-steps', el).classList.add('fin');
+        $('.vap-out', el).innerHTML = '<div class="vap-made">' + appIc(a, 1) + '<span><b>' + esc(a.name) + '</b><small>Mojo named it. Rename it anytime.</small></span></div>' + appScreen(a) + appFacts(a) + '<div class="vap-acts"><button type="button" class="vn2-go" data-app-keep>Add to your apps</button><button type="button" class="vap-txt" data-app-tweak>Change something</button></div>';
+        $('[data-app-keep]', el).addEventListener('click', function () { S.appsMine = (S.appsMine || []).concat([a]); save(); closeDrawer(); if (route().page === 'apps' && !route().a) renderApps(); else location.hash = '#apps'; vToast('<b>' + esc(a.name) + '</b> is in your apps. First run ' + esc(a.when.toLowerCase()) + '.'); });
+        $('[data-app-tweak]', el).addEventListener('click', function () { closeDrawer(); var ta = $('[data-app-build] textarea'); if (ta) { ta.value = t + ', and '; ta.focus(); } });
+      };
+      tick();
+    });
+  }
+  function appFacts(a) {
+    return '<dl class="vap-facts"><div><dt>Runs</dt><dd>' + esc(a.when) + '</dd></div><div><dt>Reads</dt><dd>' + ((a.reads || a.needs || []).length ? esc((a.reads || a.needs).join(', ')) : 'Public AI answers') + '</dd></div><div><dt>On its own</dt><dd>' + esc(a.own) + ' <small>Change it in Rules.</small></dd></div></dl>';
+  }
+  function appPanel(id) {
+    var a = appOf(id); if (!a) return; var market = !!a.maker, p = market ? null : person(a.by), added = market && mktAdded(a);
+    var sub = market ? esc(a.maker) + ' · ' + esc(a.cat) + ' · ' + esc(a.used) : (p ? 'Built by ' + esc(first(p.name)) : '') + ' · ' + esc(a.from) + ' · ' + a.users + (a.users === 1 ? ' person uses it' : ' people use it');
+    var acts = market ? (added ? '<span class="vap-on">✓ In your apps</span>' : '<button type="button" class="vn2-go" data-app-add="' + a.id + '">Add to your apps</button><span class="vap-fit">Mojo fits it to your data first. Nothing runs until you open it.</span>') : '<button type="button" class="vn2-go" data-app-open>Open app</button>' + (a.pub ? '<span class="vap-fit">Shared with your company in the marketplace.</span>' : '<button type="button" class="vap-txt" data-app-pub>Share with your company</button>');
+    openDrawerHtml('<div class="v-drawer-head vkn-h"><span class="vpv-k">' + I.apps + (market ? 'Marketplace' : 'App') + '</span><button type="button" aria-label="Close" data-v-close>×</button></div><div class="v-drawer-body vkn-b vap-b"><div class="vap-made">' + appIc(a, 1) + '<span><b>' + esc(a.name) + '</b><small>' + sub + '</small></span></div><p class="vap-job">' + esc(a.job) + '</p>' + appScreen(a) + (market ? '<p class="vap-proof"><b>What teams see</b>' + esc(a.proof) + '</p>' : '<p class="vap-proof"><b>Last run</b>' + esc(a.last) + '</p>') + appFacts(a) + '<div class="vap-acts">' + acts + '</div></div>', function (el) {
+      el.classList.add('vkn-drawer', 'vap-drawer');
+      var ad = $('[data-app-add]', el); if (ad) ad.addEventListener('click', function () { ad.disabled = true; ad.textContent = 'Fitting it to your data…'; setTimeout(function () { S.appsAdd = S.appsAdd || {}; S.appsAdd[a.id] = 1; S.appsMine = (S.appsMine || []).concat([{ id: 'u' + a.id, name: a.name, job: a.job, by: me().id, when: a.when, last: 'First run ' + a.when.toLowerCase(), reads: a.needs.length ? a.needs : ['The web'], own: a.own, kind: a.kind, users: 1, from: 'From the marketplace', isNew: 1 }]); save(); closeDrawer(); renderApps(); vToast('<b>' + esc(a.name) + '</b> is in your apps, matched to your Salesforce stages and your rules. <a href="' + HOME + '#apps">See it →</a>'); }, 900); });
+      var op = $('[data-app-open]', el); if (op) op.addEventListener('click', function () { vToast('In Mojo this opens <b>' + esc(a.name) + '</b> full screen, ready to use.'); });
+      var pb = $('[data-app-pub]', el); if (pb) pb.addEventListener('click', function () { pb.outerHTML = '<span class="vap-fit">Shared. Your team can add it from the marketplace.</span>'; vToast('Shared <b>' + esc(a.name) + '</b> with your company.'); });
+    });
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-app]'); if (!b || !$('#v-root').contains(b)) return; e.preventDefault(); appPanel(b.getAttribute('data-app')); });
   function renderTeam() {
     S.teamSeen = 1; save();
     $('.wtitle').innerHTML = zoomBar([['Q1 2027', '#plan'], ['Your team', null, 'How it works']]); document.title = 'How your team runs on Mojo · Mojo'; setTabs([], 'plan');
@@ -5064,7 +5186,7 @@
     var h2 = '';
     var L = LOOP[i.id] || LOOP._, wait = L.act.filter(function (a) { return a[2] === 'review'; }).length;
     var step = function (k, t, items, cls) { return '<div class="vlp-s ' + cls + '"><span class="vlp-k">' + k + '</span><b>' + t + '</b>' + items + '</div>'; };
-    var h = '<section class="vpp-card vlp"><h3 class="v-sub-h">How Mojo runs this <small>You set the outcome and the rules. Mojo plans, acts and adjusts every day, and pulls you in only for judgment calls.</small><a href="' + HOME + '#w/team">Your apps →</a></h3>';
+    var h = '<section class="vpp-card vlp"><h3 class="v-sub-h">How Mojo runs this <small>You set the outcome and the rules. Mojo plans, acts and adjusts every day, and pulls you in only for judgment calls.</small><a href="' + HOME + '#apps">Your apps →</a></h3>';
     var flowStart = h.length;
     h += '<div class="vlp-flow">' + step('You set', 'Goal and guardrails', '<ul>' + L.guard.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>', 'you') + '<i class="vlp-arr"></i>' + step('Plan', 'Budget and channels', '<ul>' + L.plan.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>', 'plan') + '<i class="vlp-arr"></i>' + step('Act', 'Every day', '<div class="vlp-acts">' + L.act.map(function (a) { return '<div class="' + a[2] + '"><em>' + a[0] + '</em><span>' + esc(a[1]) + '</span>' + (a[2] === 'review' ? '<a href="' + HOME + '#feed/you?i=' + i.id + '">Review →</a>' : ACT_HREF[a[0]] ? '<a class="q" href="' + HOME + ACT_HREF[a[0]] + '">See it →</a>' : '') + '</div>'; }).join('') + '</div>', 'act') + '<i class="vlp-arr"></i>' + step('Adjust', 'Every night', '<ul>' + L.adjust.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>', 'adj') + '</div>';
     h += '<div class="vlp-back"><span>Every night the plan updates on what actually turned into pipeline</span></div>';
@@ -5083,7 +5205,7 @@
     var inner = (waits.length ? '<div class="vlp-wt"><span class="vlp-k2">Waiting on you</span>' + waits.map(function (a) { return '<a class="vlp-wi" href="' + HOME + '#feed/you?i=' + i.id + '"><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span><em>Review →</em></a>'; }).join('') + '</div>' : '') +
       '<span class="vlp-k2">How Mojo runs this</span><div class="vlp-st" role="tablist">' + ST.map(function (x, k) { return '<button type="button" role="tab" class="' + (x[0] === sel ? 'on' : '') + '" data-lp-s="' + x[0] + '" aria-selected="' + (x[0] === sel) + '"><i>' + (k + 1) + '</i><span><b>' + x[1] + '</b><small>' + esc(x[2]) + '</small></span></button>'; }).join('') + '</div>' +
       ST.map(function (x) { return '<div class="vlp-sd" data-lp-d="' + x[0] + '"' + (x[0] === sel ? '' : ' hidden') + '>' + x[3] + '</div>'; }).join('') + learnFor(i) +
-      '<p class="vlp-ft">The plan updates every night on what actually turned into pipeline. <a href="' + HOME + '#w/ops/activity?ini=' + i.id + '">Everything Mojo did →</a><a href="' + HOME + '#w/team">Your apps →</a></p>';
+      '<p class="vlp-ft">The plan updates every night on what actually turned into pipeline. <a href="' + HOME + '#w/ops/activity?ini=' + i.id + '">Everything Mojo did →</a><a href="' + HOME + '#apps">Your apps →</a></p>';
     return '<section class="vlp vlp2 vlp3"><details class="vlp-d"' + (S.loopOpen ? ' open' : '') + '><summary data-loop-t>' + line + '<em>' + (S.loopOpen ? 'Hide' : 'How Mojo runs this') + '</em></summary><div class="vlp-in">' + inner + '</div></details></section>';
   }
   document.addEventListener('click', function (e) {
