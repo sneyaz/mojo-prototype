@@ -8059,16 +8059,33 @@
     [['kind', g.kindL], ['target', g.target], ['segment', g.segment], ['by', g.by ? fmtDate(g.by) : null]].forEach(function (p) { if (p[1]) got.push('<span class="vn2-h-i"><small>' + LAB[p[0]] + '</small>' + esc(p[1]) + '</span>'); else if (p[0] !== 'kind') miss.push(LAB[p[0]].toLowerCase()); });
     return (got.length ? '<span class="vn2-heard-l">Heard</span>' + got.join('') : '') + (miss.length ? '<span class="vn2-quiet">Mojo will ask: ' + miss.join(', ') + '</span>' : '');
   }
+  /* Seeding: every new initiative starts from the playbook and what Mojo knows */
+  var VN_SEED = [['pl_pricing', 'Campaigns', 'SDR follows up within 4 hours of a second pricing visit'], ['pl_groups', 'Audiences', 'Ads reach finance and engineering, not just the champion'], ['pl_doc', 'Content', 'Document ads for finance buyers'], ['b_cfo', 'Content', 'Lead with cost per workload for CFOs'], ['s_sales', 'Campaigns', 'Accounts go to sales once 2 people engage'], ['p_spend', 'Budget', 'Anything over $5k a month goes to the CMO'], ['p_opt', 'Audiences', 'Opted-out contacts are always left out']];
+  var PLAY_PB = [['pricing', 'groups', 'doc'], ['subject'], ['faq'], ['exec', 'subject'], ['groups'], ['faq']];
+  function vnSeedList(noPlays) { return VN_SEED.filter(function (x) { return !(noPlays && /^pl_/.test(x[0])); }).map(function (x) { return { f: brFact(x[0]), where: x[1], what: x[2], play: /^pl_/.test(x[0]) }; }).filter(function (x) { return x.f; }); }
+  function vnKnows() {
+    var proven = PB.filter(function (p) { return !p.early; }), buyers = BR_F.filter(function (f) { return f.g === 'buyers'; }), rules = BR_F.filter(function (f) { return f.g === 'policies'; }), L = LEARN[0];
+    var tile = function (k, n, ex, href) { return '<a class="vn-kt" href="' + HOME + href + '"><span class="vn-kt-k">' + (n ? '<b>' + n + '</b> ' : '') + esc(k) + '</span><span class="vn-kt-x">' + esc(ex) + '</span></a>'; };
+    return '<section class="vn-knows"><div class="vn-kh"><b>Mojo starts from what already works</b><span>You won’t be asked for any of this. It goes into every plan, and you can change it in the draft.</span></div><div class="vn-kts">' +
+      tile('proven plays', proven.length, proven[0].t, '#brain/proven') + tile('things about your buyers', buyers.length, buyers[0].t, '#brain') + tile('company rules', rules.length, rules[0].t, '#brain') + (L ? tile('Learned this week', 0, L.title, '#brain') : '') + '</div></section>';
+  }
+  function vnSeeded(b) {
+    var noPlays = b.brief && b.brief.ans && b.brief.ans.reuse === 'Start fresh', L = vnSeedList(noPlays), np = L.filter(function (x) { return x.play; }).length;
+    return '<section class="vn-seeded"><div class="vn-sd-h"><span class="vn-sd-ic">' + I.brain + '</span><b>' + (b.done ? 'Built on ' : 'Applying ') + (np ? np + ' proven plays and ' : '') + (L.length - np) + ' things Mojo knows</b><a href="' + HOME + '#brain">Brain →</a></div><div class="vn-sd-l">' + L.map(function (x, n) {
+      return '<span class="vn-sd-i' + (x.play ? ' play' : '') + (!b.done && n > b.step + 1 ? ' wait' : '') + '" title="' + esc(brText(x.f)) + ' · ' + esc(x.f.srcT) + '">' + (x.play ? '<i>✓</i>' : brSrc(x.f.src)) + '<span>' + esc(x.what) + '<small>' + esc(x.where) + '</small></span></span>';
+    }).join('') + '</div></section>';
+  }
   function renderStart() {
     var h = '<div class="vn2"><div class="vn2-main"><span class="vn2-kick">New initiative</span><h2 class="vn2-title">What do you want to achieve?</h2><p class="vn2-sub">One sentence is enough. Mojo asks what it doesn’t know, then drafts the plan with your team.</p>';
     h += '<form class="vn2-compose" autocomplete="off"><div class="vn-field"><textarea rows="2" aria-label="Your goal"></textarea><span class="vn-ghost" aria-hidden="true"></span></div><div class="vn2-foot"><div class="vn2-heard"></div><button type="submit" class="vn2-go" disabled>Continue</button></div></form>';
     h += '<div class="vn2-tools"><button type="button" data-vn-brief>Paste a brief</button><span>·</span><button type="button" data-vn-with>Plan it with someone</button><span class="vn-with"></span></div></div>';
+    h += vnKnows();
     h += '<section class="vn2-sec"><div class="vn2-sec-h"><h3>Worth starting</h3><span>What changed this week in Demandbase, Salesforce and AI answers</span></div><div class="vn3-cards">' + SPOTTED.map(function (o, n) {
       return '<button type="button" class="vn3-card" data-vn-spot="' + n + '"><span class="vn3-meta"><span class="vn3-tag">' + esc(o.sig) + '</span><span class="vn3-src">' + esc(o.src) + '</span></span><b class="vn3-title">' + esc(o.title) + '</b><span class="vn3-viz"><span class="vn3-viz-t">' + esc(o.vizT) + '</span><span class="vn3-viz-b">' + o.viz() + '<span class="vn3-fig"><em>' + esc(o.stat) + '</em>' + esc(o.statL) + '</span></span></span><span class="vn3-foot"><span class="vn-who">' + o.who.map(function (id) { var p = person(id); return p ? av(p, 'xs') : ''; }).join('') + '</span><span class="vn3-whot">' + o.who.map(function (id) { var p = person(id); return p ? first(p.name) : ''; }).filter(Boolean).join(' and ') + ' would run it</span><span class="vn3-use">Start with this →</span></span></button>';
     }).join('') + '</div></section>';
-    h += '<section class="vn2-sec"><div class="vn2-sec-h"><h3>Or begin from a play</h3><span>Plays your team has run before, with how they went</span></div><div class="vn3-plays">' + PLAYS.map(function (p, n) {
+    h += '<section class="vn2-sec"><div class="vn2-sec-h"><h3>Or start from a proven play</h3><span>From Mojo’s playbook, with how each went for your team</span></div><div class="vn3-plays">' + PLAYS.map(function (p, n) {
       var sh = PLAY_SHAPE[n];
-      return '<button type="button" class="vn3-play" data-vn-play="' + n + '"><span class="vn3-shape">' + sh.steps.map(function (st, k) { return (k ? '<i aria-hidden="true"></i>' : '') + '<span class="vn3-step' + (st[2] ? ' hand' : '') + '" title="' + esc(st[1]) + '">' + I[st[0]] + '<small>' + esc(st[1]) + '</small></span>'; }).join('') + '</span><b>' + esc(p[1]) + '</b><span class="vn3-ex">“' + esc(p[2]) + '”</span><span class="vn3-hist">' + esc(sh.hist) + '</span></button>';
+      return '<button type="button" class="vn3-play" data-vn-play="' + n + '"><span class="vn3-shape">' + sh.steps.map(function (st, k) { return (k ? '<i aria-hidden="true"></i>' : '') + '<span class="vn3-step' + (st[2] ? ' hand' : '') + '" title="' + esc(st[1]) + '">' + I[st[0]] + '<small>' + esc(st[1]) + '</small></span>'; }).join('') + '</span><b>' + esc(p[1]) + '</b><span class="vn3-ex">“' + esc(p[2]) + '”</span>' + (function () { var pb = (PLAY_PB[n] || []).map(function (id) { return PB.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean); return pb.length ? '<span class="vn3-pb' + (pb[0].early ? ' early' : '') + '"><i>' + (pb[0].early ? '◐' : '✓') + '</i><span>' + esc(pb[0].t) + (pb.length > 1 ? ' <em>+' + (pb.length - 1) + ' more</em>' : '') + '</span></span>' : ''; })() + '<span class="vn3-hist">' + esc(sh.hist) + '</span></button>';
     }).join('') + '</div></section></div>';
     $('#v-root').innerHTML = h;
     var form = $('.vn2-compose'), ta = $('textarea', form), ghost = $('.vn-ghost', form), go = $('.vn2-go', form), heard = $('.vn2-heard', form), withEl = $('.vn-with');
@@ -8173,7 +8190,9 @@
       if (cur && q === cur) h += '<div class="vn4-cur"><span class="vn4-n">' + (n + 1) + '</span><div><b>' + esc(q.q) + '</b><p>' + esc(q.why) + '</p><div class="vn4-opts">' + q.opts.map(function (o) { return '<button type="button" data-vn-ans="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b>' + (o[1] ? '<span>' + esc(o[1]) + '</span>' : '') + '</button>'; }).join('') + '</div><small class="vn4-alt">Or type your own answer in the chat.</small></div></div>';
       else h += '<div class="vn4-row' + (a ? ' done' : '') + '"><span class="vn4-n">' + (a ? '✓' : n + 1) + '</span><span class="vn4-l">' + esc(q.q) + '</span><span class="vn4-a">' + (a ? esc(a) : '') + '</span>' + (a ? '<button type="button" class="vn2-chg" data-vn-chg="' + q.k + '">Change</button>' : '') + '</div>';
     });
-    h += '</section><div class="vn2-next"><button type="button" class="vn2-go" data-vn-draft' + (ready ? '' : ' disabled') + '>Draft the plan</button><button type="button" class="vn2-skip" data-vn-skip>' + (ready ? 'Start over' : 'Skip the rest, use Mojo’s defaults') + '</button></div></div>';
+    var known = vnSeedList(b.ans.reuse === 'Start fresh');
+    h += '</section><section class="vn-ak"><div class="vn-ak-h"><b>Mojo won’t ask about these</b><span>It already knows them, and puts them in the draft.</span><a href="' + HOME + '#brain">Brain →</a></div><div class="vn-ak-l">' + known.map(function (x) { return '<div title="' + esc(brText(x.f)) + '">' + (x.play ? '<i class="vn-ak-p">✓</i>' : brSrc(x.f.src)) + '<span><b>' + esc(x.what) + '</b><small>' + (x.play ? 'Proven play' : esc(x.f.srcT)) + ' · ' + esc(x.where) + '</small></span></div>'; }).join('') + '</div></section>';
+    h += '<div class="vn2-next"><button type="button" class="vn2-go" data-vn-draft' + (ready ? '' : ' disabled') + '>Draft the plan</button><button type="button" class="vn2-skip" data-vn-skip>' + (ready ? 'Start over' : 'Skip the rest, use Mojo’s defaults') + '</button></div></div>';
     h += '<aside class="vn2-side"><span class="vn2-side-h">Then Mojo drafts</span>' + NODES.map(function (n) { return '<div>' + I[n.icon] + '<span><b>' + esc(n.label) + '</b><small>' + esc(({ audiences: 'Accounts and buying groups', content: 'Three angles to pick from', campaigns: 'Campaigns and handoffs to sales', paid: 'Channels and budget split', aeo: 'Questions to win in AI answers', pipeline: 'Measured with a holdout' })[n.id]) + '</small></span></div>'; }).join('') + '<p>From Demandbase intent, Salesforce history, Gong calls and your Rules. Nothing goes live until your team approves.</p></aside></div>';
     $('#v-root').innerHTML = h;
     $$('[data-vn-ans]').forEach(function (x) { x.addEventListener('click', function () { var v = x.getAttribute('data-vn-ans'); msg('me', v); answerQ(v); }); });
@@ -8196,7 +8215,7 @@
     building.brief = keep;
   }
 
-  var ANGLES = [[/saas|software|cloud|tech/i, 'Stop paying for cloud you don’t use'], [/manufactur|plant|downtime|maintenance/i, 'Downtime is a revenue problem'], [/fintech|bank|finance|cfo/i, 'What peers cut, and what they kept'], [/abm|ai answers|revops|revenue op/i, 'Be the answer buyers find first'], [/customer|expansion|insights/i, 'You already own half of this'], [/.*/, 'Do more with a flat budget']];
+  var ANGLES = [[/fintech|bank|finance|cfo/i, 'What peers cut, and what they kept'], [/saas|software|cloud|tech/i, 'Stop paying for cloud you don’t use'], [/manufactur|plant|downtime|maintenance/i, 'Downtime is a revenue problem'], [/abm|ai answers|revops|revenue op/i, 'Be the answer buyers find first'], [/customer|expansion|insights/i, 'You already own half of this'], [/.*/, 'Do more with a flat budget']];
   function synthFor(g) {
     var A = synthAssets(g.text), seg = g.segment || 'target accounts', n = 90 + hnum(seg) % 520;
     var cfo = /cfo|roundtable|event|seats/i.test(g.text);
@@ -8303,6 +8322,7 @@
     h += '</div></div>';
     if (!b.done) h += '<div class="vn-prog"><span>Planning ' + esc(NODES[Math.min(b.step, NODES.length - 1)].label) + '… ' + b.step + ' of ' + NODES.length + '</span><div class="v-goalbar"><i style="width:' + (b.step / NODES.length * 100) + '%"></i></div></div>';
     h += '</div>';
+    h += vnSeeded(b);
     h += canvas(i, A, b.state);
     if (b.done) h += planDetails(i, A) + dockHtml();
     $('#v-root').innerHTML = h;
