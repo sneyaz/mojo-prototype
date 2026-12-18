@@ -7,10 +7,11 @@
   var HOME = '../vision/index.html';
 
   /* ---------- State ---------- */
-  var S = { org: 'team', person: 'jordan', resolved: {}, picks: {}, custom: [], view: 'initiative', zoom: '6w', mine: false, open: {} };
+  var S = { org: 'team', person: 'priya', resolved: {}, picks: {}, custom: [], view: 'initiative', zoom: '6w', mine: false, open: {} };
   try { var saved = JSON.parse((localStorage.getItem(KEY) || 'null').replace(/\bhealthcare\b/g, 'saas')); if (saved) S = Object.assign(S, saved); } catch (e) {}
   if (/healthcare/.test(location.hash)) history.replaceState(null, '', location.hash.replace(/healthcare/g, 'saas'));
   if (!saved) S.needsSetup = true;
+  if (!S.pamV) { if (S.person === 'jordan') { S.person = 'priya'; S.lens = null; } S.pamV = 1; }
   if (S.lv !== 3) { S.layout = 'timeline'; S.home = {}; S.lv = 3; }
   if (S.layoutV !== 2) { S.layout = 'timeline'; S.layoutV = 2; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }

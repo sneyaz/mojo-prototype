@@ -57,7 +57,7 @@
         { id: 'dana', name: 'Dana Kim', title: 'Head of Marketing', seats: ['cmo', 'demand', 'paid', 'ops'] },
         { id: 'leo',  name: 'Leo Park', title: 'Marketing Manager', seats: ['content'] }
       ] },
-    team: { id: 'team', label: '6 people', size: 6, lead: 'maya', first: 'jordan',
+    team: { id: 'team', label: '6 people', size: 6, lead: 'maya', first: 'priya',
       people: [
         { id: 'maya',   name: 'Maya Chen',     title: 'CMO',             seats: ['cmo'] },
         { id: 'jordan', name: 'Jordan Reyes',  title: 'Demand Gen',      seats: ['demand'] },
@@ -66,7 +66,7 @@
         { id: 'ava',    name: 'Ava Lindqvist', title: 'Web & AEO',       seats: ['web'] },
         { id: 'omar',   name: 'Omar Haddad',   title: 'Marketing Ops',   seats: ['ops'] }
       ] },
-    large: { id: 'large', label: '30 people', size: 30, lead: 'maya', first: 'jordan',
+    large: { id: 'large', label: '30 people', size: 30, lead: 'maya', first: 'priya',
       people: [
         { id: 'maya',   name: 'Maya Chen',     title: 'CMO',                          seats: ['cmo'] },
         { id: 'jordan', name: 'Jordan Reyes',  title: 'Demand Gen · SaaS',      seats: ['demand'], pod: 'SaaS' },
