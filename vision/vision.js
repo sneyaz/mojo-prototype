@@ -4149,7 +4149,7 @@
           if (!idx.length) return;
           var rank = { decision: 0, active: 1, planned: 2, done: 3 };
           var lead = idx.slice().sort(function (a, b) { return rank[barStatus(i.bars[a])] - rank[barStatus(i.bars[b])]; })[0];
-          h += '<div class="vg-row vg-ws"><div class="vg-label"><span class="vg-ws-ic">' + I[nd.icon] + '</span><span class="vg2-wsl">' + esc(nd.label) + '</span>' + barWord(i, i.bars[lead], lead) + '</div><div class="vg-status"></div><div class="vg-track">' + idx.map(function (k) { return barHtml(i, i.bars[k], k); }).join('') + '</div></div>';
+          h += '<div class="vg-row vg-ws"><div class="vg-label"><span class="vg-ws-ic">' + I[nd.icon] + '</span><span class="vg2-wsl">' + esc(nd.label) + '</span>' + '</div><div class="vg-status"></div><div class="vg-track">' + idx.map(function (k) { return barHtml(i, i.bars[k], k); }).join('') + '</div></div>';
         });
       });
     }
@@ -5846,8 +5846,7 @@
       NODES.forEach(function (nd0) {
         var idx = []; i.bars.forEach(function (b, n) { if (b[0] === nd0.id) idx.push(n); }); if (!idx.length) return;
         var lead = idx.slice().sort(function (p1, p2) { return rank[barStatus(i.bars[p1])] - rank[barStatus(i.bars[p2])]; })[0], lb = i.bars[lead], lst = barStatus(lb), word;
-        if (lst === 'decision') { var dd = barDecision(lb), pp = routeTo(dd.seat, i.id); word = '<button type="button" class="vg-st s-decision" data-v-bar="' + i.id + ':' + lead + '">' + (pp.id === me().id ? 'You decide' : 'To decide') + '</button>'; }
-        else word = '<span class="vg-st s-' + lst + '">' + { done: 'Done', active: 'Running', planned: 'Planned' }[lst] + '</span>';
+        word = '';
         h += '<div class="viz-r viz-ws" data-iz-ws="' + i.id + '"><div class="viz-l"><span class="vg-ws-ic">' + I[nd0.icon] + '</span><span class="viz-wsl">' + esc(nd0.label) + '</span>' + word + '</div><div class="viz-t">' + idx.map(function (n) {
           var b = i.bars[n], st = barStatus(b), who = holderFor(b[5], i.id);
           var dr = st !== 'done' && day(b[3]) >= TODAY, ed0 = (S.barEdit || {})[i.id + ':' + n];
