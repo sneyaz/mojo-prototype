@@ -3395,7 +3395,7 @@
   var LENSES = {
     cmo: { label: 'CMO', title: 'The quarter at a glance', sub: 'Pipeline, efficiency and risk across every initiative.' },
     demand: { label: 'Demand gen', title: 'Your campaigns this week', sub: 'What reaches buyers, who’s sales-ready and what’s stuck.' },
-    paid: { label: 'Paid & digital', title: 'Channels and spend', sub: 'Where the money goes and what it buys.' },
+    paid: { label: 'Paid media', title: 'Channels and spend', sub: 'Where the money goes and what it buys.' },
     content: { label: 'Content', title: 'Messages and assets', sub: 'What’s due, what’s working and what teammates need from you.' },
     web: { label: 'Web & AEO', title: 'AI answers and the website', sub: 'Where buyers find you, and where they find a competitor instead.' },
     ops: { label: 'Marketing ops', title: 'Data and plumbing', sub: 'Sync, lifecycle stages, scoring, email health and consent.' },
